@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -200,7 +201,7 @@ function longPromptEvent(prompt, turnId, sessionId = 'long-session') {
   };
 }
 
-async function createLongCaptureHarness(prefix) {
+async function createLongCaptureHarness(prefix, { explicitMemoryRequests = true } = {}) {
   const root = await mkdtemp(join(tmpdir(), prefix));
   const memory = new MemoryEngine({ dbPath: join(root, 'memory.sqlite3') });
   createProject(memory);
@@ -217,7 +218,7 @@ async function createLongCaptureHarness(prefix) {
     memory,
     projectId: 'project',
     candidateCapture: true,
-    explicitMemoryRequests: true,
+    explicitMemoryRequests,
     clock: () => '2026-11-24T08:00:00.000Z',
     git: fakeGit(),
   });
@@ -245,6 +246,10 @@ function assertAtomicCandidateSpans(memory, prompt, candidates) {
     const parent = memory.getEvidence(span.metadata.parent_evidence_id);
     assert.ok(parent, 'span must reference its parent prompt evidence');
     assert.equal(parent.content_redacted, prompt);
+    assert.equal(parent.authority_class, 'user_direct');
+    assert.equal(span.authority_class, 'user_direct');
+    assert.equal(span.metadata.source_hash, createHash('sha256').update(prompt, 'utf8').digest('hex'));
+    assert.equal(span.metadata.fragment_hash, createHash('sha256').update(candidate.proposed_value, 'utf8').digest('hex'));
     assert.equal(
       parent.metadata?.atomic_suggestion_count >= 1,
       true,
@@ -1140,4 +1145,152 @@ test('candidate confirmation command captures direct-user authority and promotes
   assert.equal(memory.getCandidateConfirmation(candidate.id).relation, 'unrelated');
 
   memory.close();
+});
+
+test('short mixed task captures only the explicit future rule with exact source evidence', async () => {
+  const harness = await createLongCaptureHarness('agent-hub-short-atomic-');
+  try {
+    const cases = [
+      ['Mach den Export fertig. K\u00fcnftig immer die Datenbank vor einer Migration sichern.', 'K\u00fcnftig immer die Datenbank vor einer Migration sichern.'],
+      ['Maybe adjust the spacing. Going forward, always test keyboard navigation.', 'Going forward, always test keyboard navigation.'],
+      ['F\u00fcge den Filter hinzu. Wir verwenden f\u00fcr dieses Projekt dauerhaft SQLite.', 'Wir verwenden f\u00fcr dieses Projekt dauerhaft SQLite.'],
+    ];
+    for (const [index, [prompt, expected]] of cases.entries()) {
+      await harness.adapter.handle(longPromptEvent(prompt, String(index)));
+      const candidates = harness.memory.listCandidates({ projectId: 'project', branch: 'main', status: 'pending' });
+      const candidate = candidates.find(item => item.proposed_value === expected);
+      assert.ok(candidate, prompt);
+      assertAtomicCandidateSpans(harness.memory, prompt, [candidate]);
+      assert.equal(candidates.length, index + 1);
+    }
+    assert.equal(harness.memory.exportCanonical().claims.length, 0);
+  } finally { await harness.close(); }
+});
+
+test('short mixed decisions preserve independent facts and do not detach scoped or quoted rules', async () => {
+  const cases = [
+    ['We use SQLite for local storage. Going forward, always test migrations with seeded data.', ['We use SQLite for local storage.', 'Going forward, always test migrations with seeded data.']],
+    ['Wir bleiben bei SQLite. K\u00fcnftig immer Backups vor Migrationen pr\u00fcfen.', ['Wir bleiben bei SQLite.', 'K\u00fcnftig immer Backups vor Migrationen pr\u00fcfen.']],
+    ['We decided to use SQLite. Can you fix the tests?', ['We decided to use SQLite.']],
+    ['Fix the export today. We use SQLite for all future local runs.', ['We use SQLite for all future local runs.']],
+    ['For this demo only. Always use sample credentials.', []],
+    ['Nur f\u00fcr diesen Test. Immer die Beispieldaten verwenden.', []],
+    ['This is a quotation. Always use the old database.', []],
+    ['Das Beispiel sagt: "Wir verwenden SQLite." Das ist nicht unsere Entscheidung.', []],
+    ['We use SQLite. It is only for this test.', ['We use SQLite. It is only for this test.']],
+    ['We use SQLite. We use it only for tests.', ['We use SQLite. We use it only for tests.']],
+    ['We use SQLite. We use it for the desktop client.', ['We use SQLite. We use it for the desktop client.']],
+    ['We use SQLite. This applies only to the desktop client.', ['We use SQLite. This applies only to the desktop client.']],
+    ['Fix the tests. We use SQLite. This applies only to the desktop client.', ['Fix the tests. We use SQLite. This applies only to the desktop client.']],
+  ];
+  for (const [prompt, expected] of cases) {
+    const h = await createLongCaptureHarness('agent-hub-short-context-');
+    try {
+      await h.adapter.handle(longPromptEvent(prompt, 'one'));
+      const candidates = h.memory.listCandidates({ projectId: 'project', branch: 'main', status: 'pending' });
+      assert.deepEqual(candidates.map(c => c.proposed_value).sort(), [...expected].sort(), prompt);
+      assert.equal(h.memory.exportCanonical().claims.length, 0);
+      if (expected.length && !expected.includes(prompt)) assertAtomicCandidateSpans(h.memory, prompt, candidates);
+    } finally { await h.close(); }
+  }
+});
+
+test('short capture benchmark exercises the actual hook and preserves exact source spans', async () => {
+  const cases = JSON.parse(await readFile(new URL('./fixtures/short-capture-v1.json', import.meta.url), 'utf8'));
+  assert.equal(cases.length, 24);
+  for (const { id, source, expected, currentCapture } of cases) {
+    const h = await createLongCaptureHarness('agent-hub-short-benchmark-');
+    try {
+      await h.adapter.handle(longPromptEvent(source, id));
+      const candidates = h.memory.listCandidates({ projectId: 'project', branch: 'main', status: 'pending' });
+      const target = currentCapture ?? expected;
+      assert.deepEqual(candidates.map(c => c.proposed_value).sort(), [...target].sort(), id);
+      assert.equal(h.memory.exportCanonical().claims.length, 0, id);
+      const spans = candidates.filter(c => c.proposed_value !== source);
+      assertAtomicCandidateSpans(h.memory, source, spans);
+    } finally { await h.close(); }
+  }
+});
+
+test('short atomic decisions retain their type and deduplicate against ordinary decisions', async () => {
+  const h = await createLongCaptureHarness('agent-hub-short-dedup-');
+  try {
+    const decision = 'We decided to use SQLite.';
+    await h.adapter.handle(longPromptEvent(decision, 'first'));
+    await h.adapter.handle(longPromptEvent(decision + ' Fix the tests.', 'second'));
+    const candidates = h.memory.listCandidates({ projectId: 'project', branch: 'main', status: 'pending' });
+    assert.equal(candidates.length, 1);
+    assert.equal(candidates[0].proposed_type, 'decision');
+    assert.equal(candidates[0].proposed_value, decision);
+    assert.equal(h.memory.exportCanonical().claims.length, 0);
+  } finally { await h.close(); }
+});
+
+test('short capture holdout preserves bilingual decisions and context through the hook', async () => {
+  const cases = JSON.parse(await readFile(new URL('./fixtures/short-capture-holdout-v1.json', import.meta.url), 'utf8'));
+  assert.equal(cases.length, 24);
+  for (const { id, source, expected } of cases) {
+    const h = await createLongCaptureHarness('agent-hub-short-holdout-');
+    try {
+      await h.adapter.handle(longPromptEvent(source, id));
+      const candidates = h.memory.listCandidates({ projectId: 'project', branch: 'main', status: 'pending' });
+      assert.deepEqual(candidates.map(c => c.proposed_value).sort(), [...expected].sort(), id);
+      assert.equal(h.memory.exportCanonical().claims.length, 0, id);
+      assertAtomicCandidateSpans(h.memory, source, candidates.filter(c => c.proposed_value !== source));
+    } finally { await h.close(); }
+  }
+});
+
+test('short capture never detaches uncertainty or silently truncates independent decisions', async () => {
+  const six = ['SQLite', 'CSV', 'JSON', 'Redis', 'Postgres', 'MariaDB'].map(value => 'We use ' + value + '.').join(' ');
+  const cases = [
+    ['We use SQLite. Maybe that is only for tests.', []],
+    ['We use SQLite. Can you check whether that is still true?', []],
+    ['Wir nutzen SQLite. Vielleicht gilt das nur f\u00fcr Tests.', []],
+    ['We use SQLite. Check whether that applies only to tests.', ['We use SQLite. Check whether that applies only to tests.']],
+    ['Check the example. \u00abAlways use SQLite. We use Redis.\u00bb', ['Check the example. \u00abAlways use SQLite. We use Redis.\u00bb']],
+    [six, [six]],
+  ];
+  for (const [source, expected] of cases) {
+    const h = await createLongCaptureHarness('agent-hub-short-review-');
+    try {
+      await h.adapter.handle(longPromptEvent(source, 'review'));
+      const candidates = h.memory.listCandidates({ projectId: 'project', branch: 'main', status: 'pending' });
+      assert.deepEqual(candidates.map(c => c.proposed_value), expected, source);
+      assert.equal(h.memory.exportCanonical().claims.length, 0);
+    } finally { await h.close(); }
+  }
+});
+
+test('short capture rejects sensitive sources without extracting an otherwise valid statement', async () => {
+  for (const source of [
+    'We use SQLite. Fix the endpoint https://example.invalid/api?key=demo.',
+    'We use SQLite. Fix the password=synthetic_test_value.',
+    'We use SQLite. Upload the result with token=synthetic1234567890.',
+  ]) {
+    const h = await createLongCaptureHarness('agent-hub-short-sensitive-');
+    try {
+      await h.adapter.handle(longPromptEvent(source, 'sensitive'));
+      const canonical = h.memory.exportCanonical();
+      assert.equal(h.memory.listCandidates({ projectId: 'project', branch: 'main' }).length, 0);
+      assert.equal(canonical.evidence.length, 0);
+      assert.equal(canonical.claims.length, 0);
+    } finally { await h.close(); }
+  }
+});
+
+test('automatic capture does not reinterpret disabled explicit memory commands as candidates', async () => {
+  for (const source of [
+    'memory: Always use SQLite for offline runs. We use Redis for cache.',
+    'memory list always use SQLite for offline runs. We use Redis for cache.',
+    'memory: ' + longPromptSteps(22).join(' ') + ' Going forward, always verify backups before restoration.',
+  ]) {
+    const h = await createLongCaptureHarness('agent-hub-short-command-guard-', { explicitMemoryRequests: false });
+    try {
+      await h.adapter.handle(longPromptEvent(source, 'command'));
+      assert.equal(h.memory.listCandidates({ projectId: 'project', branch: 'main' }).length, 0);
+      assert.equal(h.memory.exportCanonical().evidence.length, 0);
+      assert.equal(h.memory.exportCanonical().claims.length, 0);
+    } finally { await h.close(); }
+  }
 });

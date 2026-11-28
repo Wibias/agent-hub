@@ -1,0 +1,160 @@
+[
+  {
+    "id": "de-mixed-imperative",
+    "source": "Mach den Export fertig. Künftig immer die Datenbank vor einer Migration sichern.",
+    "expected": [
+      "Künftig immer die Datenbank vor einer Migration sichern."
+    ]
+  },
+  {
+    "id": "en-mixed-decision",
+    "source": "Fix the export today. We use SQLite for all future local runs.",
+    "expected": [
+      "We use SQLite for all future local runs."
+    ]
+  },
+  {
+    "id": "de-mixed-decision",
+    "source": "Füge den Filter hinzu. Wir verwenden für dieses Projekt dauerhaft SQLite.",
+    "expected": [
+      "Wir verwenden für dieses Projekt dauerhaft SQLite."
+    ]
+  },
+  {
+    "id": "en-mixed-tentative",
+    "source": "Maybe adjust the spacing. Going forward, always test keyboard navigation.",
+    "expected": [
+      "Going forward, always test keyboard navigation."
+    ]
+  },
+  {
+    "id": "de-plain-decision",
+    "source": "Wir bleiben bei SQLite.",
+    "expected": [
+      "Wir bleiben bei SQLite."
+    ]
+  },
+  {
+    "id": "en-plain-decision",
+    "source": "We decided to use SQLite.",
+    "expected": [
+      "We decided to use SQLite."
+    ]
+  },
+  {
+    "id": "de-transient",
+    "source": "Wir müssen heute noch den Export testen.",
+    "expected": [],
+    "currentCapture": [
+      "Wir müssen heute noch den Export testen."
+    ],
+    "expectedImportance": "ignore"
+  },
+  {
+    "id": "en-transient",
+    "source": "We will use port 8081 for this one test.",
+    "expected": [],
+    "currentCapture": [
+      "We will use port 8081 for this one test."
+    ],
+    "expectedImportance": "ignore"
+  },
+  {
+    "id": "de-continue",
+    "source": "Fahre fort.",
+    "expected": []
+  },
+  {
+    "id": "en-question",
+    "source": "Can you explain why we use SQLite?",
+    "expected": []
+  },
+  {
+    "id": "de-quoted",
+    "source": "Das Beispiel sagt: \"Wir verwenden SQLite.\" Das ist nicht unsere Entscheidung.",
+    "expected": []
+  },
+  {
+    "id": "en-scoped",
+    "source": "For this test, always use dummy records.",
+    "expected": []
+  },
+  {
+    "id": "two-independent-en",
+    "source": "We use SQLite for local storage. Going forward, always test migrations with seeded data.",
+    "expected": [
+      "We use SQLite for local storage.",
+      "Going forward, always test migrations with seeded data."
+    ]
+  },
+  {
+    "id": "two-independent-de",
+    "source": "Wir bleiben bei SQLite. Künftig immer Backups vor Migrationen prüfen.",
+    "expected": [
+      "Wir bleiben bei SQLite.",
+      "Künftig immer Backups vor Migrationen prüfen."
+    ]
+  },
+  {
+    "id": "conditional-scope-en",
+    "source": "For this demo only. Always use sample credentials.",
+    "expected": []
+  },
+  {
+    "id": "conditional-scope-de",
+    "source": "Nur für diesen Test. Immer die Beispieldaten verwenden.",
+    "expected": []
+  },
+  {
+    "id": "reported-quote-en",
+    "source": "This is a quotation. Always use the old database.",
+    "expected": []
+  },
+  {
+    "id": "question-plus-decision",
+    "source": "We decided to use SQLite. Can you fix the tests?",
+    "expected": [
+      "We decided to use SQLite."
+    ]
+  },
+  {
+    "id": "future-cue-en",
+    "source": "Fix the tests. We use SQLite for all future local runs.",
+    "expected": [
+      "We use SQLite for all future local runs."
+    ]
+  },
+  {
+    "id": "short-confirmation-de",
+    "source": "Wir bleiben bei SQLite.",
+    "expected": [
+      "Wir bleiben bei SQLite."
+    ]
+  },
+  {
+    "id": "short-correction-de",
+    "source": "Korrektur: Wir nutzen jetzt MariaDB statt SQLite.",
+    "expected": [
+      "Korrektur: Wir nutzen jetzt MariaDB statt SQLite."
+    ]
+  },
+  {
+    "id": "short-bounded-en",
+    "source": "Until the migration ends, we must keep the compatibility shim.",
+    "expected": [
+      "Until the migration ends, we must keep the compatibility shim."
+    ]
+  },
+  {
+    "id": "scoped-negative-en",
+    "source": "For this test, always use dummy data.",
+    "expected": []
+  },
+  {
+    "id": "mixed-feedback-en",
+    "source": "You tested too quickly. Fix the tests.",
+    "expected": [
+      "You tested too quickly."
+    ]
+  }
+]

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { RECALL_RELEVANCE_POLICY_VERSION } from '../../memory-engine/recall-relevance-selector.mjs';
 
 import {
   filterRecallRelianceForContext,
@@ -94,7 +95,7 @@ test('selector audit exposes only operational telemetry', async () => {
   });
 
   assert.deepEqual(result.selector.telemetry, {
-    policy_version: 'recall-relevance-v1',
+    policy_version: RECALL_RELEVANCE_POLICY_VERSION,
     candidate_count: 1,
     selected_count: 1,
     judge_called: true,

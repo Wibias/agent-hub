@@ -1,4 +1,4 @@
-export const RECALL_RELEVANCE_POLICY_VERSION = 'recall-relevance-v1';
+export const RECALL_RELEVANCE_POLICY_VERSION = 'recall-relevance-v2';
 
 const FIELDS = Object.freeze([
   'selected_ids',
@@ -165,6 +165,10 @@ export function buildRecallRelevancePrompt({
     'Semantic similarity alone is not evidence of relevance.',
     'Do not infer missing scope, qualifiers, time, ownership, or intent.',
     'The current user query takes priority over recalled memory. Recalled memory may be stale or superseded by current evidence.',
+    'Identify the requested facts and explicit scope before evaluating candidates. For each candidate, select it only if removing the candidate would leave a requested part unsupported or omit a material applicable qualifier or conflict.',
+    'Exclude a fact about a different environment or component unless the user asks about it or it changes the answer within the requested scope. Do not add contrast, alternatives, background or related defaults merely because they are available.',
+    'If the current query already supplies the answer or an explicit one-time override, do not select an older default for that same fact unless the user asks to compare, confirm or explain it. Other requested facts may still need memory.',
+    'Apply these tests across languages and paraphrases. Select all independently needed facts, not only one best match; reject every unnecessary extra.',
     'If no candidate is directly useful, select none.',
     'Never select an id that is not present in RECALL_CANDIDATES.',
     'Select at most ' + maxSelected + ' ids.',

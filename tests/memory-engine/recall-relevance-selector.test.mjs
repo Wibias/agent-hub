@@ -69,6 +69,9 @@ test('recall relevance prompt treats candidates as quoted data and demands direc
   assert.match(prompt, /directly useful/iu);
   assert.match(prompt, /shared vocabulary/iu);
   assert.match(prompt, /current user query takes priority/iu);
+  assert.match(prompt, /removing the candidate would leave a requested part unsupported/iu);
+  assert.match(prompt, /different environment or component/iu);
+  assert.match(prompt, /already supplies the answer/iu);
   assert.match(prompt, /c-db/u);
   assert.match(prompt, /c-ui/u);
 });

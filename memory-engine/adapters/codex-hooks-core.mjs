@@ -4,9 +4,11 @@ import { evaluateReliance } from '../index.mjs';
 import {
   MAX_AUTO_CAPTURE_PROMPT_CHARS,
   classifyMemoryCandidatePrompt,
+  isExplicitMemoryManagementPrompt,
   memoryCandidateFingerprint,
 } from '../memory-capture-policy.mjs';
-import { proposeAtomicCandidateShadows } from '../memory-atomic-candidate-shadow.mjs';
+import { MAX_ATOMIC_CAPTURE_SUGGESTIONS, proposeAtomicCandidateShadows } from '../memory-atomic-candidate-shadow.mjs';
+import { planShortMemoryCapture } from '../memory-short-capture.mjs';
 import {
   isAtomicRuleConfirmationAttempt,
   parseAtomicRuleConfirmationPrompt,
@@ -1646,14 +1648,14 @@ export function createCodexMemoryHookAdapter({
               alreadyFinalized: false,
             };
 
-        const candidateProposal = (
-          candidateCapture && explicitMemory === null
-            ? classifyMemoryCandidatePrompt(event.prompt)
-            : null
-        );
-        const atomicProposal = (
-          candidateCapture
-          && explicitMemory === null
+        const automaticCandidateCapture = candidateCapture && explicitMemory === null
+          && !isExplicitMemoryCommandAttempt(event.prompt)
+          && !isExplicitMemoryManagementPrompt(event.prompt);
+        const shortPlan = automaticCandidateCapture
+          ? planShortMemoryCapture(event.prompt)
+          : null;
+        const atomicProposal = shortPlan ?? (
+          automaticCandidateCapture
           && typeof event.prompt === 'string'
           && event.prompt.length > MAX_AUTO_CAPTURE_PROMPT_CHARS
             ? proposeAtomicCandidateShadows(event.prompt, {
@@ -1661,7 +1663,12 @@ export function createCodexMemoryHookAdapter({
               })
             : null
         );
-        const atomicSuggestions = (atomicProposal?.suggestions ?? []).slice(0, 5);
+        const atomicSuggestions = (atomicProposal?.suggestions ?? []).slice(0, MAX_ATOMIC_CAPTURE_SUGGESTIONS);
+        const candidateProposal = (
+          automaticCandidateCapture && shortPlan === null
+            ? classifyMemoryCandidatePrompt(event.prompt)
+            : null
+        );
         const duplicateCandidate = (
           candidateProposal !== null
           && typeof memory.findCandidateByFingerprint === 'function'
@@ -1779,7 +1786,7 @@ export function createCodexMemoryHookAdapter({
               && typeof memory.findCandidateByFingerprint === 'function'
             ) {
               for (const [index, suggestion] of atomicSuggestions.entries()) {
-                const type = 'constraint';
+                const type = suggestion.type ?? 'constraint';
                 const fingerprint = memoryCandidateFingerprint({
                   type,
                   value: suggestion.fragment,

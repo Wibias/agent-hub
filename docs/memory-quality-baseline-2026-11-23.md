@@ -171,3 +171,49 @@ The provider smoke requires the configured local Codex provider and a disposable
 
 `docs/memory-quality-review-2026-11-27.json` contains 20 synthetic review cases across capture, importance, dedupe, update, conflict, agent provenance and retrieval. It contains no production memory text. The packet is intentionally marked `humanValidated: false`; until a human reviews it, no score derived from these cases is human-validated.
 
+
+## 10. Short capture development corpus (2026-11-28)
+
+The public synthetic corpus `tests/memory-engine/fixtures/short-capture-v1.json` contains 24 German and English cases. Run `node scripts/eval-memory-short-capture.mjs` to compare exact candidate spans against its aspirational labels.
+
+- Original whole-prompt classifier: 12/24 exact.
+- Atomic shadow alone: 12/24 exact.
+- Shadow-first fallback: 13/24 exact.
+- Short capture planner with existing fallback: 22/24 exact.
+
+The two remaining deviations are transient single statements intentionally admitted to the existing importance-review lane. Their expected importance is ignore; a real model verdict was not yet measured at this development stage (see the later isolated importance check). The actual hook integration test checks all 24 cases against the two-stage capture contract, validates verbatim source spans, and verifies zero promoted claims before judgment. Context-dependent or unrecognized fragments retain the original whole-prompt handling. Independent statement types are preserved for fingerprint deduplication.
+
+These are development cases, not an independent holdout or production precision estimate. No live memory data was used. The ordinary long-prompt extraction algorithm and protected-write behavior are unchanged. Later review adds the explicit-command exclusion described below. No provider or human validation was claimed at this stage.
+
+
+### Additional development holdout and isolated importance check
+
+The separate synthetic holdout `tests/memory-engine/fixtures/short-capture-holdout-v1.json` was fixed before the next code change (Git blob e8c320b8c5d0dc6376638310d23c5f4ea0bd2229). The original whole-prompt classifier matched 12/24, the improved planner before the two German follow-up repairs matched 22/24, and the repaired planner matched 24/24. The latter was also verified via the actual Codex hook. The two repairs addressed German question and polite imperative follow-up forms. Since the holdout was used for repairs, it is now a development regression set, not independent validation.
+
+The development and former holdout corpora together yield 46/48 exact desired capture results; the two remaining transient single statements enter the ordinary importance-review lane. A single isolated real Codex importance-v2 run (`node scripts/eval-memory-short-importance.mjs`, default configured model routing, low reasoning effort) returned ignore with high confidence for both. No production data or hooks were inherited; the judge used an empty workspace and copied authentication/model routing. Two successful model calls do not establish general model precision.
+
+The unchanged 25-case relevance benchmark is supplemented by 14 synthetic German/English relevance cases in `tests/memory-engine/fixtures/recall-relevance-benchmark-v2-supplement.json`. These cover paraphrases across languages, multiple relevant claims, distractors, unrelated queries and a current-query override. The fixture-oracle test validates the evaluator contract, not model accuracy. A separate deterministic temporal-filter test verifies exclusion of superseded, stale, expired and future claims and retention of the conflict between two still-current claims. Relevance selection is distinct from candidate retrieval; no hybrid retrieval improvement is inferred from the selector benchmark alone.
+
+
+Real provider relevance supplement result (one run; default configured Codex model routing, low reasoning effort, 20 s timeout): 14/14 calls completed, TP=10, FP=3, FN=0, precision=10/13 (76.92%), recall=10/10 (100%), exact selection=11/14 (78.57%), negative false-positive rate=1/6 (16.67%), mean selector duration=4727.71 ms. The existing enablement gate failed precision, exact selection rate and negative false-positive rate. The three extra selections were local SQLite context for the server migration question and multi-part server migration question, and CSV default context despite an explicit current XLSX override. Do not enable or retune production recall on this evidence. This is one synthetic selector-only run, not a retrieval or production accuracy estimate.
+
+Regression verification: 126/126 tests passed, zero failures or skipped tests. No protected Memory behavior or production database changed.
+
+
+## Recall relevance policy v2 (2026-11-28)
+
+The policy now requires direct utility for a requested fact or material qualifier/conflict, rejects unrelated environment/component comparisons, and excludes an overridden default when the current query already supplies the fact. The policy version is recall-relevance-v2. The existing enablement gate and feature defaults are unchanged.
+
+On the unchanged 14-case supplement, the isolated provider run (default configured model route, low reasoning effort, 20 s timeout) completed 14/14 calls: TP=10, FP=0, FN=0, precision=1, recall=1, exact selection=1, negative false-positive rate=0, mean selector duration=4613.5 ms. All previously observed extra selections disappeared. The enablement gate passes on this corpus. Since this corpus informed the rule changes, this is a development-set result, not independent validation.
+
+Expanded regression: 192/192 tests passed, zero failures or skips. The prompt contract test was observed failing before the rule change and passing afterward; it verifies the prompt contract, not model semantics. No production flag or database was changed.
+
+
+The original unchanged 25-case relevance benchmark also completed successfully using v2 (same default model route, low reasoning effort, 20 s timeout): TP=25, FP=0, FN=0, precision=1, recall=1, exact selection=1, negative false-positive rate=0, mean selector duration=4557.12 ms, enablement gate PASS. Across both separate runs: 39/39 exact selections, 35 true-positive selections, 0 false positives, 0 false negatives, 11/11 negative cases correct, and no failed model calls. These are finite synthetic relevance-selector evaluations, not proof of general production recall quality or retrieval coverage. The original benchmark was not used to tune v2 in this iteration, but is an existing known benchmark rather than a newly blinded holdout. No automatic enablement is authorized by these results alone.
+
+
+### Final local code and security review (2026-11-28)
+
+The review found and repaired loss of later uncertainty/qualifiers during short-prompt splitting, silent truncation of more than five independently captured short statements, a sensitive-URL fallback, and reinterpretation of disabled explicit Memory commands by automatic capture. The existing five-candidate cap is shared; short plans that exceed it fall back intact. Explicit command attempts and management prefixes are excluded from ordinary candidate capture, including the long-prompt path. This does not enable or alter explicit/protected writes. Additional tests verify exact source spans, SHA-256 hashes, direct-user evidence authority, quote handling, zero promoted claims, and no candidate/evidence capture for the tested sensitive and disabled-command inputs.
+
+Both frozen capture corpora retain 22/24 and 24/24 exact desired capture results respectively. The two temporary statements were already checked by the isolated Importance Judge. The earlier 39/39 relevance result applies to the unchanged recall-relevance-v2 prompt; no retrieval or production-quality claim is made. The final focused Windows x64 regression ran 36 test files: 255/255 passed, zero failures or skips, exit 0. The checked remote main and isolated worktree base were both edee44813b8ef62f5e0f6b5969d9b82ae0a48498. No live database, installed hooks, or protected authority configuration changed. Independent human validation and final PR-head CI/publication gates remain outstanding.

@@ -147,7 +147,7 @@ const RULES = [
   },
 ];
 
-function explicitMemoryManagementPrompt(value) {
+export function isExplicitMemoryManagementPrompt(value) {
   return /^\s*memory(?:\s+(?:list|candidates|explain|forget|replace)\b|\s*:)/iu.test(value);
 }
 
@@ -157,7 +157,7 @@ export function classifyMemoryCandidatePrompt(prompt) {
   const value = prompt.trim();
   if (value.length === 0) return null;
   if (value.length > MAX_AUTO_CAPTURE_PROMPT_CHARS) return null;
-  if (explicitMemoryManagementPrompt(value)) return null;
+  if (isExplicitMemoryManagementPrompt(value)) return null;
 
   const sensitivity = inspectMemoryTextSensitivity(value);
   if (sensitivity.containsSecret) return null;
