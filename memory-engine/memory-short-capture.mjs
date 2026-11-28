@@ -49,7 +49,6 @@ export function planShortMemoryCapture(source) {
       continue;
     }
     if (INDEPENDENT_TASK.test(text)) {
-      // A follow-up can qualify or retract an earlier statement rather than add a task.
       if (suggestions.length > 0 && (TENTATIVE_FOLLOW_UP.test(text)
         || CHECK_CONTEXT.test(text) || FOLLOW_UP_QUALIFIER.test(text))) return null;
       continue;
