@@ -22,13 +22,13 @@ const hash = value => createHash('sha256').update(value, 'utf8').digest('hex');
 export function planShortMemoryCapture(source) {
   if (typeof source !== 'string' || source.length > MAX_AUTO_CAPTURE_PROMPT_CHARS) return null;
   if (isExplicitMemoryManagementPrompt(source)) return null;
+  const shadow = proposeAtomicCandidateShadows(source);
+  if (shadow.reason === 'sensitive_source') {
+    return { policyVersion: SHORT_CAPTURE_POLICY_VERSION, suggestions: [] };
+  }
   const chunks = segmentAtomicSource(source);
   if (chunks.length === 0 || chunks.length > 200) return null;
   if (SCOPED_INTRO.test(chunks[0].text) || QUOTED_INTRO.test(chunks[0].text)) {
-    return { policyVersion: SHORT_CAPTURE_POLICY_VERSION, suggestions: [] };
-  }
-  const shadow = proposeAtomicCandidateShadows(source);
-  if (shadow.reason === 'sensitive_source') {
     return { policyVersion: SHORT_CAPTURE_POLICY_VERSION, suggestions: [] };
   }
   if (chunks.length < 2) return null;

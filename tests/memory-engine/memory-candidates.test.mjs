@@ -1265,6 +1265,7 @@ test('short capture never detaches uncertainty or silently truncates independent
 test('short capture rejects sensitive sources without extracting an otherwise valid statement', async () => {
   for (const source of [
     'We use SQLite. Fix the endpoint https://example.invalid/api?key=demo.',
+    'We use SQLite. ' + 'a. '.repeat(201) + 'Fix https://example.invalid/api?key=demo.',
     'We use SQLite. Fix the password=synthetic_test_value.',
     'We use SQLite. Upload the result with token=synthetic1234567890.',
   ]) {
