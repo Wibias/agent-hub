@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { inspectMemoryTextSensitivity } from './index.mjs';
 
 export const ATOMIC_CANDIDATE_SHADOW_POLICY_VERSION = 'atomic-shadow-v1';
+export const MAX_ATOMIC_CAPTURE_SUGGESTIONS = 5;
 
 const DURABLE_CUE = /\b(?:always|going forward|from now on|in the future|in future|for every future|across future|future sessions|as a general rule|permanently|künftig|zukünftig|ab jetzt|ab sofort|immer|grundsätzlich|dauerhaft|in zukünftigen|bei allen künftigen)\b/iu;
 const BOUNDED_CUE = /\b(?:until|through this release|during this phase|for this migration|before the cutover|until launch|bis zum|bis zur|bis die|solange|während dieser phase|für diese phase|bis zum release)\b/iu;
@@ -18,7 +19,7 @@ function hash(value) {
 }
 
 /** Exact UTF-16 offsets into the original source, without rewriting the text. */
-function segment(source) {
+export function segmentAtomicSource(source) {
   const result = [];
   let cursor = 0;
   const delimiters = /(?<=[.!?])\s+|(?:\r?\n){2,}/gu;
@@ -75,7 +76,7 @@ export function proposeAtomicCandidateShadows(source, { sourceAuthority = 'user_
   if (SCOPED_AUDIT_CUE.test(source)) return reject('scoped_audit_protocol');
   if (source.includes(String.fromCharCode(96).repeat(3))) return reject('code_block');
 
-  const chunks = segment(source);
+  const chunks = segmentAtomicSource(source);
   // Long task prompts commonly contain many task sentences. Keep a bounded
   // scan, but do not discard the whole message after 24 sentences.
   if (chunks.length > 200) return reject('too_many_segments');

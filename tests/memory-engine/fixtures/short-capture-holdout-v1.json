@@ -1,0 +1,165 @@
+[
+  {
+    "id": "en-new-imperative",
+    "source": "Please update the changelog. From now on, always verify the backup before restoring.",
+    "expected": [
+      "From now on, always verify the backup before restoring."
+    ]
+  },
+  {
+    "id": "de-new-imperative",
+    "source": "Aktualisiere den Bericht. Ab sofort immer die Pr\u00fcfsumme vor dem Import pr\u00fcfen.",
+    "expected": [
+      "Ab sofort immer die Pr\u00fcfsumme vor dem Import pr\u00fcfen."
+    ]
+  },
+  {
+    "id": "en-independent-types",
+    "source": "I prefer plain text logs. We decided to use JSON for exports.",
+    "expected": [
+      "I prefer plain text logs.",
+      "We decided to use JSON for exports."
+    ]
+  },
+  {
+    "id": "de-independent-types",
+    "source": "Ich bevorzuge kurze Logmeldungen. Wir nutzen CSV f\u00fcr Berichte.",
+    "expected": [
+      "Ich bevorzuge kurze Logmeldungen.",
+      "Wir nutzen CSV f\u00fcr Berichte."
+    ]
+  },
+  {
+    "id": "en-followup-qualification",
+    "source": "We use Redis. This is restricted to the test environment.",
+    "expected": [
+      "We use Redis. This is restricted to the test environment."
+    ]
+  },
+  {
+    "id": "de-followup-qualification",
+    "source": "Wir nutzen Redis. Das gilt ausschlie\u00dflich f\u00fcr die Testumgebung.",
+    "expected": [
+      "Wir nutzen Redis. Das gilt ausschlie\u00dflich f\u00fcr die Testumgebung."
+    ]
+  },
+  {
+    "id": "en-task-with-embedded-decision",
+    "source": "Check the logs for the reason we use SQLite. We decided to keep JSON exports.",
+    "expected": [
+      "We decided to keep JSON exports."
+    ]
+  },
+  {
+    "id": "de-question-followup",
+    "source": "Wir nutzen CSV f\u00fcr Berichte. Kannst du den Export pr\u00fcfen?",
+    "expected": [
+      "Wir nutzen CSV f\u00fcr Berichte."
+    ]
+  },
+  {
+    "id": "en-reported-later",
+    "source": "We use JSON for exports. The example says: Always use XML.",
+    "expected": [
+      "We use JSON for exports. The example says: Always use XML."
+    ]
+  },
+  {
+    "id": "de-scope-prefix",
+    "source": "Nur f\u00fcr diese Demo. Immer den alten Exporter verwenden.",
+    "expected": []
+  },
+  {
+    "id": "en-scope-prefix",
+    "source": "Only for this sprint. Always use mock records.",
+    "expected": []
+  },
+  {
+    "id": "en-ambiguous-reference",
+    "source": "We use Redis. We keep it for staging.",
+    "expected": [
+      "We use Redis. We keep it for staging."
+    ]
+  },
+  {
+    "id": "en-negation",
+    "source": "We decided to use SQLite. We never enable remote writes.",
+    "expected": [
+      "We decided to use SQLite.",
+      "We never enable remote writes."
+    ]
+  },
+  {
+    "id": "de-bounded",
+    "source": "Bis zum Release m\u00fcssen wir die alte Schnittstelle behalten. Pr\u00fcfe den Status.",
+    "expected": [
+      "Bis zum Release m\u00fcssen wir die alte Schnittstelle behalten."
+    ]
+  },
+  {
+    "id": "en-transient-importance",
+    "source": "We must finish the export this afternoon.",
+    "expected": [
+      "We must finish the export this afternoon."
+    ],
+    "expectedImportance": "ignore"
+  },
+  {
+    "id": "de-transient-importance",
+    "source": "Wir m\u00fcssen jetzt die Tests starten.",
+    "expected": [
+      "Wir m\u00fcssen jetzt die Tests starten."
+    ],
+    "expectedImportance": "ignore"
+  },
+  {
+    "id": "en-quoted-first",
+    "source": "The sample prompt says: We use Redis for production.",
+    "expected": []
+  },
+  {
+    "id": "de-chatter",
+    "source": "Danke, dann mach weiter.",
+    "expected": []
+  },
+  {
+    "id": "en-multiline",
+    "source": "We use JSON for exports.\n\nUpdate the documentation.",
+    "expected": [
+      "We use JSON for exports."
+    ]
+  },
+  {
+    "id": "de-multiline",
+    "source": "Wir nutzen CSV f\u00fcr Berichte.\n\nBitte aktualisiere die Anleitung.",
+    "expected": [
+      "Wir nutzen CSV f\u00fcr Berichte."
+    ]
+  },
+  {
+    "id": "en-conditional-qualifier",
+    "source": "We use SQLite. We use Postgres only for the hosted service.",
+    "expected": [
+      "We use SQLite. We use Postgres only for the hosted service."
+    ]
+  },
+  {
+    "id": "en-quote-with-direct",
+    "source": "We use SQLite. The label is \"local database\".",
+    "expected": [
+      "We use SQLite. The label is \"local database\"."
+    ]
+  },
+  {
+    "id": "de-decision-before-task",
+    "source": "Wir bleiben bei SQLite. Aktualisiere die Migration.",
+    "expected": [
+      "Wir bleiben bei SQLite."
+    ]
+  },
+  {
+    "id": "en-only-question",
+    "source": "Should we always use the old storage engine?",
+    "expected": []
+  }
+]

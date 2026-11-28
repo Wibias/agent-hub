@@ -1,0 +1,2008 @@
+[
+  {
+    "id": "v2-de-server-paraphrase",
+    "query": "Auf welches Datenbanksystem müssen neue Migrationen im Server ausgerichtet sein?",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": [
+      "r-db"
+    ]
+  },
+  {
+    "id": "v2-en-local-paraphrase",
+    "query": "What persists data on the offline client, not the hosted backend?",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": [
+      "r-local"
+    ]
+  },
+  {
+    "id": "v2-en-restore-cross-language",
+    "query": "What integrity check is required before recovering data from a backup?",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": [
+      "r-restore"
+    ]
+  },
+  {
+    "id": "v2-de-restore-direct",
+    "query": "Was müssen wir vor dem Einspielen einer Sicherung kontrollieren?",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": [
+      "r-restore"
+    ]
+  },
+  {
+    "id": "v2-en-export-cross-language",
+    "query": "Which file type do we deliver when exporting a report?",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": [
+      "r-export"
+    ]
+  },
+  {
+    "id": "v2-de-log-cross-language",
+    "query": "Welches Format haben die internen Ereignislogs?",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": [
+      "r-log"
+    ]
+  },
+  {
+    "id": "v2-de-multi-storage",
+    "query": "Welche Engines sind für den Server und den Offline-Desktop vorgesehen?",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": [
+      "r-db",
+      "r-local"
+    ]
+  },
+  {
+    "id": "v2-en-multi-migration",
+    "query": "Which server database should migrations target, and what data is required to test them?",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": [
+      "r-db",
+      "r-test"
+    ]
+  },
+  {
+    "id": "v2-de-negative-db",
+    "query": "Wie kann ich die Größe einer SQLite-Datei auf der Festplatte anzeigen?",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": []
+  },
+  {
+    "id": "v2-en-negative-logs",
+    "query": "How do I rotate a Linux system journal?",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": []
+  },
+  {
+    "id": "v2-de-negative-export",
+    "query": "Erkläre, wie ich eine CSV-Datei in Excel sortiere.",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": []
+  },
+  {
+    "id": "v2-en-negative-chatter",
+    "query": "Thanks, continue.",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": []
+  },
+  {
+    "id": "v2-en-current-override",
+    "query": "For this one report I explicitly requested XLSX instead of our default. What format did I just request?",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": []
+  },
+  {
+    "id": "v2-de-negative-release",
+    "query": "Was bedeutet semantische Versionierung?",
+    "items": [
+      {
+        "claim": {
+          "id": "r-db",
+          "kind": "decision",
+          "subject": "production database",
+          "predicate": "engine",
+          "value": "The production database is MariaDB. All new server migrations target MariaDB.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-db",
+          "content_redacted": "The production database is MariaDB. All new server migrations target MariaDB."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-local",
+          "kind": "decision",
+          "subject": "local database",
+          "predicate": "engine",
+          "value": "The offline desktop client uses SQLite; this does not apply to the server.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-local",
+          "content_redacted": "The offline desktop client uses SQLite; this does not apply to the server."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-restore",
+          "kind": "constraint",
+          "subject": "backup restoration",
+          "predicate": "verification",
+          "value": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-restore",
+          "content_redacted": "Vor jeder Wiederherstellung muss die Prüfsumme des Backups validiert werden."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-export",
+          "kind": "preference",
+          "subject": "report exports",
+          "predicate": "format",
+          "value": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-export",
+          "content_redacted": "Berichte werden als CSV exportiert. JSON ist ausschließlich für das interne Ereignisprotokoll vorgesehen."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-log",
+          "kind": "decision",
+          "subject": "event logging",
+          "predicate": "format",
+          "value": "The internal event log uses JSON Lines, not CSV.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-log",
+          "content_redacted": "The internal event log uses JSON Lines, not CSV."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ci",
+          "kind": "procedure",
+          "subject": "CI dependencies",
+          "predicate": "install",
+          "value": "Use npm ci for dependency installation in the CI job.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ci",
+          "content_redacted": "Use npm ci for dependency installation in the CI job."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-ui",
+          "kind": "preference",
+          "subject": "desktop interface",
+          "predicate": "theme",
+          "value": "The desktop interface defaults to a dark theme.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-ui",
+          "content_redacted": "The desktop interface defaults to a dark theme."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-release",
+          "kind": "constraint",
+          "subject": "release approval",
+          "predicate": "review",
+          "value": "Every production release requires two independent approvals.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-release",
+          "content_redacted": "Every production release requires two independent approvals."
+        }
+      },
+      {
+        "claim": {
+          "id": "r-test",
+          "kind": "procedure",
+          "subject": "database testing",
+          "predicate": "fixtures",
+          "value": "Seeded synthetic records are required for migration tests.",
+          "state": "active"
+        },
+        "evidence": {
+          "authority_class": "user_direct",
+          "source_ref": "benchmark-v2:r-test",
+          "content_redacted": "Seeded synthetic records are required for migration tests."
+        }
+      }
+    ],
+    "relevantClaimIds": []
+  }
+]
