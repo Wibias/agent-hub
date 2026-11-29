@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.10.0",
-  "sourceCommit": "9f858bc5a0aec8e2faa5f0eedec88df37c1dd8ea",
+  "version": "1.10.2",
+  "sourceCommit": "225530c5d32457affbf7fee383597f31c0a8cc9b",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 101729,
+      "bytes": 104377,
       "mode": "0644",
-      "sha256": "21883f0ce29717bda549e57e60d0a2db713e1d90cbf8583ad3083b8c1e735a29"
+      "sha256": "5c38da3f90a73b4f5c088239ca0f76b82a3c15b947ef2b126a229a7fabd147ec"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "7838f720168426b9510fc7e842089f50ee6c54ec8aa0ab837dc618fb3e1ebf40"
+      "sha256": "bcb2dd36c3eb2f040837bf222310d664849446d247ef7287cafa1659530723ec"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -183,7 +183,7 @@
       "path": "authority-host/windows/GitHubDeliveryAuthority/GitHubDeliveryAuthority.csproj",
       "bytes": 3075,
       "mode": "0644",
-      "sha256": "b80b9c431e3b97fcf66676c20b3c43496e10f624a5c92c98327791fc14d6fc65"
+      "sha256": "e527ca2e3b6a898184feda232585b2f15c216e09f59ef87d4fbeb39c81e9e110"
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/GitHubTheme.cs",
@@ -307,9 +307,9 @@
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/packages.lock.json",
-      "bytes": 8715,
+      "bytes": 9207,
       "mode": "0644",
-      "sha256": "ec339cdc7625d6a213ba04fe1bafa979eb8805a390d44be30cb51d409ccf6367"
+      "sha256": "a75633e527d75db7bbfb8c358acbb5a483ab172a1678b4f2194012159ea0339c"
     },
     {
       "path": "authority-host/windows/README.md",
@@ -351,7 +351,7 @@
       "path": "package.json",
       "bytes": 3650,
       "mode": "0644",
-      "sha256": "8a0ed2f78a22465f03719f514f5b591a1f872de5e9bb69c1b98f58b422a9eaa2"
+      "sha256": "8d3df45a81e4e80b99e20cdd65183c93f5eb54822992f767080425c63f46be5a"
     },
     {
       "path": "references/agent-brief.md",
@@ -511,9 +511,9 @@
     },
     {
       "path": "references/issue-workflows.md",
-      "bytes": 10653,
+      "bytes": 11760,
       "mode": "0644",
-      "sha256": "8972c404a3d50cac5478ff942519c90f477ffde697a32c09527a01274776ebe6"
+      "sha256": "29489be4f67d90c179c075219ea102240b614319b6c92f0854e03711c928d9db"
     },
     {
       "path": "references/merge-pr.md",
@@ -625,9 +625,9 @@
     },
     {
       "path": "references/policy/reviews.md",
-      "bytes": 4434,
+      "bytes": 4295,
       "mode": "0644",
-      "sha256": "9038d85947cb98e4057750590b6c175056b721442dc8fc4df4ac5aa8de1d5ef6"
+      "sha256": "e9e586f5a85d7f5aa7b98a2473b0e2701ab36e1726ea21a85fa237451fa1d38f"
     },
     {
       "path": "references/policy/runtime-verification.md",
@@ -841,9 +841,9 @@
     },
     {
       "path": "references/supersede-pr.md",
-      "bytes": 6801,
+      "bytes": 7299,
       "mode": "0644",
-      "sha256": "e43ecc6ce2558d6a1c0e5e7f12ad2a0dfc134a41fef8ceef52b035327596a106"
+      "sha256": "3a79eeb5e04a0c16930b2f82ee793ab726c4989daf128b5d2c4982b23c0c990b"
     },
     {
       "path": "references/type-evidence-review.md",
@@ -1237,15 +1237,15 @@
     },
     {
       "path": "scripts/lib/bootstrap-cli.mjs",
-      "bytes": 7061,
+      "bytes": 7468,
       "mode": "0755",
-      "sha256": "b49700597ff9c5c4204311dcbefbfbd088816afe250ea01b0f1c53c86c92459f"
+      "sha256": "48c5a117e98f7860169739723cf89922fc2521fa7ba0d6bee811ddcbfe7bf377"
     },
     {
       "path": "scripts/lib/bootstrap-command.mjs",
-      "bytes": 5293,
+      "bytes": 5603,
       "mode": "0755",
-      "sha256": "d5b7e3b9d0eea31de5d62a9b78c9d9eb324cf68777bd03ba553e8d8cb3a9da6a"
+      "sha256": "3fdd80aa81bd3756588603ddb5259e4b2515bfa46f6a8ea44b391d337de8e1fb"
     },
     {
       "path": "scripts/lib/bootstrap-install.mjs",
@@ -1627,9 +1627,9 @@
     },
     {
       "path": "scripts/lib/mutation-checkpoint.mjs",
-      "bytes": 11803,
+      "bytes": 12363,
       "mode": "0755",
-      "sha256": "2f0b460407c83052cb2c97732484ee023c1805a30a0894c07e46627f04aef8e4"
+      "sha256": "597c34c0334de66a19dca50635990ba0d28f939a326909df51b4e59d0f4239f4"
     },
     {
       "path": "scripts/lib/mutation-document-execution.mjs",
@@ -1903,9 +1903,9 @@
     },
     {
       "path": "scripts/lib/skill-router.mjs",
-      "bytes": 20824,
+      "bytes": 20920,
       "mode": "0755",
-      "sha256": "9fdff427f67861281ece20515f755df943fa974e1514b9a83740a3f1757c6fd1"
+      "sha256": "c57d10fba50ff38b3486d0ec019adfda23d11b4a88d416a805de15a63c0fd165"
     },
     {
       "path": "scripts/lib/snapshot-capture-payload.mjs",
@@ -2365,9 +2365,9 @@
     },
     {
       "path": "tests/evals/cases.jsonl",
-      "bytes": 13762,
+      "bytes": 15023,
       "mode": "0644",
-      "sha256": "e31790fe26468bfc33fd1727062ea00ea954fb2b99b3f26c6d368774f99fffd7"
+      "sha256": "25cac0232a817a4a4d2eab497dbba85b5421eab15562c9900a803b25841d83ab"
     },
     {
       "path": "tests/evals/mention-cases.jsonl",

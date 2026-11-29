@@ -2,6 +2,35 @@
 
 All notable changes to `github-delivery` are documented here.
 
+## [1.10.2] - 2026-11-29
+
+### Fixed
+
+- Automatic installation discovery now resolves Windows junctions and directory symlinks to their physical paths before deduplication, so shared skills no longer cause false `bootstrap_installation_ambiguous` errors in update, setup, doctor, or guided selection. The physical directory is selected rather than the alias; legacy installations are also deduplicated. Distinct installations remain blocked and the error now lists candidate paths and versions with `--target` guidance. Explicit target selection is unchanged. Added filesystem-backed regression tests.
+
+### Changed
+
+- Bumped the package version from `1.10.1` to `1.10.2`.
+- Ported conditional capability mapping and explicit spec-evolution deltas from AgentHub #322: independently testable capabilities receive separate consumer, scope, dependency and acceptance evidence; bounded single-capability requests avoid unnecessary hierarchy. Added two offline evaluation cases and support for natural-language conversion requests (e.g. turn an initiative into a PRD).
+- Ported review-policy guidance from AgentHub: zero findings alone do not establish adequate coverage; reviewers must verify reachable callers, baseline behavior and exercised scope. Explicitly prohibit publication of raw secrets in review evidence.
+
+## [1.10.1] - 2026-11-29
+
+### Changed
+
+- Bumped the package version from `1.10.0` to `1.10.1`.
+- Updated GitHub Actions dependencies: CodeQL 4.39.3, setup-dotnet 6.1.0, create-github-app-token 3.4.0, dependency-review-action 5.0.1, and OSSF Scorecard 2.6.0 (PRs #497, #498, #503, #504, #505).
+- Updated Windows Authority dependencies to Microsoft.Data.Sqlite 10.0.15, SQLitePCLRaw.bundle_e_sqlite3 3.0.5, and Microsoft.WindowsAppSDK 2.7.0 (PRs #499, #501, #506).
+
+### Fixed
+
+- The supersede workflow now binds close authorization to the exact obsolete PR, repository, full head SHA, maintainer mode, publish phase, and operation key. Existing trusted-authority and merge boundaries remain enforced. Added regression tests for mismatched targets and unauthorized operations (PR #507).
+
+### Security
+
+- Updated the pinned .NET SDK to 10.0.404 and the Windows Authority CI and release runtime checks to 8.0.34 for serviced .NET 8 runtime packs (PR #502).
+- Known upstream limitation: the isolated npm 11.21.2 release-publishing toolchain still bundles glob 13.0.6 and minimatch 10.2.5 (GHSA-3g3m-2fjr-6pw4 and GHSA-g3hv-75wg-m249). These are not dependencies of the distributed github-delivery npm package. No remediation or advisory suppression is claimed; a compatible upstream npm release with patched bundled dependencies is needed.
+
 ## [1.10.0] - 2026-11-08
 
 ### Added

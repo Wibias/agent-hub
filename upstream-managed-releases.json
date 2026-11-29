@@ -5,9 +5,11 @@
       "repository": "Wibias/github-delivery",
       "target": "skills/github-delivery",
       "minimumVersion": "1.10.2",
-      "status": "bootstrap",
-      "version": "1.10.0",
-      "tree": "cf50a0cb810f9c583830372a22618412533345d4"
+      "status": "release",
+      "version": "1.10.2",
+      "tree": "38558d3ea40b7799b255d5a6c853a50171dc421f",
+      "sourceCommit": "225530c5d32457affbf7fee383597f31c0a8cc9b",
+      "archiveSha256": "4653aa4d22ddb54c8523463210098f913a9e964fe3a84a607fc3e2a759b6e2a0"
     }
   }
 }
