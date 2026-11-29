@@ -13,7 +13,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 TARGET = "skills/github-delivery"
-REGISTRY = "upstream-sources.json"
+REGISTRY = "upstream-managed-releases.json"
 REPO = "Wibias/github-delivery"
 MINIMUM = "1.10.2"
 BASELINE = "cf50a0cb810f9c583830372a22618412533345d4"
@@ -38,6 +38,7 @@ def version(value):
 
 def load_registry():
     registry = json.loads((ROOT / REGISTRY).read_text(encoding="utf-8"))
+    require(registry["schemaVersion"] == 1, "invalid managed release registry schema")
     entry = registry["managedReleases"]["github-delivery"]
     require(entry["repository"] == REPO and entry["target"] == TARGET
             and entry["minimumVersion"] == MINIMUM, "unexpected release ownership")
@@ -197,7 +198,11 @@ def main():
         entry = load_registry()[1]
         if args.base:
             require(re.fullmatch(r"[0-9a-f]{40}", args.base), "invalid base SHA")
-            base = json.loads(git("show", args.base + ":" + REGISTRY)).get("managedReleases", {}).get("github-delivery")
+            if not git("ls-tree", args.base, "--", REGISTRY).strip():
+                require(entry["status"] == "bootstrap", "initial registry must preserve bootstrap snapshot")
+                base = None
+            else:
+                base = json.loads(git("show", args.base + ":" + REGISTRY))["managedReleases"]["github-delivery"]
             if base:
                 require(version(entry["version"]) >= version(base["version"]), "vendor downgrade refused")
                 require(base["status"] != "release" or entry["status"] == "release", "bootstrap rollback refused")

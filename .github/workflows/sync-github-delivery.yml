@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - 'skills/github-delivery/**'
-      - 'upstream-sources.json'
+      - 'upstream-managed-releases.json'
       - 'scripts/sync-github-delivery.py'
       - 'tests/skill-catalog/test_github_delivery_sync.py'
       - '.github/workflows/sync-github-delivery.yml'
