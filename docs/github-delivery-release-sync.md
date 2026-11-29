@@ -8,6 +8,6 @@ The workflow runs every six hours and supports manual dispatch. It verifies the 
 
 ## One-time setup
 
-Install a dedicated GitHub App on AgentHub only, with repository Contents and Pull requests read/write permissions and no other write permissions. Set repository variable `GITHUB_DELIVERY_SYNC_APP_ID` and Actions secret `GITHUB_DELIVERY_SYNC_APP_PRIVATE_KEY`. The App token is requested only after a newer release is verified. No cross-repository write credential is needed; the canonical repository is public. Manual workflow dispatch can accelerate the scheduled poll. Without App configuration, verification works but automatic PR publication fails visibly when an eligible release exists.
+Install a dedicated GitHub App on AgentHub only, with repository Contents and Pull requests read/write permissions and no other write permissions. Set repository variable `DELIVERY_SYNC_APP_ID` and Actions secret `DELIVERY_SYNC_APP_PRIVATE_KEY`. The App token is requested only after a newer release is verified. No cross-repository write credential is needed; the canonical repository is public. Manual workflow dispatch can accelerate the scheduled poll. Without App configuration, verification works but automatic PR publication fails visibly when an eligible release exists.
 
 If the release is missing, invalid, downgraded, or the vendor tree has drifted, the job must not publish a PR. An existing open version-specific PR is reused; an unexpected conflicting remote branch requires manual reconciliation.
