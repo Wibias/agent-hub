@@ -54,6 +54,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/sync-github-delivery.py sync
+      - name: Regenerate AgentHub knowledge index
+        if: steps.release.outputs.changed == 'true'
+        run: |
+          node knowledge/build-index.mjs
+          git add -- knowledge/index.json knowledge/INDEX.md
+          node knowledge/build-index.mjs
+          git diff --exit-code -- knowledge/index.json knowledge/INDEX.md
       - name: Create scoped synchronization token
         if: steps.release.outputs.changed == 'true'
         id: app
