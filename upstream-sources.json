@@ -124,5 +124,15 @@
       "decision": "current",
       "reviewedAt": "2026-11-27"
     }
-  ]
+  ],
+  "managedReleases": {
+    "github-delivery": {
+      "repository": "Wibias/github-delivery",
+      "target": "skills/github-delivery",
+      "minimumVersion": "1.10.2",
+      "status": "bootstrap",
+      "version": "1.10.0",
+      "tree": "cf50a0cb810f9c583830372a22618412533345d4"
+    }
+  }
 }
