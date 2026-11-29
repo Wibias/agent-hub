@@ -59,8 +59,8 @@ jobs:
         id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          app-id: ${{ vars.GITHUB_DELIVERY_SYNC_APP_ID }}
-          private-key: ${{ secrets.GITHUB_DELIVERY_SYNC_APP_PRIVATE_KEY }}
+          app-id: ${{ vars.DELIVERY_SYNC_APP_ID }}
+          private-key: ${{ secrets.DELIVERY_SYNC_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-pull-requests: write
       - name: Open synchronization pull request
