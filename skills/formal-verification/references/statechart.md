@@ -2,7 +2,7 @@
 
 Use this mode when formal verification needs to make a TLA+/TLC state machine readable or show a concrete checker failure as a path through states. `formal-verification` owns the proof claim and final verdict. A chart is interpretation evidence, not proof by itself.
 
-The current vendored compiler is one-way: it consumes a TLA+ specification and configuration, checks them with TLC, then produces a report and, when the graph fits the chart budget, a Mermaid statechart. The old `from-chart`, `--against`, and `--fixed` interfaces were removed upstream and are not downstream capabilities.
+The vendored compiler consumes a TLA+ specification and configuration, checks them with TLC, then produces a report and, when the graph fits the chart budget, a Mermaid statechart. The November 30 candidate additionally supports Lean 4 proof interpretation; do not use that path as fresh proof evidence until its runtime is qualified. The old `from-chart`, `--against`, and `--fixed` interfaces were removed upstream and are not downstream capabilities.
 
 ## Run the compiler
 
@@ -14,7 +14,7 @@ statechart/scripts/statechart SPEC.tla [--config FILE] [--view FILE] [--out DIR]
 
 The launcher selects a TypeScript-capable runtime. On systems without a POSIX shell, invoke `statechart/scripts/statechart.ts` directly with a supported Node runtime. The vendored upstream requires Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later.
 
-Use `--config` when the configuration is not the default beside the spec. Use `--out` for a fresh scratch or project-owned output directory. Use `--view` for the reader-facing presentation layer.
+Use `--config` when the configuration is not the default beside the spec. Use `--out` for a fresh scratch or project-owned output directory. On Windows choose a previously nonexistent path; do not pre-create even an empty directory. Use `--view` for the reader-facing presentation layer.
 
 ## Model and rules
 
@@ -57,3 +57,9 @@ TLC and Java may be supplied by the environment. Otherwise the vendored compiler
 For an image, render the generated Mermaid with the vendored upstream guidance in `statechart/references/render.md`. Pele rendering is presentation only. A render failure does not change the model-check verdict, and the Mermaid text remains usable evidence.
 
 The project-local formal-verification artifact defined in `project-contract.md` remains the durable owner of the property, harm, covered code, command, bounds, assumptions, sync commit, failure-sensitivity evidence, and outcome.
+
+## Lean 4 candidate boundary
+
+For fresh Lean interpretation use the AgentHub-owned `node scripts/statechart-lean.mjs FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]` entrypoint from the skill root. The raw vendored entrypoint is not a fresh-proof authority: it can emit a clean replay report even when the requested source is absent. The guarded entrypoint rejects replay/custom-extractor variables and requires an explicit existing toolchain and source. It is not a sandbox or a cryptographic toolchain attestation. Use Node on native Windows and an explicitly approved, checksum-verified Lean v4.34.1 toolchain via `LEAN_SYSROOT`; the vendored automatic bootstrap has no Windows asset pin. Never auto-install or execute untrusted package code: Lean elaboration, Lake setup and executable view modules can run code, and Lake can write package artifacts. Use reviewed inputs and a fresh, previously nonexistent scratch output path (do not pre-create it). The guarded Lean entrypoint refuses existing paths without deleting them, including empty directories; the raw upstream Windows rename into an existing empty directory fails with EPERM, including the older TLC path.
+
+Require both `STATECHART_LEAN_REPLAY` and `STATECHART_LEAN_EXTRACT_CMD` to be absent for any fresh proof claim. Their output is test or replay evidence only. Report the exact toolchain, source identity, theorem and independent Lean build/axiom evidence. Exit 0 is a clean compiler audit, not proof of the implementation; exit 1 is an audit finding; exit 2 is a tooling failure or unsupported input. Preserve report.md, facts.json, lemmas.mmd and proof.mmd when present. Never claim an absent chart exists or hide an unproved dependency.

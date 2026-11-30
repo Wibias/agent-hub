@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
+import { once } from 'node:events';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 
 const engine = process.env.IMPECCABLE_TEST_ENGINE_PATH;
-if (!engine) throw new Error('Set IMPECCABLE_TEST_ENGINE_PATH to a previously verified native 0.1.31 engine binary');
+if (!engine) throw new Error('Set IMPECCABLE_TEST_ENGINE_PATH to a previously verified native 0.1.33 engine binary');
 
 async function unusedLocalPort() {
   const listener = createServer();
@@ -47,7 +48,7 @@ async function request(port, uri) {
   return { status: response.status, body: await response.text() };
 }
 
-test('official Rust 0.1.31 Live loopback server enforces token and source-root confinement', { timeout: 35000 }, async (t) => {
+test('official Rust 0.1.33 Live loopback server enforces token and source-root confinement', { timeout: 35000 }, async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'dwa-impeccable-native-live-'));
   const outside = await mkdtemp(path.join(os.tmpdir(), 'dwa-impeccable-native-outside-'));
   let child;
@@ -127,5 +128,10 @@ test('official Rust 0.1.31 Live loopback server enforces token and source-root c
   // Verify an authenticated stop and no successful request after shutdown.
   const stop = await request(port, '/stop?token=' + token);
   assert.ok(stop.status >= 200 && stop.status < 300, 'authenticated native Live shutdown failed');
-  console.log('PASS: native Rust 0.1.31 loopback token, source boundary, browser script and shutdown');
+  if (child.exitCode === null && child.signalCode === null) {
+    await once(child, 'exit', { signal: AbortSignal.timeout(5000) });
+  }
+  assert.equal(child.exitCode, 0, 'native server did not stop cleanly');
+  await assert.rejects(request(port, '/status?token=' + token), 'native server still answers after shutdown');
+  console.log('PASS: native Rust 0.1.33 loopback token, source boundary, browser script and shutdown');
 });

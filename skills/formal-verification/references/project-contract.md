@@ -17,8 +17,8 @@ application.
 
 ## Statechart capability
 
-For TLA+/TLC-backed state-machine visualization and concrete counterexample
-paths, read `statechart.md`. `formal-verification` remains the proof and verdict
+For TLA+/TLC-backed state-machine visualization, concrete counterexample
+paths, or explicitly requested Lean proof interpretation, read `statechart.md`. `formal-verification` remains the proof and verdict
 owner; the nested Statechart compiler is an interpretation and visualization
 capability, not a second routing owner.
 

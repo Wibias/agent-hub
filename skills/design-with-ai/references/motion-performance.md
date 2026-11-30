@@ -149,6 +149,16 @@ ref may point somewhere else by cleanup time.
 Respect existing reduced-motion handling and do not introduce React render loops
 just to track scroll/animation state.
 
+For explicitly approved continuous decorative motion, wire an accessible
+user-controlled off switch to the actual animation owner. Manual off must
+remain off through viewport re-entry, visibility changes and preference
+changes; reduced motion must also suppress nonessential motion. Scope targets
+and handlers to the owning component, render a meaningful static state when
+disabled, and remove the switch listener during cleanup. Verify the switch
+by driving it and checking actual motion/loop state; a visible checkbox or
+source declaration is not evidence that the animation stops. Do not import a
+GSAP preset or add decorative motion merely to satisfy this check.
+
 ## 4. Reprofile the same states
 
 Repeat the same route, viewport, and state samples. The target for the scoped

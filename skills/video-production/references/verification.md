@@ -48,6 +48,13 @@ actual renderer result. Confirm the expected output exists and, when tooling
 allows, inspect its duration, dimensions/aspect, frame rate or codec expectations,
 and representative playback/frames.
 
+For a filmed-software promo with hard cuts or captured moving pages, inspect
+the last encoded frame before each cut and the first after it, plus the shot
+midpoints. Catch loading blinks, blank frames, bad crops and unintended jumps
+in the final file, not just in the preview. Identify any simulated device or
+synthetic browser chrome; public visibility alone does not authorize
+publication, imply endorsement or establish rights to reuse third-party assets.
+
 Do not call source code, a storyboard, or a preview-only state a delivered final
 render.
 

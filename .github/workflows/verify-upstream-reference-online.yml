@@ -7,6 +7,8 @@ on:
       - 'scripts/check-upstream-sources.mjs'
       - 'scripts/lib/upstream-scope-diff.mjs'
       - 'scripts/lib/upstream-status.mjs'
+      - 'scripts/lib/upstream-online-result.mjs'
+      - 'tests/skill-catalog/upstream-online-result.test.mjs'
       - 'tests/skill-catalog/upstream-update-check.test.mjs'
       - '.github/workflows/verify-upstream-reference-online.yml'
 
@@ -33,27 +35,10 @@ jobs:
           set -e
           cat "$RUNNER_TEMP/upstream-monitor.txt"
           cat "$RUNNER_TEMP/upstream-errors.txt" >&2
-          # The one expected nonzero condition is the explicitly pending
-          # Impeccable Rust Live host/command contract tracked in #450.
-          test "$code" -eq 1
-          node --input-type=module - "$RUNNER_TEMP/upstream-monitor.txt" <<'NODE'
-          import assert from 'node:assert/strict';
+          node --input-type=module - "$RUNNER_TEMP/upstream-monitor.txt" "$code" <<'NODE'
           import { readFileSync } from 'node:fs';
-          const lines = readFileSync(process.argv[2], 'utf8').trim().split(/\r?\n/);
-          const expected = [
-            'CURRENT addy', 'CURRENT emil', 'CURRENT matt',
-            'CURRENT pstack', 'PENDING impeccable',
-            'REFERENCE_CURRENT anthropic-design-handoff',
-            'REFERENCE_CURRENT mengto-design',
-            'REFERENCE_CURRENT ui-ux-pro-max',
-            'REFERENCE_CURRENT penpot-mcp',
-            'REFERENCE_CURRENT ibelick-ui-skills',
-            'REFERENCE_CURRENT make-interfaces-feel-better',
-            'REFERENCE_CURRENT vibecoded-design-tells',
-            'REFERENCE_CURRENT signs-of-ai-design',
-            'REFERENCE_CURRENT no-slop-ui',
-          ];
-          assert.deepEqual(lines.map(line => line.split(' ').slice(0, 2).join(' ')), expected,
-            'Unexpected remote HEAD change or reference review drift: fail closed');
-          console.log('PASS: 14 remote HEADs checked; only #450 remains pending.');
+          import { verifyOnlineResult } from './scripts/lib/upstream-online-result.mjs';
+          const registry = JSON.parse(readFileSync('upstream-sources.json', 'utf8'));
+          const result = verifyOnlineResult(registry, readFileSync(process.argv[2], 'utf8'), Number(process.argv[3]));
+          console.log('PASS:', result.sources, 'sources checked;', result.pending, 'explicitly pending adoptions; no unreviewed relevant drift.');
           NODE

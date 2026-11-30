@@ -4,15 +4,15 @@ import { readFileSync } from 'node:fs';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 const expected = new Map([
-  ['impeccable-darwin-arm64', '0d96cf802af6c52f3ed0925a409c7f4a1eda6a4c4b8274ff545b1d23e8dd6ae6'],
-  ['impeccable-darwin-x64', 'af28d77242fc345f11ade5075c304beef2e938a3df70905a95f9864708ee0a2a'],
-  ['impeccable-linux-x64', '01c642862b0e505277bb8810b1a74aacc42b2b38eb24bc69bc0bcf324089be77'],
-  ['impeccable-linux-arm64', 'fd488471ae6df728e260bb54c26d0f7fa9235765777f8ee2ff28e9d3dba0dc6b'],
-  ['impeccable-windows-x64.exe', 'f6606bbf6bd8993e2b0dab98261c27659a865e7dcbc775986d40e8808527ff47'],
+  ['impeccable-darwin-arm64', '9cb1ab013ee26d58bdae8fad2a0c5d9b5d26e8a57b2c7ba7434cb6e35c03072e'],
+  ['impeccable-darwin-x64', 'b4bf2cabcf88b39150348ef767af24a9fffe0cfe745a461087fab16bfd4de868'],
+  ['impeccable-linux-x64', '625a5f37c07c947f36c8283c4fc855719315e46130f369fb681719cb99f0a533'],
+  ['impeccable-linux-arm64', 'f95b2f5338c3bfffc98df5096aec60efca36789c611c441a06a9f9560cd21305'],
+  ['impeccable-windows-x64.exe', 'c65f668ed800d3aca6dc9a443aa1c84c6d6d3d2e5fa86a73795ec8ec01304366'],
 ]);
 
-test('optional internal Impeccable 0.1.31 pin has exact official release SHA-256 assets', () => {
-  assert.equal(read('../internal/impeccable/scripts/VERSION').trim(), '0.1.31');
+test('optional internal Impeccable 0.1.33 pin has exact official release SHA-256 assets', () => {
+  assert.equal(read('../internal/impeccable/scripts/VERSION').trim(), '0.1.33');
   const manifest = read('../internal/impeccable/scripts/engine-checksums.txt');
   const lines = manifest.split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !line.startsWith('#'));
   const seen = new Set();
@@ -21,7 +21,7 @@ test('optional internal Impeccable 0.1.31 pin has exact official release SHA-256
     const match = line.match(/^(\S+) (impeccable-[^\s]+) ([0-9a-f]{64})$/);
     assert.ok(match, 'malformed manifest line: ' + line);
     const [, version, name, digest] = match;
-    assert.equal(version, '0.1.31', 'no 0.1.27 or older mixed-version assets');
+    assert.equal(version, '0.1.33', 'no 0.1.27 or older mixed-version assets');
     assert.ok(expected.has(name), 'unexpected release asset ' + name);
     assert.equal(digest, expected.get(name), 'official GitHub Release SHA-256 for ' + name);
     assert.equal(seen.has(name), false, 'duplicate release asset ' + name);
@@ -50,4 +50,11 @@ test('engine 0.1.31 provenance identifies the stale engine-tag manifest and cohe
   assert.match(record, /stale[\s\S]*?manifest/i);
   assert.match(record, /0\.1\.28/);
   assert.match(record, /not[\s\S]{0,300}(?:full|complete)[\s\S]{0,200}parity/i);
+});
+
+test('engine 0.1.33 provenance is bound to the engine and skill tags', () => {
+  const record = read('../internal/impeccable/UPSTREAM.md');
+  assert.match(record, /96898ff7d76c9705e79e066f80a12853450b4f18/);
+  assert.match(record, /4192acd317acc338a5e2a931eec6ba483af81698/);
+  assert.match(record, /c65f668ed800d3aca6dc9a443aa1c84c6d6d3d2e5fa86a73795ec8ec01304366/);
 });

@@ -71,10 +71,41 @@ test('Nextlevel IME/RTL guidance protects composition without claiming native ru
   assert.match(controls, /No upstream search engine/);
 });
 
-test('Matt irrelevant seven-commit upstream delta is reviewed but not adopted', () => {
+test('Matt parent-ticket improvements are delivered through the managed release', () => {
   const registry = JSON.parse(read('../../../upstream-sources.json'));
   const matt = registry.sources.find((source) => source.id === 'matt');
-  assert.equal(matt.reviewedCommit, '6f7f7831a625f040a8e06a0e7954826b87ce775a');
-  assert.equal(matt.reviewedAt, '2026-11-27');
-  assert.equal(matt.decision, 'not-applicable');
+  assert.equal(matt.reviewedCommit, 'adadb05629fd2a12717e1db6b4aa698116b6c3c9');
+  assert.equal(matt.reviewedAt, '2026-11-30');
+  assert.equal(matt.decision, 'current');
+  const managed = JSON.parse(read('../../../upstream-managed-releases.json')).managedReleases['github-delivery'];
+  assert.match(read('../../github-delivery/references/issue-workflows.md'), /only when an existing parent issue is verified/);
+  assert.equal(managed.status, 'release');
+});
+
+test('November 30 scoped source guidance preserves runtime and authority boundaries', () => {
+  const drawer = read('../references/direct-manipulation.md');
+  assert.match(drawer, /Base UI Drawer/);
+  assert.match(drawer, /Keep a working existing/);
+  assert.match(drawer, /not a dependency or migration mandate/);
+  assert.match(drawer, /data-swiping/);
+  const audit = read('../references/audit-surface-evidence.md');
+  assert.match(audit, /18pt \(24 CSS px\)/);
+  assert.match(audit, /14pt bold/);
+  assert.match(audit, /SC 1\.4\.11 non-text contrast is an AA criterion only/);
+  const motion = read('../references/motion-performance.md');
+  assert.match(motion, /Manual off must[\s\S]*remain off through viewport re-entry/);
+  assert.match(motion, /checking actual motion\/loop state/);
+  const color = read('../references/color-strategy.md');
+  assert.match(color, /OLED\/AMOLED dark-theme request is a user constraint/);
+  const video = read('../../video-production/references/verification.md');
+  assert.match(video, /last encoded frame before each cut and the first after it/);
+  assert.match(video, /public visibility alone does not authorize/);
+});
+
+
+test("deep critique cannot resurrect the independent Impeccable skill", () => {
+  const critique = read("../references/critique-protocol.md");
+  assert.match(critique, /optional internal DWA critique capability/);
+  assert.match(critique, /canonical DWA route/);
+  assert.doesNotMatch(critique, /independent specialist|route directly to that specialist/);
 });

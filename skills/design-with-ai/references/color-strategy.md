@@ -9,6 +9,12 @@ Write one sentence: who uses this, where, under what ambient light, in what mood
 If the sentence does not force light or dark, add detail until it does.
 Never pick dark "because tools look cool" or light "to be safe."
 
+An explicit OLED/AMOLED dark-theme request is a user constraint, not a
+reason to infer that every product needs dark mode or to generate a competing
+palette. A true-black surface can be appropriate when explicitly requested;
+preserve existing tokens and measure applicable contrast in the actual state.
+Do not promise display power savings without device-specific evidence.
+
 ## Color strategy ladder (pick one)
 
 | Strategy | Surface | When |
