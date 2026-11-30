@@ -11,6 +11,8 @@ on:
       - 'skills/formal-verification/tests/statechart-runtime.test.mjs'
       - 'skills/formal-verification/tests/statechart-lifecycle.test.mjs'
       - 'skills/formal-verification/tests/statechart-native-toolchains.test.mjs'
+      - 'skills/formal-verification/tests/statechart-lean-guard.test.mjs'
+      - 'skills/formal-verification/scripts/statechart-lean.mjs'
       - 'tests/skill-catalog/statechart-adoption.test.mjs'
   push:
     branches:
@@ -24,6 +26,8 @@ on:
       - 'skills/formal-verification/tests/statechart-runtime.test.mjs'
       - 'skills/formal-verification/tests/statechart-lifecycle.test.mjs'
       - 'skills/formal-verification/tests/statechart-native-toolchains.test.mjs'
+      - 'skills/formal-verification/tests/statechart-lean-guard.test.mjs'
+      - 'skills/formal-verification/scripts/statechart-lean.mjs'
       - 'tests/skill-catalog/statechart-adoption.test.mjs'
   workflow_dispatch:
 
@@ -64,6 +68,9 @@ jobs:
 
       - name: Test statechart worker cleanup lifecycle
         run: node --test skills/formal-verification/tests/statechart-lifecycle.test.mjs
+
+      - name: Test fresh Lean evidence guard
+        run: node --test skills/formal-verification/tests/statechart-lean-guard.test.mjs
 
       - name: Test statechart adoption contract
         run: node --test tests/skill-catalog/statechart-adoption.test.mjs

@@ -7,12 +7,13 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const entry = fileURLToPath(new URL('../statechart/scripts/statechart.ts', import.meta.url));
+const leanEntry = fileURLToPath(new URL('../scripts/statechart-lean.mjs', import.meta.url));
 const mode = process.env.STATECHART_NATIVE_TEST_MODE;
-const execute = (root, args, overrides = {}) => {
+const execute = (root, args, overrides = {}, executable = entry) => {
   const env = { ...process.env, ...overrides };
   delete env.STATECHART_LEAN_REPLAY;
   delete env.STATECHART_LEAN_EXTRACT_CMD;
-  return spawnSync(process.execPath, [entry, ...args], {
+  return spawnSync(process.execPath, [executable, ...args], {
     cwd: root, env, encoding: 'utf8', timeout: 180000, maxBuffer: 8 * 1024 * 1024,
   });
 };
@@ -47,7 +48,7 @@ test('Lean runs a fresh clean theorem and distinguishes holes, axioms and missin
       ['missing', 2, null],
     ]) {
       const out = path.join(root, name);
-      const result = execute(root, [source, name, '--out', out]);
+      const result = execute(root, [source, name, '--out', out], {}, leanEntry);
       checkExit(result, exit);
       if (exit === 2) {
         assert.match(result.stderr, /theorem 'missing' not found/);
