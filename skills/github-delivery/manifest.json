@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.10.2",
-  "sourceCommit": "225530c5d32457affbf7fee383597f31c0a8cc9b",
+  "version": "1.10.3",
+  "sourceCommit": "1e6ac1f6f1df3aabe7c671121d2bcf811ab159e6",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 104377,
+      "bytes": 104630,
       "mode": "0644",
-      "sha256": "5c38da3f90a73b4f5c088239ca0f76b82a3c15b947ef2b126a229a7fabd147ec"
+      "sha256": "e7f14e93da8078674e0fe31895173ef83424f92ca8d94bdfb1e2aed75fbf4591"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "bcb2dd36c3eb2f040837bf222310d664849446d247ef7287cafa1659530723ec"
+      "sha256": "ecf52336c768c9248093e523582b3f23caacaf1466a25e617c9f03f49b919dbe"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -351,7 +351,7 @@
       "path": "package.json",
       "bytes": 3650,
       "mode": "0644",
-      "sha256": "8d3df45a81e4e80b99e20cdd65183c93f5eb54822992f767080425c63f46be5a"
+      "sha256": "722c82ce7efa1d7492818c5c08ecc9091c7cabf67346d3f68a1365d19deba8e4"
     },
     {
       "path": "references/agent-brief.md",
@@ -511,9 +511,9 @@
     },
     {
       "path": "references/issue-workflows.md",
-      "bytes": 11760,
+      "bytes": 11956,
       "mode": "0644",
-      "sha256": "29489be4f67d90c179c075219ea102240b614319b6c92f0854e03711c928d9db"
+      "sha256": "31aaa18997110f51e7d34bf308a1e125271985e857dbe7db147b36e87be419e6"
     },
     {
       "path": "references/merge-pr.md",
