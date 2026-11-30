@@ -81,9 +81,9 @@ export function renderedAssetProof({ projectRoot, renderedRoot, html }) {
       lstatSync(page).isSymbolicLink()) {
     throw new TypeError("Rendered roots and HTML must exist without symlink targets");
   }
-  const canonicalProject = realpathSync(project);
-  const canonicalRoot = realpathSync(root);
-  const canonicalPage = realpathSync(page);
+  const canonicalProject = realpathSync.native(project);
+  const canonicalRoot = realpathSync.native(root);
+  const canonicalPage = realpathSync.native(page);
   if (!within(canonicalProject, canonicalRoot) ||
       canonicalProject === canonicalRoot ||
       !within(canonicalRoot, canonicalPage)) {
@@ -133,7 +133,7 @@ export function renderedAssetProof({ projectRoot, renderedRoot, html }) {
         if (assetFiles.length >= MAX_FILES) {
           throw new TypeError("Rendered assets exceed file-count limit");
         }
-        const canonicalFile = realpathSync(path);
+        const canonicalFile = realpathSync.native(path);
         if (!within(canonicalRoot, canonicalFile)) {
           throw new TypeError("Rendered asset escapes build subtree");
         }

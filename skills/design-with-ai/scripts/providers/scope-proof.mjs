@@ -401,12 +401,12 @@ export function sourceScopeProof({
   })() : null;
   // renderedAssetProof attests canonical paths: reuse those exact asset keys.
   const renderedPageKey = renderedAssets
-    ? normalize(relative(realpathSync(root), realpathSync(html))) : null;
+    ? normalize(relative(realpathSync.native(root), realpathSync.native(html))) : null;
   const rendered = renderedAssets ? {
     page: renderedPageKey,
     sha256: renderedAssets.files.find((asset) =>
       asset.path === renderedPageKey).sha256,
-    root: normalize(relative(realpathSync(root), realpathSync(renderedRoot))),
+    root: normalize(relative(realpathSync.native(root), realpathSync.native(renderedRoot))),
     assetCount: renderedAssets.fileCount,
     assetTotalBytes: renderedAssets.totalBytes,
     assetTreeSha256: renderedAssets.filesSha256,
