@@ -146,13 +146,13 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/dwa-rust-live-playwright" --no-save --no-audit --no-fund --ignore-scripts --package-lock=false playwright-core@1.64.1
           test -f "$RUNNER_TEMP/dwa-rust-live-playwright/node_modules/playwright-core/index.mjs"
           echo "DWA_PLAYWRIGHT_ROOT=$RUNNER_TEMP/dwa-rust-live-playwright/node_modules/playwright-core" >> "$GITHUB_ENV"
-      - name: Populate manifest-verified official Rust 0.1.31 cache
+      - name: Populate manifest-verified official Rust 0.1.32 cache
         run: |
           set -euo pipefail
           export IMPECCABLE_HOME="$RUNNER_TEMP/dwa-rust-live-cache"
-          sh skills/design-with-ai/internal/impeccable/scripts/impeccable engine-probe | grep -qx 'impeccable-engine 0.1.31'
-          test -x "$IMPECCABLE_HOME/bin/0.1.31/impeccable"
-          echo "IMPECCABLE_TEST_ENGINE_PATH=$IMPECCABLE_HOME/bin/0.1.31/impeccable" >> "$GITHUB_ENV"
+          sh skills/design-with-ai/internal/impeccable/scripts/impeccable engine-probe | grep -qx 'impeccable-engine 0.1.32'
+          test -x "$IMPECCABLE_HOME/bin/0.1.32/impeccable"
+          echo "IMPECCABLE_TEST_ENGINE_PATH=$IMPECCABLE_HOME/bin/0.1.32/impeccable" >> "$GITHUB_ENV"
       - name: Real Chrome native Rust Live UI and non-mutating command surface
         run: node skills/design-with-ai/tests/impeccable-engine-rust-live-chrome-smoke.mjs
 

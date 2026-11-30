@@ -35,10 +35,10 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $scripts = Join-Path $env:GITHUB_WORKSPACE 'skills\design-with-ai\internal\impeccable\scripts'
           $version = (Get-Content -Raw -LiteralPath (Join-Path $scripts 'VERSION')).Trim()
-          if ($version -ne '0.1.31') { throw "Unexpected engine version: $version" }
+          if ($version -ne '0.1.32') { throw "Unexpected engine version: $version" }
           $manifest = Get-Content -LiteralPath (Join-Path $scripts 'engine-checksums.txt')
-          $matching = @($manifest | Where-Object { $_ -match '^0\.1\.31 impeccable-windows-x64\.exe [0-9a-f]{64}$' })
-          if ($matching.Count -ne 1) { throw 'Expected exactly one Windows 0.1.31 checksum' }
+          $matching = @($manifest | Where-Object { $_ -match '^0\.1\.32 impeccable-windows-x64\.exe [0-9a-f]{64}$' })
+          if ($matching.Count -ne 1) { throw 'Expected exactly one Windows 0.1.32 checksum' }
 
           $env:IMPECCABLE_HOME = Join-Path $env:RUNNER_TEMP 'impeccable-positive'
           Remove-Item Env:IMPECCABLE_BIN -ErrorAction SilentlyContinue
@@ -54,10 +54,10 @@ jobs:
           }
           (Get-Item -LiteralPath $staleStage).LastWriteTime = (Get-Date).AddDays(-5)
           $out = (& (Join-Path $scripts 'impeccable.cmd') engine-probe 2>&1 | Out-String).Trim()
-          if ($LASTEXITCODE -ne 0 -or $out -notmatch 'impeccable-engine 0\.1\.31') {
+          if ($LASTEXITCODE -ne 0 -or $out -notmatch 'impeccable-engine 0\.1\.32') {
             throw "Pinned Windows engine launch failed (exit $LASTEXITCODE)"
           }
-          Write-Output 'PASS: Engine 0.1.31 launched through the Windows checksum-verifying path'
+          Write-Output 'PASS: Engine 0.1.32 launched through the Windows checksum-verifying path'
           if (Test-Path -LiteralPath $staleStage) { throw 'Stale Windows cache staging directory survived the cleanup' }
           foreach ($dir in @($freshStage, $externalStage)) {
             if (-not (Test-Path -LiteralPath (Join-Path $dir 'sentinel.txt'))) {
@@ -69,16 +69,16 @@ jobs:
           foreach ($args in @(@('--help'), @('live', '--help'), @('doctor', '--help'))) {
             $helpOut = (& (Join-Path $scripts 'impeccable.cmd') @args 2>&1 | Out-String).Trim()
             if ($LASTEXITCODE -ne 0 -or $helpOut -notmatch '(?i)(impeccable|usage|live|doctor)') {
-              throw "Pinned Windows 0.1.31 CLI help failed for $($args -join ' ') (exit $LASTEXITCODE)"
+              throw "Pinned Windows 0.1.32 CLI help failed for $($args -join ' ') (exit $LASTEXITCODE)"
             }
           }
-          Write-Output 'PASS: Windows 0.1.31 main, Live and doctor CLI help'
+          Write-Output 'PASS: Windows 0.1.32 main, Live and doctor CLI help'
 
           $badScripts = Join-Path $env:RUNNER_TEMP 'impeccable-tampered-scripts'
           Copy-Item -LiteralPath $scripts -Destination $badScripts -Recurse
           $badManifestPath = Join-Path $badScripts 'engine-checksums.txt'
           $lines = @(Get-Content -LiteralPath $badManifestPath)
-          $badLine = '0.1.31 impeccable-windows-x64.exe ' + ('0' * 64)
+          $badLine = '0.1.32 impeccable-windows-x64.exe ' + ('0' * 64)
           $changed = @($lines | ForEach-Object {
             if ($_ -eq $matching[0]) { $badLine } else { $_ }
           })
@@ -91,9 +91,9 @@ jobs:
           Write-Output 'PASS: Incorrect manifest digest fails closed'
           exit 0
 
-      - name: Real native Rust Live 0.1.31 token and source confinement (Windows)
+      - name: Real native Rust Live 0.1.32 token and source confinement (Windows)
         env:
-          IMPECCABLE_TEST_ENGINE_PATH: ${{ runner.temp }}/impeccable-positive/bin/0.1.31/impeccable.exe
+          IMPECCABLE_TEST_ENGINE_PATH: ${{ runner.temp }}/impeccable-positive/bin/0.1.32/impeccable.exe
         run: node --test skills/design-with-ai/tests/impeccable-engine-rust-live-native.test.mjs
 
   linux-launcher:
@@ -113,7 +113,7 @@ jobs:
         run: |
           set -euo pipefail
           scripts="$GITHUB_WORKSPACE/skills/design-with-ai/internal/impeccable/scripts"
-          test "$(cat "$scripts/VERSION")" = '0.1.31'
+          test "$(cat "$scripts/VERSION")" = '0.1.32'
           export IMPECCABLE_HOME="$RUNNER_TEMP/impeccable-linux-positive"
           unset IMPECCABLE_BIN || true
           # Real stale-cache cleanup verification: dead PID parts are removed,
@@ -127,8 +127,8 @@ jobs:
           touch "$orphan" "$live_part" "$invalid" "$external"
           touch -d '3 hours ago' "$orphan" "$live_part" "$invalid" "$external"
           out="$(sh "$scripts/impeccable" engine-probe)"
-          test "$out" = 'impeccable-engine 0.1.31'
-          echo 'PASS: Linux x64 engine 0.1.31 launched with a release-verified cache'
+          test "$out" = 'impeccable-engine 0.1.32'
+          echo 'PASS: Linux x64 engine 0.1.32 launched with a release-verified cache'
           test ! -e "$orphan"
           test -f "$live_part"
           test -f "$invalid"
@@ -139,10 +139,10 @@ jobs:
           sh "$scripts/impeccable" live --help > "$RUNNER_TEMP/impeccable-live-help.txt"
           sh "$scripts/impeccable" doctor --help > "$RUNNER_TEMP/impeccable-doctor-help.txt"
           grep -Eqi 'impeccable|usage' "$RUNNER_TEMP/impeccable-help.txt"
-          echo 'PASS: Linux 0.1.31 main, Live and doctor CLI help'
+          echo 'PASS: Linux 0.1.32 main, Live and doctor CLI help'
           copied="$RUNNER_TEMP/impeccable-linux-negative"
           cp -R "$scripts" "$copied"
-          sed -i -E "s/^0\.1\.31 impeccable-linux-x64 [0-9a-f]{64}$/0.1.31 impeccable-linux-x64 $(printf '0%.0s' {1..64})/" "$copied/engine-checksums.txt"
+          sed -i -E "s/^0\.1\.32 impeccable-linux-x64 [0-9a-f]{64}$/0.1.32 impeccable-linux-x64 $(printf '0%.0s' {1..64})/" "$copied/engine-checksums.txt"
           export IMPECCABLE_DOWNLOAD_BASE='http://127.0.0.1:9'
           set +e
           bad="$(sh "$copied/impeccable" engine-probe 2>&1)"
@@ -154,7 +154,7 @@ jobs:
           fi
           echo 'PASS: Linux x64 manifest tamper fails closed'
 
-      - name: Real native Rust Live 0.1.31 token and source confinement (Linux)
+      - name: Real native Rust Live 0.1.32 token and source confinement (Linux)
         env:
-          IMPECCABLE_TEST_ENGINE_PATH: ${{ runner.temp }}/impeccable-linux-positive/bin/0.1.31/impeccable
+          IMPECCABLE_TEST_ENGINE_PATH: ${{ runner.temp }}/impeccable-linux-positive/bin/0.1.32/impeccable
         run: node --test skills/design-with-ai/tests/impeccable-engine-rust-live-native.test.mjs

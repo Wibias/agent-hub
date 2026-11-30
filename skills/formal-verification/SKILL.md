@@ -137,6 +137,7 @@ blocked check, state why the sync commit was not advanced.
 
 ## References
 <!-- eval:references -->
+- references/statechart.md -- when to read: when using the nested Statechart compiler for TLA+ or Lean proof interpretation
 - references/project-contract.md -- when to read: before creating or materially updating project-local formal verification
 - tests/evals/cases.jsonl -- when to read: as canonical acceptance criteria during qualification review
 - tests/evals/regression-cases.jsonl -- when to read: when reviewing retained failures and successors

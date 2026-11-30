@@ -1,3 +1,13 @@
+# Impeccable engine 0.1.32 candidate (2026-11-30)
+
+Active engine version: `0.1.32` in this candidate checkout; the 0.1.31 record below is historical. Engine tag `engine-v0.1.32` resolves to `4238c08186485be8fe1a98582078322b7392fe92`; skill tag `skill-v4.12.0` resolves to `e8bb44356318379e054dc61c46b1340060945d4f`. The tagged skill manifest matches all five official release asset digests. Windows x64 SHA-256: `97f56fc57d14fee25af6f0656703a0471292ce2319a482c680c71afec06ce0cb`. Existing POSIX and Windows launcher blobs match the new skill tag unchanged.
+
+The upstream skill prose differs only in the version field. Keep DWA as the single owner. The native engine adds local MCP Loop Connect and per-kind upload consent controls; no new sign-in, upload, MCP registration, hook grant, agent installation or cloud route is authorized by this pin. Native Live and generate remain gated; loopback tests do not prove DWA command ownership.
+
+Candidate evidence: Windows release binary hash, launcher probe, read-only CLI help and native Live HTTP token/source-confinement test passed in isolation. A real isolated Windows Chrome smoke also passed: native Live initialized and preserved product DOM, but its panel still advertises /impeccable document instead of the canonical DWA command. The tampered manifest was rejected with exit 127. Linux, complete runtime/consent qualification and independent Skill Ratchet receipts remain pending. Issue #450 is closed, but its closure does not establish qualification of this new candidate. The registry retains its previous reviewed upstream HEAD until the broader source review is finished.
+
+---
+
 > **AgentHub integration overlay (2026-11-27):** This internal provider
 > belongs only to `skills/design-with-ai/`, never a separately discoverable
 > Impeccable skill. Original skill 4.9.1, engine 0.1.24 and prior engine

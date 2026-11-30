@@ -278,3 +278,11 @@ Wibias-specific behaviour includes:
 
 Future upstream refreshes must preserve these local ownership boundaries and must
 not recreate retired discovery surfaces.
+## Optional Impeccable engine 0.1.32 candidate (2026-11-30)
+
+See `internal/impeccable/UPSTREAM.md` for the tagged-source, release checksum and isolated Windows evidence. The 0.1.31 section is historical. Full runtime qualification remains pending; no new account, upload or MCP registration route is enabled.
+
+## November 30 selective source review
+
+See `docs/upstream-reviews/2026-11-30-selective-sources.md` for exact reviewed
+commits, local owners, adoption decisions and remaining managed-release work.

@@ -2,7 +2,7 @@
 
 Use this mode when formal verification needs to make a TLA+/TLC state machine readable or show a concrete checker failure as a path through states. `formal-verification` owns the proof claim and final verdict. A chart is interpretation evidence, not proof by itself.
 
-The current vendored compiler is one-way: it consumes a TLA+ specification and configuration, checks them with TLC, then produces a report and, when the graph fits the chart budget, a Mermaid statechart. The old `from-chart`, `--against`, and `--fixed` interfaces were removed upstream and are not downstream capabilities.
+The vendored compiler consumes a TLA+ specification and configuration, checks them with TLC, then produces a report and, when the graph fits the chart budget, a Mermaid statechart. The November 30 candidate additionally supports Lean 4 proof interpretation; do not use that path as fresh proof evidence until its runtime is qualified. The old `from-chart`, `--against`, and `--fixed` interfaces were removed upstream and are not downstream capabilities.
 
 ## Run the compiler
 
@@ -57,3 +57,9 @@ TLC and Java may be supplied by the environment. Otherwise the vendored compiler
 For an image, render the generated Mermaid with the vendored upstream guidance in `statechart/references/render.md`. Pele rendering is presentation only. A render failure does not change the model-check verdict, and the Mermaid text remains usable evidence.
 
 The project-local formal-verification artifact defined in `project-contract.md` remains the durable owner of the property, harm, covered code, command, bounds, assumptions, sync commit, failure-sensitivity evidence, and outcome.
+
+## Lean 4 candidate boundary
+
+The candidate adds `statechart/scripts/statechart.ts FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]`. Use Node on native Windows and an explicitly approved, checksum-verified Lean v4.34.1 toolchain via `LEAN_SYSROOT`; the vendored automatic bootstrap has no Windows asset pin. Never auto-install or execute untrusted package code: Lean elaboration, Lake setup and executable view modules can run code, and Lake can write package artifacts. Use reviewed inputs and a fresh scratch output directory.
+
+Require both `STATECHART_LEAN_REPLAY` and `STATECHART_LEAN_EXTRACT_CMD` to be absent for any fresh proof claim. Their output is test or replay evidence only. Report the exact toolchain, source identity, theorem and independent Lean build/axiom evidence. Exit 0 is a clean compiler audit, not proof of the implementation; exit 1 is an audit finding; exit 2 is a tooling failure or unsupported input. Preserve report.md, facts.json, lemmas.mmd and proof.mmd when present. Never claim an absent chart exists or hide an unproved dependency.

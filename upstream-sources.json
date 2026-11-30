@@ -14,26 +14,28 @@
     {
       "id": "emil",
       "repository": "emilkowalski/skills",
-      "reviewedCommit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+      "reviewedCommit": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
       "scope": "design-with-ai motion sources",
       "decision": "current",
-      "reviewedAt": "2026-11-20"
+      "reviewedAt": "2026-11-30",
+      "reviewEvidence": "docs/upstream-reviews/2026-11-30-selective-sources.md"
     },
     {
       "id": "matt",
       "repository": "mattpocock/skills",
-      "reviewedCommit": "6f7f7831a625f040a8e06a0e7954826b87ce775a",
+      "reviewedCommit": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
       "scope": "adapted guidance only",
-      "decision": "not-applicable",
-      "reviewedAt": "2026-11-27"
+      "decision": "separate-pr",
+      "reviewedAt": "2026-11-30",
+      "reviewEvidence": "docs/upstream-reviews/2026-11-30-selective-sources.md"
     },
     {
       "id": "pstack",
       "repository": "cursor/plugins",
       "reviewedCommit": "b7b93c36be9bcc36a74db438e0fd385d660bc559",
       "scope": "pstack/",
-      "decision": "current",
-      "localPin": "aaeb0ea3a0584995aa8f55ce44c6c5259414b896",
+      "decision": "update-pending",
+      "localPin": "4d5593ed7f5d978ab643800443aad3d8c131d289",
       "reviewedAt": "2026-11-27",
       "reviewEvidence": "docs/upstream-reviews/2026-11-27-all-sources.md"
     },
@@ -47,8 +49,7 @@
       "integrationOwner": "design-with-ai",
       "reviewedAt": "2026-11-27",
       "reviewEvidence": "docs/upstream-reviews/2026-11-27-all-sources.md",
-      "activeEngineVersion": "0.1.31",
-      "pendingIssue": 450
+      "activeEngineVersion": "0.1.32"
     }
   ],
   "referenceSources": [
@@ -63,34 +64,38 @@
     {
       "id": "mengto-design",
       "repository": "MengTo/skills",
-      "reviewedCommit": "3a8517e09e9a258a8b8a1dfdb71579abe75f1c22",
+      "reviewedCommit": "93b6c196a1c0511128a82be7d23ed25f0e7a1d6b",
       "scope": "agent-skills/",
       "decision": "current",
-      "reviewedAt": "2026-11-27"
+      "reviewedAt": "2026-11-30",
+      "reviewEvidence": "docs/upstream-reviews/2026-11-30-selective-sources.md"
     },
     {
       "id": "ui-ux-pro-max",
       "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "reviewedCommit": "72e5fc76a4f3eb37747dc472cb3091bd46e7752a",
+      "reviewedCommit": "968fb3156775cd86f2b2be8652fa25971b9ecacd",
       "scope": ".claude/skills/ui-ux-pro-max/",
       "decision": "current",
-      "reviewedAt": "2026-11-27"
+      "reviewedAt": "2026-11-30",
+      "reviewEvidence": "docs/upstream-reviews/2026-11-30-selective-sources.md"
     },
     {
       "id": "penpot-mcp",
       "repository": "penpot/penpot",
-      "reviewedCommit": "28f63af16e14ae26c51c2e18225180de432af1fb",
+      "reviewedCommit": "1cbb532eff328cd96f581f5373c98e91b5f5edbf",
       "scope": "mcp/packages/",
       "decision": "current",
-      "reviewedAt": "2026-11-27"
+      "reviewedAt": "2026-11-30",
+      "reviewEvidence": "docs/upstream-reviews/2026-11-30-selective-sources.md"
     },
     {
       "id": "ibelick-ui-skills",
       "repository": "ibelick/ui-skills",
-      "reviewedCommit": "1a2f2bf91b18365abc102b67400f48ab1046b449",
+      "reviewedCommit": "8185e64690b8f5e4e7a18df600ea2e67cf3a7128",
       "scope": "baseline UI guidance",
       "decision": "current",
-      "reviewedAt": "2026-11-27"
+      "reviewedAt": "2026-11-30",
+      "reviewEvidence": "docs/upstream-reviews/2026-11-30-selective-sources.md"
     },
     {
       "id": "make-interfaces-feel-better",

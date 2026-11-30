@@ -90,6 +90,16 @@ contrast:
 - report the measured ratio and the exact adjacent colors; then say whether the
   boundary is the only identifying cue.
 
+For WCAG 2.2 text contrast, use the actual rendered font size and weight:
+SC 1.4.3 AA requires 4.5:1 for normal text and 3:1 for large text. Large text
+means at least 18pt (24 CSS px), or 14pt bold (18.666... CSS px); do not round
+a smaller value up to qualify. SC 1.4.6 AAA uses 7:1 and 4.5:1 respectively.
+SC 1.4.11 non-text contrast is an AA criterion only, not an AAA UI-component
+contrast requirement. Measure each applicable foreground/background pair in
+the actual state, not the palette swatch in isolation. An extra label does not
+make insufficient text contrast pass. See [W3C SC 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and
+[SC 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast).
+
 Good: “Measured 1.48:1 between the unchecked boundary and the card. That is
 below the 3:1 non-text threshold; if the boundary is the only cue that identifies
 the empty control, this is a likely 1.4.11 failure. Confirm no platform or icon

@@ -55,6 +55,16 @@ Do not hand-roll the accessibility, focus trapping, keyboard dismissal and
 scroll-lock behavior of a standard drawer/sheet when a suitable established
 project component already owns those contracts.
 
+For a new React drawer or bottom sheet without a suitable existing primitive,
+consider [Base UI Drawer](https://base-ui.com/react/components/drawer) before
+hand-rolling swipe, snap-point and focus behavior. Keep a working existing
+drawer library (including Vaul); this is not a dependency or migration mandate.
+With a supported Base UI version, remove interpolation during active
+`data-swiping` tracking and use `data-base-ui-swipe-ignore` only on competing
+interactive descendants; check axis-specific support against the installed
+version. Verify nested scrolling, button activation, keyboard dismissal and
+interruption on the actual component. Source: Emil `cdc447ac47ade70daa931b5134a56f9ba0b26e95` (2026-11-30).
+
 ## Hold gesture timing
 
 For intentional hold-to-confirm or hold-to-delete controls, show the held
