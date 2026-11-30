@@ -71,12 +71,15 @@ test('Nextlevel IME/RTL guidance protects composition without claiming native ru
   assert.match(controls, /No upstream search engine/);
 });
 
-test('Matt parent-ticket improvements remain pending in the managed source', () => {
+test('Matt parent-ticket improvements are delivered through the managed release', () => {
   const registry = JSON.parse(read('../../../upstream-sources.json'));
   const matt = registry.sources.find((source) => source.id === 'matt');
   assert.equal(matt.reviewedCommit, '255351f0a1d3a3a1b6fcf87200c1110f5e8c5777');
   assert.equal(matt.reviewedAt, '2026-11-30');
-  assert.equal(matt.decision, 'separate-pr');
+  assert.equal(matt.decision, 'current');
+  const managed = JSON.parse(read('../../../upstream-managed-releases.json')).managedReleases['github-delivery'];
+  assert.match(read('../../github-delivery/references/issue-workflows.md'), /only when an existing parent issue is verified/);
+  assert.equal(managed.status, 'release');
 });
 
 test('November 30 scoped source guidance preserves runtime and authority boundaries', () => {

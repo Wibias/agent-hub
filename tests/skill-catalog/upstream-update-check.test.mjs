@@ -29,7 +29,7 @@ test('upstream update check tracks the five canonical sources and decisions', ()
   const expected = new Map([
     ['addy', ['addyosmani/agent-skills', 'e997ac5b9a74eab332d5e9793bb38a38c8cfdd74', 'current']],
     ['emil', ['emilkowalski/skills', 'cdc447ac47ade70daa931b5134a56f9ba0b26e95', 'current']],
-    ['matt', ['mattpocock/skills', '255351f0a1d3a3a1b6fcf87200c1110f5e8c5777', 'separate-pr']],
+    ['matt', ['mattpocock/skills', '255351f0a1d3a3a1b6fcf87200c1110f5e8c5777', 'current']],
     ['pstack', ['cursor/plugins', 'b7b93c36be9bcc36a74db438e0fd385d660bc559', 'update-pending']],
     ['impeccable', ['pbakaus/impeccable', '2fc5e1459efbbf06d92c7306517c286bf12490cf', 'update-pending']],
   ]);
@@ -94,7 +94,7 @@ test('offline upstream check keeps native Rust Live pending with engine 0.1.32 c
   assert.equal(lines.filter(line => line.startsWith('REFERENCE_RECORDED ')).length, 9);
   assert.match(result.stdout, /RECORDED addy .*decision=current/);
   assert.match(result.stdout, /RECORDED emil .*decision=current/);
-  assert.match(result.stdout, /RECORDED matt 255351f0a1d3a3a1b6fcf87200c1110f5e8c5777 decision=separate-pr/);
+  assert.match(result.stdout, /RECORDED matt 255351f0a1d3a3a1b6fcf87200c1110f5e8c5777 decision=current/);
   assert.match(result.stdout, /PENDING pstack reviewed=b7b93c36be9bcc36a74db438e0fd385d660bc559 local=4d5593ed7f5d978ab643800443aad3d8c131d289/);
   assert.match(
     result.stdout,

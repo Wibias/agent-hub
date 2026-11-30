@@ -9,7 +9,7 @@ are imported or enabled.
 | Source | Reviewed HEAD | Delta | Disposition |
 | --- | --- | --- | --- |
 | Emil | cdc447ac47ade70daa931b5134a56f9ba0b26e95 | 2 commits / 6 files | INTEGRATE drawer selection and swipe/scroll behavior into direct-manipulation; Claude packaging NOT_RELEVANT |
-| Matt | 255351f0a1d3a3a1b6fcf87200c1110f5e8c5777 | 4 commits / 3 files | BLOCKED_PENDING separate managed GitHub Delivery source update: optional Parent heading and readable parent title + tracker reference |
+| Matt | 255351f0a1d3a3a1b6fcf87200c1110f5e8c5777 | 4 commits / 3 files | INTEGRATED through managed GitHub Delivery v1.10.3: optional Parent heading and readable parent title + tracker reference |
 | UI/UX Pro Max | 968fb3156775cd86f2b2be8652fa25971b9ecacd | 3 commits / 23 files | INTEGRATE audit thresholds, actual motion off switch and explicit AMOLED intent; existing detector already uses correct point-to-pixel conversion |
 | ibelick | 8185e64690b8f5e4e7a18df600ea2e67cf3a7128 | 9 commits / 5 files | INTEGRATE encoded cut-adjacent evidence in video-production; DWA settled-reference capture and Playwright browser ownership already cover reference acquisition |
 | MengTo | 93b6c196a1c0511128a82be7d23ed25f0e7a1d6b | 4 commits / 39 files | NOT_RELEVANT to ordinary UI scope: new 3D character/vehicle/world and platform-posting workflows; conditional future review if explicitly requested |
@@ -27,12 +27,7 @@ Retain only the behavior, not the GSAP implementation, hardcoded timing budgets
 or catalog. Explicit AMOLED requests are user intent, not a universal dark-mode rule.
 These are source contracts, not verified WCAG conformance or device power claims.
 
-Matt: AgentHub's managed github-delivery v1.10.2 already preserves parent/child
-links and dependency edges, but its issue breakdown template unconditionally
-lists Parent and does not specify a human-readable title. Do not modify the
-managed copy or its release digest in this candidate. A separate local candidate in Wibias/github-delivery now implements this change;
-its independent review, publication, release and normal AgentHub sync remain
-required. No parent issue or external state is changed. Registry decision is separate-pr: the upstream drift monitor records the review, not delivery completion. No invented local Matt vendor pin is recorded.
+Matt: the verified-parent title/reference and conditional Parent section were merged in Wibias/github-delivery#511, released as v1.10.3 (source 1e6ac1f6f1df3aabe7c671121d2bcf811ab159e6), and synced by AgentHub#473 (merge 5750433765e6725c1cdb49093bdcbc7ab02a97ae). The managed reference contains the new rule. Existing parent/child links, dependencies and authorization remain unchanged. The registry records current; no independent Matt vendor pin is invented.
 
 ibelick: Existing product-promo, verification, and settled-reference-capture
 contracts already preserve source truth, privacy and renderer ownership. The
