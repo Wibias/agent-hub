@@ -71,6 +71,20 @@ test("full local rendered tree includes HTML, CSS, JavaScript, image and font", 
   });
 });
 
+test("Windows case aliases use the actual directory entry in rendered proof", {
+  skip: process.platform !== "win32",
+}, () => {
+  fixture((f) => {
+    const alias = join(f.renderedRoot, "settings", "index.HTML");
+    const original = renderedAssetProof({ projectRoot: f.root, renderedRoot: f.renderedRoot, html: f.html });
+    const aliased = renderedAssetProof({ projectRoot: f.root, renderedRoot: f.renderedRoot, html: alias });
+    assert.deepEqual(aliased, original);
+    const scope = sourceScopeProof({ projectRoot: f.root, target: f.source, route: "/settings", renderedRoot: f.renderedRoot, html: alias });
+    assert.equal(scope.manifest.rendered.page, "dist/settings/index.html");
+    assert.equal(scope.manifest.rendered.sha256, original.files.find(file => file.path === "dist/settings/index.html").sha256);
+  });
+});
+
 test("literal Linux backslashes remain distinct from directory separators", {
   skip: process.platform === "win32",
 }, () => {
