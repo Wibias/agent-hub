@@ -6,10 +6,10 @@
       "target": "skills/github-delivery",
       "minimumVersion": "1.10.2",
       "status": "release",
-      "version": "1.10.2",
-      "tree": "38558d3ea40b7799b255d5a6c853a50171dc421f",
-      "sourceCommit": "225530c5d32457affbf7fee383597f31c0a8cc9b",
-      "archiveSha256": "4653aa4d22ddb54c8523463210098f913a9e964fe3a84a607fc3e2a759b6e2a0"
+      "version": "1.10.3",
+      "tree": "4c06b86d2a61a7bba1a5797e311e3c10f1fe4966",
+      "sourceCommit": "1e6ac1f6f1df3aabe7c671121d2bcf811ab159e6",
+      "archiveSha256": "4f2f56caf9bd104e1838ed53a88ab9336b260d4dea0658628c5f96bba63328ef"
     }
   }
 }
