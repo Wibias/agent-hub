@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { verifyOnlineResult } from '../../scripts/lib/upstream-online-result.mjs';
+
+const a = 'a'.repeat(40), b = 'b'.repeat(40), c = 'c'.repeat(40);
+const source = { id: 'vendor', repository: 'owner/vendor', reviewedCommit: a, scope: 'skill/', decision: 'update-pending', localPin: b };
+const ref = { id: 'reference', repository: 'owner/ref', reviewedCommit: a, scope: 'docs/', decision: 'current' };
+const registry = { sources: [source], referenceSources: [ref] };
+const pending = 'PENDING vendor owner/vendor reviewed=' + a + ' head=' + a + ' scope=skill/ evidence=same-head adoption=update-pending local=' + b;
+const current = 'REFERENCE_CURRENT reference owner/ref reviewed=' + a + ' head=' + a + ' scope=docs/ evidence=same-head adoption=current';
+const output = (one = pending, two = current) => one + '\n' + two + '\n';
+
+test('only declared pending adoption and proved out-of-scope advancement are accepted', () => {
+  assert.deepEqual(verifyOnlineResult(registry, output(), 1), { sources: 2, pending: 1 });
+  const advanced = current.replace('REFERENCE_CURRENT', 'REFERENCE_REMOTE_ADVANCED').replace('head=' + a, 'head=' + c).replace('same-head', 'scope-unchanged');
+  assert.deepEqual(verifyOnlineResult(registry, output(pending, advanced), 1), { sources: 2, pending: 1 });
+  const pendingAdvance = pending.replace('head=' + a, 'head=' + c).replace('same-head', 'scope-unchanged');
+  assert.deepEqual(verifyOnlineResult(registry, output(pendingAdvance, advanced), 1), { sources: 2, pending: 1 });
+});
+
+test('new relevant drift, missing rows, contradictory labels and wrong pins fail closed', () => {
+  const changed = current.replace('REFERENCE_CURRENT', 'REFERENCE_SCOPE_CHANGED').replace('head=' + a, 'head=' + c).replace('same-head', 'scope-changed');
+  assert.throws(() => verifyOnlineResult(registry, output(pending, changed), 1), /unexpected relevant upstream drift/);
+  const changedPending = pending.replace('PENDING', 'SCOPE_CHANGED').replace('head=' + a, 'head=' + c).replace('same-head', 'scope-changed');
+  assert.throws(() => verifyOnlineResult(registry, output(changedPending), 1), /unexpected relevant upstream drift/);
+  assert.throws(() => verifyOnlineResult(registry, output(pending.replace('local=' + b, 'local=' + c)), 1), /registry mismatch/);
+  assert.throws(() => verifyOnlineResult(registry, pending, 1), /incomplete/);
+  assert.throws(() => verifyOnlineResult(registry, output(pending, current.replace('REFERENCE_CURRENT', 'REFERENCE_REMOTE_ADVANCED')), 1), /classification mismatch/);
+  assert.throws(() => verifyOnlineResult(registry, output(), 2), /exit status/);
+  assert.throws(() => verifyOnlineResult(registry, output(), 0), /exit status/);
+});

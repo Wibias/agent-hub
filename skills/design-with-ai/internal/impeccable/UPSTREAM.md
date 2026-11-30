@@ -1,6 +1,14 @@
+# Impeccable engine 0.1.33 privacy-fix candidate (2026-11-30)
+
+Active engine version: `0.1.33` in this candidate. The earlier 0.1.32 and 0.1.31 records are historical. Engine tag engine-v0.1.33 resolves to 96898ff7d76c9705e79e066f80a12853450b4f18; skill tag skill-v4.12.1 resolves to 4192acd317acc338a5e2a931eec6ba483af81698. All five official asset SHA-256 values match the tagged skill manifest; the Windows x64 artifact c65f668ed800d3aca6dc9a443aa1c84c6d6d3d2e5fa86a73795ec8ec01304366 was downloaded and verified. Both launcher blobs remain unchanged. Native Windows launcher, token/source confinement and clean shutdown with failed post-stop request passed; real isolated Chrome initialized the overlay and preserved the product DOM. The panel still advertises /impeccable document, so native Live remains NOT_VERIFIED. All seven upload switches were off in an isolated unsigned-in profile. This does not establish signed-in consent migration or Linux qualification.
+
+Upstream #1706 removes the repository parent-folder field from uploads, rechecks applicable upload consent immediately before sending, clears switches on sign-out under their lock, and checks the prototypes switch for prototype uploads. These are source-reviewed upstream changes, not local signed-in account migration evidence. DWA does not enable cloud/account/upload/MCP registration or native Live/generate routes. Retain the existing command ownership gate and independently qualify any permitted executable path.
+
+---
+
 # Impeccable engine 0.1.32 candidate (2026-11-30)
 
-Active engine version: `0.1.32` in this candidate checkout; the 0.1.31 record below is historical. Engine tag `engine-v0.1.32` resolves to `4238c08186485be8fe1a98582078322b7392fe92`; skill tag `skill-v4.12.0` resolves to `e8bb44356318379e054dc61c46b1340060945d4f`. The tagged skill manifest matches all five official release asset digests. Windows x64 SHA-256: `97f56fc57d14fee25af6f0656703a0471292ce2319a482c680c71afec06ce0cb`. Existing POSIX and Windows launcher blobs match the new skill tag unchanged.
+Historical engine 0.1.32 candidate, superseded by 0.1.33; the 0.1.31 record below is also historical. Engine tag `engine-v0.1.32` resolves to `4238c08186485be8fe1a98582078322b7392fe92`; skill tag `skill-v4.12.0` resolves to `e8bb44356318379e054dc61c46b1340060945d4f`. The tagged skill manifest matches all five official release asset digests. Windows x64 SHA-256: `97f56fc57d14fee25af6f0656703a0471292ce2319a482c680c71afec06ce0cb`. Existing POSIX and Windows launcher blobs match the new skill tag unchanged.
 
 The upstream skill prose differs only in the version field. Keep DWA as the single owner. The native engine adds local MCP Loop Connect and per-kind upload consent controls; no new sign-in, upload, MCP registration, hook grant, agent installation or cloud route is authorized by this pin. Native Live and generate remain gated; loopback tests do not prove DWA command ownership.
 

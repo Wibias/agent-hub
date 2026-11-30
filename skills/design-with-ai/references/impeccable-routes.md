@@ -39,7 +39,7 @@ use the normal DWA routes without loading this reference.
 
 ## Rust Live command identity gate (2026-11-27)
 
-The upstream engine 0.1.31 and the isolated 0.1.32 Windows candidate can launch a Rust `live-server`,
+The upstream engine 0.1.31 and isolated 0.1.32 and 0.1.33 Windows candidates can launch a Rust `live-server`,
 serve authenticated assets, and initialize its overlay in real Chrome.
 This proves **engine/browser startup only**, not that the resulting commands
 are owned by `design-with-ai`. The real native Chrome smoke shows the

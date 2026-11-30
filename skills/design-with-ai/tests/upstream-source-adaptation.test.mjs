@@ -74,7 +74,7 @@ test('Nextlevel IME/RTL guidance protects composition without claiming native ru
 test('Matt parent-ticket improvements are delivered through the managed release', () => {
   const registry = JSON.parse(read('../../../upstream-sources.json'));
   const matt = registry.sources.find((source) => source.id === 'matt');
-  assert.equal(matt.reviewedCommit, '255351f0a1d3a3a1b6fcf87200c1110f5e8c5777');
+  assert.equal(matt.reviewedCommit, 'adadb05629fd2a12717e1db6b4aa698116b6c3c9');
   assert.equal(matt.reviewedAt, '2026-11-30');
   assert.equal(matt.decision, 'current');
   const managed = JSON.parse(read('../../../upstream-managed-releases.json')).managedReleases['github-delivery'];
@@ -100,4 +100,12 @@ test('November 30 scoped source guidance preserves runtime and authority boundar
   const video = read('../../video-production/references/verification.md');
   assert.match(video, /last encoded frame before each cut and the first after it/);
   assert.match(video, /public visibility alone does not authorize/);
+});
+
+
+test("deep critique cannot resurrect the independent Impeccable skill", () => {
+  const critique = read("../references/critique-protocol.md");
+  assert.match(critique, /optional internal DWA critique capability/);
+  assert.match(critique, /canonical DWA route/);
+  assert.doesNotMatch(critique, /independent specialist|route directly to that specialist/);
 });

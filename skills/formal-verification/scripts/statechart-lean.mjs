@@ -1,6 +1,7 @@
-import { existsSync, statSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { existsSync, lstatSync, statSync } from 'node:fs';
+import { resolve, join, dirname } from 'node:path';
 import { parseArgs } from 'node:util';
+import { shortName } from '../statechart/scripts/lean/ir.ts';
 
 const reject = message => { console.error('statechart-lean: ' + message); process.exit(2); };
 const env = { ...process.env };
@@ -20,6 +21,10 @@ if (args.positionals.length !== 2 || !source.endsWith('.lean') || !theorem.trim(
   reject('Give FILE.lean THEOREM [--view FILE] [--tactics] [--out DIR]');
 }
 if (!existsSync(source) || !statSync(source).isFile()) reject('Lean source must exist as a file');
+const output = args.values.out ?? join(dirname(source), shortName(theorem).replace(/[^A-Za-z0-9._-]+/g, '_') + '-proof');
+try {
+  if (lstatSync(output, { throwIfNoEntry: false })) reject('Output path must not exist; choose a fresh --out directory');
+} catch (error) { reject('Cannot validate output path: ' + error.message); }
 if (!env.LEAN_SYSROOT) reject('Explicit approved LEAN_SYSROOT is required; no implicit bootstrap');
 const sysroot = resolve(env.LEAN_SYSROOT);
 for (const name of ['lean', 'lake']) {

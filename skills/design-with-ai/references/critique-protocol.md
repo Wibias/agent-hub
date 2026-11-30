@@ -188,16 +188,15 @@ Do not reopen settled direction during later polish.
 
 ## Deep critique with Impeccable
 
-Impeccable remains an independent specialist, not a hidden prerequisite.
+Impeccable is an optional internal DWA critique capability, not a second skill or a hidden prerequisite.
 
-- If the user explicitly invokes an Impeccable command, route directly to that specialist.
-- If `design-with-ai` delegates deep critique, use an exact bounded command such as `impeccable critique <target>` and pass the delegation receipt defined in `design-methods.md`.
+- If the user explicitly invokes an Impeccable command, select its canonical DWA route in [impeccable-routes.md](impeccable-routes.md).
+- For a bounded internal deep critique, use the DWA-owned Impeccable critique route and pass the delegation receipt defined in design-methods.md.
 - The receipt must include owner, target, profile, locked constraints, completed steps, requested output, and return gate.
-- Do not let the specialist rerun method selection or already-completed quality-stack work.
+- Do not let the internal critique pass rerun method selection or already-completed quality-stack work.
 
-After a delegated critique returns, `design-with-ai` resumes ownership and runs
-its applicable quality/verification gates. Do not reimplement the specialist's
-deep review framework here.
+After the internal critique returns, `design-with-ai` retains ownership and runs
+its applicable quality/verification gates. Do not duplicate the internal review framework here.
 
 ## pols.dev pass
 
