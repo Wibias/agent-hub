@@ -249,11 +249,15 @@ unnecessarily squeezed by an inert pane, mark `REVISE` rather than `COMPLETE`.
 
 ## Conditional approved-design identity gate
 
-When a deep-design workflow uses `design-decision-lineage.md`, verify that
-implementation still targets the exact accepted representative slice (or
-approved refined-slice version). Run the read-only
-`scripts/validate-design-decision.mjs` with the actual `--packet`,
-`--decision`, and `--slice` files. Optional `--refined-slice`,
+For new MEDIUM/HIGH structural work, follow the v2 contract in
+`design-decision-lineage.md`. Run the same validator with the actual packet,
+decision and separate pre-edit checkpoint using `--require-structural`.
+Include the slice when applicable. Check the current selected artifact and
+binding; mechanically MATCHED identity is not authenticated pre-edit authority.
+Missing independent capture/authority remains UNVERIFIED for full structural
+acceptance. Legacy v1 may be read for historical continuity but cannot satisfy
+the new structural requirement. For deep work verify the exact accepted
+representative slice or approved refinement. Optional `--revised-slice`,
 `--refinement`, `--contract`, and `--implementation-binding` inputs
 check causal metadata, source hashes, rule provenance, and
 `implementedAgainstArtifactHash == approvedArtifactHash`.
@@ -263,8 +267,8 @@ The validator's checks are **not** cryptographic proof of genuine human
 input, an attested browser run, or actual UI quality. A linked refinement
 still requires matched rendered/runtime review before declaring a finding
 resolved. Preserve the existing render, accessibility, slop, receipt,
-durable findings, and iteration-proof gates. Ordinary quick polish does
-not acquire this additional gate.
+durable findings, and iteration-proof gates. A LOW-risk isolated mechanical
+repair does not acquire this additional structural gate; quick is not a risk waiver.
 
 ## Autonomous repair-before-handoff for improve-existing
 

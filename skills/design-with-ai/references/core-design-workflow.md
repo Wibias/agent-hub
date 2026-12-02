@@ -174,7 +174,8 @@ cannot masquerade as a new concept. Each direction records:
 - signature artifact and refusals;
 - tradeoffs and locked-contract coverage.
 
-For a checkpoint-dependent deep decision, record a compact direction packet:
+For a MEDIUM/HIGH structural choice or checkpoint-dependent deep decision,
+record a versioned direction packet (v2 for new structural work):
 `briefRef` (purpose, audience, content/data model, constraints, success
 criteria), versioned `directionSetRef`, stable candidate IDs, and a separate
 agent `recommendation`. All 2-3 directions must solve the **same** brief and

@@ -82,6 +82,11 @@ what must remain discoverable. Ask whether removing, consolidating or
 reusing a region or asset better serves the experience. Compare current or
 direct repair against materially different alternatives before editing.
 
+For new MEDIUM/HIGH structural choices, use `design-decision-lineage.md` and
+its v2 DIRECTION_SET, independently recorded DIRECTION_DECISION and pre-edit
+checkpoint before production edits. Do not replace these with a final
+summary or use legacy v1 to satisfy the new contract.
+
 When the presentation is open, compare at least two viable concepts. For
 HIGH, normally compare three when a third is viable (retention/direct repair,
 structural alternative, reuse/reframing where applicable) and inspect
