@@ -38,7 +38,7 @@ export function validateIterationReceipt(input, baseline = null, desktopEvidence
   }
   if (input.schemaVersion === 2) {
     if (!['NOT_VERIFIED', 'REVISE'].includes(input.gates?.experience)) fail('REVIEW_REQUIRED: authenticated experience acceptance is not yet available');
-    if (input.gates?.render === 'PASS' && !record(input.stateEvidence)) fail('MISSING_STATE: render PASS requires a state evidence bundle');
+    if ((input.gates?.render === 'PASS' || input.gates?.experience === 'REVISE') && !record(input.stateEvidence)) fail('MISSING_STATE: render PASS or review REVISE requires a state evidence bundle');
     if (input.iterationVerdict === 'COMPLETE') fail('MISSING_PRE_EDIT / REVIEW_REQUIRED: structural COMPLETE requires independent authority and experience review');
   }
 

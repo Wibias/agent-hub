@@ -347,7 +347,14 @@ coverage with render not PASS and a concrete reason. It cannot claim
 COMPLETE or experience PASS until independently authenticated authority,
 pre-edit chronology and experience review are integrated. The raw receipt
 validator checks shape and claims; only the full iteration gate reads
-the bundle and current source. MATCHED state identity and a zero exit for
+the bundle and current source. It also derives the current review request
+and verifies any bundle experienceReview artifact under `critique-protocol.md`.
+The review must match current source, exact decision and before/final artifacts;
+a changed subject or review file invalidates the proof. REVISE requires
+all actionable findings preserved as open receipt/ledger entries with their
+original identity and no priority downgrade. A shadow lead must be actually
+inspected before being treated as an observed defect. A declared review
+PASS is never an authenticated experience PASS. MATCHED state identity and a zero exit for
 PARTIAL do not prove source/render authenticity, semantic completeness,
 accessibility, performance, or design quality. Keep technical checks,
 actual experience review, and all required ledger findings distinct.

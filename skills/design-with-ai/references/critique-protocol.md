@@ -98,8 +98,11 @@ verdict is *partial progress*, not product-wide completion.
 
 ## Pre-emit self-critique
 
-Score the planned or completed output **1-5** on each axis. Any axis below 3
-triggers a revision pass before mechanical gates.
+Use these axes as an implementer self-check, not as independent acceptance.
+The historical 1-5 self-rating can identify where to revise; when used, any
+axis below 3 triggers revision. Never aggregate it into a global aesthetic
+score or use a numeric rating as a PASS.
+For structural work the evidence-linked independent review below is required.
 
 | Axis | Question |
 |---|---|
@@ -142,6 +145,112 @@ A different palette, a signature accent, or replacing cards with rules is
 not a structural UX improvement by itself. A user-approved design system
 may intentionally repeat its visual language; require concrete evidence
 of harm or a mismatch before challenging that repetition.
+
+## Evidence-linked independent experience review
+
+For LOW risk, inspect the actual scoped render and record the implementer's
+critique without claiming independent certification. For MEDIUM/HIGH risk,
+arrange a fresh read-only reviewer (a separate session/agent or actual human)
+before structural selection and again on the current final candidate. Preserve
+existing human locks. A fresh same-model context reduces anchoring but is not
+equivalent to a different model or a human. No model or reviewer is assumed
+available merely because the workflow requests one.
+
+Provide the goal, locked constraints, representative baseline/current images,
+transition samples and frozen state matrix first. Do not provide the
+implementer's preferred option or claimed PASS at that stage. Only then
+provide the concepts, selected direction, trade-offs, inventory dispositions
+and actual references for independent rationale challenge. The reviewer
+must inspect pixels and applicable actual interaction/performance evidence,
+not just source, summaries, screenshots' filenames or a mechanical report.
+A reviewer may abstain when evidence is unavailable. Keep reviewer execution
+read-only and separate from implementation and evidence-writing authority.
+For a new cross-product art direction, major spatial experience, brand
+deviation or unresolved material taste disagreement obtain attributable
+human resolution within the existing decision authority. Human aesthetic
+approval cannot waive broken functionality or accessibility.
+
+Use both FUNCTIONAL_QUALITY and VISUAL_DIRECTION_FIT per state, not a single
+taste number. Inspect whole affected surfaces, adjacent chrome, component
+and asset relationships, repeated motifs and shared-consumer examples.
+The versioned DWA-EXPERIENCE-1 rubric covers PURPOSE, HIERARCHY,
+COMPOSITION, CONTAINMENT, REUSE, DENSITY, TYPOGRAPHY, RHYTHM, ASSET_CRAFT,
+INTERACTION, STATE_COMPLETENESS, SPECIFICITY, MOTION_SPATIAL, ACCESSIBILITY,
+PERFORMANCE, RESPONSIVE and PRODUCT_FIT. Assess each as INSPECTED,
+NOT_APPLICABLE with real scope rationale, or NOT_VERIFIED. Core experience
+lenses and applicable spatial/asset lenses cannot be omitted. Distinguish
+mechanically measured defects, observed usability issues, context-dependent
+craft and taste; a simple justified modal, dense control or intentional
+repetition can be good. Do not reward novelty for its own sake.
+
+For every actionable REVISE, record a stable ID, affected state/region,
+dimension, lens, severity, symptom, impact, observable acceptance, concrete
+next step and current artifact reference. The selected concept must be
+reviewed, and a material objection to it cannot disappear behind a final
+state PASS. Review rejected alternatives too, without requiring that every
+rejected concept is acceptable. Keep a negative review separate from a
+positive technical gate.
+
+### Portable review request and response
+
+The existing state-evidence gate derives a reviewRequest from the exact
+decision record, before/final captures and current source. The generated
+proof exposes it under stateEvidence.reviewRequest. Its canonical hash
+binds the review response to that subject, including all concept and state
+artifacts. A trusted orchestrator must supply only the appropriate first-
+and second-stage inputs described above and correlate actual reviewer
+identity, read-only execution and visible artifacts outside author-writable
+project evidence. Use the existing validator; do not install a reviewer
+provider or grant new permissions merely to satisfy the record.
+
+The optional bundle experienceReview reference uses the same relative
+artifact path and SHA-256 shape as other state evidence. The response has
+schemaVersion 1, rubricVersion DWA-EXPERIENCE-1, requestHash, reviewer,
+inspection, stateReviews, conceptReviews and findings. See
+`scripts/experience-review.mjs` for the closed contract and
+`tests/experience-review.test.mjs` for synthetic examples. The reviewer
+declares kind AGENT/HUMAN, distinct runId and implementerRunId, channelRef,
+mode SHADOW/HUMAN_REVIEW and context FRESH_SAME_MODEL/DIFFERENT_MODEL/HUMAN.
+Inspection declares ACTUAL_IMAGES, RENDERS_THEN_RATIONALE and readOnly true.
+State reviews name every requested state, exact artifact refs, both dimension
+verdicts and every rubric lens; concept reviews name every candidate, its
+artifact refs, assessment and verdict. All findings point to current
+artifacts of the named state. These are declarations, not trusted host
+records. A fabricated channelRef or a matching review hash is not authority.
+
+The proof reports review MATCHED/MISSING/INVALID separately from the review's
+PASS/REVISE/NOT_VERIFIED and authority UNVERIFIED. The current version
+cannot authenticate a real reviewer, earlier concept-review chronology or
+pre-edit capture. Structural COMPLETE remains unavailable until those trust
+boundaries are implemented. An actual review can guide repair now; do not
+write a synthetic review just to advance the gate. If no independent
+reviewer or actual render access exists, record the blocker and next step.
+
+### Calibration before automated blocking
+
+Automated aesthetic review stays SHADOW. Treat findings as leads to inspect,
+not established observations merely because the critic named a defect.
+Once observed, use the existing ledger and repair workflow. A shadow PASS
+never grants release authority; a human or trusted independent disposition
+is required for applicable experience acceptance.
+
+Use independently human-labeled holdout cases from multiple product
+surfaces, including legitimate simple UI, justified repetition, subtle
+negative examples, controls, motion/spatial states and clear defects.
+Keep tuning/training cases separate; randomize presentation order to
+test anchoring and retain unseen challenge cases. Report disagreement,
+abstention, cost and per-category false positives/negatives. The pure
+`evaluateCriticCalibration(cases)` helper measures precision, recall,
+coverage and missed critical examples on declared labels. Proposed pilot
+criteria: 24 distinct cases overall, at least six positive and six negative
+examples per category, precision >= 0.85, recall >= 0.80, coverage >= 0.80,
+and no missed agreed critical example. Abstaining on a real defect counts
+against recall; all abstentions reduce coverage. These are initial pilot
+thresholds, not established statistical guarantees. Keep sparse/disputed
+categories advisory and examine uncertainty and actual label provenance
+before any owner-authorized promotion. The helper never authorizes promotion,
+even when pilotEligible is true. Actual holdout qualification is separate
+from deterministic contract tests.
 
 ## Navigation purpose and adjacent-surface challenge
 

@@ -5,6 +5,7 @@ import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { canonicalStringify, validateAll, validCaptureContext } from './validate-design-decision.mjs';
+import { buildExperienceReviewRequest, validateExperienceReview } from './experience-review.mjs';
 
 const obj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = v => typeof v === 'string' && v.trim().length > 0;
@@ -122,7 +123,7 @@ export function inspectStateEvidence(receiptPath, receipt, currentDigest) {
       return bytes;
     }
     const bundle=JSON.parse(read(receipt.stateEvidence,'BUNDLE').toString('utf8'));
-    demand(keys(bundle,['schemaVersion','decisionRecord','captures']) && bundle.schemaVersion===1,'invalid state evidence bundle');
+    demand(keys(bundle,['schemaVersion','decisionRecord','captures'],['experienceReview']) && bundle.schemaVersion===1,'invalid state evidence bundle');
     const record=bundle.decisionRecord;
     demand(keys(record,['packet','decision','preEditCheckpoint'],['slice','revisedSlice','refinement','designContract','implementationBinding','requireStructural']),'invalid decision record');
     const check=validateAll({...record,requireStructural:true});
@@ -187,7 +188,26 @@ export function inspectStateEvidence(receiptPath, receipt, currentDigest) {
       }
     }
     for(const id of rows.keys()) for(const phase of ['BEFORE','FINAL']) demand(seen.has(id+':'+phase),'MISSING_STATE: '+id+':'+phase);
-    return {valid:true,status:'MATCHED',files:files.sort((a,b)=>a.path.localeCompare(b.path,'en')),decisionHash:check.hashes.decisionHash,preEditAuthority:'UNVERIFIED',problems};
+    const request=buildExperienceReviewRequest(bundle,currentDigest);
+    let experienceReview={status:'MISSING',verdict:'NOT_VERIFIED',authority:'UNVERIFIED',findings:[]};
+    if(Object.hasOwn(bundle,'experienceReview')) {
+      const review=JSON.parse(read(bundle.experienceReview,'EXPERIENCE_REVIEW').toString('utf8'));
+      const validated=validateExperienceReview(review,request);
+      demand(validated.valid,'EXPERIENCE_REVIEW_INVALID: '+validated.problems.join('; '));
+      experienceReview={status:validated.status,verdict:validated.verdict,authority:validated.authority,mode:validated.mode,findings:validated.findings};
+      for(const finding of validated.findings) {
+        const match=(receipt.findings??[]).find(f=>f.id===finding.id);
+        demand(match && match.route===finding.route && ['HIGH','MEDIUM','LOW'].includes(match.priority) &&
+          ['HIGH','MEDIUM','LOW'].indexOf(match.priority)<=['HIGH','MEDIUM','LOW'].indexOf(finding.severity) &&
+          match.symptom===finding.symptom && match.acceptance===finding.acceptance &&
+          (match.evidenceRef===finding.evidenceRef || match.reassessment?.evidenceRef===finding.evidenceRef) &&
+          ['UNVERIFIED','PERSISTS','REGRESSED','IMPROVED_BUT_OPEN','DEFERRED'].includes(match.disposition) &&
+          receipt.openCarryover?.includes(finding.id),'REVIEW_FINDING_UNACCOUNTED: '+finding.id);
+      }
+    }
+    if(experienceReview.verdict==='REVISE') demand(receipt.gates?.experience==='REVISE','EXPERIENCE_REVISE: current review finding cannot be hidden behind another verdict');
+    if(receipt.gates?.experience==='REVISE') demand(experienceReview.verdict==='REVISE','EXPERIENCE_REVISE requires a current review');
+    return {valid:true,status:'MATCHED',files:files.sort((a,b)=>a.path.localeCompare(b.path,'en')),decisionHash:check.hashes.decisionHash,preEditAuthority:'UNVERIFIED',reviewRequest:request,experienceReview,problems};
   } catch(error) {
     problems.push('STATE_EVIDENCE_INVALID: '+error.message);
     return {valid:false,status:'INVALID',files:[],decisionHash:null,preEditAuthority:'UNVERIFIED',problems};

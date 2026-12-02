@@ -5,6 +5,8 @@ on:
     paths:
       - 'skills/design-with-ai/scripts/providers/**'
       - 'skills/design-with-ai/scripts/state-render-evidence.mjs'
+      - 'skills/design-with-ai/scripts/experience-review.mjs'
+      - 'skills/design-with-ai/scripts/repair-loop-controller.mjs'
       - 'skills/design-with-ai/scripts/validate-design-decision.mjs'
       - 'skills/design-with-ai/scripts/classify-design-risk.mjs'
       - 'skills/design-with-ai/scripts/design-inventory.mjs'

@@ -9,6 +9,9 @@ import { deflateSync } from 'node:zlib';
 import { hashArtifact } from '../scripts/validate-design-decision.mjs';
 import { snapshotRootedSource } from '../scripts/project-source-snapshot.mjs';
 import { inspectStateEvidence } from '../scripts/state-render-evidence.mjs';
+import { LENSES, RUBRIC_VERSION, buildExperienceReviewRequest } from '../scripts/experience-review.mjs';
+import { initializeLedger, readLedger, makeLedgerBaseline, syncLedger } from '../scripts/findings-ledger.mjs';
+import { decideRepairLoop } from '../scripts/repair-loop-controller.mjs';
 import { runGate, checkProof } from '../scripts/run-iteration-gate.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -235,4 +238,78 @@ test('new surface requires explicit adjacent baseline rather than a fabricated i
     c.runtime=f.file(c.runtime.path,Buffer.from(JSON.stringify({...metadata,baselineKind:c.baselineKind,assertion:c.assertion})));
   }
   f.save();assert.equal(inspect(f).valid,true,inspect(f).problems.join('; '));
+}));
+
+function attachReview(f,negative=false) {
+  const request=buildExperienceReviewRequest(f.bundle,f.current);
+  const review={schemaVersion:1,rubricVersion:RUBRIC_VERSION,requestHash:hashArtifact(request),
+    reviewer:{kind:'AGENT',runId:'shadow-fixture',implementerRunId:'author-fixture',channelRef:'test:critic',mode:'SHADOW',context:'FRESH_SAME_MODEL'},
+    inspection:{visualInput:'ACTUAL_IMAGES',order:'RENDERS_THEN_RATIONALE',readOnly:true},
+    stateReviews:request.states.map(s=>({stateId:s.id,artifactRefs:s.artifactRefs,dimensions:{
+      FUNCTIONAL_QUALITY:{verdict:'PASS',reason:'Synthetic assertion'},
+      VISUAL_DIRECTION_FIT:{verdict:negative && s.id==='result'?'REVISE':'PASS',reason:'Synthetic assessment'}},
+      lenses:LENSES.map(lens=>({lens,assessment:'INSPECTED',reason:'Synthetic contract test, not visual inspection'}))})),
+    conceptReviews:request.concepts.map(c=>({directionId:c.id,artifactRefs:c.artifactRefs,assessment:'Synthetic comparison',verdict:'PASS'})),
+    findings:negative?[{id:'D2',stateId:'result',dimension:'VISUAL_DIRECTION_FIT',lens:'HIERARCHY',severity:'HIGH',region:'center',symptom:'Wheel dominates result',impact:'Result hard to identify',acceptance:'Winner visually dominant',nextStep:'Review composition',evidenceRef:'result-FINAL.png'}]:[]};
+  f.bundle.experienceReview=f.file('review.json',Buffer.from(JSON.stringify(review)));
+  if(negative) f.data.gates.experience='REVISE';
+  f.save();
+  return review;
+}
+test('review proof binds exact current subject and actual review file but not independent authority',()=>fixture(f=>{
+  attachReview(f);
+  assert.equal(runGate(f.options).exitCode,0);
+  const checked=checkProof({...f.options,checkProof:f.proof});
+  assert.equal(checked.valid,true,checked.issues.join('; '));
+  assert.equal(checked.experienceReview.verdict,'PASS');
+  assert.equal(checked.experienceReview.authority,'UNVERIFIED');
+  assert.equal(checked.completionEligible,false);
+  writeFileSync(join(f.evidence,'review.json'),'{}');
+  assert.equal(checkProof({...f.options,checkProof:f.proof}).valid,false);
+}));
+test('review cannot survive revised capture bytes or changed subject',()=>fixture(f=>{
+  attachReview(f);
+  const c=f.bundle.captures[0];c.image=f.file(c.image.path,png(64,48,95));f.save();
+  assert.match(inspect(f).problems.join('; '),/REVIEW_STALE/);
+}));
+test('shadow finding cannot be omitted, closed, downgraded or hidden behind unverified verdict',()=>fixture(f=>{
+  attachReview(f,true);
+  assert.match(inspect(f).problems.join('; '),/REVIEW_FINDING_UNACCOUNTED/);
+  const issue={id:'D2',route:'draw',kind:'VISUAL',priority:'HIGH',symptom:'Wheel dominates result',acceptance:'Winner visually dominant',decision:'VERIFY',disposition:'UNVERIFIED',reason:'Shadow lead needs real inspection',evidenceRef:'result-FINAL.png'};
+  f.data.findings.push(issue);f.data.openCarryover.push(issue.id);f.save();
+  assert.equal(inspect(f).valid,true,inspect(f).problems.join('; '));
+  assert.notEqual(runGate(f.options).exitCode,0); // required durable ledger absent
+  issue.priority='LOW';f.save();assert.equal(inspect(f).valid,false);
+  issue.priority='HIGH';issue.disposition='RESOLVED';f.save();assert.equal(inspect(f).valid,false);
+  issue.disposition='UNVERIFIED';f.data.gates.experience='NOT_VERIFIED';f.save();assert.equal(inspect(f).valid,false);
+}));
+test('current shadow lead is persisted by the existing ledger and verified before repair',()=>fixture(f=>{
+  const ledger=join(f.evidence,'ledger.json'),baseline=join(f.evidence,'prior.json');
+  initializeLedger(ledger);
+  const prior=makeLedgerBaseline(readLedger(ledger),{scope:['draw'],runId:'review-fixture'});
+  writeFileSync(baseline,JSON.stringify(prior));
+  attachReview(f,true);
+  Object.assign(f.data.findings[0],{kind:'VISUAL',priority:'LOW',evidenceRef:'ready-FINAL.png'});
+  f.data.changeSummary={kind:'NO_CHANGE',rationale:'Verify shadow lead before further edits',addressedFindingIds:[]};
+  f.data.findings.push({id:'D2',route:'draw',kind:'VISUAL',priority:'HIGH',symptom:'Wheel dominates result',acceptance:'Winner visually dominant',decision:'VERIFY',disposition:'UNVERIFIED',reason:'Shadow lead needs real inspection',evidenceRef:'result-FINAL.png'});
+  f.data.openCarryover.push('D2');f.save();
+  syncLedger(ledger,prior,f.data);
+  const options={...f.options,baseline,ledger};
+  const ran=runGate(options);assert.equal(ran.exitCode,0,JSON.stringify(ran.proof.result));
+  const checked=checkProof({...options,checkProof:f.proof});
+  assert.equal(checked.valid,true,checked.issues.join('; '));
+  assert.equal(checked.experienceReview.verdict,'REVISE');
+  assert.equal(checked.completionEligible,false);
+  assert.equal(decideRepairLoop(f.data,prior,{checkedProof:checked}).action,'VERIFY_CURRENT');
+  f.data.currentVisualObservations=[{findingId:'D2',observed:true,evidenceRef:'result-FINAL.png'}];
+  assert.equal(decideRepairLoop(f.data,prior,{checkedProof:checked}).action,'REPAIR_SOURCE');
+}));
+test('matched render coverage with missing review requests acceptance instead of repeating proof',()=>fixture(f=>{
+  assert.equal(runGate(f.options).exitCode,0);
+  const checked=checkProof({...f.options,checkProof:f.proof});
+  const prior={intent:'IMPROVE',findings:[]};
+  const next=decideRepairLoop(f.data,prior,{checkedProof:checked});
+  assert.equal(next.action,'VERIFY_ACCEPTANCE');
+  const blocked=decideRepairLoop(f.data,prior,{checkedProof:checked,attempts:[{action:'VERIFY_ACCEPTANCE',target:'ACCEPTANCE:FINAL',result:'BLOCKED',blocker:'Independent reviewer unavailable',nextStep:'Request owner review',evidenceRef:'runner-log'}]});
+  assert.equal(blocked.outcome,'STOP_BLOCKED');
 }));
