@@ -77,6 +77,11 @@ opportunities. Load `scene-composition.md` before choosing a direction when
 creating or replacing a meaningful representation, reusing assets/components,
 or changing spatial composition or camera motion. Run its inventory check for
 those cases; incomplete inventory is not evidence that no reusable object exists.
+For scene-facing tasks, inspect functional scene affordances in addition to
+semantic duplicates, including architecture, framing, reveal and transitions.
+Where viable, include a real scene-native alternative before choosing a new
+overlay; apply the scene-composition contract rather than inventing another
+mandatory preference for 3D.
 For each relevant state, identify what should dominate and
 what must remain discoverable. Ask whether removing, consolidating or
 reusing a region or asset better serves the experience. Compare current or

@@ -11,6 +11,8 @@ const domainOf = new Map([
   ['SCENE', 'spatial'], ['SCENE_OBJECT', 'spatial'], ['CAMERA', 'spatial'],
   ['CAMERA_ANCHOR', 'spatial'], ['OCCLUDER', 'spatial'], ['REGION', 'spatial']
 ]);
+const purposes = new Set(['DISPLAY', 'REVEAL', 'TRANSITION', 'INTERACTION', 'ORIENTATION', 'FRAMING']);
+const support = new Set(['READY', 'ADAPTABLE', 'UNSUITABLE', 'UNKNOWN']);
 const choices = new Set(['REUSE', 'AUGMENT', 'KEEP_SEPARATE_WITH_JUSTIFICATION', 'NOT_APPLICABLE']);
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = value => typeof value === 'string' && value.trim().length > 0;
@@ -34,6 +36,45 @@ function byId(values, label, validate) {
     map.set(value.id, value);
   }
   return map;
+}
+
+function validateAssetGaps(use) {
+  const gaps = new Map();
+  if (use.assetGaps === undefined) return gaps;
+  requireInput(Array.isArray(use.assetGaps), 'Expected scene asset gap array');
+  for (const gap of use.assetGaps) {
+    knownKeys(gap, ['purpose', 'decision', 'reason', 'evidenceRef', 'alternatives'], 'asset gap');
+    requireInput(use.purposes.includes(gap.purpose) && !gaps.has(gap.purpose) &&
+      ['NO_NEW_ASSET', 'COMPARE_ASSETS'].includes(gap.decision) && text(gap.reason) &&
+      text(gap.evidenceRef) && Array.isArray(gap.alternatives), 'Invalid or duplicate asset gap');
+    const kinds = new Set();
+    for (const option of gap.alternatives) {
+      knownKeys(option, ['kind', 'status', 'reason', 'evidenceRef'], 'asset gap alternative');
+      requireInput(['EXTERNAL', 'AUTHORED', 'EXISTING_SOURCE', 'NON_SPATIAL'].includes(option.kind) &&
+        !kinds.has(option.kind) && ['VIABLE', 'REJECTED', 'UNAVAILABLE'].includes(option.status) &&
+        text(option.reason) && text(option.evidenceRef), 'Invalid or duplicate asset gap alternative');
+      kinds.add(option.kind);
+    }
+    if (gap.decision === 'COMPARE_ASSETS') requireInput(kinds.has('EXTERNAL') && kinds.has('AUTHORED') &&
+      gap.alternatives.some(option => option.status === 'VIABLE'),
+      'Compare external and authored asset options, including explicit unavailability, and identify a viable option');
+    gaps.set(gap.purpose, gap);
+  }
+  return gaps;
+}
+
+function checkAssetGaps(request, items, coverage, blockers) {
+  const use = request.sceneUse;
+  if (!use) return;
+  const gaps = validateAssetGaps(use);
+  const sceneItems = [...items.values()].filter(item => item.sceneId === use.sceneId);
+  for (const purpose of use.purposes) {
+    const assessments = sceneItems.map(item => item.affordances?.find(a => a.purpose === purpose)?.status);
+    const knownAbsent = sceneItems.length > 0 && assessments.every(status => status === 'UNSUITABLE') &&
+      coverage?.status === 'COMPLETE' && coverage?.renderStatus === 'OBSERVED';
+    if (knownAbsent && !gaps.has(purpose)) blockers.add('MISSING_ASSET_GAP_DECISION:' + request.id + ':' + purpose);
+    if (!knownAbsent && gaps.has(purpose)) blockers.add('ASSET_GAP_NOT_ESTABLISHED:' + request.id + ':' + purpose);
+  }
 }
 
 export function evaluateDesignInventory(input, expectedSourceDigest) {
@@ -69,10 +110,19 @@ export function evaluateDesignInventory(input, expectedSourceDigest) {
   }
   const canonical = roles => new Set(roles.map(term => aliases.get(term) ?? term));
   const items = byId(input.items, 'inventory item', item => {
-    knownKeys(item, ['id', 'kind', 'semanticRoles', 'sourceRef', 'evidenceRef', 'capabilities', 'sceneId'], 'inventory item');
+    knownKeys(item, ['id', 'kind', 'semanticRoles', 'sourceRef', 'evidenceRef', 'capabilities', 'sceneId', 'affordances'], 'inventory item');
     requireInput(domainOf.has(item.kind) && list(item.semanticRoles, role) &&
       text(item.sourceRef) && text(item.evidenceRef), 'Invalid inventory item: ' + item.id);
     if (item.capabilities !== undefined) requireInput(list(item.capabilities, text), 'Invalid item capabilities: ' + item.id);
+    if (item.affordances !== undefined) {
+      requireInput(item.kind !== 'SCENE' && domainOf.get(item.kind) === 'spatial' && Array.isArray(item.affordances), 'Affordances require a spatial item');
+      const seen = new Set();
+      for (const a of item.affordances) {
+        knownKeys(a, ['purpose', 'status', 'reason', 'evidenceRef'], 'scene affordance');
+        requireInput(purposes.has(a.purpose) && support.has(a.status) && text(a.reason) && text(a.evidenceRef) && !seen.has(a.purpose), 'Invalid or duplicate scene affordance: ' + item.id);
+        seen.add(a.purpose);
+      }
+    }
     if (item.kind !== 'SCENE' && domainOf.get(item.kind) === 'spatial') {
       requireInput(id(item.sceneId), 'Spatial item needs sceneId: ' + item.id);
     } else {
@@ -83,11 +133,16 @@ export function evaluateDesignInventory(input, expectedSourceDigest) {
     if (item.sceneId) requireInput(items.get(item.sceneId)?.kind === 'SCENE', 'Unknown scene: ' + item.sceneId);
   }
   const requests = byId(input.requests, 'representation request', request => {
-    knownKeys(request, ['id', 'semanticRoles', 'domains', 'camera'], 'representation request');
+    knownKeys(request, ['id', 'semanticRoles', 'domains', 'camera', 'sceneUse'], 'representation request');
     requireInput(list(request.semanticRoles, role) && request.semanticRoles.length > 0 &&
       list(request.domains, domain => domains.has(domain)) && request.domains.length > 0 &&
       typeof request.camera === 'boolean', 'Invalid representation request: ' + request.id);
     if (request.camera) requireInput(request.domains.includes('spatial'), 'Camera request requires spatial inventory');
+    if (request.sceneUse !== undefined) {
+      const use = request.sceneUse;
+      knownKeys(use, ['sceneId', 'purposes', 'evidenceRef', 'assetGaps'], 'scene use');
+      requireInput(request.domains.includes('spatial') && items.get(use.sceneId)?.kind === 'SCENE' && list(use.purposes, p => purposes.has(p)) && use.purposes.length > 0 && text(use.evidenceRef), 'Invalid scoped scene use: ' + request.id);
+    }
   });
   requireInput(requests.size > 0, 'Expected at least one representation request');
 
@@ -103,7 +158,8 @@ export function evaluateDesignInventory(input, expectedSourceDigest) {
     dispositions.set(key, disposition);
   }
 
-  const matches = [];
+  const matches = [], sceneOpportunities = [];
+  const sceneReusedRequests = new Set();
   const relevantPairs = new Set();
   function requireCoverage(request, domain) {
     const coverage = Object.hasOwn(input.coverage, domain) ? input.coverage[domain] : undefined;
@@ -113,11 +169,33 @@ export function evaluateDesignInventory(input, expectedSourceDigest) {
   for (const request of requests.values()) {
     const wanted = canonical(request.semanticRoles);
     for (const domain of request.domains) requireCoverage(request, domain);
+    checkAssetGaps(request, items, input.coverage.spatial, blockers);
+    if (request.sceneUse && ![...items.values()].some(item => item.sceneId === request.sceneUse.sceneId)) blockers.add('EMPTY_SCENE_AFFORDANCE_INVENTORY:' + request.id);
     for (const item of items.values()) {
       const domain = domainOf.get(item.kind);
       const key = pair(request.id, item.id);
       const shared = [...canonical(item.semanticRoles)].filter(term => wanted.has(term)).sort();
-      if (shared.length) {
+      const use = request.sceneUse;
+      const inScene = use && item.sceneId === use.sceneId;
+      const viable = [];
+      if (inScene) {
+        for (const purpose of use.purposes) {
+          const a = item.affordances?.find(entry => entry.purpose === purpose);
+          if (!a) blockers.add('MISSING_SCENE_AFFORDANCE:' + key + ':' + purpose);
+          else if (a.status === 'UNKNOWN') blockers.add('UNKNOWN_SCENE_AFFORDANCE:' + key + ':' + purpose);
+          else if (a.status === 'READY' || a.status === 'ADAPTABLE') viable.push(a);
+        }
+        if (viable.length) {
+          sceneOpportunities.push({requestId:request.id,itemId:item.id,purposes:viable.map(a=>a.purpose).sort()});
+          const choice = dispositions.get(key)?.choice;
+          if (choice === 'NOT_APPLICABLE') blockers.add('SCENE_OPPORTUNITY_UNJUSTIFIED:' + key);
+          if (choice === 'REUSE' && viable.some(a=>a.status==='ADAPTABLE')) blockers.add('SCENE_AUGMENTATION_REQUIRED:' + key);
+          if (choice === 'AUGMENT' || (choice === 'REUSE' && viable.every(a=>a.status==='READY'))) sceneReusedRequests.add(request.id);
+        } else if (['REUSE','AUGMENT'].includes(dispositions.get(key)?.choice)) {
+          blockers.add('SCENE_CAPABILITY_UNSUPPORTED:' + key);
+        }
+      }
+      if (shared.length || viable.length) {
         // Never allow caller-selected domain filters to hide a known match.
         requireCoverage(request, domain);
         relevantPairs.add(key);
@@ -168,6 +246,8 @@ export function evaluateDesignInventory(input, expectedSourceDigest) {
     status: blockers.size ? 'BLOCKED' : 'EVALUATED',
     sourceDigest: input.sourceDigest,
     matches,
+    sceneOpportunities,
+    sceneReusedRequests: [...sceneReusedRequests].sort(),
     shotRequests: [...shotRequests].sort(),
     blockers: [...blockers].sort()
   };

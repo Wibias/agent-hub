@@ -173,6 +173,13 @@ approval cannot waive broken functionality or accessibility.
 Use both FUNCTIONAL_QUALITY and VISUAL_DIRECTION_FIT per state, not a single
 taste number. Inspect whole affected surfaces, adjacent chrome, component
 and asset relationships, repeated motifs and shared-consumer examples.
+For scene-facing work, inspect the chosen treatment in the actual whole
+scene. Under REUSE, COMPOSITION and MOTION_SPATIAL, assess whether the room's
+useful display, reveal, framing and transition opportunities were considered;
+flag unsupported dismissal of a materially better scene-native alternative,
+artificial competing surfaces, invented affordances or spectacle that harms
+clarity. A justified conventional solution can pass. Evaluate observed
+outcomes and actual interaction/fallback, not the mere presence of 3D.
 The versioned DWA-EXPERIENCE-1 rubric covers PURPOSE, HIERARCHY,
 COMPOSITION, CONTAINMENT, REUSE, DENSITY, TYPOGRAPHY, RHYTHM, ASSET_CRAFT,
 INTERACTION, STATE_COMPLETENESS, SPECIFICITY, MOTION_SPATIAL, ACCESSIBILITY,
