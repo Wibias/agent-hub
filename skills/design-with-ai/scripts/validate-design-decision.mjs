@@ -69,6 +69,14 @@ function validHash(value, label, errors) {
 
 // Version 2 uses the same canonical decision packet and existing identity
 // chain. External evidence and authority still require an independent runner.
+export function validCaptureContext(c) {
+  const fields = ['width', 'height', 'pixelRatio', 'platform', 'theme', 'locale', 'role', 'input', 'motion', 'dataKey'];
+  return object(c) && Object.keys(c).length === fields.length && fields.every(k => Object.hasOwn(c,k)) &&
+    Number.isInteger(c.width) && Number.isInteger(c.height) && c.width > 0 && c.height > 0 && c.width*c.height <= 16*1024*1024 &&
+    Number.isFinite(c.pixelRatio) && c.pixelRatio > 0 && c.pixelRatio <= 8 &&
+    fields.slice(3).every(k => typeof c[k] === 'string' && c[k].trim().length > 0);
+}
+
 function structuralEvidence(packet, errors) {
   const s = packet.structuralEvidence;
   if (!keys(s, ['riskInput', 'baseline', 'challengedPremises', 'stateMatrix', 'inventory'], ['thirdDirectionReason'], 'structuralEvidence', errors)) return null;
@@ -99,13 +107,16 @@ function structuralEvidence(packet, errors) {
   if (!Array.isArray(s.stateMatrix) || !s.stateMatrix.length) errors.push('structuralEvidence.stateMatrix: required nonempty array');
   if (Array.isArray(s.stateMatrix)) for (const [i, state] of s.stateMatrix.entries()) {
     const label = 'stateMatrix[' + i + ']';
-    if (!keys(state, ['id', 'surfaceId', 'state', 'viewport', 'outcome'], [], label, errors)) continue;
+    if (!keys(state, ['id', 'surfaceId', 'state', 'viewport', 'outcome'], ['captureContext', 'transition'], label, errors)) continue;
     for (const field of ['id', 'surfaceId', 'state', 'viewport', 'outcome']) str(state[field], label + '.' + field, errors);
     if (stateIds.has(state.id)) errors.push(label + ': duplicate state ID');
     stateIds.add(state.id);
     if (!targetIds.has(state.surfaceId)) errors.push(label + ': unknown affected surface');
     covered.add(state.surfaceId);
-    const tuple = JSON.stringify([state.surfaceId, state.state, state.viewport]);
+    if (Object.hasOwn(state, 'captureContext') || Object.hasOwn(state, 'transition')) {
+      if (!validCaptureContext(state.captureContext) || typeof state.transition !== 'boolean') errors.push(label + ': invalid capture context or transition flag');
+    }
+    const tuple = canonicalStringify([state.surfaceId ?? null, state.state ?? null, state.viewport ?? null, state.captureContext ?? null]);
     if (statePairs.has(tuple)) errors.push(label + ': duplicate surface/state/viewport');
     statePairs.add(tuple);
   }

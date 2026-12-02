@@ -30,8 +30,16 @@ function matchedCandidate(before, after) {
 export function validateIterationReceipt(input, baseline = null, desktopEvidence = null) {
   const problems = [];
   const fail = (message) => problems.push(message);
-  if (!record(input) || input.schemaVersion !== 1) {
-    return { valid: false, verdict: null, problems: ["Expected schemaVersion: 1 receipt object"] };
+  if (!record(input) || ![1, 2].includes(input.schemaVersion)) {
+    return { valid: false, verdict: null, problems: ["Expected schemaVersion: 1 or 2 receipt object"] };
+  }
+  if (input.schemaVersion === 1 && (Object.hasOwn(input, 'stateEvidence') || Object.hasOwn(input.gates ?? {}, 'experience'))) {
+    fail('STRUCTURAL_RECEIPT_REQUIRED: state evidence/experience claims require schemaVersion 2');
+  }
+  if (input.schemaVersion === 2) {
+    if (!['NOT_VERIFIED', 'REVISE'].includes(input.gates?.experience)) fail('REVIEW_REQUIRED: authenticated experience acceptance is not yet available');
+    if (input.gates?.render === 'PASS' && !record(input.stateEvidence)) fail('MISSING_STATE: render PASS requires a state evidence bundle');
+    if (input.iterationVerdict === 'COMPLETE') fail('MISSING_PRE_EDIT / REVIEW_REQUIRED: structural COMPLETE requires independent authority and experience review');
   }
 
   if (input.requiresPriorBaseline === true && baseline === null) {

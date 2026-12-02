@@ -247,6 +247,114 @@ and functional controls even when a generic anti-slop heuristic dislikes
 repeated numeric groups. If essential controls are clipped or the list is
 unnecessarily squeezed by an inert pane, mark `REVISE` rather than `COMPLETE`.
 
+## Structural state evidence and current proof (v2 receipt)
+
+For new MEDIUM/HIGH modifying structural work, freeze the required state
+matrix in the v2 direction packet before the first production edit. Derive
+states and affected shared consumers from actual source and task behavior,
+not just the convenient screenshots. Include applicable ready/hover/focus/
+active/disabled/loading/empty/error/success/selected/result/transition
+states, compact and full layouts, input/permission, locale/theme, reduced
+motion and fallback variants. Record justified equivalence classes and
+exclusions in the pre-edit inspection and evidence. Do not silently discard
+a state or change the matrix after selection; new scope requires a renewed
+decision. Existing dense desktop checks and ledger rules remain mandatory.
+
+Each frozen matrix row adds `captureContext` and `transition`, for example:
+
+```json
+{
+  "id": "result-compact",
+  "surfaceId": "/draw",
+  "state": "result",
+  "viewport": "compact",
+  "outcome": "Result is the focal object",
+  "captureContext": {
+    "width": 390, "height": 844, "pixelRatio": 1,
+    "platform": "web", "theme": "dark", "locale": "de-DE",
+    "role": "player", "input": "touch", "motion": "reduced",
+    "dataKey": "draw-fixture-v1"
+  },
+  "transition": false
+}
+```
+
+Dimensions are the physical full-frame PNG dimensions. Record the real
+device/runtime and input settings. A static cut or reduced-motion variant
+may have no transition frames; moving states require ordered samples.
+For actual new surfaces record NOT_EXISTING and inspect adjacent incumbent
+context; do not fabricate before renders of a nonexistent surface.
+
+Use a private evidence directory outside product source or an established
+excluded evidence directory. Keep the existing iteration receipt/ledger
+and existing `run-iteration-gate.mjs` CLI, not a second completion command.
+For new structural work use iteration receipt schemaVersion 2 with
+`stateEvidence: { "path": "bundle.json", "sha256": "<file SHA-256>" }`
+and the separate `gates.experience` field. A bundle has schemaVersion 1,
+the exact `decisionRecord` (packet, decision, separate preEditCheckpoint,
+applicable slice/refinement/binding) and `captures[]`. The decision packet's
+baseline evidenceRef/evidenceHash must identify an actual inspection file;
+candidate comparison evidence refs/hashes identify actual artifact bytes.
+All artifact refs use portable paths relative to the receipt directory
+and lowercase SHA-256 digests, not absolute paths, URLs or latest aliases.
+
+For every matrix ID, capture one BEFORE and one FINAL full frame at the
+same declared context. Each capture records stateId, phase, surfaceId,
+state, viewport, context (exact frozen captureContext), sourceDigest,
+command, environment, assertion, result, image, runtime, transitionFrames.
+BEFORE binds the frozen baseline digest; FINAL binds the current source
+snapshot. Image/runtime refs are objects with path and sha256. Runtime JSON
+must contain the same capture metadata (including PASS result); preserve
+actual state assertions, interaction logs and provider output in that
+record, not a fabricated success string. For a new surface, BEFORE also
+records baselineKind ADJACENT in the capture and runtime report; document
+what actually existed. Transition rows require at least two distinct
+ordered samples per phase with path, sha256 and increasing offsetMs;
+capture settling/final interaction separately. Preserve actual traces and
+recordings as applicable; frame coverage is not measured motion quality.
+
+The existing gate invokes `scripts/state-render-evidence.mjs` for v2 state
+evidence. It checks matching packet/checkpoint identity, receipt scope,
+exact matrix contexts and phases, current source digest, actual file hashes,
+bounded regular files under the evidence root, PNG chunks/CRC/decoded pixel
+data and physical dimensions, duplicate decoded images across distinct
+states or frames, runtime metadata and required transition samples.
+A deliberately unchanged BEFORE/FINAL of the same state is allowed with
+separate captured files. Distinct matrix rows with identical pixel evidence
+remain unsupported in this initial contract; narrow genuinely equivalent
+coverage before freezing the matrix, never fabricate different pixels.
+Current image support is non-interlaced 8-bit RGB/RGBA PNG; use a supported
+actual renderer output or report unverified. Missing artifacts, unsupported
+formats, unreadable/oversized files or source snapshots fail closed.
+Known binary asset formats (including GLB/GLTF, textures, fonts and media)
+are now included in the existing bounded project source fingerprint;
+uncovered/excluded/external assets or symlink targets still require an
+independent project adapter. Do not claim freshness for unbound inputs.
+
+Proof schemaVersion 3 binds the v2 receipt, the existing ledger/baseline,
+source snapshot, state bundle, decision/checkpoint and every validated
+capture/inspection artifact, plus the relevant validator hashes.
+`--check-proof` and the existing Stop consumer recheck actual state bytes
+and source identity. A changed screenshot, runtime record, decision,
+receipt or source invalidates the proof. Legacy v1/v2 proofs cannot satisfy
+a v2 receipt. Historical v1 receipts retain their original compatibility;
+mandatory caller-side selection of the new contract requires the trusted
+risk/CI integration, not an author-selected version flag alone.
+
+**Current enforcement boundary:** a structural v2 receipt may be valid
+PARTIAL/NOT_VERIFIED with matched rendered evidence, or honest missing
+coverage with render not PASS and a concrete reason. It cannot claim
+COMPLETE or experience PASS until independently authenticated authority,
+pre-edit chronology and experience review are integrated. The raw receipt
+validator checks shape and claims; only the full iteration gate reads
+the bundle and current source. MATCHED state identity and a zero exit for
+PARTIAL do not prove source/render authenticity, semantic completeness,
+accessibility, performance, or design quality. Keep technical checks,
+actual experience review, and all required ledger findings distinct.
+Run the existing gate and proof recheck after final edits; report the
+semantic verdict, not just process exit. Do not downgrade to a legacy
+receipt to evade the new contract.
+
 ## Conditional approved-design identity gate
 
 For new MEDIUM/HIGH structural work, follow the v2 contract in

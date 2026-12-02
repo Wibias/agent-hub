@@ -56,7 +56,12 @@ packet with synthetic references and digests, not real project evidence.
 The extension binds the evidence-linked risk input, frozen baseline evidence
 reference/hash and source digest, challenged premises, affected surface IDs,
 and required state matrix. Each matrix row identifies a surface, state,
-viewport and expected experience outcome. Every affected surface and every
+viewport and expected experience outcome. For new source-bound state evidence,
+freeze each row's captureContext and transition flag as described in
+`verification-contract.md` before selecting a direction. The context includes
+physical image dimensions, pixel ratio, platform, theme, locale, role, input,
+motion preference and fixture/data identity. Distinct contexts for the same
+surface/state/viewport may be separate rows. Every affected surface and every
 required row must be represented in each candidate's comparison. Establish
 actual required states from the task and source, not from the candidate's
 convenient subset. Later state-evidence verification must bind that same matrix.

@@ -10,6 +10,9 @@ import { discoverProjectLedger } from "./findings-ledger.mjs";
 import { snapshotProjectSource, snapshotRootedSource, discoverNativeSourceRoot, nativeReceiptFreshness } from "./project-source-snapshot.mjs";
 import { snapshotDesktopCaptureFiles } from "./desktop-render-evidence.mjs";
 import { recordNativeGateProof } from "./native-gate-proof-index.mjs";
+import { inspectStateEvidence } from './state-render-evidence.mjs';
+
+const structuralValidators = ['state-render-evidence.mjs', 'validate-design-decision.mjs', 'classify-design-risk.mjs', 'design-inventory.mjs'];
 
 const here = dirname(fileURLToPath(import.meta.url));
 const validator = resolve(here, "verify-iteration-receipt.mjs");
@@ -79,6 +82,10 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
   const projectSource = effectiveRoot === null
     ? snapshotProjectSource(workspaceCwd, { ignorePaths: ignored })
     : snapshotRootedSource(effectiveRoot, { ignorePaths: ignored });
+  const structural = receiptData?.schemaVersion === 2;
+  const stateEvidence = structural && receiptData.stateEvidence !== undefined
+    ? inspectStateEvidence(resolve(receipt), receiptData, projectSource?.sha256) : null;
+  const structuralInputs = structural ? structuralValidators.map(name => inputHash(resolve(here,name))) : null;
   let renderScreens = null;
   if (renderEvidenceInput) {
     const evidence = JSON.parse(readFileSync(renderEvidenceInput.path, "utf8"));
@@ -113,15 +120,29 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
       "NATIVE_RECEIPT_STALE: current native source is newer than the final iteration receipt; reconcile findings after the last edit",
     ];
   }
-  const exitCode = staleReceipt ? 1 : validatorExitCode;
+  if (stateEvidence && !stateEvidence.valid) {
+    result = object(result) ? result : {};
+    result.valid = false;
+    result.problems = [...(Array.isArray(result.problems) ? result.problems : []), ...stateEvidence.problems];
+  }
+  const exitCode = staleReceipt || (stateEvidence && !stateEvidence.valid) ? 1 : validatorExitCode;
   const sourceAfterValidation = effectiveRoot === null
     ? snapshotProjectSource(workspaceCwd, { ignorePaths: ignored })
     : snapshotRootedSource(effectiveRoot, { ignorePaths: ignored });
   if (projectSource?.sha256 !== sourceAfterValidation?.sha256) {
     throw new Error("Project sources changed during gate execution; rerun after edits stop");
   }
+  if (structural) {
+    if (hash(receiptInput.path) !== receiptInput.sha256) throw new Error('Structural receipt changed during gate execution');
+    if (stateEvidence?.valid) {
+      const again = inspectStateEvidence(resolve(receipt), receiptData, sourceAfterValidation?.sha256);
+      if (!again.valid || JSON.stringify(again) !== JSON.stringify(stateEvidence)) throw new Error('State evidence changed during gate execution');
+    }
+    if (structuralInputs.some(input => hash(input.path) !== input.sha256)) throw new Error('Structural validators changed during gate execution');
+  }
   const proofData = {
-    schemaVersion: ledgerInput ? 2 : 1,
+    schemaVersion: structural ? 3 : ledgerInput ? 2 : 1,
+    ...(structural ? {stateEvidence, structuralValidators: structuralInputs} : {}),
     generator: "design-with-ai/run-iteration-gate.mjs",
     executedAt: new Date().toISOString(),
     command,
@@ -188,10 +209,21 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
   let evidence;
   try { evidence = JSON.parse(readFileSync(resolve(proofPath), "utf8")); }
   catch { return { valid: false, completionEligible: false, issues: ["Proof is missing or invalid JSON"], issueCodes: ["PROOF_MISSING"] }; }
-  if (!object(evidence) || ![1, 2].includes(evidence.schemaVersion) ||
+  const structural = receiptData?.schemaVersion === 2;
+  if (!object(evidence) || !(structural ? [3] : [1, 2]).includes(evidence.schemaVersion) ||
       evidence.generator !== "design-with-ai/run-iteration-gate.mjs") {
     fail("Unsupported proof format");
   }
+  if (structural) {
+    try {
+      const currentValidators = structuralValidators.map(name => inputHash(resolve(here,name)));
+      if (JSON.stringify(currentValidators) !== JSON.stringify(evidence?.structuralValidators)) fail('Structural validator inputs changed or missing');
+    } catch { fail('Structural validator inputs unavailable'); }
+    if (receiptData.iterationVerdict === 'COMPLETE' || !['NOT_VERIFIED','REVISE'].includes(receiptData.gates?.experience)) fail('Structural COMPLETE or experience PASS requires authenticated independent review');
+    if (receiptData.gates?.render === 'PASS' && !receiptData.stateEvidence) fail('Structural render PASS is missing state evidence');
+  }
+  if (!structural && (receiptData?.stateEvidence !== undefined || receiptData?.gates?.experience !== undefined)) fail('Structural claims require receipt schemaVersion 2');
+  if (receiptData?.iterationVerdict !== evidence?.result?.verdict) fail('Recorded verdict differs from receipt');
   if (effectiveRoot !== (evidence?.sourceRoot ?? null)) {
     fail("Source root differs from the recorded execution");
   }
@@ -237,6 +269,10 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
       ? snapshotProjectSource(workspaceCwd, { ignorePaths })
       : snapshotRootedSource(effectiveRoot, { ignorePaths });
     const saved = evidence?.projectSource;
+    if (structural) {
+      const state = receiptData.stateEvidence !== undefined ? inspectStateEvidence(resolve(receipt), receiptData, current?.sha256) : null;
+      if ((state && !state.valid) || JSON.stringify(state) !== JSON.stringify(evidence?.stateEvidence)) fail('State evidence changed, missing or invalid after recorded execution');
+    }
     if (renderEvidence !== null) {
       try {
         const render = JSON.parse(readFileSync(resolve(renderEvidence), "utf8"));
@@ -285,7 +321,7 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
       (renderEvidence === null || evidence?.result?.desktopEvidenceChecked !== true)) {
     fail("Dense desktop monitor COMPLETE is missing final render validation");
   }
-  if (ledger !== null && (evidence?.schemaVersion !== 2 || evidence?.result?.ledgerChecked !== true)) {
+  if (ledger !== null && (![2, 3].includes(evidence?.schemaVersion) || evidence?.result?.ledgerChecked !== true)) {
     fail("Durable ledger verification was not confirmed");
   }
   const completionEligible = issues.length === 0 &&
@@ -302,7 +338,10 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
     if (/^Project source changed after/.test(message)) return "WORKTREE_CHANGED";
     if (/^Source root differs/.test(message)) return "PATH_MISMATCH";
     if (/^Desktop COMPLETE missing trusted source root/.test(message)) return "WORKTREE_UNBOUND";
-    if (/^Desktop screenshots changed/.test(message)) return "RENDER_ARTIFACT_CHANGED";
+    if (/^Desktop screenshots changed|^State evidence changed/.test(message)) return "RENDER_ARTIFACT_CHANGED";
+    if (/^Structural validator/.test(message)) return 'VALIDATOR_CHANGED';
+    if (/^Structural COMPLETE/.test(message)) return 'REVIEW_REQUIRED';
+    if (/^Structural render PASS/.test(message)) return 'MISSING_STATE';
     if (/^Desktop render/.test(message)) return "RENDER_SOURCE_STALE";
     if (/^Project source snapshot missing/.test(message)) return "WORKTREE_UNBOUND";
     if (/^Project source fingerprint unavailable/.test(message)) return "WORKTREE_UNAVAILABLE";
@@ -318,6 +357,7 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
     completionEligible,
     sourceBound: object(evidence?.projectSource) && typeof evidence.projectSource.sha256 === "string",
     issueCodes,
+    ...(structural ? {stateEvidenceStatus: evidence?.stateEvidence?.status ?? 'NOT_VERIFIED', preEditAuthority: 'UNVERIFIED'} : {}),
     processExitCode: evidence?.processExitCode ?? null,
     verdict: evidence?.result?.verdict ?? null,
     issues,
@@ -344,6 +384,7 @@ function main() {
       processExitCode: result.exitCode,
       verdict: result.proof.result?.verdict ?? null,
       valid: result.proof.result?.valid === true,
+      ...(result.proof.schemaVersion === 3 ? {stateEvidenceStatus: result.proof.stateEvidence?.status ?? 'NOT_VERIFIED', preEditAuthority: 'UNVERIFIED'} : {}),
     }, null, 2) + "\n");
     process.exitCode = result.exitCode;
   } catch (error) {
