@@ -15,7 +15,8 @@
 - Anti-slop inventory recorded before implementation: one intended dominant
   title/focal, semantic heading order, declared palette roles, and an intentional
   icon-family/utility decision.
-- Structural approach documented; for `deep`, 2–3 approaches compared and one chosen with evidence.
+- Structural approach documented; apply `premise-challenge.md` before
+  production edits for all profiles (new surfaces are HIGH risk); for `deep`, 2–3 approaches compared and one chosen with evidence.
 - Visual-world specificity verdict recorded; deep compares at least two
   distinct visual worlds separately from structural approaches.
 - Role-to-treatment map recorded for materially different content jobs; shared visual language does not imply identical component treatment.

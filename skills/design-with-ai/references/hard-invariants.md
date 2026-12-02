@@ -12,7 +12,10 @@
    order instead. A read-only pre-edit assessment stops before
    `references/verification-contract.md`; load that contract once edits are
    authorized or completion evidence is requested.
-9. Existing implementation is evidence, not authority. Preserve functional
+9. For modifying visible work, apply `premise-challenge.md` before production
+   edits. Profile, diff size, provider selection and delegated implementation
+   cannot waive risk-driven comparison, approval locks or verification.
+   Existing implementation is evidence, not authority. Preserve functional
    contracts and explicit project or user decisions. Do not silently preserve
    purpose, IA, content placement, topology, tokens, or art direction merely
    because they already exist.

@@ -15,6 +15,10 @@ animation, skip that reference and keep the motion-build path lightweight.
 
 ## Construction sequence
 
+Apply `premise-challenge.md` before production edits, including camera/3D,
+reveal and shared motion changes. Compare a static or direct-cut alternative
+where relevant; use motion only for a justified experience outcome.
+
 Run this sequence in order. Earlier gates may legitimately end the workflow with
 no animation code.
 

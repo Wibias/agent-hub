@@ -2,7 +2,10 @@
 
 Use this reference for every non-motion visual workflow. Workflow type defines
 what may change. Quality profile defines evidence depth and iteration count.
-Never use `deep` as a synonym for "more polish."
+Never use `deep` as a synonym for "more polish." For modifying work, apply
+`premise-challenge.md` after resolving the target and constraints and before
+selecting a production direction. Surface type, profile and design risk are
+separate.
 
 ## Surface classification
 

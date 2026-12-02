@@ -175,7 +175,10 @@ Guidance is not evidence. It never counts toward `source-evidence.md` sampling a
 - **standard**: complete applicable artifacts plus desktop/mobile verification.
 - **deep**: purpose/IA alternatives, distinct visual worlds, representative slice.
 
-Profiles change evidence depth, not authority.
+Profiles change evidence depth, not authority or design risk. For modifying
+visible work, apply `references/premise-challenge.md` before production edits,
+regardless of profile, including motion and selected internal-provider work.
+Unknown impact cannot be classified as NONE or LOW.
 
 ## Internal quality stack
 
@@ -254,6 +257,7 @@ host-specific guide for ordinary cross-host design work.
 - `references/react-native-motion.md`: conditional React Native/Expo motion engineering
 - `references/direct-manipulation.md`: drag/swipe/gesture continuity and velocity mechanics
 - `references/durable-design-contract.md`: optional persistent multi-surface design truth
+- `references/premise-challenge.md`: risk, affected-surface closure and pre-edit structural decisions for modifying visual work.
 - `references/quality-stack.md`: Direction -> Baseline -> Craft -> Gate
 - `references/taste-workflow.md`: art direction, genre, macrostructure, anti-slop
 - `references/anti-slop-gates.md`: contextual anti-default gates, evidence clusters, and hard blockers
@@ -294,6 +298,7 @@ host-specific guide for ordinary cross-host design work.
 - references/direct-manipulation.md -- when to read: direct drag/swipe/throw/reorder/sheet gesture mechanics
 - references/durable-design-contract.md -- when to read: explicit multi-surface design-system/design-contract persistence
 - references/taste-correction-retention.md -- when to read: explicit approved design-taste correction retention workflow
+- references/premise-challenge.md -- when to read: modifying visible work before production edits, across all risk levels and profiles
 - references/quality-stack.md -- when to read: improve-existing and final polish phases
 - references/taste-workflow.md -- when to read: direction, restyle, redesign, new surface
 - references/anti-slop-gates.md -- when to read: anti-slop gate, contextual-default cluster review, or audit verdict

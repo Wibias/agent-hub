@@ -42,6 +42,7 @@ real comparison or scanning.
 
 ### Composition decision before editing
 
+Apply `premise-challenge.md` for the risk-driven pre-edit decision contract.
 When feedback or the baseline shows a weak visual hierarchy, awkward
 proportions, unnecessary containment, or a recurring symptom of the same
 layout choice, inspect the full rendered surface in the states that matter.

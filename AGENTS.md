@@ -41,13 +41,13 @@ Separate substance from presentation. Establish the correct outcome, facts, evid
 * For an authorized implementation task, continue through implementation, relevant verification, and repair of failures caused by the change until the requested outcome is complete or a material blocker remains. Do not stop at the first plausible implementation or ask about routine technical choices that repository evidence or a cheap safe experiment can resolve. Do not expand scope merely to gain broader confidence.
 * Ask only when missing information would materially change the implementation or when an action crosses an authority boundary.
 * Before asking the user to choose between technical approaches during authorized work, classify the unknown. If a cheap, safe, reversible experiment can settle it through observable behavior, output, timing, rendering, performance, or an eval, run that experiment. Ask the user when the remaining choice is product intent, preference, authority, compatibility policy, or another judgment evidence cannot settle.
-* Use the smallest change that satisfies the request.
+* Use the smallest change that satisfies the request. For visible design, satisfy the experience outcome, not merely the measured symptom or smallest source diff; use `design-with-ai` to evaluate structural alternatives when applicable.
 * Do not add adjacent cleanup, speculative abstractions, unnecessary dependencies, public APIs, or unrelated improvements.
 * Match existing repository conventions unless the task explicitly changes them.
 * Where the project uses static types, preserve and exploit them instead of bypassing them.
 * Propose materially better alternatives when they simplify the system or improve the outcome, but do not implement a larger alternative without authority.
 * For UI changes, inspect the rendered result when suitable tooling is available.
-* For non-trivial visible UI or product-design changes, present distinct design directions before production edits unless the user explicitly requests direct implementation. Let the applicable design skill own the detailed workflow.
+* For non-trivial visible UI, motion, or spatial product-design changes, use `design-with-ai` to compare distinct directions before production edits; direct implementation delegates the selection only where that workflow permits it, not the comparison or verification. Present alternatives to the user unless direct selection is authorized and no approval lock applies.
 
 Do not narrate routine reasoning or create process ceremony that does not improve the result.
 

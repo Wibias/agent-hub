@@ -30,6 +30,7 @@ jobs:
           node-version: '22'
       - name: Validate decision and findings code
         run: |
+          node --check skills/design-with-ai/scripts/classify-design-risk.mjs
           node --check skills/design-with-ai/scripts/validate-design-decision.mjs
           node --check skills/design-with-ai/scripts/findings-ledger.mjs
           node --check skills/design-with-ai/scripts/desktop-render-evidence.mjs
@@ -38,6 +39,8 @@ jobs:
           node --check skills/design-with-ai/scripts/codex-turn-context.mjs
           node --check skills/design-with-ai/scripts/repair-loop-controller.mjs
           node --check skills/design-with-ai/scripts/codex-stop-gate.mjs
+      - name: Test design risk classification
+        run: node --test skills/design-with-ai/tests/classify-design-risk.test.mjs
       - name: Test decision lineage and durable findings ledger
         run: node --test skills/design-with-ai/tests/validate-design-decision.test.mjs skills/design-with-ai/tests/findings-ledger.test.mjs skills/design-with-ai/tests/desktop-monitoring-surfaces.test.mjs skills/design-with-ai/tests/desktop-render-evidence.test.mjs skills/design-with-ai/tests/project-source-snapshot.test.mjs skills/design-with-ai/tests/codex-turn-context.test.mjs skills/design-with-ai/tests/install-codex-stop-gate.test.mjs skills/design-with-ai/tests/run-iteration-gate.test.mjs skills/design-with-ai/tests/verify-iteration-receipt.test.mjs
       - name: Test DWA autonomous repair and Stop continuation
