@@ -284,3 +284,18 @@ test("transcript missing or unscoped cannot force unrelated work to continue", a
   assert.equal(decideStop({ hook_event_name: "Stop", cwd: tmpdir(), turn_id: "t" },
     { userBoundary: false, userPrompt: "", gateCommands: [] }).continue, true);
 });
+
+test("an explicit structural route cannot finish using a green legacy proof", () => fixture(async f => {
+  f.putReceipt();
+  assert.equal(runGate({receipt:f.receipt,baseline:f.baseline,proof:f.proof,workspaceCwd:f.dir}).exitCode,0);
+  const command='node scripts/run-iteration-gate.mjs --receipt "'+f.receipt+'" --baseline "'+f.baseline+'" --proof "'+f.proof+'"';
+  f.write([f.prompt("Use design-with-ai redesign-existing. Improve the UI."),f.call("exec_command",command)]);
+  const result=await handleStop(f.event);
+  assert.equal(result.decision,"block");
+  assert.equal(result.proofStatus,"STRUCTURAL_RECEIPT_REQUIRED");
+  assert.match(result.reason,/--require-structural/);
+}));
+test("explicit motion build is a modifying structural route",()=>fixture(async f=>{
+  f.write([f.prompt("design-with-ai motion-build")]);
+  assert.equal((await handleStop(f.event)).decision,"block");
+}));

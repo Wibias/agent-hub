@@ -17,6 +17,18 @@ a target app's publish/route behavior was tested. Record missing runtime
 evidence as `NOT_VERIFIED`. Do not turn another cosmetic refinement into
 a false resolution of a known functional finding.
 
+## Semantic reuse and spatial evidence (conditional)
+
+For applicable changes, retain the pre-edit inventory, role-match dispositions
+and shot plans defined in `scene-composition.md`. A successful inventory check
+is only a structural disposition check. Reconcile against current source and
+actual before/final render evidence. Inspect transition samples, final framing,
+input/focus, occlusion/legibility, reduced-motion and fallback states where
+applicable; verify relevant performance budgets through runtime measurements.
+Do not treat declared anchors, a single endpoint screenshot, or EVALUATED as
+proof of a working or visually accepted spatial experience. Missing inventory,
+render coverage or accessible-equivalent evidence remains unverified.
+
 ## Mechanical checks
 
 Run repository-native format/lint/type/build/test gates that cover the changed
@@ -235,13 +247,140 @@ and functional controls even when a generic anti-slop heuristic dislikes
 repeated numeric groups. If essential controls are clipped or the list is
 unnecessarily squeezed by an inert pane, mark `REVISE` rather than `COMPLETE`.
 
+## Structural state evidence and current proof (v2 receipt)
+
+For new MEDIUM/HIGH modifying structural work, freeze the required state
+matrix in the v2 direction packet before the first production edit. Derive
+states and affected shared consumers from actual source and task behavior,
+not just the convenient screenshots. Include applicable ready/hover/focus/
+active/disabled/loading/empty/error/success/selected/result/transition
+states, compact and full layouts, input/permission, locale/theme, reduced
+motion and fallback variants. Record justified equivalence classes and
+exclusions in the pre-edit inspection and evidence. Do not silently discard
+a state or change the matrix after selection; new scope requires a renewed
+decision. Existing dense desktop checks and ledger rules remain mandatory.
+
+Each frozen matrix row adds `captureContext` and `transition`, for example:
+
+```json
+{
+  "id": "result-compact",
+  "surfaceId": "/draw",
+  "state": "result",
+  "viewport": "compact",
+  "outcome": "Result is the focal object",
+  "captureContext": {
+    "width": 390, "height": 844, "pixelRatio": 1,
+    "platform": "web", "theme": "dark", "locale": "de-DE",
+    "role": "player", "input": "touch", "motion": "reduced",
+    "dataKey": "draw-fixture-v1"
+  },
+  "transition": false
+}
+```
+
+Dimensions are the physical full-frame PNG dimensions. Record the real
+device/runtime and input settings. A static cut or reduced-motion variant
+may have no transition frames; moving states require ordered samples.
+For actual new surfaces record NOT_EXISTING and inspect adjacent incumbent
+context; do not fabricate before renders of a nonexistent surface.
+
+Use a private evidence directory outside product source or an established
+excluded evidence directory. Keep the existing iteration receipt/ledger
+and existing `run-iteration-gate.mjs` CLI, not a second completion command.
+For new structural work use iteration receipt schemaVersion 2 with
+`stateEvidence: { "path": "bundle.json", "sha256": "<file SHA-256>" }`
+and the separate `gates.experience` field. A bundle has schemaVersion 1,
+the exact `decisionRecord` (packet, decision, separate preEditCheckpoint,
+applicable slice/refinement/binding) and `captures[]`. The decision packet's
+baseline evidenceRef/evidenceHash must identify an actual inspection file;
+candidate comparison evidence refs/hashes identify actual artifact bytes.
+All artifact refs use portable paths relative to the receipt directory
+and lowercase SHA-256 digests, not absolute paths, URLs or latest aliases.
+
+For every matrix ID, capture one BEFORE and one FINAL full frame at the
+same declared context. Each capture records stateId, phase, surfaceId,
+state, viewport, context (exact frozen captureContext), sourceDigest,
+command, environment, assertion, result, image, runtime, transitionFrames.
+BEFORE binds the frozen baseline digest; FINAL binds the current source
+snapshot. Image/runtime refs are objects with path and sha256. Runtime JSON
+must contain the same capture metadata (including PASS result); preserve
+actual state assertions, interaction logs and provider output in that
+record, not a fabricated success string. For a new surface, BEFORE also
+records baselineKind ADJACENT in the capture and runtime report; document
+what actually existed. Transition rows require at least two distinct
+ordered samples per phase with path, sha256 and increasing offsetMs;
+capture settling/final interaction separately. Preserve actual traces and
+recordings as applicable; frame coverage is not measured motion quality.
+
+The existing gate invokes `scripts/state-render-evidence.mjs` for v2 state
+evidence. It checks matching packet/checkpoint identity, receipt scope,
+exact matrix contexts and phases, current source digest, actual file hashes,
+bounded regular files under the evidence root, PNG chunks/CRC/decoded pixel
+data and physical dimensions, duplicate decoded images across distinct
+states or frames, runtime metadata and required transition samples.
+A deliberately unchanged BEFORE/FINAL of the same state is allowed with
+separate captured files. Distinct matrix rows with identical pixel evidence
+remain unsupported in this initial contract; narrow genuinely equivalent
+coverage before freezing the matrix, never fabricate different pixels.
+Current image support is non-interlaced 8-bit RGB/RGBA PNG; use a supported
+actual renderer output or report unverified. Missing artifacts, unsupported
+formats, unreadable/oversized files or source snapshots fail closed.
+Known binary asset formats (including GLB/GLTF, textures, fonts and media)
+are now included in the existing bounded project source fingerprint;
+uncovered/excluded/external assets or symlink targets still require an
+independent project adapter. Do not claim freshness for unbound inputs.
+
+Proof schemaVersion 3 binds the v2 receipt, the existing ledger/baseline,
+source snapshot, state bundle, decision/checkpoint and every validated
+capture/inspection artifact, plus the relevant validator hashes.
+`--check-proof` and the existing Stop consumer recheck actual state bytes
+and source identity. A changed screenshot, runtime record, decision,
+receipt or source invalidates the proof. Legacy v1/v2 proofs cannot satisfy
+a v2 receipt. Historical v1 receipts retain their original compatibility.
+Use `--require-structural` at both runner and check-proof boundaries when
+required by task policy. The protected consumer always derives that requirement
+from the approved base policy and actual Git diff; the optional Stop hook
+also recognizes explicit structural workflow routes. An author-selected
+version flag alone is not enforcement. Successful proof rechecks rerun the
+actual receipt/ledger validator and recheck all bound inputs afterward.
+
+**Current enforcement boundary:** a structural v2 receipt may be valid
+PARTIAL/NOT_VERIFIED with matched rendered evidence, or honest missing
+coverage with render not PASS and a concrete reason. Standalone CLI use
+cannot authenticate independent structural authority and cannot claim COMPLETE
+or experience PASS. The protected consumer adapter described in
+`codex-stop-enforcement.md` can supply independently enrolled, signed pre-edit,
+final runtime and human-review evidence to the same existing iteration gate.
+This path still requires actual approved trust enrollment and a real
+isolated runner; synthetic keys or arbitrary caller-selected policy are not
+authority. The raw receipt validator checks shape and claims; only the full
+iteration gate reads the bundle and current source. It also derives the current review request
+and verifies any bundle experienceReview artifact under `critique-protocol.md`.
+The review must match current source, exact decision and before/final artifacts;
+a changed subject or review file invalidates the proof. REVISE requires
+all actionable findings preserved as open receipt/ledger entries with their
+original identity and no priority downgrade. A shadow lead must be actually
+inspected before being treated as an observed defect. A declared review
+PASS is never an authenticated experience PASS. MATCHED state identity and a zero exit for
+PARTIAL do not prove source/render authenticity, semantic completeness,
+accessibility, performance, or design quality. Keep technical checks,
+actual experience review, and all required ledger findings distinct.
+Run the existing gate and proof recheck after final edits; report the
+semantic verdict, not just process exit. Do not downgrade to a legacy
+receipt to evade the new contract.
+
 ## Conditional approved-design identity gate
 
-When a deep-design workflow uses `design-decision-lineage.md`, verify that
-implementation still targets the exact accepted representative slice (or
-approved refined-slice version). Run the read-only
-`scripts/validate-design-decision.mjs` with the actual `--packet`,
-`--decision`, and `--slice` files. Optional `--refined-slice`,
+For new MEDIUM/HIGH structural work, follow the v2 contract in
+`design-decision-lineage.md`. Run the same validator with the actual packet,
+decision and separate pre-edit checkpoint using `--require-structural`.
+Include the slice when applicable. Check the current selected artifact and
+binding; mechanically MATCHED identity is not authenticated pre-edit authority.
+Missing independent capture/authority remains UNVERIFIED for full structural
+acceptance. Legacy v1 may be read for historical continuity but cannot satisfy
+the new structural requirement. For deep work verify the exact accepted
+representative slice or approved refinement. Optional `--revised-slice`,
 `--refinement`, `--contract`, and `--implementation-binding` inputs
 check causal metadata, source hashes, rule provenance, and
 `implementedAgainstArtifactHash == approvedArtifactHash`.
@@ -251,8 +390,8 @@ The validator's checks are **not** cryptographic proof of genuine human
 input, an attested browser run, or actual UI quality. A linked refinement
 still requires matched rendered/runtime review before declaring a finding
 resolved. Preserve the existing render, accessibility, slop, receipt,
-durable findings, and iteration-proof gates. Ordinary quick polish does
-not acquire this additional gate.
+durable findings, and iteration-proof gates. A LOW-risk isolated mechanical
+repair does not acquire this additional structural gate; quick is not a risk waiver.
 
 ## Autonomous repair-before-handoff for improve-existing
 

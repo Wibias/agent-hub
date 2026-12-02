@@ -12,17 +12,17 @@ import { decideRepairLoop } from "./repair-loop-controller.mjs";
 import { appendStopDiagnostic } from "./stop-diagnostic-journal.mjs";
 import { isGitProject, discoverProjectLedger } from "./findings-ledger.mjs";
 import { discoverNativeSourceRoot } from "./project-source-snapshot.mjs";
-import { readTurnContext } from "./codex-turn-context.mjs";
+import { readTurnContext, classifyPrompt } from "./codex-turn-context.mjs";
 import { defaultNativeGateIndexRoot, inspectRecentNativeGateProofs } from "./native-gate-proof-index.mjs";
 
 const SKILL_PATH = /(?:^|[\\/])design-with-ai[\\/]SKILL\.md/i;
 const GATE_RUN = /(?:^|[\s;"'\\/])run-iteration-gate\.mjs/i;
-const MODIFY = /\b(?:improve-existing|restyle-existing|redesign-existing|build-product-surface|verbesser(?:e|n|ung|t)?|überarbeit(?:e|en|ung)|optimier(?:e|en|ung)|redesign|rework|restyle|polish|implement|make .{0,35}better|fix .{0,35}(?:ui|design)|update .{0,35}(?:ui|design)|improve .{0,35}(?:ui|design))\b/i;
 const EXPLICIT = /design-with-ai|design with ai/i;
 const EXEC_TOOL = /exec|shell|command|terminal|powershell|bash|functions\.exec/i;
 const ARG = /(?:^|\s)--(receipt|baseline|ledger|render-evidence|source-root|proof|check-proof)\s+(?:"([^"]+)"|'([^']+)'|(\S+))/g;
 const MAX_LOG_BYTES = 80 * 1024 * 1024;
-const MAX_PROOF_BYTES = 128 * 1024;
+// A v3 proof can carry a bounded matrix and many artifact identities.
+const MAX_PROOF_BYTES = 4 * 1024 * 1024;
 const MAX_PATH_LENGTH = 2048;
 
 const obj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
@@ -282,7 +282,9 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
       typeof event.cwd !== "string" || typeof event.turn_id !== "string") return allow("INVALID_EVENT");
   if (!report.userBoundary) return allow("NO_TURN_BOUNDARY");
   const prompt = report.userPrompt || "";
-  const modifying = report.modifying === true || (MODIFY.test(prompt) && !/^\s*(?:audit-surface|motion-audit|motion-review)\b/i.test(prompt));
+  const promptScope = classifyPrompt(prompt);
+  const modifying = report.modifying === true || promptScope.modifying;
+  const requireStructural = report.structuralRequired === true || promptScope.structuralRequired === true;
   if (!modifying) return allow("READ_ONLY_OR_OUT_OF_SCOPE");
   if (!report.explicit && !EXPLICIT.test(prompt) && !report.readsSkill) return allow("SKILL_NOT_OBSERVED");
   const cwd = resolve(event.cwd);
@@ -296,6 +298,10 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
   for (const options of [...commands].reverse()) {
     const sourceRoot = options["source-root"] ??
       discoverNativeSourceRoot({ receipt: options.receipt, ledger: options.ledger });
+    if (sourceRoot !== null && !(within(cwd,sourceRoot) || within(sourceRoot,cwd))) {
+      proofStatus = 'WORKSPACE_SCOPE_MISMATCH';
+      continue;
+    }
     const canonicalLedger = discoverProjectLedger(sourceRoot ?? cwd);
     const needsLedger = sourceRoot !== null || isGitProject(cwd);
     if (needsLedger && (!options.ledger ||
@@ -319,7 +325,7 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
       checked = checkProof({
         receipt: options.receipt, baseline: options.baseline ?? null,
         ledger: options.ledger ?? null, renderEvidence: options["render-evidence"] ?? null,
-        sourceRoot, checkProof: options.proof, workspaceCwd: event.cwd,
+        sourceRoot, checkProof: options.proof, workspaceCwd: event.cwd, requireStructural,
       });
     } catch {
       proofStatus = "PROOF_INVALID_OR_STALE";
@@ -453,6 +459,7 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
       "For a native desktop project, infer the source root from the canonical project-local ledger and C# project marker; keep the ancestor .git untouched. " +
       "Any newly observed visual anomaly requires a stable open finding in the receipt and durable ledger, including in verification-only passes. " +
       "Run scripts/run-iteration-gate.mjs with --receipt, --baseline, --ledger, and a new --proof path. " +
+      (requireStructural ? 'The observed structural route requires a v2 receipt and --require-structural; do not use a legacy proof. ' : '') +
       "Check the proof with --check-proof, inspect issueCodes, and report the actual exit code. " +
       "If UI source, receipt, baseline or ledger changed after that proof, rerun the gate with a NEW proof path after the final edit. " +
       "Do not invent a missing baseline. " +

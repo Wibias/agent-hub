@@ -51,6 +51,12 @@ if (reviewErrors.length) {
 }
 
 const candidates = readJsonl(input);
+// Extended decision metadata requires explicit review, not blanket promotion.
+for (const record of candidates) {
+  if (record.decisionEntries !== undefined && reviews.get(record.id)?.verdict === 'approve' && reviews.get(record.id)?.decisionsChecked !== true) {
+    throw new Error(record.id + ': decision entries require decisionsChecked: true');
+  }
+}
 const candidateIdCounts = new Map();
 for (const record of candidates) {
   candidateIdCounts.set(record.id, (candidateIdCounts.get(record.id) || 0) + 1);

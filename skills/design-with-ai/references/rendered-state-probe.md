@@ -34,6 +34,21 @@ node skills/design-with-ai/scripts/providers/rendered-state-probe.mjs \
 
 Optionally pass `--chrome /path/to/chrome`. The output root must already exist and should be outside the served build. The current pilot creates **three anonymous, isolated Chrome contexts**, at 1440, 768 and 390 px. For each, it checks exact route and HTTP status, absence of JavaScript page errors, the positive DOM marker, forbidden loading selectors, and required/forbidden **viewport-visible text**, twice with a short stability interval and a third observation immediately after the screenshot. Matching considers any visible state marker (not just the first in DOM order). The text scan is bounded to 3,000 text nodes and 6,000 words and fails closed when truncated. Navigation redirect chains are rejected even when they return to the requested route. It saves a screenshot with a SHA-256 digest and a structured `state-report.json` in a unique evidence folder. A timeout, redirect, incomplete viewport, missing image or missing marker produces `INCOMPLETE`, never scoped success.
 
+## Integration with structural state evidence
+
+When the v2 structural receipt applies, use actual product-native capture
+and assertion outputs at the frozen matrix contexts in `verification-contract.md`.
+This probe may supply an eligible observed DOM state and its exact image
+bytes at its supported anonymous viewport settings. Preserve its actual
+report, screenshot hash and observation data in the runtime record; do not
+relabel an incomplete, anonymous or different-context observation as a
+passing authenticated product state. Capture missing states with the actual
+project harness. Canvas, 3D and native state assertions need their own
+runtime adapter; a DOM marker cannot prove scene interaction or motion.
+The state-evidence gate verifies bytes and matching metadata, not trusted
+origin, visual quality or independent review. This probe retains its
+existing standalone limitations.
+
 ## Interpretation
 
 `DOM_SIGNALS_OBSERVED` means only that **the explicitly declared DOM signals were observed in this probe's three fresh anonymous contexts**. The report always says `tasteFramesVerified: false`, `authenticatedSessionVerified: false`, `gamePhaseVerified: false` and `productCompletionEligible: false`. A DOM marker does not prove actual backend state, gameplay correctness or that Taste Skill saw the same state.

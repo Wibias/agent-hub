@@ -40,6 +40,27 @@ different task warrants distinct layout, typography, density, or containment.
 Do not force components into novel shapes when the original repetition serves
 real comparison or scanning.
 
+### Composition decision before editing
+
+Apply `premise-challenge.md` for the risk-driven pre-edit decision contract.
+When feedback or the baseline shows a weak visual hierarchy, awkward
+proportions, unnecessary containment, or a recurring symptom of the same
+layout choice, inspect the full rendered surface in the states that matter.
+Identify what should draw attention first in each state and which element
+or design decision competes with it. Treat the current grouping, container,
+and placement as choices to evaluate within the authorized scope.
+
+Compare a direct repair with at least one materially different composition
+before editing. Compare at the scale of the problem, even in a quick pass.
+Use a sketch or a reversible render if the visual trade-off is uncertain.
+Judge the options by task focus, proportions in context, treatment of state
+changes, responsive fit, and the project's visual language. Choose the most
+convincing in-scope option and record the reason in the existing pre-edit
+review. Follow the existing approval rules. When direct implementation is
+authorized, make the design decision and proceed without asking the user
+to supply the alternative. An isolated mechanical defect with a sound
+composition follows the targeted repair path.
+
 ## 2. Baseline
 
 Load `baseline-ui.md`. Correct hierarchy, spacing, typography, primitives,
@@ -177,6 +198,13 @@ suppress only contextual rules or families, never hard gates.
 
 Check representative desktop and mobile sizes, interaction states, focus,
 contrast, reduced motion, clipping/overflow, and incumbent design contracts.
+For a composition change, inspect the whole rendered surface at matching
+viewports and in every materially different affected state. Check what
+draws attention first, how the focal content relates to surrounding chrome,
+and whether the next action stays apparent. Use the same review to catch
+visible issues beyond the example the user marked. Repair remaining in-scope
+defects and rerender before handoff. Record the visual verdict with the
+existing before/after evidence, independently of mechanical gate results.
 For web surfaces with read-only browser evaluation available, use
 `rendered-slop-review.md` to add DOM/geometry evidence for structural leads
 that source grep cannot establish. When both source and rendered JSON reports

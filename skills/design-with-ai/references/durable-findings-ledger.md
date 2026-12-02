@@ -41,6 +41,21 @@ inspector message are different problems, never two meanings for PCG-16.
 Keep the original historic ID and allocate a new unused ID for the other
 observation. Do not rewrite a FOUND event or frozen baseline to hide this.
 
+## Experience-review findings
+
+Use existing FOUND/REVIEWED events for actionable review issues; no separate
+critic database. Preserve stable ID, affected route, kind, priority, symptom,
+observable acceptance and current evidenceRef, and include the review's
+state, region, impact and next step in the scoped review artifact. A shadow
+lead is UNVERIFIED until actual visual/runtime inspection corroborates it.
+Do not promote author-supplied reviewer identity to observed evidence.
+Use existing sync/import commands and a new run baseline for subsequent
+iterations, never rewrite a frozen ledger prefix. Keep older equal/higher
+priority findings visible. If a reviewed defect persists, carry it forward;
+if real evidence disproves the lead, record the justified disposition in a
+fresh review instead of deleting the original finding. The current review
+and state bundle must match the candidate; a stale reviewer is not closure.
+
 ## Per-iteration procedure
 
 1. Inspect the project's persistent ledger BEFORE editing. Re-check every

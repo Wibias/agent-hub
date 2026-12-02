@@ -3,7 +3,8 @@ name: design-with-ai
 description: >-
   Canonical default owner for visible product-UI design, audit, polish,
   restyling, redesign, new surfaces, design-to-code handoff specs, product-UI data visualization, native/mobile
-  UI, motion review, and Penpot MCP product-design work including design-system
+  UI, motion review/build, interactive spatial product UI and camera transitions,
+  and Penpot MCP product-design work including design-system
   audits, visual-token cleanup, screen design, components, variants, palette,
   component style, spacing, and typography. Use for ordinary "make this look
   better" work. Not for backend/server infrastructure, authentication or
@@ -69,7 +70,10 @@ Then load only the selected workflow bundle.
 Without a command, a vague look-better/polish request loads
 `references/design-methods.md` and routes to `improve-existing standard`.
 A direct request to implement/add an animation routes to `motion-build`, not to
-motion audit/review/opportunity discovery.
+motion audit/review/opportunity discovery. Interactive product scenes and
+camera navigation are visible UI when they serve a product task; use the
+existing visual workflow for composition and `motion-build` for requested
+camera motion. Do not claim linear video production or unrelated 3D modeling.
 Explicit requests to retain user design corrections route to `learn-design-taste`; never automatically persist rules from ordinary feedback, infer reasons as facts, or create a parallel memory store.
 
 Explicit `impeccable`, `/impeccable`, `$impeccable`, or the old named
@@ -94,7 +98,7 @@ For `audit-surface`, `improve-existing`, `restyle-existing`,
 3. for standard/deep, load `references/source-evidence.md`, then
    `references/reference-library.md`;
 4. load only applicable conditional intelligence references from the section below;
-   for a checkpoint-dependent deep design decision, additionally load
+   for a MEDIUM/HIGH structural choice or checkpoint-dependent deep decision, additionally load
    `references/design-decision-lineage.md` after `references/core-design-workflow.md`;
 5. load the workflow-specific taste/quality references;
 6. for existing-UI modifying work, load `references/durable-findings-ledger.md`
@@ -159,6 +163,7 @@ concrete target evidence or explicit user intent:
 - observed UI labels, error/empty/loading messages, permission/recovery copy or supplied user-research findings that materially affect the resolved interface -> `references/ux-copy-research-evidence.md`; this is not a general copywriting or standalone research skill;
 - long-token/chip/focus/drag/interruption edge case not already resolved by project primitives -> `references/design-guidance.md`;
 - concrete hierarchy, grouping, figure/ground, or visual-salience defect that remains unresolved after inspecting the target -> `references/perceptual-hierarchy.md`; it is a diagnostic, not evidence of usability;
+- meaningful new/replacement representation, existing component/asset reuse, spatial composition or camera/scene change -> `references/scene-composition.md` before the direction is chosen;
 - explicit reusable multi-surface design-system/design-contract request -> `references/durable-design-contract.md`.
 
 Do not load `mobile-web.md` and `native-mobile.md` merely because a target is
@@ -175,7 +180,10 @@ Guidance is not evidence. It never counts toward `source-evidence.md` sampling a
 - **standard**: complete applicable artifacts plus desktop/mobile verification.
 - **deep**: purpose/IA alternatives, distinct visual worlds, representative slice.
 
-Profiles change evidence depth, not authority.
+Profiles change evidence depth, not authority or design risk. For modifying
+visible work, apply `references/premise-challenge.md` before production edits,
+regardless of profile, including motion and selected internal-provider work.
+Unknown impact cannot be classified as NONE or LOW.
 
 ## Internal quality stack
 
@@ -239,7 +247,7 @@ host-specific guide for ordinary cross-host design work.
 - `references/audit-surface-evidence.md`: route relevance, state matrix, non-text contrast, widget/keyboard and claim calibration
 - `references/new-product-surface.md`: new visible product surfaces
 - `references/core-design-workflow.md`: common non-motion design artifacts
-- `references/design-decision-lineage.md`: conditional, versioned owner choices and representative-slice continuity for decision-critical deep work
+- `references/design-decision-lineage.md`: structural pre-edit checkpoint, versioned selections and representative-slice continuity
 - `references/source-evidence.md`: evidence discipline
 - `references/reference-library.md`: curated reference reuse
 - `references/penpot-integration.md`: Penpot MCP target/session, read/write, authority, capability, and secret-handling adapter
@@ -254,6 +262,8 @@ host-specific guide for ordinary cross-host design work.
 - `references/react-native-motion.md`: conditional React Native/Expo motion engineering
 - `references/direct-manipulation.md`: drag/swipe/gesture continuity and velocity mechanics
 - `references/durable-design-contract.md`: optional persistent multi-surface design truth
+- `references/premise-challenge.md`: risk, affected-surface closure and pre-edit structural decisions for modifying visual work.
+- `references/scene-composition.md`: scoped semantic inventory, reuse decisions, camera/scene composition and spatial verification.
 - `references/quality-stack.md`: Direction -> Baseline -> Craft -> Gate
 - `references/taste-workflow.md`: art direction, genre, macrostructure, anti-slop
 - `references/anti-slop-gates.md`: contextual anti-default gates, evidence clusters, and hard blockers
@@ -279,7 +289,7 @@ host-specific guide for ordinary cross-host design work.
 - references/audit-surface-evidence.md -- when to read: audit-surface standard/deep; provider finding relevance; non-text contrast or widget/keyboard claims
 - references/new-product-surface.md -- when to read: build-product-surface
 - references/core-design-workflow.md -- when to read: all non-motion surface workflows except design-spec
-- references/design-decision-lineage.md -- when to read: unresolved structural choice in deep redesign/new surface; explicit direction selection; cross-session representative slice; approved-deep-design handoff
+- references/design-decision-lineage.md -- when to read: MEDIUM/HIGH modifying structural choice at any profile; explicit direction selection; cross-session representative slice; approved-deep-design handoff
 - references/source-evidence.md -- when to read: standard/deep non-motion surface workflows
 - references/reference-library.md -- when to read: after source-evidence for standard/deep non-motion surface workflows
 - references/penpot-integration.md -- when to read: resolved target/source is a Penpot file, design system, or MCP session for product-design work
@@ -294,6 +304,8 @@ host-specific guide for ordinary cross-host design work.
 - references/direct-manipulation.md -- when to read: direct drag/swipe/throw/reorder/sheet gesture mechanics
 - references/durable-design-contract.md -- when to read: explicit multi-surface design-system/design-contract persistence
 - references/taste-correction-retention.md -- when to read: explicit approved design-taste correction retention workflow
+- references/premise-challenge.md -- when to read: modifying visible work before production edits, across all risk levels and profiles
+- references/scene-composition.md -- when to read: meaningful new or replacement representation, existing asset/component reuse, spatial/camera/scene change
 - references/quality-stack.md -- when to read: improve-existing and final polish phases
 - references/taste-workflow.md -- when to read: direction, restyle, redesign, new surface
 - references/anti-slop-gates.md -- when to read: anti-slop gate, contextual-default cluster review, or audit verdict

@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "sourceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "coverage": {
+    "ui": {
+      "status": "COMPLETE",
+      "evidenceRef": "example/source-inspection.json",
+      "searchRoots": [
+        "src/ui"
+      ],
+      "limitations": [],
+      "renderStatus": "OBSERVED",
+      "renderEvidenceRef": "example/before.png"
+    },
+    "spatial": {
+      "status": "COMPLETE",
+      "evidenceRef": "example/scene-inspection.json",
+      "searchRoots": [
+        "src/scene"
+      ],
+      "limitations": [],
+      "renderStatus": "OBSERVED",
+      "renderEvidenceRef": "example/overview.png"
+    }
+  },
+  "aliases": [
+    {
+      "role": "football-pitch",
+      "aliases": [
+        "formation-board"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "room",
+      "kind": "SCENE",
+      "semanticRoles": [
+        "game-room"
+      ],
+      "sourceRef": "src/scene/room",
+      "evidenceRef": "example/scene-inspection.json"
+    },
+    {
+      "id": "board",
+      "kind": "SCENE_OBJECT",
+      "sceneId": "room",
+      "semanticRoles": [
+        "formation-board"
+      ],
+      "sourceRef": "src/scene/board",
+      "evidenceRef": "example/scene-inspection.json",
+      "capabilities": [
+        "existing read-only board"
+      ]
+    },
+    {
+      "id": "wide",
+      "kind": "CAMERA_ANCHOR",
+      "sceneId": "room",
+      "semanticRoles": [
+        "overview"
+      ],
+      "sourceRef": "src/scene/camera",
+      "evidenceRef": "example/overview.png"
+    },
+    {
+      "id": "close",
+      "kind": "CAMERA_ANCHOR",
+      "sceneId": "room",
+      "semanticRoles": [
+        "board-close"
+      ],
+      "sourceRef": "src/scene/camera",
+      "evidenceRef": "example/close.png"
+    }
+  ],
+  "requests": [
+    {
+      "id": "pitch",
+      "semanticRoles": [
+        "football-pitch"
+      ],
+      "domains": [
+        "ui",
+        "spatial"
+      ],
+      "camera": true
+    }
+  ],
+  "dispositions": [
+    {
+      "requestId": "pitch",
+      "itemId": "board",
+      "choice": "AUGMENT",
+      "reason": "Illustrative only: reuse the existing board with synchronized accessible controls.",
+      "evidenceRef": "example/concept-comparison.json"
+    }
+  ],
+  "shots": [
+    {
+      "requestId": "pitch",
+      "sceneId": "room",
+      "fromAnchor": "wide",
+      "toAnchor": "close",
+      "mode": "CUT",
+      "purpose": "Reveal the existing board",
+      "staticAlternative": "Retain overview with a legible 2D control",
+      "selectionReason": "Illustrative: avoid repeated camera travel",
+      "focalSubject": "board",
+      "framing": "Front view",
+      "visibility": "Verify labels and occlusion",
+      "continuity": "Retain visible room context",
+      "trigger": "Position selection",
+      "userInitiated": true,
+      "timing": "Immediate",
+      "interruption": "No blocked interaction",
+      "repeatedUse": "No animation delay",
+      "responsive": "Compact control",
+      "reducedMotion": "Instant cut",
+      "accessibleEquivalent": "Synchronized HTML controls",
+      "fallback": "2D position selection",
+      "performanceBudget": "Product-defined measured frame/loading budget",
+      "evidenceRef": "example/concept-comparison.json"
+    }
+  ]
+}

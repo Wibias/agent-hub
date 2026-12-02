@@ -252,6 +252,99 @@
     "multiStateFlow": {
       "type": "boolean"
     },
+    "decisionEntries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "topic",
+          "polarity",
+          "state",
+          "contextPlatform",
+          "observation",
+          "mechanism",
+          "appliesWhen",
+          "avoidWhen",
+          "evidenceSection"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "topic": {
+            "enum": [
+              "containment",
+              "hierarchy-reveal",
+              "controls",
+              "asset-identity",
+              "motif-distribution",
+              "states",
+              "responsive",
+              "motion",
+              "spatial-camera",
+              "semantic-reuse",
+              "accessibility",
+              "performance"
+            ]
+          },
+          "polarity": {
+            "enum": [
+              "POSITIVE",
+              "NEGATIVE",
+              "MIXED"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contextPlatform": {
+            "enum": [
+              "web-responsive",
+              "native-mobile",
+              "native-desktop",
+              "spatial-xr",
+              "interactive-3d",
+              "platform-independent"
+            ]
+          },
+          "observation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mechanism": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidenceSection": {
+            "type": "string",
+            "minLength": 1
+          },
+          "appliesWhen": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "avoidWhen": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
     "replacementFor": {
       "type": [
         "string",

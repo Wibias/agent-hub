@@ -23,6 +23,54 @@ Run these commands from this directory:
 
 All scripts use Node.js built-ins only.
 
+## Decision-specific evidence (supplemental local query)
+
+Keep the existing profile query and Reference Graph runtime/authorization
+unchanged. For an unresolved MEDIUM/HIGH design problem, additionally run:
+
+    node scripts/query-decisions.mjs --topic containment --state any --surface library-launcher --platform web-responsive --constraints "Compare predictable rows with grouped cards"
+
+Topics: containment, hierarchy-reveal, controls, asset-identity,
+motif-distribution, states, responsive, motion, spatial-camera,
+semantic-reuse, accessibility, performance. Use the actual reference state
+when known, or any for exploratory retrieval; the latter does not prove
+a match to the task's state. Context platforms include native-desktop,
+interactive-3d, spatial-xr and platform-independent as well as the existing
+web/mobile targets. These describe the application of the decision, not
+a change to the legacy production platform taxonomy.
+
+Optional decisionEntries in a reference record have stable local IDs,
+topic, polarity POSITIVE/NEGATIVE/MIXED, state from flowStates,
+contextPlatform, observation, mechanism, appliesWhen, avoidWhen and
+evidenceSection. Full IDs are record ID plus decision ID. Keep the existing
+strengths/weaknesses/transferableDecisions, evidenceClass, source and rights
+fields. A negative decision is a counterexample, not an instruction to copy
+its treatment. Mixed evidence is a conditional tradeoff. An exact declared
+topic/state/platform/surface match is still only a lead; constraints are
+lexically ranked, not semantically proved. Cross-context matches are
+transfer hypotheses and do not fill exact decision coverage. Existing
+reviewed pattern worksWhen/failsWhen and eligible linked references are
+returned as contextual leads, never recast as observed product defects.
+Only explicitly typed positive and negative/mixed reviewed decisions fill
+the supplemental coverage. Exit 2 reports missing decision coverage;
+exit 1 reports tooling/invalid-input failure. This does not replace the
+normal profile sample, quotas or visual-reference minimums.
+
+Candidate batch: candidates/2026-12-02-experience-decisions.jsonl contains
+nine source-text inspections and 21 candidate decisions. It is intentionally
+outside data/ and excluded from production selection, generated indexes and
+Graph ingestion. A second reviewer must verify each decision, source,
+context, limitations and rights before review-batch approval; typed records
+require decisionsChecked: true for approval and revalidation confirmation.
+No candidate carries visual-verified. Actual visual inspection is still
+needed for appearance claims. Current candidate source/platform context is
+explicitly separated from the legacy source platform. Do not publish a
+desktop/XR record with misleading legacy classification. Qualify new
+metadata and appropriate platform representation against Graph projection,
+public output and production policy before admitting it to data/.
+No production record, Graph activation or existing reviewed pattern was
+changed by this initial decision-query increment.
+
 ## Storage contract
 
 - Records are split into JSONL shards under data/.

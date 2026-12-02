@@ -27,11 +27,19 @@ function matchedCandidate(before, after) {
 
 // A separate pre-edit baseline is supplied by the task/previous review.
  // It is intentionally not sourced from the post-edit receipt being judged.
-export function validateIterationReceipt(input, baseline = null, desktopEvidence = null) {
+export function validateIterationReceipt(input, baseline = null, desktopEvidence = null, {authorityVerified = false} = {}) {
   const problems = [];
   const fail = (message) => problems.push(message);
-  if (!record(input) || input.schemaVersion !== 1) {
-    return { valid: false, verdict: null, problems: ["Expected schemaVersion: 1 receipt object"] };
+  if (!record(input) || ![1, 2].includes(input.schemaVersion)) {
+    return { valid: false, verdict: null, problems: ["Expected schemaVersion: 1 or 2 receipt object"] };
+  }
+  if (input.schemaVersion === 1 && (Object.hasOwn(input, 'stateEvidence') || Object.hasOwn(input.gates ?? {}, 'experience'))) {
+    fail('STRUCTURAL_RECEIPT_REQUIRED: state evidence/experience claims require schemaVersion 2');
+  }
+  if (input.schemaVersion === 2) {
+    if (!['NOT_VERIFIED', 'REVISE'].includes(input.gates?.experience) && !(authorityVerified === true && input.gates?.experience === 'PASS')) fail('REVIEW_REQUIRED: authenticated experience acceptance is required');
+    if ((input.gates?.render === 'PASS' || ['REVISE','PASS'].includes(input.gates?.experience)) && !record(input.stateEvidence)) fail('MISSING_STATE: render PASS or review REVISE requires a state evidence bundle');
+    if (input.iterationVerdict === 'COMPLETE' && !(authorityVerified === true && input.gates?.experience === 'PASS' && baseline !== null)) fail('MISSING_PRE_EDIT / REVIEW_REQUIRED: structural COMPLETE requires independent authority and experience review');
   }
 
   if (input.requiresPriorBaseline === true && baseline === null) {

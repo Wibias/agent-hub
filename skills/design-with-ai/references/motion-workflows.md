@@ -15,8 +15,12 @@ live runtime performance are different evidence domains.
 | reconcile plans | existing motion plans | Plan metadata only | DONE / stale / retired status and refreshed references |
 
 Never silently broaden a bounded review into an audit. Audit/opportunities remain
-read-only until the user selects work. Execution handles one approved plan at a
-time and stops on material drift instead of improvising.
+read-only until the user selects work. Apply `premise-challenge.md` before
+executing an authorized visual change. Execution handles one approved plan at a
+time and stops on material drift instead of improvising. For a spatial/camera
+change, use `scene-composition.md` to inventory existing scene affordances,
+compare shot alternatives, and verify actual transition and interaction states.
+Read-only spatial audits may use the same questions without mutating source.
 
 ## `motion-opportunities`
 

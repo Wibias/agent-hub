@@ -39,7 +39,11 @@ author a detailed verification plan.
    user screenshots. Collect external-first native evidence when applicable.
    Reconcile **every** in-scope old finding, preserving IDs and original
    acceptance conditions. Write distinct findings for newly observed defects.
-3. Prioritize confirmed faults by severity and risk, then repair the relevant
+3. Include current experience-review findings in the existing receipt and
+   ledger. An unconfirmed shadow finding is UNVERIFIED and calls for actual
+   inspection, not speculative repair. Once observed, repair it at its real
+   priority; never replace older HIGH/MEDIUM issues with cosmetic work.
+   Prioritize confirmed faults by severity and risk, then repair the relevant
    source **within the user's authorized scope**. Prefer the smallest source
    change that fixes underlying layout/interaction; do not implement new
    features, styles, or app-side evidence exporters as detours.
@@ -48,6 +52,12 @@ author a detailed verification plan.
    interaction regressions, inaccessible focus and introduced defects.
 5. After **every source edit**, regenerate the final receipt from the
    current candidate and reconcile the ledger before issuing a new proof.
+   For structural work, obtain a fresh independent review after changes to
+   the source, decision or capture artifacts. An unchanged prior reviewer
+   receipt cannot certify the new subject. If state evidence is matched but
+   acceptance is missing, VERIFY_ACCEPTANCE requests actual review/authority;
+   a documented unavailable reviewer can end only as honest PARTIAL, not
+   an infinite loop of identical proofs.
    A new proof alone cannot rehabilitate an old receipt: native source file
    changes newer than the receipt produce NATIVE_RECEIPT_STALE. Re-run
    affected states and keep the before/after evidence. When the source or

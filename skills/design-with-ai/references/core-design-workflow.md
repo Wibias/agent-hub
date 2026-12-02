@@ -2,7 +2,10 @@
 
 Use this reference for every non-motion visual workflow. Workflow type defines
 what may change. Quality profile defines evidence depth and iteration count.
-Never use `deep` as a synonym for "more polish."
+Never use `deep` as a synonym for "more polish." For modifying work, apply
+`premise-challenge.md` after resolving the target and constraints and before
+selecting a production direction. Surface type, profile and design risk are
+separate.
 
 ## Surface classification
 
@@ -62,6 +65,11 @@ Record every relevant constraint as `LOCKED`, `NEGOTIABLE`, or `UNKNOWN`.
   Existing implementation alone does not make them locked.
 - `UNKNOWN` is not permission. A direction may describe the opportunity, but
   implementation stops for authority if it requires changing that item.
+
+When a new or replacement visible representation or asset is proposed, use
+`scene-composition.md` to check existing semantic roles before deciding content
+placement. Existing assets may take on a meaningful role without inventing
+capabilities or sacrificing accessible controls.
 
 Preserve functional contracts, not surface allocation. Radical composition is
 compatible with stable behavior when every locked contract has a visible owner.
@@ -166,7 +174,8 @@ cannot masquerade as a new concept. Each direction records:
 - signature artifact and refusals;
 - tradeoffs and locked-contract coverage.
 
-For a checkpoint-dependent deep decision, record a compact direction packet:
+For a MEDIUM/HIGH structural choice or checkpoint-dependent deep decision,
+record a versioned direction packet (v2 for new structural work):
 `briefRef` (purpose, audience, content/data model, constraints, success
 criteria), versioned `directionSetRef`, stable candidate IDs, and a separate
 agent `recommendation`. All 2-3 directions must solve the **same** brief and

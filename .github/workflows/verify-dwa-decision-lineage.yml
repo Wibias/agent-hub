@@ -2,12 +2,11 @@ name: DWA decision lineage verification
 
 on:
   pull_request:
-    paths:
-      - 'skills/design-with-ai/**'
-      - '.github/workflows/verify-dwa-decision-lineage.yml'
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   push:
     branches: [main]
     paths:
+      - 'knowledge/design-references/**'
       - 'skills/design-with-ai/**'
       - '.github/workflows/verify-dwa-decision-lineage.yml'
   workflow_dispatch:
@@ -19,28 +18,54 @@ jobs:
   verify:
     name: decision-lineage (node-${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Validate decision and findings code
         run: |
+          node --check skills/design-with-ai/scripts/classify-design-risk.mjs
+          node --check skills/design-with-ai/scripts/design-inventory.mjs
           node --check skills/design-with-ai/scripts/validate-design-decision.mjs
           node --check skills/design-with-ai/scripts/findings-ledger.mjs
           node --check skills/design-with-ai/scripts/desktop-render-evidence.mjs
           node --check skills/design-with-ai/scripts/desktop-viewport-matrix.mjs
           node --check skills/design-with-ai/scripts/project-source-snapshot.mjs
+          node --check skills/design-with-ai/scripts/state-render-evidence.mjs
+          node --check skills/design-with-ai/scripts/experience-review.mjs
+          node --check skills/design-with-ai/scripts/structural-authority.mjs
+          node --check skills/design-with-ai/scripts/protected-consumer-gate.mjs
+          node --check skills/design-with-ai/scripts/run-iteration-gate.mjs
           node --check skills/design-with-ai/scripts/codex-turn-context.mjs
           node --check skills/design-with-ai/scripts/repair-loop-controller.mjs
           node --check skills/design-with-ai/scripts/codex-stop-gate.mjs
+      - name: Test design risk classification and semantic inventory
+        run: node --test skills/design-with-ai/tests/classify-design-risk.test.mjs skills/design-with-ai/tests/design-inventory.test.mjs skills/design-with-ai/tests/structural-design-decision.test.mjs
       - name: Test decision lineage and durable findings ledger
-        run: node --test skills/design-with-ai/tests/validate-design-decision.test.mjs skills/design-with-ai/tests/findings-ledger.test.mjs skills/design-with-ai/tests/desktop-monitoring-surfaces.test.mjs skills/design-with-ai/tests/desktop-render-evidence.test.mjs skills/design-with-ai/tests/project-source-snapshot.test.mjs skills/design-with-ai/tests/codex-turn-context.test.mjs skills/design-with-ai/tests/install-codex-stop-gate.test.mjs skills/design-with-ai/tests/run-iteration-gate.test.mjs skills/design-with-ai/tests/verify-iteration-receipt.test.mjs
+        run: node --test skills/design-with-ai/tests/validate-design-decision.test.mjs skills/design-with-ai/tests/findings-ledger.test.mjs skills/design-with-ai/tests/desktop-monitoring-surfaces.test.mjs skills/design-with-ai/tests/desktop-render-evidence.test.mjs skills/design-with-ai/tests/project-source-snapshot.test.mjs skills/design-with-ai/tests/codex-turn-context.test.mjs skills/design-with-ai/tests/install-codex-stop-gate.test.mjs skills/design-with-ai/tests/run-iteration-gate.test.mjs skills/design-with-ai/tests/verify-iteration-receipt.test.mjs skills/design-with-ai/tests/state-render-evidence.test.mjs skills/design-with-ai/tests/experience-review.test.mjs
       - name: Test DWA autonomous repair and Stop continuation
         run: node --test skills/design-with-ai/tests/repair-loop-controller.test.mjs skills/design-with-ai/tests/codex-stop-gate.test.mjs
+      - name: Test protected consumer applicability and independent authority
+        run: node --test skills/design-with-ai/tests/protected-consumer-gate.test.mjs
       - name: Validate DWA skill structure and retained regressions
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/design-with-ai --json
+
+  required-summary:
+    name: dwa-decision-lineage-verification
+    if: always()
+    needs: [verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require both platform jobs to pass
+        env:
+          VERIFY_RESULT: ${{ needs.verify.result }}
+        run: test "$VERIFY_RESULT" = success

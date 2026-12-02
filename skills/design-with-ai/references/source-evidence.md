@@ -15,6 +15,19 @@ text-layout, or accessibility choice, but those records use
 `heuristic-guidance` provenance and **never** count toward inspected-reference
 minimums or satisfy `TESTED` / `OBSERVED` evidence requirements.
 
+## Decision-level evidence
+
+For MEDIUM/HIGH structural choices, including spatial/motion work, use the
+supplemental decision query in reference-library.md. Compare specific
+positive and negative/mixed evidence with the actual state and constraints;
+do not assume every card, modal, static view or conventional control is bad.
+Distinguish source-reported examples from independently observed product
+states and visual captures. An XR comfort guideline is a transfer hypothesis
+for a non-XR scene, not a normative desktop requirement. No gallery ranking,
+award or vendor claim establishes usability. New text-only records remain
+candidates until separate review; keep original paraphrases and source links,
+not copyrighted screenshots or private user images.
+
 ## Evidence classes
 
 Label every external claim before using it:

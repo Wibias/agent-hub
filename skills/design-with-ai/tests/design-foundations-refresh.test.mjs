@@ -1,14 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 
 function read(path) {
-  return readFileSync(resolve(path), 'utf8');
+  return readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 }
 
 test('perceptual hierarchy reference defines bounded hierarchy diagnostics', () => {
-  const text = read('skills/design-with-ai/references/perceptual-hierarchy.md');
+  const text = read('references/perceptual-hierarchy.md');
   for (const pattern of [
     /proximity/i,
     /similarity/i,
@@ -24,7 +23,7 @@ test('perceptual hierarchy reference defines bounded hierarchy diagnostics', () 
 });
 
 test('design dials are evidence-derived instead of category presets', () => {
-  const text = read('skills/design-with-ai/references/dials.md');
+  const text = read('references/dials.md');
   assert.doesNotMatch(text, /## Use-case presets/i);
   assert.doesNotMatch(text, /## Signal inference/i);
   assert.doesNotMatch(text, /Landing SaaS mainstream|premium, Apple-y, luxury|public-sector \/ trust-first/i);
@@ -35,7 +34,7 @@ test('design dials are evidence-derived instead of category presets', () => {
 });
 
 test('durable design contract covers imagery grammar and AI asset constraints without parallel truth', () => {
-  const text = read('skills/design-with-ai/references/durable-design-contract.md');
+  const text = read('references/durable-design-contract.md');
   assert.match(text, /imagery grammar/i);
   assert.match(text, /positive.*negative examples/i);
   assert.match(text, /AI-generated (image|imagery)/i);
@@ -44,7 +43,7 @@ test('durable design contract covers imagery grammar and AI asset constraints wi
 });
 
 test('taste workflow operationalizes visual intent vocabulary', () => {
-  const text = read('skills/design-with-ai/references/taste-workflow.md');
+  const text = read('references/taste-workflow.md');
   assert.match(text, /desired.*avoid/i);
   assert.match(text, /tension statement/i);
   assert.match(text, /observable (choice|design choice)/i);
@@ -53,14 +52,14 @@ test('taste workflow operationalizes visual intent vocabulary', () => {
 });
 
 test('skill loads perceptual hierarchy progressively rather than as a new route', () => {
-  const skill = read('skills/design-with-ai/SKILL.md');
+  const skill = read('SKILL.md');
   assert.match(skill, /references\/perceptual-hierarchy\.md/);
   assert.match(skill, /hierarchy|grouping|salience/i);
   assert.doesNotMatch(skill, /\| `perceptual-hierarchy` \|/i);
 });
 
 test('motion audit checks removal hazards and cleanup before deleting animation code', () => {
-  const text = read('skills/design-with-ai/references/audit-playbook.md');
+  const text = read('references/audit-playbook.md');
   for (const pattern of [
     /removal safety/i,
     /hidden start states/i,
@@ -79,7 +78,7 @@ test('motion audit checks removal hazards and cleanup before deleting animation 
 });
 
 test('Emil provenance retains removal safety and adapts choreography without a new route', () => {
-  const text = read('skills/design-with-ai/UPSTREAM.md');
+  const text = read('UPSTREAM.md');
   assert.match(text, /emilkowalski\/skills[^\n]*c8a79627b59d72d764d6ab6f2c87c09a48169833/i);
   assert.match(text, /remove-animations/i);
   assert.match(text, /removal.*(?:hazard|safety)/i);

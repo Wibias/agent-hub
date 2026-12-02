@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// Read-only, dependency-free identity checks for optional DWA deep design packets.
+// Read-only, dependency-free identity checks for DWA design packets.
 // Mechanical validity is not evidence of genuine human approval or design quality.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { classifyDesignRisk } from './classify-design-risk.mjs';
+import { evaluateDesignInventory } from './design-inventory.mjs';
 
 export function canonicalStringify(value) {
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
@@ -64,14 +66,136 @@ function validHash(value, label, errors) {
   if (typeof value !== 'string' || !/^[0-9a-f]{64}$/.test(value)) errors.push(label + ': expected lowercase SHA-256 hex');
 }
 
+
+// Version 2 uses the same canonical decision packet and existing identity
+// chain. External evidence and authority still require an independent runner.
+export function validCaptureContext(c) {
+  const fields = ['width', 'height', 'pixelRatio', 'platform', 'theme', 'locale', 'role', 'input', 'motion', 'dataKey'];
+  return object(c) && Object.keys(c).length === fields.length && fields.every(k => Object.hasOwn(c,k)) &&
+    Number.isInteger(c.width) && Number.isInteger(c.height) && c.width > 0 && c.height > 0 && c.width*c.height <= 16*1024*1024 &&
+    Number.isFinite(c.pixelRatio) && c.pixelRatio > 0 && c.pixelRatio <= 8 &&
+    fields.slice(3).every(k => typeof c[k] === 'string' && c[k].trim().length > 0);
+}
+
+function structuralEvidence(packet, errors) {
+  const s = packet.structuralEvidence;
+  if (!keys(s, ['riskInput', 'baseline', 'challengedPremises', 'stateMatrix', 'inventory'], ['thirdDirectionReason'], 'structuralEvidence', errors)) return null;
+  let risk = null;
+  if (keys(s.riskInput, ['visualImpact', 'affectedScope', 'baseline', 'observations'], [], 'structuralEvidence.riskInput', errors)) {
+    keys(s.riskInput.affectedScope, ['status', 'targets', 'evidenceRef'], [], 'riskInput.affectedScope', errors);
+    keys(s.riskInput.baseline, ['status', 'composition', 'evidenceRef'], [], 'riskInput.baseline', errors);
+    if (Array.isArray(s.riskInput.observations)) for (const item of s.riskInput.observations) keys(item, ['kind', 'evidenceRef'], [], 'riskInput.observation', errors);
+  }
+  try {
+    risk = classifyDesignRisk(s.riskInput);
+    if (risk.status !== 'CLASSIFIED') errors.push('structuralEvidence: risk blocked: ' + risk.blockers.join(', '));
+    if (packet.workflowRoute === 'build-product-surface' && !risk.triggers.includes('NEW_SURFACE')) errors.push('structuralEvidence: new surface route requires NEW_SURFACE evidence');
+    if (!['MEDIUM', 'HIGH'].includes(risk.level)) errors.push('structuralEvidence: expected MEDIUM or HIGH risk');
+    if (['redesign-existing', 'build-product-surface'].includes(packet.workflowRoute) && risk.level !== 'HIGH') errors.push('structuralEvidence: route requires HIGH risk');
+  } catch (error) { errors.push('structuralEvidence: invalid risk input: ' + error.message); }
+  if (keys(s.baseline, ['sourceDigest', 'evidenceHash', 'evidenceRef'], [], 'structuralEvidence.baseline', errors)) {
+    validHash(s.baseline.sourceDigest, 'baseline.sourceDigest', errors);
+    validHash(s.baseline.evidenceHash, 'baseline.evidenceHash', errors);
+    specificRef(s.baseline.evidenceRef, 'baseline.evidenceRef', errors);
+    if (s.baseline.evidenceRef !== s.riskInput?.baseline?.evidenceRef) errors.push('structuralEvidence: baseline evidence reference mismatch');
+  }
+  list(s.challengedPremises, 'structuralEvidence.challengedPremises', errors, false);
+  if (risk?.level === 'HIGH' && packet.directions?.length === 2) str(s.thirdDirectionReason, 'structuralEvidence.thirdDirectionReason', errors);
+  else if (Object.hasOwn(s, 'thirdDirectionReason')) str(s.thirdDirectionReason, 'structuralEvidence.thirdDirectionReason', errors);
+  const targetIds = new Set(Array.isArray(s.riskInput?.affectedScope?.targets) ? s.riskInput.affectedScope.targets : []);
+  const stateIds = new Set(), covered = new Set(), statePairs = new Set();
+  if (!Array.isArray(s.stateMatrix) || !s.stateMatrix.length) errors.push('structuralEvidence.stateMatrix: required nonempty array');
+  if (Array.isArray(s.stateMatrix)) for (const [i, state] of s.stateMatrix.entries()) {
+    const label = 'stateMatrix[' + i + ']';
+    if (!keys(state, ['id', 'surfaceId', 'state', 'viewport', 'outcome'], ['captureContext', 'transition'], label, errors)) continue;
+    for (const field of ['id', 'surfaceId', 'state', 'viewport', 'outcome']) str(state[field], label + '.' + field, errors);
+    if (stateIds.has(state.id)) errors.push(label + ': duplicate state ID');
+    stateIds.add(state.id);
+    if (!targetIds.has(state.surfaceId)) errors.push(label + ': unknown affected surface');
+    covered.add(state.surfaceId);
+    if (Object.hasOwn(state, 'captureContext') || Object.hasOwn(state, 'transition')) {
+      if (!validCaptureContext(state.captureContext) || typeof state.transition !== 'boolean') errors.push(label + ': invalid capture context or transition flag');
+    }
+    const tuple = canonicalStringify([state.surfaceId ?? null, state.state ?? null, state.viewport ?? null, state.captureContext ?? null]);
+    if (statePairs.has(tuple)) errors.push(label + ': duplicate surface/state/viewport');
+    statePairs.add(tuple);
+  }
+  for (const target of targetIds) if (!covered.has(target)) errors.push('stateMatrix: missing affected surface ' + target);
+  if (!object(s.inventory)) errors.push('structuralEvidence.inventory: expected shared inventory');
+  else if (!Array.isArray(s.inventory.dispositions) || s.inventory.dispositions.length || !Array.isArray(s.inventory.shots) || s.inventory.shots.length) errors.push('structuralEvidence.inventory: shared inventory must leave candidate dispositions and shots empty');
+
+  const signatures = new Set(), evidenceHashes = new Set(), evidenceRefs = new Set();
+  const axes = new Set(['HIERARCHY', 'REPRESENTATION', 'GROUPING', 'INTERACTION', 'SPATIAL_COMPOSITION', 'STATE_SEQUENCE', 'NAVIGATION', 'INFORMATION_TOPOLOGY']);
+  if (Array.isArray(packet.directions)) for (const [i, d] of packet.directions.entries()) {
+    if (!object(d)) continue;
+    const label = 'direction[' + i + '].comparison';
+    // Ignore names, palettes, typography and visual styling when rejecting
+    // mechanically identical structures. Different strings are not proof
+    // of genuinely distinct concepts.
+    const normalize = value => typeof value === 'string' ? value.trim().replace(/\s+/g, ' ').toLowerCase() : '';
+    const signature = JSON.stringify([normalize(d.structuralModel), normalize(d.groupingModel),
+      normalize(d.interactionOrganization), Array.isArray(d.primaryContent) ? [...d.primaryContent].sort() : []]);
+    if (signatures.has(signature)) errors.push(label + ': duplicate structural identity');
+    signatures.add(signature);
+    const c = d.comparison;
+    if (!keys(c, ['axes', 'evidence', 'referenceRefs', 'stateOutcomes', 'reuseDispositions', 'shots'], [], label, errors)) continue;
+    for (const axis of list(c.axes, label + '.axes', errors, false)) if (!axes.has(axis)) errors.push(label + ': unknown structural axis ' + axis);
+    for (const ref of list(c.referenceRefs, label + '.referenceRefs', errors, false)) specificRef(ref, label + '.referenceRef', errors);
+    if (!Array.isArray(c.evidence) || !c.evidence.length) errors.push(label + ': missing concept evidence');
+    if (Array.isArray(c.evidence)) for (const artifact of c.evidence) {
+      if (!keys(artifact, ['ref', 'sha256'], [], label + '.evidence', errors)) continue;
+      specificRef(artifact.ref, label + '.evidence.ref', errors);
+      validHash(artifact.sha256, label + '.evidence.sha256', errors);
+      if (evidenceHashes.has(artifact.sha256) || evidenceRefs.has(artifact.ref)) errors.push(label + ': reused concept evidence');
+      evidenceHashes.add(artifact.sha256); evidenceRefs.add(artifact.ref);
+    }
+    const seenStates = new Set();
+    if (!Array.isArray(c.stateOutcomes)) errors.push(label + ': expected stateOutcomes array');
+    if (Array.isArray(c.stateOutcomes)) for (const outcome of c.stateOutcomes) {
+      if (!keys(outcome, ['stateId', 'treatment'], [], label + '.stateOutcome', errors)) continue;
+      str(outcome.treatment, label + '.stateOutcome.treatment', errors);
+      if (!stateIds.has(outcome.stateId) || seenStates.has(outcome.stateId)) errors.push(label + ': invalid state outcome ID');
+      seenStates.add(outcome.stateId);
+    }
+    for (const state of stateIds) if (!seenStates.has(state)) errors.push(label + ': missing state outcome ' + state);
+    if (object(s.inventory) && object(s.baseline)) try {
+      const inventory = evaluateDesignInventory({ ...s.inventory, dispositions: c.reuseDispositions, shots: c.shots }, s.baseline.sourceDigest);
+      for (const blocker of inventory.blockers) errors.push(label + ': ' + blocker);
+      if (risk?.triggers.includes('CAMERA_MOVEMENT') && !inventory.shotRequests.length) errors.push(label + ': camera change requires a shot plan');
+      if (risk?.triggers.some(trigger => ['CAMERA_MOVEMENT', 'SCENE_CHANGE'].includes(trigger)) && !s.inventory.requests.some(request => request.domains.includes('spatial'))) errors.push(label + ': spatial change requires spatial inventory');
+      if (risk?.triggers.includes('ASSET_PRESENTATION') && !s.inventory.requests.some(request => request.domains.includes('assets'))) errors.push(label + ': asset change requires asset inventory');
+    } catch (error) { errors.push(label + ': invalid inventory: ' + error.message); }
+  }
+  return risk;
+}
+
+function validatePreEditCheckpoint(checkpoint, packet, decision, packetCheck) {
+  const errors = [];
+  if (!keys(checkpoint, ['schemaVersion', 'artifactType', 'checkpointHash', 'decisionHash', 'baselineHash', 'sourceDigest', 'authorityRef', 'captureRef'], [], 'preEditCheckpoint', errors)) return errors;
+  if (checkpoint.schemaVersion !== 1 || checkpoint.artifactType !== 'DESIGN_PRE_EDIT_CHECKPOINT') errors.push('preEditCheckpoint: unsupported schema or type');
+  for (const k of ['checkpointHash', 'decisionHash', 'baselineHash', 'sourceDigest']) validHash(checkpoint[k], 'preEditCheckpoint.' + k, errors);
+  for (const k of ['authorityRef', 'captureRef']) specificRef(checkpoint[k], 'preEditCheckpoint.' + k, errors);
+  if (!packetCheck.checkpointHash || checkpoint.checkpointHash !== packetCheck.checkpointHash) errors.push('preEditCheckpoint: stale packet identity');
+  if (!decision || checkpoint.decisionHash !== hashArtifact(decision)) errors.push('preEditCheckpoint: stale or absent decision identity');
+  const baseline = packet?.structuralEvidence?.baseline;
+  if (!baseline || checkpoint.baselineHash !== hashArtifact(baseline) || checkpoint.sourceDigest !== baseline.sourceDigest) errors.push('preEditCheckpoint: stale baseline identity');
+  if (!decision || checkpoint.authorityRef !== (decision.actorKind === 'HUMAN_OWNER' ? decision.ownerResponseRef : decision.delegationRef)) errors.push('preEditCheckpoint: authority reference mismatch');
+  return errors;
+}
+
 export function validateDecisionPacket(packet) {
   const errors = [];
   const required = ['schemaVersion', 'artifactType', 'artifactId', 'workflowRoute', 'profile', 'brief', 'directions', 'recommendation'];
+  const structural = packet?.schemaVersion === 2;
+  if (structural) required.push('structuralEvidence');
   if (!keys(packet, required, [], 'packet', errors)) return { errors, checkpointHash: null, briefHash: null };
-  if (packet.schemaVersion !== 1 || packet.artifactType !== 'DIRECTION_SET') errors.push('packet: unsupported schemaVersion or artifactType');
+  if (![1, 2].includes(packet.schemaVersion) || packet.artifactType !== 'DIRECTION_SET') errors.push('packet: unsupported schemaVersion or artifactType');
   str(packet.artifactId, 'packet.artifactId', errors);
-  if (!['redesign-existing', 'build-product-surface', 'direction-selection'].includes(packet.workflowRoute)) errors.push('packet.workflowRoute: unknown route');
-  if (!['standard', 'deep'].includes(packet.profile)) errors.push('packet.profile: unknown profile');
+  const routes = ['redesign-existing', 'build-product-surface', 'direction-selection'];
+  if (structural) routes.push('improve-existing', 'restyle-existing', 'motion-build', 'motion-optimize');
+  if (!routes.includes(packet.workflowRoute)) errors.push('packet.workflowRoute: unknown route');
+  if (!(structural ? ['quick', 'standard', 'deep'] : ['standard', 'deep']).includes(packet.profile)) errors.push('packet.profile: unknown profile');
+  if (structural && packet.profile === 'quick' && ['redesign-existing', 'build-product-surface'].includes(packet.workflowRoute)) errors.push('packet.profile: quick cannot bypass redesign/new-surface route requirements');
   if (keys(packet.brief, ['id', 'purpose', 'targetUsers', 'contentModel', 'contentIds', 'constraints', 'successCriteria'], [], 'packet.brief', errors)) {
     for (const k of ['id', 'purpose', 'targetUsers', 'contentModel']) str(packet.brief[k], 'packet.brief.' + k, errors);
     list(packet.brief.contentIds, 'packet.brief.contentIds', errors, false);
@@ -82,7 +206,9 @@ export function validateDecisionPacket(packet) {
   const directionIds = new Set();
   if (Array.isArray(packet.directions)) for (const [i, direction] of packet.directions.entries()) {
     const label = 'packet.directions[' + i + ']';
-    if (!keys(direction, ['id', 'title', 'structuralModel', 'primaryContent', 'groupingModel', 'interactionOrganization', 'visualWorld', 'tradeoffs'], [], label, errors)) continue;
+    const requiredDirection = ['id', 'title', 'structuralModel', 'primaryContent', 'groupingModel', 'interactionOrganization', 'visualWorld', 'tradeoffs'];
+    if (structural) requiredDirection.push('comparison');
+    if (!keys(direction, requiredDirection, [], label, errors)) continue;
     for (const k of ['id', 'title', 'structuralModel', 'groupingModel', 'interactionOrganization', 'visualWorld']) str(direction[k], label + '.' + k, errors);
     if (directionIds.has(direction.id)) errors.push('packet.directions: duplicate ID ' + direction.id);
     directionIds.add(direction.id);
@@ -92,8 +218,10 @@ export function validateDecisionPacket(packet) {
     list(direction.tradeoffs, label + '.tradeoffs', errors, false);
   }
   if (packet.recommendation !== null && !directionIds.has(packet.recommendation)) errors.push('packet.recommendation: must name a displayed candidate or be null');
+  const risk = structural ? structuralEvidence(packet, errors) : null;
   return {
     errors,
+    riskLevel: risk?.level ?? null,
     checkpointHash: errors.length ? null : hashArtifact(packet),
     briefHash: errors.length ? null : hashArtifact(packet.brief),
   };
@@ -101,8 +229,11 @@ export function validateDecisionPacket(packet) {
 
 export function validateOwnerDecision(decision, packet, packetCheck) {
   const errors = [];
-  if (!keys(decision, ['schemaVersion', 'artifactType', 'artifactId', 'checkpointHash', 'briefHash', 'selectedDirectionId', 'actorKind'], ['ownerResponseRef', 'delegationRef', 'rationale'], 'decision', errors)) return errors;
-  if (decision.schemaVersion !== 1 || decision.artifactType !== 'DIRECTION_DECISION') errors.push('decision: unsupported schemaVersion or artifactType');
+  const structural = packet?.schemaVersion === 2;
+  const required = ['schemaVersion', 'artifactType', 'artifactId', 'checkpointHash', 'briefHash', 'selectedDirectionId', 'actorKind'];
+  if (structural) required.push('rejectedDirections');
+  if (!keys(decision, required, ['ownerResponseRef', 'delegationRef', 'rationale'], 'decision', errors)) return errors;
+  if (decision.schemaVersion !== (structural ? 2 : 1) || decision.artifactType !== 'DIRECTION_DECISION') errors.push('decision: unsupported schemaVersion or artifactType');
   str(decision.artifactId, 'decision.artifactId', errors);
   validHash(decision.checkpointHash, 'decision.checkpointHash', errors);
   validHash(decision.briefHash, 'decision.briefHash', errors);
@@ -118,7 +249,18 @@ export function validateOwnerDecision(decision, packet, packetCheck) {
     if (Object.hasOwn(decision, 'ownerResponseRef')) errors.push('decision: delegated selection is not human approval');
     if (packet?.workflowRoute === 'redesign-existing' && packet?.profile === 'deep') errors.push('decision: deep redesign requires HUMAN_OWNER approval');
   } else errors.push('decision.actorKind: expected HUMAN_OWNER or AGENT_DELEGATE');
-  if (Object.hasOwn(decision, 'rationale')) str(decision.rationale, 'decision.rationale', errors);
+  if (Object.hasOwn(decision, 'rationale') || structural) str(decision.rationale, 'decision.rationale', errors);
+  if (structural) {
+    const rejected = new Set();
+    if (!Array.isArray(decision.rejectedDirections)) errors.push('decision.rejectedDirections: expected array');
+    else for (const entry of decision.rejectedDirections) {
+      if (!keys(entry, ['directionId', 'reason'], [], 'decision.rejectedDirections', errors)) continue;
+      str(entry.reason, 'decision.rejectedDirections.reason', errors);
+      if (!ids.has(entry.directionId) || entry.directionId === decision.selectedDirectionId || rejected.has(entry.directionId)) errors.push('decision: invalid rejected direction');
+      rejected.add(entry.directionId);
+    }
+    for (const id of ids) if (id !== decision.selectedDirectionId && !rejected.has(id)) errors.push('decision: missing rejected direction ' + id);
+  }
   return errors;
 }
 
@@ -256,9 +398,20 @@ export function validateImplementationBinding(binding, approvedArtifactHash) {
   return errors;
 }
 
-export function validateAll({ packet, decision = null, slice = null, revisedSlice = null, refinement = null, designContract = null, implementationBinding = null }) {
+export function validateAll({ packet, decision = null, slice = null, revisedSlice = null, refinement = null, designContract = null, implementationBinding = null, preEditCheckpoint = null, requireStructural = false }) {
   const packetCheck = validateDecisionPacket(packet);
   const errors = [...packetCheck.errors];
+  const structural = packet?.schemaVersion === 2;
+  if (requireStructural && !structural) errors.push('structural contract requires DIRECTION_SET schemaVersion 2');
+  if (preEditCheckpoint !== null && !structural) errors.push('preEditCheckpoint: requires structural packet');
+  if (structural) {
+    if (preEditCheckpoint !== null) errors.push(...validatePreEditCheckpoint(preEditCheckpoint, packet, decision, packetCheck));
+    if (requireStructural || implementationBinding !== null || preEditCheckpoint !== null) {
+      if (preEditCheckpoint === null) errors.push('structural contract: missing separate pre-edit checkpoint');
+      if (decision === null || decision.selectedDirectionId === 'REJECT_BOTH') errors.push('structural contract: selected direction is required');
+      if (packet.profile === 'deep' && slice === null) errors.push('structural contract: deep selection requires representative slice');
+    }
+  }
   if (decision !== null) errors.push(...validateOwnerDecision(decision, packet, packetCheck));
   if (slice !== null) {
     if (decision === null) errors.push('slice: decision artifact is required');
@@ -270,7 +423,7 @@ export function validateAll({ packet, decision = null, slice = null, revisedSlic
     else errors.push(...validateCritiqueRefinement(refinement, slice, revisedSlice, packet, decision, packetCheck));
   }
   if (designContract !== null) errors.push(...validateDesignContract(designContract));
-  const approvedHash = revisedSlice !== null && refinement !== null ? hashArtifact(revisedSlice) : slice !== null ? hashArtifact(slice) : null;
+  const approvedHash = revisedSlice !== null && refinement !== null ? hashArtifact(revisedSlice) : slice !== null ? hashArtifact(slice) : structural && decision !== null && decision.selectedDirectionId !== 'REJECT_BOTH' ? hashArtifact(decision) : null;
   if (implementationBinding !== null) errors.push(...validateImplementationBinding(implementationBinding, approvedHash));
   return {
     ok: errors.length === 0,
@@ -282,23 +435,27 @@ export function validateAll({ packet, decision = null, slice = null, revisedSlic
       sliceHash: slice && errors.length === 0 ? hashArtifact(slice) : null,
       revisedSliceHash: revisedSlice && errors.length === 0 ? hashArtifact(revisedSlice) : null,
     },
-    reviewRequired: refinement !== null || implementationBinding !== null,
-    limitations: ['HUMAN_OWNER declarations must be corroborated from actual owner-channel evidence.', 'A changed design hash and claimed causal delta do not prove resolution; matched render/runtime proof remains mandatory.', 'Structural distinctness and design quality are not mechanically verified.'],
+    riskLevel: packetCheck.riskLevel ?? null,
+    structuralIdentity: errors.length ? 'INVALID' : !structural ? 'LEGACY' : preEditCheckpoint !== null && decision !== null && decision.selectedDirectionId !== 'REJECT_BOTH' ? 'MATCHED' : 'DRAFT',
+    preEditAuthority: structural ? 'UNVERIFIED' : 'NOT_APPLICABLE',
+    reviewRequired: structural || refinement !== null || implementationBinding !== null,
+    limitations: ['HUMAN_OWNER declarations must be corroborated from actual owner-channel evidence.', 'A changed design hash and claimed causal delta do not prove resolution; matched render/runtime proof remains mandatory.', 'Structural distinctness and design quality are not mechanically verified.', 'A matching pre-edit checkpoint does not authenticate chronology, evidence bytes, scope completeness or owner/delegation authority; a trusted external verifier is required.'],
   };
 }
 
 function usage() {
-  return 'Usage: node validate-design-decision.mjs --packet direction-set.json [--decision decision.json] [--slice representative-slice.json] [--revised-slice revised.json --refinement critique.json] [--contract grammar.json] [--implementation-binding binding.json] [--json]';
+  return 'Usage: node validate-design-decision.mjs --packet direction-set.json [--decision decision.json] [--slice representative-slice.json] [--revised-slice revised.json --refinement critique.json] [--contract grammar.json] [--implementation-binding binding.json] [--pre-edit-checkpoint checkpoint.json] [--require-structural] [--json]';
 }
 
 export function runCli(argv = process.argv.slice(2)) {
   if (argv.includes('--help')) { console.log(usage()); return 0; }
   const paths = {};
-  const allowed = new Set(['--packet', '--decision', '--slice', '--revised-slice', '--refinement', '--contract', '--implementation-binding']);
-  let json = false;
+  const allowed = new Set(['--packet', '--decision', '--slice', '--revised-slice', '--refinement', '--contract', '--implementation-binding', '--pre-edit-checkpoint']);
+  let json = false, requireStructural = false;
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
     if (flag === '--json') { json = true; continue; }
+    if (flag === '--require-structural') { requireStructural = true; continue; }
     if (!allowed.has(flag) || !argv[i + 1] || argv[i + 1].startsWith('--') || paths[flag]) {
       console.error(usage()); return 2;
     }
@@ -315,9 +472,11 @@ export function runCli(argv = process.argv.slice(2)) {
       refinement: paths['--refinement'] ? read(paths['--refinement']) : null,
       designContract: paths['--contract'] ? read(paths['--contract']) : null,
       implementationBinding: paths['--implementation-binding'] ? read(paths['--implementation-binding']) : null,
+      preEditCheckpoint: paths['--pre-edit-checkpoint'] ? read(paths['--pre-edit-checkpoint']) : null,
+      requireStructural,
     });
     if (json) console.log(JSON.stringify(result, null, 2));
-    else console.log((result.ok ? 'PASS' : 'FAIL') + ' design decision identity\n' + JSON.stringify(result, null, 2));
+    else console.log((result.ok ? 'PASS' : 'FAIL') + ' design decision identity (not implementation authorization)\n' + JSON.stringify(result, null, 2));
     return result.ok ? 0 : 1;
   } catch (error) {
     console.error('FAIL: ' + error.message);

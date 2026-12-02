@@ -1,0 +1,42 @@
+# Example only. Use a base-approved trusted required-workflow source or
+# external trusted check publisher; a PR-modifiable workflow is not authority.
+# This base-only stage intentionally fails UI/unknown changes until a trusted
+# evidence runner supplies the independent signed completion via the API.
+name: DWA consumer verification
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+permissions:
+  contents: read
+jobs:
+  required:
+    name: dwa-consumer-required
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.base.repo.full_name }}
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          # Only read access for fetching immutable PR objects. No candidate
+          # checkout, candidate commands, artifacts, or private signing keys.
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check base-approved impact
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          test "$(git rev-parse HEAD)" = "$BASE_SHA"
+          git fetch --no-tags --no-recurse-submodules origin "+refs/pull/$PR_NUMBER/head:refs/dwa/candidate"
+          test "$(git rev-parse refs/dwa/candidate)" = "$HEAD_SHA"
+          node .design-with-ai/gate/scripts/protected-consumer-gate.mjs --repo "$PWD" --base "$BASE_SHA" --head "$HEAD_SHA"

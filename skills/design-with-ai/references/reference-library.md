@@ -33,6 +33,38 @@ certify visual evidence. Cached screenshots for visual-verified records live
 under the user cache path recorded in each record's provenance and may be
 loaded as a bounded visual subset for direction work.
 
+## Decision-specific retrieval (MEDIUM/HIGH)
+
+For modifying MEDIUM/HIGH structural decisions at any profile (including
+camera/scene or motion work), query specific design problems in addition to
+the existing applicable profile sample. Do not expand an isolated LOW repair
+into broad reference discovery. From the existing catalog root use:
+
+    node knowledge/design-references/scripts/query-decisions.mjs --topic hierarchy-reveal --state any --surface realtime-multiplayer --platform web-responsive --constraints "Result should dominate a settled draw wheel"
+
+Choose a relevant topic from containment, hierarchy-reveal, controls,
+asset-identity, motif-distribution, states, responsive, motion, spatial-camera,
+semantic-reuse, accessibility, performance. Specify actual target context:
+web-responsive, native-mobile, native-desktop, interactive-3d or spatial-xr.
+Use a relevant state or any for exploration. Include concrete constraints.
+The local supplemental query does not change the existing production
+Graph/host route or satisfy the existing profile sample requirements.
+
+Read positive examples and negative/mixed counterevidence separately.
+Only reviewed, fresh, available, independently reviewed declarations with
+appropriate evidence class are eligible; source-text interpretation is
+not inspected visual proof. Exact declared matches are leads, not proof
+of constraint applicability. Existing conditional patterns and their
+reviewed available linked examples remain useful; a pattern counterexample
+is an alternative context, not necessarily poor UX. Never interpret a
+negative decision as a style to reproduce. Inspect the actual source and
+evaluate transfer in the current product. Record what you transfer or
+reject and why in the existing concept comparison. Distinguish no relevant
+example from an actual reviewed negative. Exit 2 or missing visual evidence
+requires bounded targeted research or an explicit coverage gap. Candidates,
+unavailable sources and unverified visual examples do not fill the gap.
+Never manufacture a reference or promote a candidate for convenience.
+
 ## Returning new evidence
 
 New live discoveries enter as candidates. Generate a template with:
