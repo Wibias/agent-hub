@@ -337,17 +337,25 @@ capture/inspection artifact, plus the relevant validator hashes.
 `--check-proof` and the existing Stop consumer recheck actual state bytes
 and source identity. A changed screenshot, runtime record, decision,
 receipt or source invalidates the proof. Legacy v1/v2 proofs cannot satisfy
-a v2 receipt. Historical v1 receipts retain their original compatibility;
-mandatory caller-side selection of the new contract requires the trusted
-risk/CI integration, not an author-selected version flag alone.
+a v2 receipt. Historical v1 receipts retain their original compatibility.
+Use `--require-structural` at both runner and check-proof boundaries when
+required by task policy. The protected consumer always derives that requirement
+from the approved base policy and actual Git diff; the optional Stop hook
+also recognizes explicit structural workflow routes. An author-selected
+version flag alone is not enforcement. Successful proof rechecks rerun the
+actual receipt/ledger validator and recheck all bound inputs afterward.
 
 **Current enforcement boundary:** a structural v2 receipt may be valid
 PARTIAL/NOT_VERIFIED with matched rendered evidence, or honest missing
-coverage with render not PASS and a concrete reason. It cannot claim
-COMPLETE or experience PASS until independently authenticated authority,
-pre-edit chronology and experience review are integrated. The raw receipt
-validator checks shape and claims; only the full iteration gate reads
-the bundle and current source. It also derives the current review request
+coverage with render not PASS and a concrete reason. Standalone CLI use
+cannot authenticate independent structural authority and cannot claim COMPLETE
+or experience PASS. The protected consumer adapter described in
+`codex-stop-enforcement.md` can supply independently enrolled, signed pre-edit,
+final runtime and human-review evidence to the same existing iteration gate.
+This path still requires actual approved trust enrollment and a real
+isolated runner; synthetic keys or arbitrary caller-selected policy are not
+authority. The raw receipt validator checks shape and claims; only the full
+iteration gate reads the bundle and current source. It also derives the current review request
 and verifies any bundle experienceReview artifact under `critique-protocol.md`.
 The review must match current source, exact decision and before/final artifacts;
 a changed subject or review file invalidates the proof. REVISE requires

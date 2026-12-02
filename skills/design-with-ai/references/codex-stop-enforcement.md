@@ -10,6 +10,169 @@ This is an optional **host-level enforcement companion** for
 `design-with-ai`, not a universal default that runs merely because the
 skill is installed. Do not register it automatically as part of a repo clone.
 
+## Protected consumer CI and structural authority
+
+The optional host hook is not a protected merge check. For a consumer
+repository, an independently controlled required workflow or external trusted
+check publisher must supply the actual base and head commit IDs from the PR
+event, and execute base-approved code. Do not execute a PR-modifiable gate
+or take base/head/impact, reviewer identity, public keys or success from
+candidate-written claims. Never run candidate code with signing credentials,
+write tokens or trusted reviewer authority.
+
+The read-only `scripts/protected-consumer-gate.mjs` derives impact from actual
+Git objects (merge-base-to-head and base-to-head; renames are add/delete).
+It reads `.design-with-ai/consumer-policy.json` from the exact base commit,
+not the candidate's working tree. Start with
+`presets/consumer-policy.example.json`: no exemptions. Each optional
+nonvisualPaths entry is an exact existing regular base file plus a
+substantive owner-reviewed reason. Do not exempt files that affect product
+presentation, interactions, data contracts, build or UI behavior. Wildcards,
+new paths, hidden/governance paths and mode changes cannot be exempted.
+Unknown impact, missing policy, malformed diff, ambiguity and Git failure
+are blocked. Only a wholly base-approved nonvisual diff earns explicit
+NOT_APPLICABLE. This is a conservative owner policy, not semantic proof
+that arbitrary file edits have no visual effect.
+
+```shell
+node scripts/protected-consumer-gate.mjs --repo <trusted-git-object-store> --base <immutable-base-sha> --head <immutable-head-sha>
+```
+
+See `presets/consumer-required-check.example.yml` for the always-emitted
+base-only check with a stable name, read-only repository access, exact
+commit checks and no candidate checkout/execution. Keep the approved gate
+scripts in the base tree at the example's explicit path. This example is
+**not ready for mandatory UI merge enforcement** until a real evidence
+runner is integrated. It deliberately fails any structural/unknown change
+without current evidence. A normal PR-modifiable workflow, even one that
+checks out the base branch, is not a trusted required workflow. Use a
+repository-governance-approved required workflow from an independent source
+or a trusted publisher tied to the exact PR head, and separately configure
+the required status/merge policy and base freshness. A workflow file alone
+does not establish any branch protection. Pin action revisions under the
+consumer's normal policy before deployment.
+
+### Enrolled independent acceptance (protected host API)
+
+The existing iteration gate can validate structural COMPLETE only in the
+protected host path. The default CLI and optional Stop hook do not assume
+or select enrolled keys. The approved base policy may contain
+`structuralAuthority` with exactly projectId, collectorPublicKey and
+reviewerPublicKey. Project ID must match the independent trusted event
+context. The keys are distinct Ed25519 public keys in SPKI PEM form.
+The owner must explicitly enroll real separate actors/services under
+existing repository governance. Never share private keys with an
+implementer, candidate build, CI artifact or agent. This implementation
+creates no keys, grants no authority, and installs no signing service.
+
+1. Before production edits, the trusted collector observes the actual
+   baseline, concept alternatives, independent concept review and genuine
+   owner/delegation approval. Preserve actual before captures and the
+   frozen ledger baseline. Use `preEditCaptureIdentity(record,beforeCaptures)`
+   and `preEditAuthoritySubject(context,baselineSha256,preEditCaptureHash)`
+   from structural-authority.mjs to construct the pre-edit subject then,
+   not after implementation. Sign the canonical subject plus issuedAt and
+   expiresAt (exact UTC ISO milliseconds). The collector must attest actual
+   capture chronology; a timestamp or signature alone is not historical
+   proof of when an action occurred.
+2. Run product-native builds, functional tests, accessibility checks,
+   performance checks and runtime captures in an isolated candidate
+   execution environment with no signing secrets. The trusted collector
+   independently checks actual source origin, full affected scope and
+   actual results, not author declarations. Add the source-bound
+   `productTestEvidence` file reference to the state bundle. Its JSON
+   contains sourceDigest, command, environment, numeric exitCode 0, result
+   PASS, and exactly three checks with kind FUNCTIONAL/ACCESSIBILITY/
+   PERFORMANCE, result PASS and substantive evidence. Preserve actual
+   logs/measurements; the parser alone cannot prove they are true.
+3. Obtain a genuine independent human review on the current captures and
+   concepts using critique-protocol.md (HUMAN_REVIEW). Automated SHADOW
+   reviews cannot authorize completion. Reconcile all findings in the
+   existing ledger. Sync an honest PARTIAL receipt with the same findings
+   before proposing the final COMPLETE receipt with experience PASS;
+   ledger reconciliation is not acceptance. Any open finding or failed
+   technical gate prevents COMPLETE even with valid signatures.
+4. The trusted collector computes the exact current state evidence via
+   inspectStateEvidence and the existing input hashes (receipt, baseline,
+   ledger, optional desktop render manifest and capture files). Use
+   structuralAuthoritySubjects(context,inputs,state) to derive final
+   subject; inputs are receiptSha256, baselineSha256, ledgerSha256,
+   renderEvidenceSha256 and renderScreens (null where absent). Sign the
+   FINAL_RUNTIME subject with the collector key and the prior pre-edit
+   attestation hash. The independent reviewer signs FINAL_EXPERIENCE
+   with the reviewer key and runtime attestation hash after actual
+   inspection. Exact payload assertions are defined in
+   structural-authority.mjs. Use canonicalStringify(payload) bytes and
+   Ed25519 base64 signature in each envelope {payload,signature}.
+   Store {preEdit,runtime,experience} separately from the receipt/bundle
+   to avoid circular hashes. Bind policy hash, base, candidate head,
+   project ID, exact subject and evidence. Maximum pre-edit validity is
+   30 days, final validity 7 days; shorter lifetimes may be used. Time
+   ordering, expiry and distinct keys are checked. Actual independence
+   and observations remain the enrolled actors' responsibility.
+5. The trusted consumer verifier uses the same canonical gate and current
+   source in an isolated trusted checkout. All artifact paths are absolute,
+   under its canonical .design-with-ai directory; the ledger path is
+   findings-ledger.json. The actual checkout must be clean and at the
+   event head. Place non-tracked evidence in the excluded local evidence
+   directory without changing the product tree. Existing source digests
+   are host/root-bound: do not copy a proof from a different machine and
+   pretend it is portable. The trusted adapter must create/recheck proof
+   against the actual candidate/source and preserve the original signed
+   evidence. A new review is required for a changed subject.
+
+Example API for a separately controlled host (paths and context must come
+from that host, not untrusted PR data):
+
+```js
+import { evaluateConsumerGate } from './protected-consumer-gate.mjs';
+const result = evaluateConsumerGate({
+  repo: actualCandidateCheckout,
+  base: trustedEventBaseCommit,
+  head: trustedEventHeadCommit,
+  projectId: trustedEventProjectId,
+  createProof: true,
+  proofOptions: {
+    receipt: absoluteReceiptPath,
+    baseline: absoluteFrozenLedgerBaselinePath,
+    ledger: absoluteCanonicalLedgerPath,
+    proof: newAbsoluteProofPath,
+    renderEvidence: absoluteDesktopManifestPathOrNull,
+    authority: absoluteSignedAttestationsPath
+  }
+});
+process.exitCode = result.success === true ? 0 : 1;
+```
+
+The trusted verifier uses the approved base policy again and the same
+receipt/ledger validator in-process (the proof records that mode, not a
+fictitious child process). It verifies actual artifact hashes and signature
+subjects before issuing and rechecking the proof. Only current COMPLETE
+with authenticated authority or verified nonvisual NOT_APPLICABLE can pass.
+Valid PARTIAL, shadow PASS, missing reviewer, stale signatures and tool
+failures cannot pass. Ordinary CLI check-proof deliberately rejects an
+authority-bearing COMPLETE without the trusted context; do not pass
+author-selected keys to bypass this. The in-process API is not itself a
+security boundary: caller/runner isolation and protected policy supply
+authority. Do not deploy it without actual independent producers and a
+required check controlled by the owner.
+
+Owner-approved operational exceptions must record attributable owner,
+exact affected scope/checks, reason, next action, issue time and expiry.
+They can document a blocker or authorize limited work, never waive
+non-negotiable functionality/accessibility, fake observations or convert
+PARTIAL to COMPLETE. No automatic exception bypass is implemented.
+Governance changes require separate owner review; DWA does not certify
+them. For recovery, revoke the compromised key under base governance,
+invalidate old proofs via the changed policy/subject, repeat real capture
+or review and keep the result incomplete until independently verified.
+Do not reset or rewrite the findings ledger. For rollback, revert the
+approved gate/policy through the existing owner-controlled process; do not
+silently disable the check or change hook trust. The fixture tests use
+synthetic keys and captures; actual consumer enrollment, isolated evidence
+production, required-check publishing and protected branch settings still
+require an authorized pilot.
+
 ## Install once (Windows PowerShell)
 
 First update the actual local skill installation to include these scripts.
@@ -119,6 +282,10 @@ configurations.
    `design-with-ai/SKILL.md`. Read-only audits, backend work, unrelated
    work and uncertain activation are not blocked. Missing transcripts alone
    no longer disable checks when the native turn hooks recorded scope.
+   Explicit redesign-existing, build-product-surface, motion-build and
+   motion-optimize routes require v2 structural proof in either turn-event
+   or transcript mode. Ordinary unclassified UI prompts still need task
+   risk evaluation; the scope regex is not independent risk discovery.
 3. Check gate commands in the current turn for an explicit
    `run-iteration-gate.mjs --receipt ... [--baseline ...] --proof ...`
    invocation and inspect the proof with the already-shipped
@@ -135,6 +302,11 @@ configurations.
    Re-run the full iteration gate with a **new** proof output path after
    the final code/evidence change.
 5. Permit `COMPLETE` only for a current, input-bound, valid COMPLETE proof.
+   Successful proof checking now reruns the receipt/ledger validator. The
+   optional local hook has no enrolled consumer authority by default; it
+   cannot authenticate a protected structural COMPLETE or replace a trusted
+   CI check. If missing/untrusted, timed out, or unable to observe the turn,
+   its status is not an independent acceptance. Keep the one-retry boundary.
    For an IMPROVE receipt with an otherwise valid `PARTIAL` / `NOT_VERIFIED`
    proof, use `repair-loop-controller.mjs` on the current receipt and frozen
    baseline: if it selects `REPAIR_SOURCE`, `VERIFY_CURRENT`, `RERENDER`,

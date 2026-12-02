@@ -4,9 +4,11 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
-import { hashArtifact } from '../scripts/validate-design-decision.mjs';
+import { hashArtifact, canonicalStringify } from '../scripts/validate-design-decision.mjs';
+import { structuralAuthoritySubjects, verifyStructuralAuthority } from '../scripts/structural-authority.mjs';
+import { evaluateConsumerGate } from '../scripts/protected-consumer-gate.mjs';
 import { snapshotRootedSource } from '../scripts/project-source-snapshot.mjs';
 import { inspectStateEvidence } from '../scripts/state-render-evidence.mjs';
 import { LENSES, RUBRIC_VERSION, buildExperienceReviewRequest } from '../scripts/experience-review.mjs';
@@ -36,15 +38,32 @@ function png(width, height, seed) {
   for(let y=0;y<height;y++) for(let x=0;x<width*3;x++) scan[y*(width*3+1)+1+x]=(x+y+seed)%256;
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);
 }
-function fixture(fn) {
+function fixture(fn,{consumer=false}={}) {
   const root=mkdtempSync(join(tmpdir(),'dwa-state-proof-'));
   try {
-    const source=join(root,'source'), evidence=join(root,'evidence');
+    const source=join(root,'source'), evidence=consumer?join(source,'.design-with-ai'):join(root,'evidence');
     mkdirSync(source); mkdirSync(evidence);
+    let trust=null;
+    function git(...args){
+      const p=spawnSync('git',['-C',source,'-c','user.name=DWA Fixture','-c','user.email=dwa-fixture@example.invalid','-c','commit.gpgsign=false',...args],{encoding:'utf8',windowsHide:true,timeout:15000});
+      assert.equal(p.status,0,p.stderr||String(p.error));return p.stdout.trim();
+    }
+    function commit(){git('add','-A');git('commit','--no-verify','--no-gpg-sign','-m','synthetic fixture');return git('rev-parse','HEAD');}
+    if(consumer){
+      git('init','--template=');
+      const collector=generateKeyPairSync('ed25519'), reviewer=generateKeyPairSync('ed25519');
+      const policy={projectId:'fixture-only',collectorPublicKey:collector.publicKey.export({type:'spki',format:'pem'}),reviewerPublicKey:reviewer.publicKey.export({type:'spki',format:'pem'})};
+      writeFileSync(join(source,'.gitignore'),'/.design-with-ai/*\n!/.design-with-ai/consumer-policy.json\n');
+      const bytes=Buffer.from(JSON.stringify({schemaVersion:1,nonvisualPaths:[],structuralAuthority:policy}));
+      writeFileSync(join(evidence,'consumer-policy.json'),bytes);
+      trust={collector,reviewer,policy,policySha256:sha(bytes)};
+    }
     writeFileSync(join(source,'app.js'),'export const ui = 1;');
     writeFileSync(join(source,'board.glb'),'asset-one');
+    if(consumer)trust.base=commit();
     const beforeDigest=snapshotRootedSource(source).sha256;
     writeFileSync(join(source,'app.js'),'export const ui = 2;');
+    if(consumer)trust.head=commit();
     const current=snapshotRootedSource(source).sha256;
     const record=JSON.parse(readFileSync(new URL('../presets/structural-design-decision.example.json',import.meta.url),'utf8'));
     const s=record.packet.structuralEvidence;
@@ -78,7 +97,7 @@ function fixture(fn) {
     const data={schemaVersion:2,iterationVerdict:'PARTIAL',verdictReason:'Independent review not available',gates:{render:'PASS',functional:'PASS',experience:'NOT_VERIFIED'},scope:[{route:'draw',task:'Review draw',coverage:'INSPECTED',semantics:{applicable:false,reason:'Synthetic fixture'}}],findings:[{id:'D1',route:'draw',symptom:'Existing draw controls',acceptance:'Clear controls',decision:'KEEP',disposition:'KEEP_JUSTIFIED',justification:'Retained in synthetic fixture',after:{ref:'ready-FINAL.png'}}],openCarryover:[]};
     function save(){const bytes=Buffer.from(JSON.stringify(bundle));writeFileSync(join(evidence,'bundle.json'),bytes);data.stateEvidence={path:'bundle.json',sha256:sha(bytes)};writeFileSync(receipt,JSON.stringify(data));}
     save();
-    return fn({root,source,evidence,receipt,proof,data,bundle,save,current,file,options:{receipt,proof,sourceRoot:source,workspaceCwd:source}});
+    return fn({root,source,evidence,receipt,proof,data,bundle,save,current,file,trust,git,options:{receipt,proof,sourceRoot:source,workspaceCwd:source}});
   } finally {rmSync(root,{recursive:true,force:true});}
 }
 const inspect=f=>inspectStateEvidence(f.receipt,f.data,f.current);
@@ -313,3 +332,90 @@ test('matched render coverage with missing review requests acceptance instead of
   const blocked=decideRepairLoop(f.data,prior,{checkedProof:checked,attempts:[{action:'VERIFY_ACCEPTANCE',target:'ACCEPTANCE:FINAL',result:'BLOCKED',blocker:'Independent reviewer unavailable',nextStep:'Request owner review',evidenceRef:'runner-log'}]});
   assert.equal(blocked.outcome,'STOP_BLOCKED');
 }));
+
+function prepareAuthorityFixture(f,changeFinal=()=>{}){
+  const review=attachReview(f);
+  review.reviewer.kind='HUMAN';review.reviewer.mode='HUMAN_REVIEW';review.reviewer.context='HUMAN';
+  f.bundle.experienceReview=f.file('review.json',Buffer.from(JSON.stringify(review)));
+  f.bundle.productTestEvidence=f.file('product-tests.json',Buffer.from(JSON.stringify({sourceDigest:f.current,command:'synthetic fixture only',environment:'node',exitCode:0,result:'PASS',checks:['FUNCTIONAL','ACCESSIBILITY','PERFORMANCE'].map(kind=>({kind,result:'PASS',evidence:'synthetic assertion, not actual qualification'}))})));
+  const ledger=join(f.evidence,'findings-ledger.json'),baseline=join(f.evidence,'prior.json');
+  initializeLedger(ledger);
+  const prior=makeLedgerBaseline(readLedger(ledger),{scope:['draw'],runId:'authority-fixture'});
+  writeFileSync(baseline,JSON.stringify(prior));
+  Object.assign(f.data.findings[0],{kind:'VISUAL',priority:'LOW',evidenceRef:'ready-FINAL.png'});
+  f.data.changeSummary={kind:'NO_CHANGE',rationale:'Synthetic contract fixture',addressedFindingIds:[]};
+  f.save();
+  syncLedger(ledger,prior,f.data);
+  f.data.iterationVerdict='COMPLETE';f.data.gates.experience='PASS';delete f.data.verdictReason;changeFinal(f.data);f.save();
+  const state=inspect(f);
+  assert.equal(state.valid,true,state.problems.join('; '));
+  const inputs={receiptSha256:sha(readFileSync(f.receipt)),baselineSha256:sha(readFileSync(baseline)),ledgerSha256:sha(readFileSync(ledger)),renderEvidenceSha256:null,renderScreens:null};
+  const context={base:f.trust.base,head:f.trust.head,policySha256:f.trust.policySha256,policy:f.trust.policy};
+  const subjects=structuralAuthoritySubjects(context,inputs,state);
+  const now=Date.now();
+  function envelope(subject,key,offset){
+    const payload={...subject,issuedAt:new Date(now-offset).toISOString(),expiresAt:new Date(now+3600000).toISOString()};
+    return {payload,signature:sign(null,Buffer.from(canonicalStringify(payload)),key).toString('base64')};
+  }
+  const preEdit=envelope(subjects.preEdit,f.trust.collector.privateKey,60000);
+  const runtime=envelope({...subjects.final,kind:'FINAL_RUNTIME',preEditAttestationHash:hashArtifact(preEdit),assertions:{actualProductTests:true,sourceAndRenderOrigin:true,completeScope:true,functionalQuality:true,accessibility:true,performance:true}},f.trust.collector.privateKey,30000);
+  const experience=envelope({...subjects.final,kind:'FINAL_EXPERIENCE',runtimeAttestationHash:hashArtifact(runtime),assertions:{independentHumanReviewer:true,actualImages:true,readOnlyReview:true,functionalQuality:true,visualDirectionFit:true,selectedConcept:true}},f.trust.reviewer.privateKey,10000);
+  context.attestations={preEdit,runtime,experience};
+  const authority=join(f.evidence,'authority.json');
+  writeFileSync(authority,JSON.stringify(context.attestations));
+  const proofOptions={receipt:f.receipt,baseline,ledger,proof:f.proof,renderEvidence:null,authority};
+  return {context,inputs,state,proofOptions,options:{...f.options,baseline,ledger,authorityContext:context,requireStructural:true}};
+}
+test('base-enrolled independent signed authority permits a synthetic structural COMPLETE through the existing gate',()=>fixture(f=>{
+  const a=prepareAuthorityFixture(f);
+  assert.equal(verifyStructuralAuthority(a.context,a.inputs,a.state).valid,true);
+  const args={repo:f.source,base:f.trust.base,head:f.trust.head,projectId:f.trust.policy.projectId,proofOptions:a.proofOptions};
+  const r=evaluateConsumerGate({...args,createProof:true});
+  assert.equal(r.success,true,JSON.stringify(r));
+  assert.equal(r.verdict,'COMPLETE');assert.equal(r.proofStatus.preEditAuthority,'VERIFIED_BY_PINNED_SIGNERS');assert.equal(r.proofStatus.experienceReview.authority,'VERIFIED_BY_PINNED_SIGNERS');
+  assert.equal(evaluateConsumerGate(args).success,true);
+  assert.equal(checkProof({...a.options,authorityContext:null,checkProof:f.proof}).completionEligible,false);
+  assert.equal(evaluateConsumerGate({...args,projectId:'wrong'}).success,false);
+  writeFileSync(join(f.source,'app.js'),'export const ui = 9;');
+  assert.equal(evaluateConsumerGate(args).success,false);
+},{consumer:true}));
+test('independent signatures are required, subject-bound, role-separated, ordered and time-bounded',()=>fixture(f=>{
+  const a=prepareAuthorityFixture(f);
+  const check=(c=a.context,i=a.inputs,s=a.state,opts={})=>verifyStructuralAuthority(c,i,s,opts).valid;
+  assert.equal(check(),true);
+  assert.equal(check({...a.context,head:'f'.repeat(40)}),false);
+  assert.equal(check({...a.context,policy:{...a.context.policy,reviewerPublicKey:a.context.policy.collectorPublicKey}}),false);
+  assert.equal(check({...a.context,policy:{...a.context.policy,reviewerPublicKey:a.context.policy.reviewerPublicKey+'extra data'}}),false);
+  assert.equal(check({...a.context,attestations:{...a.context.attestations,experience:a.context.attestations.runtime}}),false);
+  assert.equal(check(a.context,{...a.inputs,receiptSha256:'d'.repeat(64)}),false);
+  assert.equal(check(a.context,a.inputs,{...a.state,experienceReview:{...a.state.experienceReview,mode:'SHADOW'}}),false);
+  assert.equal(check(a.context,a.inputs,a.state,{now:Date.now()+86400000}),false);
+  const bad=structuredClone(a.context);bad.attestations.experience.payload.assertions.visualDirectionFit=false;
+  assert.equal(check(bad),false);
+},{consumer:true}));
+test('a candidate-provided replacement authority policy cannot satisfy protected acceptance',()=>fixture(f=>{
+  const a=prepareAuthorityFixture(f);
+  const fake=generateKeyPairSync('ed25519');
+  const raw={schemaVersion:1,nonvisualPaths:[],structuralAuthority:{...f.trust.policy,reviewerPublicKey:fake.publicKey.export({type:'spki',format:'pem'})}};
+  writeFileSync(join(f.evidence,'consumer-policy.json'),JSON.stringify(raw));
+  f.git('add','-f','.design-with-ai/consumer-policy.json');f.git('commit','--no-verify','--no-gpg-sign','-m','candidate policy replacement');
+  const r=evaluateConsumerGate({repo:f.source,base:f.trust.base,head:f.git('rev-parse','HEAD'),projectId:f.trust.policy.projectId,proofOptions:a.proofOptions,createProof:true});
+  assert.equal(r.success,false);
+},{consumer:true}));
+
+test('valid signatures cannot waive failed functional checks in the actual receipt validator',()=>fixture(f=>{
+  const a=prepareAuthorityFixture(f,data=>{data.gates.functional='NOT_VERIFIED'});
+  assert.equal(verifyStructuralAuthority(a.context,a.inputs,a.state).valid,true);
+  const r=evaluateConsumerGate({repo:f.source,base:f.trust.base,head:f.trust.head,projectId:f.trust.policy.projectId,proofOptions:a.proofOptions,createProof:true});
+  assert.equal(r.success,false,JSON.stringify(r));assert.equal(r.verdict,'NOT_VERIFIED');
+  assert.match(JSON.stringify(r.proofStatus),/COMPLETE requires passing functional/);
+},{consumer:true}));
+test('a mechanically valid PARTIAL with exit zero cannot pass the protected check',()=>fixture(f=>{
+  const a=prepareAuthorityFixture(f);
+  f.data.iterationVerdict='PARTIAL';f.data.gates.experience='NOT_VERIFIED';f.data.verdictReason='Authentication not established';f.save();
+  const opts={...a.options,authorityContext:null};
+  assert.equal(runGate(opts).exitCode,0);
+  const {authority,...proofOptions}=a.proofOptions;
+  const r=evaluateConsumerGate({repo:f.source,base:f.trust.base,head:f.trust.head,proofOptions});
+  assert.equal(r.success,false);assert.equal(r.proofStatus.valid,true,JSON.stringify(r));assert.equal(r.proofStatus.verdict,'PARTIAL');
+},{consumer:true}));

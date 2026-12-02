@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 const PATH_RE = /(?:^|[\\/])design-with-ai[\\/]SKILL\.md/i;
 const MODIFY = /\b(?:improve-existing|restyle-existing|redesign-existing|build-product-surface|verbesser(?:e|n|ung|t)?|überarbeit(?:e|en|ung)|optimier(?:e|en|ung)|redesign|rework|restyle|polish|implement|make .{0,35}better|fix .{0,35}(?:ui|design)|update .{0,35}(?:ui|design)|improve .{0,35}(?:ui|design))\b/i;
 const EXPLICIT = /design-with-ai|design with ai/i;
+const STRUCTURAL_ROUTE = /\b(?:redesign-existing|build-product-surface|motion-build|motion-optimize)\b/i;
 const ARG = /(?:^|\s)--(receipt|baseline|ledger|render-evidence|source-root|proof|check-proof)\s+(?:"([^"]+)"|'([^']+)'|(\S+))/g;
 const MAX_FILE = 48 * 1024;
 const MAX_INPUT = 128 * 1024;
@@ -25,8 +26,9 @@ const sha = (v) => createHash("sha256").update(v).digest("hex");
 export function classifyPrompt(prompt) {
   const value = typeof prompt === "string" ? prompt : "";
   return {
-    modifying: MODIFY.test(value) && !/^\s*(?:audit-surface|motion-audit|motion-review)\b/i.test(value),
+    modifying: (MODIFY.test(value) || STRUCTURAL_ROUTE.test(value)) && !/^\s*(?:audit-surface|motion-audit|motion-review)\b/i.test(value),
     explicit: EXPLICIT.test(value),
+    ...(STRUCTURAL_ROUTE.test(value) ? {structuralRequired:true} : {}),
   };
 }
 function commandText(payload) {
@@ -194,6 +196,7 @@ export function readTurnContext(event, {
     return {
       userBoundary: true, userPrompt: "", promptAt: parsed[0].at, modifying: parsed[0].modifying,
       explicit: parsed[0].explicit,
+      ...(parsed[0].structuralRequired === true ? {structuralRequired:true} : {}),
       readsSkill: parsed.some(x => x.kind === "skill"),
       gateCommands, proofHints, confidence: "NATIVE_TURN_EVENTS",
     };

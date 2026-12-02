@@ -219,10 +219,13 @@ artifacts of the named state. These are declarations, not trusted host
 records. A fabricated channelRef or a matching review hash is not authority.
 
 The proof reports review MATCHED/MISSING/INVALID separately from the review's
-PASS/REVISE/NOT_VERIFIED and authority UNVERIFIED. The current version
-cannot authenticate a real reviewer, earlier concept-review chronology or
-pre-edit capture. Structural COMPLETE remains unavailable until those trust
-boundaries are implemented. An actual review can guide repair now; do not
+PASS/REVISE/NOT_VERIFIED and declared authority UNVERIFIED. Only the protected
+consumer adapter with independently enrolled base-policy signers can establish
+outer authority VERIFIED_BY_PINNED_SIGNERS for a current human review and
+corroborated pre-edit/runtime evidence. See `codex-stop-enforcement.md`.
+Without that real trust configuration, structural COMPLETE remains unavailable.
+Signatures authenticate pinned signers' assertions, not chronology or pixels
+by themselves. An actual review can guide repair now; do not
 write a synthetic review just to advance the gate. If no independent
 reviewer or actual render access exists, record the blocker and next step.
 

@@ -6,6 +6,7 @@ import { dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import { canonicalStringify, validateAll, validCaptureContext } from './validate-design-decision.mjs';
 import { buildExperienceReviewRequest, validateExperienceReview } from './experience-review.mjs';
+import { preEditCaptureIdentity } from './structural-authority.mjs';
 
 const obj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = v => typeof v === 'string' && v.trim().length > 0;
@@ -123,7 +124,7 @@ export function inspectStateEvidence(receiptPath, receipt, currentDigest) {
       return bytes;
     }
     const bundle=JSON.parse(read(receipt.stateEvidence,'BUNDLE').toString('utf8'));
-    demand(keys(bundle,['schemaVersion','decisionRecord','captures'],['experienceReview']) && bundle.schemaVersion===1,'invalid state evidence bundle');
+    demand(keys(bundle,['schemaVersion','decisionRecord','captures'],['experienceReview','productTestEvidence']) && bundle.schemaVersion===1,'invalid state evidence bundle');
     const record=bundle.decisionRecord;
     demand(keys(record,['packet','decision','preEditCheckpoint'],['slice','revisedSlice','refinement','designContract','implementationBinding','requireStructural']),'invalid decision record');
     const check=validateAll({...record,requireStructural:true});
@@ -194,7 +195,7 @@ export function inspectStateEvidence(receiptPath, receipt, currentDigest) {
       const review=JSON.parse(read(bundle.experienceReview,'EXPERIENCE_REVIEW').toString('utf8'));
       const validated=validateExperienceReview(review,request);
       demand(validated.valid,'EXPERIENCE_REVIEW_INVALID: '+validated.problems.join('; '));
-      experienceReview={status:validated.status,verdict:validated.verdict,authority:validated.authority,mode:validated.mode,findings:validated.findings};
+      experienceReview={status:validated.status,verdict:validated.verdict,authority:validated.authority,mode:validated.mode,reviewerRunId:review.reviewer.runId,channelRef:review.reviewer.channelRef,findings:validated.findings};
       for(const finding of validated.findings) {
         const match=(receipt.findings??[]).find(f=>f.id===finding.id);
         demand(match && match.route===finding.route && ['HIGH','MEDIUM','LOW'].includes(match.priority) &&
@@ -207,7 +208,18 @@ export function inspectStateEvidence(receiptPath, receipt, currentDigest) {
     }
     if(experienceReview.verdict==='REVISE') demand(receipt.gates?.experience==='REVISE','EXPERIENCE_REVISE: current review finding cannot be hidden behind another verdict');
     if(receipt.gates?.experience==='REVISE') demand(experienceReview.verdict==='REVISE','EXPERIENCE_REVISE requires a current review');
-    return {valid:true,status:'MATCHED',files:files.sort((a,b)=>a.path.localeCompare(b.path,'en')),decisionHash:check.hashes.decisionHash,preEditAuthority:'UNVERIFIED',reviewRequest:request,experienceReview,problems};
+    let productTestEvidence=null;
+    if(Object.hasOwn(bundle,'productTestEvidence')){
+      const report=JSON.parse(read(bundle.productTestEvidence,'PRODUCT_TEST').toString('utf8'));
+      demand(obj(report)&&report.sourceDigest===currentDigest&&text(report.command)&&text(report.environment)&&report.exitCode===0&&report.result==='PASS'&&
+        Array.isArray(report.checks)&&report.checks.length===3&&
+        ['FUNCTIONAL','ACCESSIBILITY','PERFORMANCE'].every(kind=>report.checks.filter(c=>c?.kind===kind&&c.result==='PASS'&&text(c.evidence)).length===1),'Invalid or incomplete product test report');
+      productTestEvidence={status:'MATCHED',sha256:bundle.productTestEvidence.sha256};
+    }
+    if(receipt.gates?.experience==='PASS') demand(experienceReview.verdict==='PASS'&&experienceReview.mode==='HUMAN_REVIEW'&&productTestEvidence?.status==='MATCHED','EXPERIENCE_PASS_REQUIRES_HUMAN_REVIEW_AND_PRODUCT_TESTS');
+    return {valid:true,status:'MATCHED',files:files.sort((a,b)=>a.path.localeCompare(b.path,'en')),decisionHash:check.hashes.decisionHash,
+      preEditCaptureHash:preEditCaptureIdentity(record,bundle.captures.filter(c=>c.phase==='BEFORE')),
+      preEditAuthority:'UNVERIFIED',reviewRequest:request,experienceReview,productTestEvidence,problems};
   } catch(error) {
     problems.push('STATE_EVIDENCE_INVALID: '+error.message);
     return {valid:false,status:'INVALID',files:[],decisionHash:null,preEditAuthority:'UNVERIFIED',problems};

@@ -100,7 +100,10 @@ only means mechanically valid identity. `structuralIdentity: MATCHED` is not
 permission or completion. The validator deliberately reports
 `preEditAuthority: UNVERIFIED`: only an independently trusted host/CI verifier
 with corroborated pre-edit capture and real authority can establish chronology
-and authorization. If no such evidence exists, keep the full structural
+and authorization. The protected consumer path in `codex-stop-enforcement.md`
+binds independently enrolled pre-edit/runtime and human-review signatures;
+the decision validator itself remains read-only identity verification.
+If no such evidence exists, keep the full structural
 acceptance unverified; do not bless a fabricated record or skip the existing
 human approval lock. Do not begin unapproved production mutations. For an
 already-edited target, record the missing pre-edit evidence and start a fresh

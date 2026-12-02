@@ -144,3 +144,25 @@ test("CLI help is safe and leaves project files unchanged", () => {
   assert.equal(ran.status, 0);
   assert.match(ran.stdout, /--check-proof/);
 });
+
+import { createHash } from 'node:crypto';
+
+test("rehashed invalid receipt and forged success cannot pass independent proof recheck", () => fixture(f => {
+  runGate(f);
+  f.data.gates.functional = "NOT_VERIFIED";
+  f.save();
+  const evidence = JSON.parse(readFileSync(f.proof,"utf8"));
+  evidence.receipt.sha256 = createHash("sha256").update(readFileSync(f.receipt)).digest("hex");
+  writeFileSync(f.proof, JSON.stringify(evidence));
+  const checked=checkProof({receipt:f.receipt,baseline:f.baseline,checkProof:f.proof});
+  assert.equal(checked.completionEligible,false);
+  assert.match(checked.issues.join("; "),/independent receipt validation/i);
+}));
+test("explicit structural requirement rejects otherwise valid legacy receipt and proof", () => fixture(f => {
+  runGate(f);
+  const checked=checkProof({receipt:f.receipt,baseline:f.baseline,checkProof:f.proof,requireStructural:true});
+  assert.equal(checked.valid,false);
+  assert.equal(checked.completionEligible,false);
+  assert.ok(checked.issueCodes.includes("STRUCTURAL_RECEIPT_REQUIRED"));
+  assert.throws(()=>runGate({...f,proof:join(f.root,"other.json"),requireStructural:true}),/structural receipt/i);
+}));
