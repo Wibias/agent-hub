@@ -9,7 +9,8 @@ them.
 
 | Request | Canonical owner |
 |---|---|
-| Look better, polish, restyle, redesign, build visible frontend UI | `design-with-ai` |
+| Look better, polish, restyle, redesign, build visible frontend UI, including interactive scene-based product UI | `design-with-ai` |
+| Implement camera motion for product navigation or an interactive reveal | `design-with-ai` -> `motion-build` |
 | Explicit legacy Impeccable command | `design-with-ai` with internal `impeccable <verb>` route |
 | Journey, information architecture, service design, research, or ethical UX strategy | `intent` or its named leaf |
 | Conversion-specific landing or pricing page | `conversion-pages`, routed by `design-with-ai` when visible implementation is requested |
@@ -81,7 +82,10 @@ For look better / polish / improve UI / less AI without an explicit command:
 5. Load an internal Impeccable craft reference only when the selected work
    needs it. Do not start its engine or make it a generic prerequisite.
 6. Motion is opt-in. Use a motion route only when requested or when a grounded
-   opportunity is explicitly selected.
+   opportunity is explicitly selected. For scene-based product UI, inspect
+   existing objects and available viewpoints with `scene-composition.md`
+   even if the selected solution is static. Do not turn visual improvement
+   into an unrequested cinematic sequence.
 
 If the product model, surface role, journey, information architecture, or
 content placement appears wrong, do not polish by reflex. Route to

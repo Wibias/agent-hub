@@ -23,6 +23,15 @@ states instead of forcing irrelevant states onto every control.
 Keyboard users never depend on hover. Focus is a separate interaction state.
 Do not invent loading/error/success states for controls that cannot enter them.
 
+## Spatial and canvas controls (conditional)
+
+When a 3D object or canvas conveys an interactive role, verify the same task,
+selection, result and recovery through discoverable semantic controls and
+keyboard/focus handling. The accessible equivalent must stay in state sync;
+no invisible hit-area-only control or forced camera movement for access. Use
+`scene-composition.md` for narrow viewports, reduced motion and unavailable
+renderer fallback. Actual interaction and transition evidence is required.
+
 ## Inputs
 
 - Use a persistent accessible label unless the product pattern supplies an equivalent accessible name and the design system explicitly supports it.

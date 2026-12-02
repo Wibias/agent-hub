@@ -73,7 +73,11 @@ render proof, a trusted pre-edit timestamp, or an experience verdict.
 
 For MEDIUM/HIGH, explicitly identify the assumed container, grouping,
 representation, layout, navigation and existing component/asset/scene
-opportunities. For each relevant state, identify what should dominate and
+opportunities. Load `scene-composition.md` before choosing a direction when
+creating or replacing a meaningful representation, reusing assets/components,
+or changing spatial composition or camera motion. Run its inventory check for
+those cases; incomplete inventory is not evidence that no reusable object exists.
+For each relevant state, identify what should dominate and
 what must remain discoverable. Ask whether removing, consolidating or
 reusing a region or asset better serves the experience. Compare current or
 direct repair against materially different alternatives before editing.

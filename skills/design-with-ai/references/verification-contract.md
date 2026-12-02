@@ -17,6 +17,18 @@ a target app's publish/route behavior was tested. Record missing runtime
 evidence as `NOT_VERIFIED`. Do not turn another cosmetic refinement into
 a false resolution of a known functional finding.
 
+## Semantic reuse and spatial evidence (conditional)
+
+For applicable changes, retain the pre-edit inventory, role-match dispositions
+and shot plans defined in `scene-composition.md`. A successful inventory check
+is only a structural disposition check. Reconcile against current source and
+actual before/final render evidence. Inspect transition samples, final framing,
+input/focus, occlusion/legibility, reduced-motion and fallback states where
+applicable; verify relevant performance budgets through runtime measurements.
+Do not treat declared anchors, a single endpoint screenshot, or EVALUATED as
+proof of a working or visually accepted spatial experience. Missing inventory,
+render coverage or accessible-equivalent evidence remains unverified.
+
 ## Mechanical checks
 
 Run repository-native format/lint/type/build/test gates that cover the changed

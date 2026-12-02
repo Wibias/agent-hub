@@ -19,7 +19,7 @@
       "triggers": [],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "4c59fa2112ae9a99fecbebda187beec209897630ea25d02333415dc21852c0bf"
+      "contentHash": "cac24c3089f51e8adf342807a9c5783a0217e8375cbfc8a52c413896f3f27895"
     },
     {
       "id": "agents/ai-agent-security",
@@ -243,7 +243,7 @@
       "harness": "agents",
       "scope": "global",
       "name": "design-with-ai",
-      "description": "Canonical default owner for visible product-UI design, audit, polish, restyling, redesign, new surfaces, design-to-code handoff specs, product-UI data visualization, native/mobile UI, motion review, and Penpot MCP product-design work including design-system audits, visual-token cleanup, screen design, components, variants, palette, component style, spacing, and typography. Use for ordinary \"make this look better\" work. Not for backend/server infrastructure, authentication or protocol deployment, general code review, non-UI chart/report generation, module/API interface design (route those to codebase-design), or copy-only edits. Explicit Impeccable requests use the integrated DWA command route.",
+      "description": "Canonical default owner for visible product-UI design, audit, polish, restyling, redesign, new surfaces, design-to-code handoff specs, product-UI data visualization, native/mobile UI, motion review/build, interactive spatial product UI and camera transitions, and Penpot MCP product-design work including design-system audits, visual-token cleanup, screen design, components, variants, palette, component style, spacing, and typography. Use for ordinary \"make this look better\" work. Not for backend/server infrastructure, authentication or protocol deployment, general code review, non-UI chart/report generation, module/API interface design (route those to codebase-design), or copy-only edits. Explicit Impeccable requests use the integrated DWA command route.",
       "tags": [
         "design",
         "with",
@@ -261,7 +261,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "7e9e90a850e0a30ac5a4a969e74ba207386f245e7bd4549fe62d11666ba69558"
+      "contentHash": "fbd5f86a05da9f8d9d8419434ede4b07770c5870b012aa16e1ed9a9721f351b4"
     },
     {
       "id": "agents/diagnose",

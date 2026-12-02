@@ -66,6 +66,11 @@ Record every relevant constraint as `LOCKED`, `NEGOTIABLE`, or `UNKNOWN`.
 - `UNKNOWN` is not permission. A direction may describe the opportunity, but
   implementation stops for authority if it requires changing that item.
 
+When a new or replacement visible representation or asset is proposed, use
+`scene-composition.md` to check existing semantic roles before deciding content
+placement. Existing assets may take on a meaningful role without inventing
+capabilities or sacrificing accessible controls.
+
 Preserve functional contracts, not surface allocation. Radical composition is
 compatible with stable behavior when every locked contract has a visible owner.
 
