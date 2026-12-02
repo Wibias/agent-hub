@@ -7,6 +7,7 @@ import {
 } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { validateDecisionEntries } from './decision-selection.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const DATA_DIR = join(ROOT, "data");
@@ -147,6 +148,7 @@ export function analysisSignature(record) {
     record.motion,
     record.visualWorld,
     ...record.transferableDecisions,
+    ...(record.decisionEntries === undefined ? [] : [JSON.stringify(record.decisionEntries)]),
   ]
     .join("|")
     .toLowerCase()
@@ -174,7 +176,8 @@ function isIsoDate(value) {
 export function validateRecord(record, options = {}) {
   const errors = [];
   const keys = Object.keys(record).filter((key) => !key.startsWith("__"));
-  const extras = keys.filter((key) => !REQUIRED_FIELDS.includes(key));
+  const extras = keys.filter((key) => !REQUIRED_FIELDS.includes(key) && key !== 'decisionEntries');
+  errors.push(...validateDecisionEntries(record));
   for (const field of REQUIRED_FIELDS) {
     if (!(field in record)) errors.push("missing " + field);
   }

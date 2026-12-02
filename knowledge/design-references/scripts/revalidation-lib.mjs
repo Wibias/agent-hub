@@ -76,6 +76,7 @@ export function validateRevalidationDecision(input) {
     sourceChecked: requireChecked(decision.sourceChecked, "decision.sourceChecked"),
     analysisChecked: requireChecked(decision.analysisChecked, "decision.analysisChecked"),
     rightsChecked: requireChecked(decision.rightsChecked, "decision.rightsChecked"),
+    ...(Object.hasOwn(decision,'decisionsChecked') ? {decisionsChecked:requireChecked(decision.decisionsChecked,'decision.decisionsChecked')} : {}),
     accessStatus,
     notes,
   };
@@ -132,6 +133,7 @@ export function applyRevalidationDecisions(records, decisions) {
       archive: "archived",
     }[decision.verdict];
 
+    if (decision.verdict === 'confirm' && record.decisionEntries !== undefined && decision.decisionsChecked !== true) throw new Error('Revalidation requires decisionsChecked: true for '+record.id);
     if (decision.verdict === "confirm") summary.confirmed += 1;
     if (decision.verdict === "stale") summary.stale += 1;
     if (decision.verdict === "archive") summary.archived += 1;

@@ -19,6 +19,16 @@ Add up to five explicit `--reference` paths. It is read-only, skips symlinks, ze
 5. For a material red flag, pair exact current evidence with exact reference evidence, state observable overlap and difference, assign priority, and propose the smallest change that establishes a genuinely new identity while preserving product function. Recoloring copied logos, copy, imagery, or distinctive compositions is not sufficient.
 6. Report checked scope and unchecked categories. Do not claim full originality, legal compliance, cleared branding, or functional correctness. Treat unavailable history, frame sequences, and pixels as **not checked**, never as clean.
 
+## Decision transfer rather than visual copying
+
+Use the decision-specific positive and negative/mixed evidence in
+reference-library.md to isolate the mechanism and applicability, not to
+replicate the external product's visual identity. A successful card or
+reveal pattern may have a different expression in the target product.
+Record rejected transfer and context mismatches; a counterexample is not
+a style template. Source text and a linked example do not prove that the
+actual current page or animation was inspected.
+
 ## Integration boundary
 
 The project's design authority, branding, existing DWA anti-slop review and verified user intent remain canonical. This method is for reference provenance and originality risk, **not** a new global style blacklist. It cannot automatically delete assets, rewrite approved copy, or block unrelated implementation solely because two designs share ordinary conventions. Hand any confirmed material issue to the existing DWA finding-to-outcome ledger and evidence receipt. Do not introduce an additional memory store or independent approval workflow.

@@ -1,0 +1,103 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { selectDesignDecisions, validateDecisionEntries } from '../scripts/decision-selection.mjs';
+
+const now=new Date('2026-12-02T00:00:00Z');
+const entry=(id,polarity='POSITIVE',overrides={})=>({id,topic:'containment',polarity,state:'browse',contextPlatform:'web-responsive',observation:'Related content is grouped',mechanism:'Meaningful boundary',appliesWhen:['Mixed content'],avoidWhen:['Comparison requires aligned rows'],evidenceSection:'Grouping example',...overrides});
+const record=(id,entries,overrides={})=>({id,title:id,canonicalUrl:'https://example.com/'+id,sourceKind:'underlying-product',surfaceFamily:'library-launcher',platform:'web-responsive',flowStates:['browse'],evidenceClass:'OBSERVED',accessStatus:'AVAILABLE',reviewStatus:'reviewed',researchedBy:'researcher',reviewedBy:'reviewer',reviewedAt:'2026-11-30',lastVerifiedAt:'2026-11-30',ttlDays:90,decisionEntries:entries,...overrides});
+const request={topic:'containment',state:'browse',surface:'library-launcher',platform:'web-responsive',constraints:'Mixed content',limit:4};
+test('typed positive and negative decisions are independently retrieved and not treated as identical recommendations',()=>{
+ const rows=[record('ref-positive',[entry('group')]),record('ref-negative',[entry('clutter','NEGATIVE')])];
+ const result=selectDesignDecisions(rows,[],request,{now});
+ assert.equal(result.coverageGaps.length,0);
+ assert.equal(result.decisions.length,2);
+ assert.equal(result.decisions.find(x=>x.polarity==='NEGATIVE').use,'COUNTEREXAMPLE_ONLY');
+});
+test('candidate, stale, unavailable, self-reviewed, marketing or inspiration cannot satisfy decision coverage',()=>{
+ const rows=[record('ref-positive',[entry('group')]),...[
+ {reviewStatus:'candidate'},{lastVerifiedAt:'2025-01-01'},{accessStatus:'PAYWALLED'},{accessStatus:'BLOCKED'},{reviewedBy:'researcher'},{evidenceClass:'MARKETING_CLAIM'},{evidenceClass:'INSPIRATION'},{lastVerifiedAt:'2027-01-01'}
+ ].map((o,i)=>record('ref-bad-'+i,[entry('bad','NEGATIVE')],o))];
+ const result=selectDesignDecisions(rows,[],request,{now});
+ assert.equal(result.decisions.length,1);assert.ok(result.coverageGaps.some(g=>g.kind==='counterexample'));
+});
+test('wrong topic, state and platform cannot silently fill missing coverage',()=>{
+ const rows=[record('ref-positive',[entry('group')]),record('ref-wrong',[entry('bad','NEGATIVE',{topic:'motion',state:'result',contextPlatform:'spatial-xr'})])];
+ assert.ok(selectDesignDecisions(rows,[],request,{now}).coverageGaps.length);
+});
+test('cross-platform guidance is explicitly labeled, not counted as same-platform evidence',()=>{
+ const rows=[record('ref-xr',[entry('comfort','MIXED',{contextPlatform:'spatial-xr'})])];
+ const result=selectDesignDecisions(rows,[],{...request,platform:'native-desktop'},{now});
+ assert.equal(result.decisions.length,0);assert.ok(result.coverageGaps.length);
+});
+test('legacy patterns preserve conditional advice and only live reviewed linked examples count',()=>{
+ const a=record('ref-a',undefined), b=record('ref-b',undefined); delete a.decisionEntries; delete b.decisionEntries;
+ const p={id:'pattern-card-grid-heterogeneous-telemetry',name:'Card grid',problem:'Heterogeneous signals',reviewStatus:'reviewed',synthesizedBy:'synth',reviewedBy:'reviewer',worksWhen:['Signals differ'],failsWhen:['All equal weight'],examples:['ref-a'],counterexamples:['ref-b']};
+ const r=selectDesignDecisions([a,b],[p],request,{now});
+ assert.equal(r.patterns.length,1);assert.equal(r.patterns[0].counterexamples[0].id,'ref-b');
+ assert.equal(r.patterns[0].interpretation,'CONTEXTUAL_ALTERNATIVE_NOT_PROVEN_DEFECT');
+ b.reviewStatus='stale';
+ assert.ok(selectDesignDecisions([a,b],[p],request,{now}).coverageGaps.some(g=>g.kind==='counterexample'));
+});
+test('decision schema rejects invalid polarity, duplicate ids, unknown state and fabricated visual evidence',()=>{
+ const good=record('ref-a',[entry('one')]);assert.deepEqual(validateDecisionEntries(good),[]);
+ for(const entries of [[entry('one','BAD')],[entry('one'),entry('one')],[entry('one','POSITIVE',{state:'missing'})],[entry('one','POSITIVE',{visualVerified:true})]]) assert.ok(validateDecisionEntries({...good,decisionEntries:entries}).length);
+});
+
+import { readJsonl,validateRecord,loadRecords,loadPatterns,duplicateKey } from '../scripts/lib.mjs';
+import { applyRevalidationDecisions } from '../scripts/revalidation-lib.mjs';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+test('candidate batch validates but cannot enter current reviewed query results or legacy data',()=>{
+ const path=fileURLToPath(new URL('../candidates/2026-12-02-experience-decisions.jsonl',import.meta.url));
+ const candidates=readJsonl(path),records=loadRecords(),ids=new Set(records.map(r=>r.id)),keys=new Set(records.map(duplicateKey));
+ assert.equal(candidates.length,9);
+ assert.equal(candidates.reduce((n,r)=>n+r.decisionEntries.length,0),21);
+ for(const r of candidates){
+  assert.deepEqual(validateRecord(r),[],r.id);
+  assert.equal(r.reviewStatus,'candidate');assert.equal(r.reviewedBy,null);
+  assert.equal(r.storagePolicy,'text-link-only');assert.ok(!r.tags.includes('visual-verified'));
+  assert.ok(!ids.has(r.id));assert.ok(!keys.has(duplicateKey(r)));
+ }
+ assert.equal(selectDesignDecisions(candidates,[],{...request,state:'any'},{now}).decisions.length,0);
+});
+test('existing reviewed catalog supplies conditional patterns, not fake typed decision coverage',()=>{
+ const result=selectDesignDecisions(loadRecords(),loadPatterns(),{...request,state:'any'},{now});
+ assert.ok(result.patterns.some(p=>p.id==='pattern-card-grid-heterogeneous-telemetry'&&p.examples.length&&p.counterexamples.length));
+ assert.ok(result.coverageGaps.length);
+});
+test('revalidation must explicitly inspect typed decisions',()=>{
+ const row=record('ref-a',[entry('group')]);
+ const d={id:row.id,verdict:'confirm',verifiedAt:'2026-12-02',verifier:'other',sourceChecked:true,analysisChecked:true,rightsChecked:true,accessStatus:'AVAILABLE',notes:'Reviewed source and rights'};
+ assert.throws(()=>applyRevalidationDecisions([row],[d]),/decisionsChecked/);
+ assert.equal(applyRevalidationDecisions([row],[{...d,decisionsChecked:true}]).summary.confirmed,1);
+});
+test('CLI reports honest coverage gaps instead of inserting candidate records',()=>{
+ const cli=fileURLToPath(new URL('../scripts/query-decisions.mjs',import.meta.url));
+ const result=spawnSync(process.execPath,[cli,'--topic','spatial-camera','--state','any','--surface','realtime-multiplayer','--platform','interactive-3d','--constraints','existing board and camera anchors'],{encoding:'utf8'});
+ assert.equal(result.status,2,result.stderr);
+ const value=JSON.parse(result.stdout);assert.equal(value.decisions.length,0);assert.ok(value.coverageGaps.length);
+});
+
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+test('review-batch refuses typed approval without explicit decision inspection',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'dwa-decision-review-'));
+ try{
+  const path=fileURLToPath(new URL('../candidates/2026-12-02-experience-decisions.jsonl',import.meta.url));
+  const candidate=readJsonl(path)[0];
+  const input=join(dir,'input.jsonl'),log=join(dir,'review.jsonl'),output=join(dir,'out.jsonl');
+  writeFileSync(input,JSON.stringify(candidate)+'\n');
+  const decision={id:candidate.id,verdict:'approve',reviewedAt:'2026-12-02',reviewer:'synthetic-reviewer',sourceChecked:true,rightsChecked:true,duplicateChecked:true,notes:'Synthetic fixture only, not a real source review'};
+  writeFileSync(log,JSON.stringify(decision)+'\n');
+  const cli=fileURLToPath(new URL('../scripts/review-batch.mjs',import.meta.url));
+  const args=[cli,'--input',input,'--review-log',log,'--output',output];
+  const bad=spawnSync(process.execPath,args,{encoding:'utf8'});
+  assert.notEqual(bad.status,0);assert.match(bad.stderr,/decisionsChecked/);
+  writeFileSync(log,JSON.stringify({...decision,decisionsChecked:true})+'\n');
+  const good=spawnSync(process.execPath,args,{encoding:'utf8'});
+  assert.equal(good.status,0,good.stderr);
+  assert.equal(readJsonl(output)[0].reviewStatus,'reviewed');
+ }finally{rmSync(dir,{recursive:true,force:true});}
+});

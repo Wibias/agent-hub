@@ -87,6 +87,12 @@ its v2 DIRECTION_SET, independently recorded DIRECTION_DECISION and pre-edit
 checkpoint before production edits. Do not replace these with a final
 summary or use legacy v1 to satisfy the new contract.
 
+For MEDIUM/HIGH choices, query the decision-specific reference evidence in
+`reference-library.md`, including motion and spatial work. Compare positive
+and negative/mixed examples with the actual context; retain explicit gaps
+rather than inventing reference coverage. This does not lower existing
+profile minima or substitute for actual local inspection.
+
 When the presentation is open, compare at least two viable concepts. For
 HIGH, normally compare three when a third is viable (retention/direct repair,
 structural alternative, reuse/reframing where applicable) and inspect
