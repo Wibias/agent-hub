@@ -912,6 +912,16 @@ if (uir4.expected_skill !== "design-with-ai" || uir4.expected_owner !== "design-
     !uir4.expected_resources?.includes("references/impeccable-routes.md"))
   throw new Error("UIR4 must preserve explicit command access under DWA");
 
+const uir5 = ownership.find((row) => row.id === "UIR5");
+if (uir5.expected_skill !== "design-with-ai" || uir5.expected_owner !== "design-with-ai" ||
+    uir5.expected_command !== "impeccable polish" ||
+    !["SKILL.md","references/hard-invariants.md","references/impeccable-routes.md","internal/impeccable/reference/polish.md","references/verification-contract.md"].every(resource => uir5.expected_resources?.includes(resource)) ||
+    uir5.expected_resources?.some(resource => resource.includes(".agents/skills/impeccable/")) ||
+    !uir5.unnecessary_owners?.includes("impeccable") ||
+    !uir5.unnecessary_resources?.includes(".agents/skills/impeccable/SKILL.md") ||
+    !["completed-chain-not-duplicated","scope-remains-bounded","no-second-discoverable-owner","current-dwa-verification-retained"].every(id => uir5.assertion_ids?.includes(id)))
+  throw new Error("UIR5 must keep bounded Impeccable polish inside DWA, with current verification and no retired skill");
+
 const uir6 = ownership.find((row) => row.id === "UIR6");
 if (uir6.expected_skill !== "design-with-ai" || !uir6.expected_resources?.includes(".agents/skills/conversion-pages/SKILL.md"))
   throw new Error("UIR6 must preserve design-with-ai -> conversion-pages visible implementation routing");
