@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync,mkdirSync,writeFileSync,rmSync,renameSync } from 'node:fs';
+import { mkdtempSync,mkdirSync,writeFileSync,rmSync,renameSync,symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { inspectConsumerImpact, evaluateConsumerGate } from '../scripts/protected-consumer-gate.mjs';
+import { inspectConsumerImpact, evaluateConsumerGate, sameRepositoryRoot } from '../scripts/protected-consumer-gate.mjs';
 
 function fixture(fn,{policy=true}={}) {
  const repo=mkdtempSync(join(tmpdir(),'dwa-consumer-'));
@@ -85,3 +85,14 @@ test('consumer example is an always-triggered base-only check, not candidate exe
  assert.match(sample,/protected-consumer-gate\.mjs --repo "\$PWD" --base "\$BASE_SHA" --head "\$HEAD_SHA"/);
  assert.match(sample,/contents: read/);
 });
+
+test('Git root identity resolves equivalent filesystem aliases, not different roots',()=>fixture(f=>{
+ const alias=join(f.repo,'root-alias');
+ try{
+  symlinkSync(f.repo,alias,process.platform==='win32'?'junction':'dir');
+  assert.equal(sameRepositoryRoot(f.repo,alias),true);
+  assert.equal(sameRepositoryRoot(f.repo,join(f.repo,'src')),false);
+  assert.equal(sameRepositoryRoot(f.repo,'src'),false);
+  assert.equal(sameRepositoryRoot(f.repo,join(f.repo,'missing')),false);
+ }finally{rmSync(alias,{force:true,recursive:true});}
+}));

@@ -111,6 +111,16 @@ function artifactPath(root,path,{newFile=false}={}){
  demand(realpathSync(candidate)===current,'Aliased proof input');
  return candidate;
 }
+// Git for Windows can report a junction/short-name spelling while Node
+// resolves the same directory to its physical long-name path. Resolve BOTH
+// via the filesystem. Do not equate unrelated roots by suffix or basename.
+export function sameRepositoryRoot(expected,reported){
+ try{
+  if(!isAbsolute(expected)||!isAbsolute(reported))return false;
+  const a=realpathSync.native(expected),b=realpathSync.native(reported);
+  return process.platform==='win32'?a.toLowerCase()===b.toLowerCase():a===b;
+ }catch{return false;}
+}
 export function evaluateConsumerGate({repo,base,head,projectId=null,proofOptions=null,createProof=false}){
  try{
   const impact=inspectConsumerImpact({repo,base,head});
@@ -120,8 +130,7 @@ export function evaluateConsumerGate({repo,base,head,projectId=null,proofOptions
   // candidate checkout and product evidence. Never execute candidate code
   // or use an artifact's declared source root as authority.
   const sourceRoot=realpathSync(resolve(repo));
-  const pathIdentity=p=>process.platform==='win32'?p.replaceAll('\\','/').toLowerCase():p;
-  demand(pathIdentity(decode(git(sourceRoot,['rev-parse','--show-toplevel'],4096)).trim())===pathIdentity(sourceRoot),'Candidate must be the full repository root');
+  demand(sameRepositoryRoot(sourceRoot,decode(git(sourceRoot,['rev-parse','--show-toplevel'],4096)).trim()),'Candidate must be the full repository root');
   demand(decode(git(sourceRoot,['rev-parse','HEAD'],4096)).trim()===head,'Candidate checkout differs from PR head');
   demand(decode(git(sourceRoot,['status','--porcelain=v1','-z','--untracked-files=all','--ignore-submodules=none']))==='','Candidate checkout is not clean');
   const evidenceRoot=join(sourceRoot,'.design-with-ai');
