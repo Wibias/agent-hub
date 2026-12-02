@@ -277,6 +277,14 @@
             "evidenceRef": "example/scene-inspection.json",
             "capabilities": [
               "existing read-only board"
+            ],
+            "affordances": [
+              {
+                "purpose": "DISPLAY",
+                "status": "ADAPTABLE",
+                "reason": "Illustrative: the existing board can be augmented for readable synchronized position data.",
+                "evidenceRef": "example/scene-inspection.json"
+              }
             ]
           },
           {
@@ -287,7 +295,15 @@
               "overview"
             ],
             "sourceRef": "src/scene/camera",
-            "evidenceRef": "example/overview.png"
+            "evidenceRef": "example/overview.png",
+            "affordances": [
+              {
+                "purpose": "DISPLAY",
+                "status": "UNSUITABLE",
+                "reason": "Illustrative: this camera anchor frames the board but is not a display surface.",
+                "evidenceRef": "example/overview.png"
+              }
+            ]
           },
           {
             "id": "close",
@@ -297,7 +313,15 @@
               "board-close"
             ],
             "sourceRef": "src/scene/camera",
-            "evidenceRef": "example/close.png"
+            "evidenceRef": "example/close.png",
+            "affordances": [
+              {
+                "purpose": "DISPLAY",
+                "status": "UNSUITABLE",
+                "reason": "Illustrative: this camera anchor frames the board but is not a display surface.",
+                "evidenceRef": "example/close.png"
+              }
+            ]
           }
         ],
         "requests": [
@@ -310,7 +334,14 @@
               "ui",
               "spatial"
             ],
-            "camera": true
+            "camera": true,
+            "sceneUse": {
+              "sceneId": "room",
+              "purposes": [
+                "DISPLAY"
+              ],
+              "evidenceRef": "example/scene-inspection.json"
+            }
           }
         ],
         "dispositions": [],
@@ -323,7 +354,7 @@
     "schemaVersion": 2,
     "artifactType": "DIRECTION_DECISION",
     "artifactId": "decision-v2",
-    "checkpointHash": "4fc283532e297e589ba07d56a08e9bce59a15e094feb6fe99db6ffd0a7462823",
+    "checkpointHash": "02087bc5853f3f8d8d7d8f55d349f5ce3ff28a819241e4e5e03414ebd0dbda0d",
     "briefHash": "beb63e14ebcd8e4dc41f9332921d81dab28d0fd0c1890ff5da4b689a94e1ad2a",
     "selectedDirectionId": "B",
     "actorKind": "AGENT_DELEGATE",
@@ -339,8 +370,8 @@
   "preEditCheckpoint": {
     "schemaVersion": 1,
     "artifactType": "DESIGN_PRE_EDIT_CHECKPOINT",
-    "checkpointHash": "4fc283532e297e589ba07d56a08e9bce59a15e094feb6fe99db6ffd0a7462823",
-    "decisionHash": "8b67195f1ff4e142d4c73511a50dc8166c68010d24a989ff7cb6437d2aedb0e1",
+    "checkpointHash": "02087bc5853f3f8d8d7d8f55d349f5ce3ff28a819241e4e5e03414ebd0dbda0d",
+    "decisionHash": "c8f098b607ff46e6bb19d3dd11239be877187b35eb4f279a601ed5a7196e43fb",
     "baselineHash": "9a8871e58fdd8691032f64f88c68b6b842d973290e4e29c3b7df8238d669b8f5",
     "sourceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "authorityRef": "user-message:42",

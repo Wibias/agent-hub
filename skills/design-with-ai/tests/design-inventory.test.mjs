@@ -210,3 +210,98 @@ test('cross-scene anchors, foreign focal subjects and vacuous movement are rejec
   valid.shots = [{...shot(), mode: 'STATIC', toAnchor: 'overview'}];
   assert.equal(evaluateDesignInventory(valid, hash).status, 'EVALUATED');
 });
+
+function sceneFixture() {
+  const data = base();
+  data.requests[0].sceneUse = {sceneId:'room', purposes:['REVEAL'], evidenceRef:ref};
+  data.requests[0].semanticRoles = ['draw-result'];
+  const affordance = (status, reason) => [{purpose:'REVEAL',status,reason,evidenceRef:ref}];
+  for (const entry of data.items.filter(x=>x.sceneId==='room')) entry.affordances = affordance('UNSUITABLE','This object does not support the result reveal.');
+  data.items.push(item('curtain','OCCLUDER',['curtain'],{sceneId:'room',affordances:affordance('ADAPTABLE','Existing curtain can be extended to reveal the focal result.')}));
+  data.items.push(item('door','SCENE_OBJECT',['door'],{sceneId:'room',affordances:affordance('READY','Existing animated door can reveal the result area.')}));
+  return data;
+}
+const sceneDecision=(itemId,choice)=>({requestId:'pitch',itemId,choice,reason:'Compare task fit, readability and interaction against existing space.',evidenceRef:ref});
+test('cross-role scene affordances cannot be ignored even without semantic aliases',()=>{
+  const data=sceneFixture();
+  const r=evaluateDesignInventory(data,hash);
+  assert.ok(r.blockers.includes('MISSING_DISPOSITION:pitch:curtain'));
+  assert.ok(r.blockers.includes('MISSING_DISPOSITION:pitch:door'));
+  assert.deepEqual(r.sceneOpportunities,[{requestId:'pitch',itemId:'curtain',purposes:['REVEAL']},{requestId:'pitch',itemId:'door',purposes:['REVEAL']}]);
+});
+test('affordance review must include existing same-scene items and must not invent capability',()=>{
+  const data=sceneFixture();
+  delete data.items.find(x=>x.id==='curtain').affordances;
+  assert.ok(evaluateDesignInventory(data,hash).blockers.includes('MISSING_SCENE_AFFORDANCE:pitch:curtain:REVEAL'));
+  const unknown=sceneFixture();
+  unknown.items.find(x=>x.id==='curtain').affordances[0].status='UNKNOWN';
+  assert.ok(evaluateDesignInventory(unknown,hash).blockers.includes('UNKNOWN_SCENE_AFFORDANCE:pitch:curtain:REVEAL'));
+});
+test('adaptable objects require augmentation and justified conventional alternatives remain valid',()=>{
+  const data=sceneFixture();
+  data.dispositions=[sceneDecision('curtain','REUSE'),sceneDecision('door','KEEP_SEPARATE_WITH_JUSTIFICATION')];
+  assert.ok(evaluateDesignInventory(data,hash).blockers.includes('SCENE_AUGMENTATION_REQUIRED:pitch:curtain'));
+  data.dispositions[0].choice='AUGMENT';
+  assert.equal(evaluateDesignInventory(data,hash).status,'EVALUATED');
+  data.dispositions[0].choice='KEEP_SEPARATE_WITH_JUSTIFICATION';
+  assert.equal(evaluateDesignInventory(data,hash).status,'EVALUATED');
+  data.dispositions[0].choice='NOT_APPLICABLE';
+  assert.ok(evaluateDesignInventory(data,hash).blockers.includes('SCENE_OPPORTUNITY_UNJUSTIFIED:pitch:curtain'));
+});
+test('scene purpose must refer to a real declared scene and a scoped spatial domain',()=>{
+  for(const mutate of [d=>{d.requests[0].sceneUse.sceneId='missing'},d=>{d.requests[0].sceneUse.purposes=['invented']},d=>{d.requests[0].domains=['ui']}]) {
+    const data=sceneFixture();mutate(data);assert.throws(()=>evaluateDesignInventory(data,hash));
+  }
+});
+test('no suitable existing affordance is a valid outcome when the scoped inventory is inspected',()=>{
+  const data=sceneFixture();
+  for(const entry of data.items.filter(x=>x.sceneId==='room'))entry.affordances[0].status='UNSUITABLE';
+  assert.ok(evaluateDesignInventory(data,hash).blockers.includes('MISSING_ASSET_GAP_DECISION:pitch:REVEAL'));
+  data.requests[0].sceneUse.assetGaps = [{purpose:'REVEAL',decision:'NO_NEW_ASSET',reason:'The conventional result remains clearer and needs no geometry.',evidenceRef:ref,alternatives:[]}];
+  assert.equal(evaluateDesignInventory(data,hash).status,'EVALUATED');
+});
+
+test('unrelated rooms are not required to provide the current room affordances',()=>{
+ const data=sceneFixture();
+ data.items.push(item('other','SCENE',['other-room']),item('other-door','SCENE_OBJECT',['door'],{sceneId:'other'}));
+ data.dispositions=[sceneDecision('curtain','AUGMENT'),sceneDecision('door','KEEP_SEPARATE_WITH_JUSTIFICATION')];
+ assert.equal(evaluateDesignInventory(data,hash).status,'EVALUATED');
+});
+test('unsupported direct match cannot claim reuse through its semantic name',()=>{
+ const data=sceneFixture();
+ data.requests[0].semanticRoles=['formation-board'];
+ data.dispositions=[sceneDecision('board','REUSE'),sceneDecision('curtain','AUGMENT'),sceneDecision('door','KEEP_SEPARATE_WITH_JUSTIFICATION')];
+ assert.ok(evaluateDesignInventory(data,hash).blockers.includes('SCENE_CAPABILITY_UNSUPPORTED:pitch:board'));
+});
+test('every requested purpose must be assessed, not only the easiest one',()=>{
+ const data=sceneFixture();
+ data.requests[0].sceneUse.purposes.push('FRAMING');
+ assert.ok(evaluateDesignInventory(data,hash).blockers.includes('MISSING_SCENE_AFFORDANCE:pitch:door:FRAMING'));
+});
+
+function noSceneAsset() {
+ const data=sceneFixture();
+ for(const entry of data.items.filter(x=>x.sceneId==='room'))entry.affordances[0].status='UNSUITABLE';
+ return data;
+}
+const gapOption = (kind,status='VIABLE')=>({kind,status,reason:'Scoped candidate comparison with actual project evidence.',evidenceRef:ref});
+test('a known missing spatial asset requires a grounded make-or-source comparison or justified no-new-asset',()=>{
+ const data=noSceneAsset();
+ const gap={purpose:'REVEAL',decision:'COMPARE_ASSETS',reason:'A movable reveal serves the result.',evidenceRef:ref,alternatives:[gapOption('AUTHORED')]};
+ data.requests[0].sceneUse.assetGaps=[gap];
+ assert.throws(()=>evaluateDesignInventory(data,hash),/Compare external and authored/);
+ gap.alternatives.push(gapOption('EXTERNAL','UNAVAILABLE'));
+ assert.equal(evaluateDesignInventory(data,hash).status,'EVALUATED');
+ gap.alternatives[0].status='REJECTED';
+ assert.throws(()=>evaluateDesignInventory(data,hash),/viable option/);
+});
+test('unknown or already viable scene opportunity cannot be claimed as an asset gap',()=>{
+ for(const data of [sceneFixture(),noSceneAsset()]){
+  data.requests[0].sceneUse.assetGaps=[{purpose:'REVEAL',decision:'NO_NEW_ASSET',reason:'Keep a conventional view.',evidenceRef:ref,alternatives:[]}];
+  data.coverage.spatial=coverage('UNKNOWN');
+  assert.ok(evaluateDesignInventory(data,hash).blockers.includes('ASSET_GAP_NOT_ESTABLISHED:pitch:REVEAL'));
+ }
+ const viable=sceneFixture();
+ viable.requests[0].sceneUse.assetGaps=[{purpose:'REVEAL',decision:'NO_NEW_ASSET',reason:'Separate.',evidenceRef:ref,alternatives:[]}];
+ assert.ok(evaluateDesignInventory(viable,hash).blockers.includes('ASSET_GAP_NOT_ESTABLISHED:pitch:REVEAL'));
+});

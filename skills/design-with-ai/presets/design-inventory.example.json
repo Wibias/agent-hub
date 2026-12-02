@@ -52,6 +52,14 @@
       "evidenceRef": "example/scene-inspection.json",
       "capabilities": [
         "existing read-only board"
+      ],
+      "affordances": [
+        {
+          "purpose": "DISPLAY",
+          "status": "ADAPTABLE",
+          "reason": "Illustrative: the existing board can be augmented for readable synchronized position data.",
+          "evidenceRef": "example/scene-inspection.json"
+        }
       ]
     },
     {
@@ -62,7 +70,15 @@
         "overview"
       ],
       "sourceRef": "src/scene/camera",
-      "evidenceRef": "example/overview.png"
+      "evidenceRef": "example/overview.png",
+      "affordances": [
+        {
+          "purpose": "DISPLAY",
+          "status": "UNSUITABLE",
+          "reason": "Illustrative: this camera anchor frames the board but is not a display surface.",
+          "evidenceRef": "example/overview.png"
+        }
+      ]
     },
     {
       "id": "close",
@@ -72,7 +88,15 @@
         "board-close"
       ],
       "sourceRef": "src/scene/camera",
-      "evidenceRef": "example/close.png"
+      "evidenceRef": "example/close.png",
+      "affordances": [
+        {
+          "purpose": "DISPLAY",
+          "status": "UNSUITABLE",
+          "reason": "Illustrative: this camera anchor frames the board but is not a display surface.",
+          "evidenceRef": "example/close.png"
+        }
+      ]
     }
   ],
   "requests": [
@@ -85,7 +109,14 @@
         "ui",
         "spatial"
       ],
-      "camera": true
+      "camera": true,
+      "sceneUse": {
+        "sceneId": "room",
+        "purposes": [
+          "DISPLAY"
+        ],
+        "evidenceRef": "example/scene-inspection.json"
+      }
     }
   ],
   "dispositions": [

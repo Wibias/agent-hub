@@ -70,7 +70,11 @@ reason only two are viable. Representative concept evidence is required.
 Each candidate contains structural axes, distinct evidence references/hashes,
 reference sources, state treatments, and its own reuse dispositions/shot plans.
 The shared inventory has empty dispositions and shots; the validator evaluates
-that inventory separately with each candidate's decisions. No generic approval
+that inventory separately with each candidate's decisions. Spatial requests
+include the scene-purpose scan in scene-composition.md; each concept resolves
+its viable affordances as well as direct semantic matches. A viable scene
+opportunity must be used or augmented in at least one evaluated alternative.
+A justified separate representation may be selected. No generic approval
 of reuse for a different candidate. A compact decision packet does not require
 a separate slice for ordinary quick/standard work, but retain applicable deep
 slice and human locks. Identical structural fields or reused concept evidence

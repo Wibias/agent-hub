@@ -257,3 +257,30 @@ test('synthetic structural preset stays valid and explicitly unverified', () => 
   assert.equal(result.structuralIdentity, 'MATCHED');
   assert.equal(result.preEditAuthority, 'UNVERIFIED');
 });
+
+test('structural spatial requests cannot omit their scene-purpose scan',()=>{
+ const f=fixture();
+ delete f.packet.structuralEvidence.inventory.requests[0].sceneUse;
+ assert.match(errors(refresh(f)),/scene affordance scan required/);
+});
+test('all-overlay concepts cannot satisfy a known viable scene opportunity',()=>{
+ const f=fixture();
+ for(const d of f.packet.directions)d.comparison.reuseDispositions[0].choice='KEEP_SEPARATE_WITH_JUSTIFICATION';
+ assert.match(errors(refresh(f)),/scene-native alternative required/);
+});
+test('a justified separate solution may still win after comparison with a scene-native candidate',()=>{
+ const f=fixture();
+ f.decision.selectedDirectionId='A';
+ f.decision.rationale='Separate controls serve precise compact selection after testing board interaction.';
+ f.decision.rejectedDirections=[{directionId:'B',reason:'Board representation did not serve compact input density.'}];
+ assert.equal(validateAll(refresh(f)).ok,true,errors(f));
+});
+
+test('declared scene cannot be hidden behind UI-only overlay inventory',()=>{
+ const f=fixture();
+ f.packet.structuralEvidence.riskInput.observations=[{kind:'NEW_OVERLAY',evidenceRef:'scope:v1'}];
+ const inventory=f.packet.structuralEvidence.inventory;
+ inventory.requests=[{id:'result',semanticRoles:['draw-result'],domains:['ui'],camera:false}];
+ for(const d of f.packet.directions){d.comparison.reuseDispositions=[];d.comparison.shots=[];}
+ assert.match(errors(refresh(f)),/scene affordance scan required for affected scene/);
+});
