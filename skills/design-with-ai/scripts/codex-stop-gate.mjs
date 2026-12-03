@@ -365,7 +365,7 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
         continue;
       }
     }
-    if (checked.completionEligible) return allow("VERIFIED_COMPLETE", "VERIFIED_COMPLETE");
+    if (checked.completionEligible) return checked.acceptanceMode==='LOCAL' ? allow('LOCAL_COMPLETE','LOCAL_COMPLETE') : allow("VERIFIED_COMPLETE", "VERIFIED_COMPLETE");
     if (["PARTIAL", "NOT_VERIFIED"].includes(checked.verdict) &&
         new RegExp("\\b" + checked.verdict + "\\b", "i").test(event.last_assistant_message ?? "")) {
       // A valid PARTIAL proof does not end an authorized IMPROVE task with

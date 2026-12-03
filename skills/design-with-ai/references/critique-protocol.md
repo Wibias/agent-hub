@@ -217,7 +217,11 @@ inspection, stateReviews, conceptReviews and findings. See
 `scripts/experience-review.mjs` for the closed contract and
 `tests/experience-review.test.mjs` for synthetic examples. The reviewer
 declares kind AGENT/HUMAN, distinct runId and implementerRunId, channelRef,
-mode SHADOW/HUMAN_REVIEW and context FRESH_SAME_MODEL/DIFFERENT_MODEL/HUMAN.
+mode SHADOW/INDEPENDENT_REVIEW/HUMAN_REVIEW and context FRESH_SAME_MODEL/DIFFERENT_MODEL/HUMAN.
+For ordinary completion, use INDEPENDENT_REVIEW for an actual separate fresh
+read-only reviewer agent that inspects the full required evidence and returns
+its own disposition. A genuine human review uses HUMAN_REVIEW. Do not relabel
+a SHADOW critic response; retain the actual reviewer transcript/channel.
 Inspection declares ACTUAL_IMAGES, RENDERS_THEN_RATIONALE and readOnly true.
 State reviews name every requested state, exact artifact refs, both dimension
 verdicts and every rubric lens; concept reviews name every candidate, its
@@ -230,7 +234,10 @@ PASS/REVISE/NOT_VERIFIED and declared authority UNVERIFIED. Only the protected
 consumer adapter with independently enrolled base-policy signers can establish
 outer authority VERIFIED_BY_PINNED_SIGNERS for a current human review and
 corroborated pre-edit/runtime evidence. See `codex-stop-enforcement.md`.
-Without that real trust configuration, structural COMPLETE remains unavailable.
+That configuration is optional and is never required for ordinary local
+completion. A genuine separate INDEPENDENT_REVIEW or HUMAN_REVIEW can qualify
+local experience PASS with all current product evidence and closed findings.
+The local gate cannot authenticate the reviewer or source chronology.
 Signatures authenticate pinned signers' assertions, not chronology or pixels
 by themselves. An actual review can guide repair now; do not
 write a synthetic review just to advance the gate. If no independent
@@ -238,11 +245,11 @@ reviewer or actual render access exists, record the blocker and next step.
 
 ### Calibration before automated blocking
 
-Automated aesthetic review stays SHADOW. Treat findings as leads to inspect,
+Automated aesthetic scoring and uncorroborated critic output stay SHADOW. Treat findings as leads to inspect,
 not established observations merely because the critic named a defect.
 Once observed, use the existing ledger and repair workflow. A shadow PASS
-never grants release authority; a human or trusted independent disposition
-is required for applicable experience acceptance.
+never grants release authority or local completion; obtain an actual separate
+reviewer disposition for the applicable experience acceptance.
 
 Use independently human-labeled holdout cases from multiple product
 surfaces, including legitimate simple UI, justified repetition, subtle

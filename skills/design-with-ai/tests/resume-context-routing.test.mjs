@@ -16,7 +16,8 @@ test('same-target post-edit resume triages before loading full verification', ()
   assert.ok(phase('Checkpoint-first triage') < phase('Applicable action'));
   assert.ok(phase('Applicable action') < phase('Closure'));
   assert.match(postEdit, /read-only status[\s\S]*?do not load[\s\S]*?verification-contract\.md/);
-  assert.match(postEdit, /missing[\s\S]{0,200}authority blocker/i);
+  assert.match(postEdit, /missing policy or protected pre-edit[\s\S]{0,160}only for explicitly required protected acceptance/i);
+  assert.match(postEdit, /Ordinary local completion[\s\S]{0,150}without enrollment/);
   assert.match(postEdit, /--preflight[\s\S]{0,240}before/i);
   assert.match(postEdit, /Closure[\s\S]*?complete applicable verification contract/);
 });

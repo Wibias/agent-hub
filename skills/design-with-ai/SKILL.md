@@ -60,8 +60,19 @@ For an already implemented same-target PARTIAL, begin with checkpoint-first tria
 in the unarmed post-edit continuation section of `references/concept-resume.md`.
 Do not restart concept exploration or load the full verification contract for a
 read-only status check; load it before applicable edits or completion checks.
-For an actual post-edit canonical scope correction or consumer enrollment, use
+For an actual post-edit canonical scope correction, use
 `references/post-edit-acceptance.md` and the existing read-only evidence tools.
+
+**Default acceptance is local, evidence-based design completion.** Obtain the
+actual applicable owner decision, independent read-only visual review, current
+product tests, matched renders and closed findings. A separate fresh reviewer
+agent or human can perform the final review; do not make up review records.
+No signature service, project enrollment, extra owner approval or Windows
+permission change is required. Report local COMPLETE separately from protected
+acceptance, which remains NOT_VERIFIED. Only an explicit protected-acceptance
+request or an independently established repository requirement activates the
+optional signed consumer path. Do not silently downgrade an existing protected
+requirement or alter its policy.
 
 ## Route
 
@@ -141,7 +152,8 @@ images, scoped raw scene accounting, independent concept review and the
 pre-edit CLI byte check are mandatory. The bounded exploration process is
 in premise-challenge.md and design-decision-lineage.md. Do not treat a
 text-only concept table, identity PASS or later code tests as direction
-qualification. An unavailable trusted mutation boundary remains unverified.
+qualification. The local workflow records actual pre-edit review and approval; it does not
+claim cryptographically authenticated chronology or OS write enforcement.
 If the operator armed the optional Codex PreToolUse concept phase, follow
 references/concept-resume.md for routine continuation; the initial host setup
 and authority limits remain in references/codex-stop-enforcement.md. Inspect source read-only, build actual
@@ -287,7 +299,7 @@ not a mandatory reading list. The complete reference inventory follows.
 <!-- eval:references -->
 - references/concept-resume.md -- when to read: same-task continuation of an existing armed concept phase or already implemented PARTIAL; protected review handoff, focused repair or approval record; no new brief or direction
 - references/post-edit-acceptance.md -- when to read: actual post-edit canonical scope correction, formal acceptance reconciliation or consumer-authority enrollment
-- references/authority-coordinator.md -- when to read: central GitHub consumer registration or trusted DWA authority host integration
+- references/authority-coordinator.md -- when to read: explicitly requested protected consumer registration or maintenance of the optional existing authority host only; never ordinary design completion
 - references/hard-invariants.md -- when to read: after target resolution and before acting on any design-with-ai workflow
 - references/design-methods.md -- when to read: no command or vague look-better request
 - references/existing-ui-workflows.md -- when to read: audit-surface; improve-existing; restyle-existing; redesign-existing

@@ -203,9 +203,11 @@ with corroborated pre-edit capture and real authority can establish chronology
 and authorization. The protected consumer path in `codex-stop-enforcement.md`
 binds independently enrolled pre-edit/runtime and human-review signatures;
 the decision validator itself remains read-only identity verification.
-If no such evidence exists, keep the full structural
-acceptance unverified; do not bless a fabricated record or skip the existing
-human approval lock. Do not begin unapproved production mutations. For an
+If no such signed evidence exists, protected acceptance stays unverified.
+Ordinary local acceptance instead requires the actual owner decision,
+independent review, current matched evidence and product tests through the
+existing gate; no signatures are required. Do not bless a fabricated record
+or skip the existing human approval lock. Do not begin unapproved production mutations. For an
 already-edited target, record the missing pre-edit evidence and start a fresh
 authorized iteration rather than manufacture an earlier baseline. Until the
 trusted integration is available, this is a required workflow/identity check,

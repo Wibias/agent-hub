@@ -10,9 +10,13 @@ This is an optional **host-level enforcement companion** for
 `design-with-ai`, not a universal default that runs merely because the
 skill is installed. Do not register it automatically as part of a repo clone.
 
-## Protected consumer CI and structural authority
+## Protected consumer CI and structural authority (explicit opt-in only)
 
-The optional host hook is not a protected merge check. For a consumer
+Ordinary DWA uses local evidence-based acceptance and does not need this
+section, enrollment, signing services or native write isolation. Do not deploy
+these experimental components as part of routine design work. Existing actual
+repository requirements must still be honored. The optional host hook is not
+a protected merge check. For a consumer
 repository, an independently controlled required workflow or external trusted
 check publisher must supply the actual base and head commit IDs from the PR
 event, and execute base-approved code. Do not execute a PR-modifiable gate
@@ -54,9 +58,10 @@ consumer's normal policy before deployment.
 
 ### Enrolled independent acceptance (protected host API)
 
-The existing iteration gate can validate structural COMPLETE only in the
-protected host path. The default CLI and optional Stop hook do not assume
-or select enrolled keys. The approved base policy may contain
+Only the protected host path can establish cryptographically authenticated
+protected COMPLETE. Ordinary structural COMPLETE is available locally with
+actual independent review and matched evidence; the default CLI and optional
+Stop hook do not assume or select enrolled keys. The approved base policy may contain
 `structuralAuthority` with exactly projectId, collectorPublicKey and
 reviewerPublicKey. Project ID must match the independent trusted event
 context. The keys are distinct Ed25519 public keys in SPKI PEM form.

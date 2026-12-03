@@ -304,12 +304,11 @@ The preflight checks receipt scope, frozen baseline scope/hash, structural
 decision/checkpoint identity and actual concept evidence bytes without
 requiring new screenshots or matching the current edited source to the
 historical baseline. A READY_FOR_CAPTURE result is only mechanical readiness,
-not authenticated acceptance. If a separate protected consumer gate is
-required, inspect the actual base/head via protected-consumer-gate.mjs first.
+not authenticated acceptance. Only if protected acceptance is explicitly requested or independently required by the repository,
+inspect the actual base/head via protected-consumer-gate.mjs first.
 Its structuralAuthorityConfigured field reports base enrollment even before
 edits; NOT_APPLICABLE on an unchanged diff is not authorization for planned
-UI changes. Missing policy/enrollment remains a formal blocker; local repairs
-can still be useful, but cannot complete protected acceptance.
+UI changes. Missing policy/enrollment blocks only protected acceptance, not local completion.
 
 For a product-owned interactive Playwright harness, load
 references/web-runtime-evidence.md and reuse scripts/web-evidence.mjs for
@@ -347,7 +346,7 @@ The assembler validates actual artifact bytes, scope, source and recorded
 contexts, returns the stateEvidence reference and exact experience-review
 request, and never modifies the receipt, existing captures, verdict or
 prior proof. Use the returned ref only after validation. A MATCHED bundle
-is not authenticated observation or final review. Run the ordinary gate
+is not authenticated observation or a substitute for an actual independent review. Run the ordinary gate
 and ledger checks; do not strip a rejected bundle just to make the gate
 green. Keep unresolved obligations explicit.
 
@@ -418,16 +417,24 @@ also recognizes explicit structural workflow routes. An author-selected
 version flag alone is not enforcement. Successful proof rechecks rerun the
 actual receipt/ledger validator and recheck all bound inputs afterward.
 
-**Current enforcement boundary:** a structural v2 receipt may be valid
-PARTIAL/NOT_VERIFIED with matched rendered evidence, or honest missing
-coverage with render not PASS and a concrete reason. Standalone CLI use
-cannot authenticate independent structural authority and cannot claim COMPLETE
-or experience PASS. The protected consumer adapter described in
-`codex-stop-enforcement.md` can supply independently enrolled, signed pre-edit,
-final runtime and human-review evidence to the same existing iteration gate.
-This path still requires actual approved trust enrollment and a real
-isolated runner; synthetic keys or arbitrary caller-selected policy are not
-authority. The raw receipt validator checks shape and claims; only the full
+**Default local acceptance:** a structural v2 receipt may reach COMPLETE with
+experience PASS through the ordinary run-iteration-gate CLI. Require the exact
+frozen ledger baseline bound in the decision packet, current whole-project
+source, complete matched state evidence, actual product tests (functional,
+accessibility and performance, including required obligations), an actual
+separate read-only INDEPENDENT_REVIEW or HUMAN_REVIEW, and closed findings.
+Corroborate the actual reviewer channel and retained review transcript; the
+implementer must not author the review or promote a SHADOW response. The gate
+checks these evidence records, not actor authenticity or historical chronology.
+Its local proof reports acceptanceMode LOCAL, protectedAcceptance NOT_VERIFIED,
+and preEditAuthority UNVERIFIED. Local COMPLETE is a task-level design verdict,
+not a protected release or independently authenticated authority claim.
+
+Only explicitly required protected acceptance uses the enrolled signed pre-edit,
+final runtime and independent human review path in `codex-stop-enforcement.md`.
+It retains the existing signer, base-policy and isolated-runner requirements.
+A local COMPLETE must never satisfy that protected gate. Missing local evidence
+or review leaves PARTIAL/NOT_VERIFIED, not an instruction to enroll signers. The raw receipt validator checks shape and claims; only the full
 iteration gate reads the bundle and current source. It also derives the current review request
 and verifies any bundle experienceReview artifact under `critique-protocol.md`.
 The review must match current source, exact decision and before/final artifacts;
@@ -435,7 +442,8 @@ a changed subject or review file invalidates the proof. REVISE requires
 all actionable findings preserved as open receipt/ledger entries with their
 original identity and no priority downgrade. A shadow lead must be actually
 inspected before being treated as an observed defect. A declared review
-PASS is never an authenticated experience PASS. MATCHED state identity and a zero exit for
+PASS is never an authenticated experience PASS; actual independent review and
+matched evidence are required for local completion. MATCHED state identity and a zero exit for
 PARTIAL do not prove source/render authenticity, semantic completeness,
 accessibility, performance, or design quality. Keep technical checks,
 actual experience review, and all required ledger findings distinct.
@@ -450,8 +458,9 @@ For new MEDIUM/HIGH structural work, follow the v2 contract in
 decision and separate pre-edit checkpoint using `--require-structural`.
 Include the slice when applicable. Check the current selected artifact and
 binding; mechanically MATCHED identity is not authenticated pre-edit authority.
-Missing independent capture/authority remains UNVERIFIED for full structural
-acceptance. Legacy v1 may be read for historical continuity but cannot satisfy
+Missing actual pre-edit capture or owner approval remains a local evidence
+blocker. Cryptographic pre-edit authority is required only for protected
+acceptance; do not manufacture historical records. Legacy v1 may be read for historical continuity but cannot satisfy
 the new structural requirement. For deep work verify the exact accepted
 representative slice or approved refinement. Optional `--revised-slice`,
 `--refinement`, `--contract`, and `--implementation-binding` inputs
