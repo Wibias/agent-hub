@@ -11,6 +11,7 @@ import { hashArtifact, canonicalStringify } from '../scripts/validate-design-dec
 import { syntheticConceptReview, syntheticSceneScans, syntheticSceneContexts } from './helpers/synthetic-concept-review.mjs';
 import { verifyConceptFiles } from '../scripts/concept-exploration.mjs';
 import { structuralAuthoritySubjects, verifyStructuralAuthority, verifyPreEditAuthority } from '../scripts/structural-authority.mjs';
+import {draftRegistration,registeredPreEditSubject,verifyRegisteredPreEdit,registeredFinalSubjects,evaluateRegisteredConsumer} from '../scripts/dwa-authority-coordinator.mjs';
 import { evaluateConsumerGate } from '../scripts/protected-consumer-gate.mjs';
 import { snapshotRootedSource } from '../scripts/project-source-snapshot.mjs';
 import { inspectStateEvidence } from '../scripts/state-render-evidence.mjs';
@@ -43,7 +44,7 @@ function png(width, height, seed) {
   for(let y=0;y<height;y++) for(let x=0;x<width*3;x++) scan[y*(width*3+1)+1+x]=(x+y+seed)%256;
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);
 }
-function fixture(fn,{consumer=false,aliasedParent=false}={}) {
+function fixture(fn,{consumer=false,aliasedParent=false,registered=false}={}) {
   const root=mkdtempSync(join(tmpdir(),'dwa-state-proof-'));
   try {
     let parent=root;
@@ -62,11 +63,12 @@ function fixture(fn,{consumer=false,aliasedParent=false}={}) {
     if(consumer){
       git('init','--template=');
       const collector=generateKeyPairSync('ed25519'), reviewer=generateKeyPairSync('ed25519');
-      const policy={projectId:'fixture-only',collectorPublicKey:collector.publicKey.export({type:'spki',format:'pem'}),reviewerPublicKey:reviewer.publicKey.export({type:'spki',format:'pem'})};
+      const policy={projectId:registered?'github:123':'fixture-only',collectorPublicKey:collector.publicKey.export({type:'spki',format:'pem'}),reviewerPublicKey:reviewer.publicKey.export({type:'spki',format:'pem'})};
+      const registration=registered?draftRegistration({repositoryId:'123',repository:'fixture/product',collector:{actorRef:'collector-operator',publicKey:policy.collectorPublicKey},reviewer:{actorRef:'reviewer-operator',publicKey:policy.reviewerPublicKey}}):null;
       writeFileSync(join(source,'.gitignore'),'/.design-with-ai/*\n!/.design-with-ai/consumer-policy.json\n');
-      const bytes=Buffer.from(JSON.stringify({schemaVersion:1,nonvisualPaths:[],structuralAuthority:policy}));
+      const bytes=Buffer.from(registration?.policyText??JSON.stringify({schemaVersion:1,nonvisualPaths:[],structuralAuthority:policy}));
       writeFileSync(join(evidence,'consumer-policy.json'),bytes);
-      trust={collector,reviewer,policy,policySha256:sha(bytes)};
+      trust={collector,reviewer,policy,policySha256:sha(bytes),registration:registration?.registration};
     }
     writeFileSync(join(source,'app.js'),'export const ui = 1;');
     writeFileSync(join(source,'board.glb'),'asset-one');
@@ -842,3 +844,27 @@ test('post-edit status rechecks source-bound PARTIAL proof and never upgrades th
  writeFileSync(join(f.source,'app.js'),'stale');
  assert.equal(inspectPostEditStatus(input).status,'EVIDENCE_INVALID_OR_STALE');
 }));
+
+test('registered coordinator binds actual base policy, pre-edit signer and final gate to immutable repository event',()=>fixture(f=>{
+ const a=prepareAuthorityFixture(f);
+ const registry={schemaVersion:1,projects:[f.trust.registration]};
+ const event={repositoryId:'123',repository:'fixture/product',base:f.trust.base,head:f.trust.head};
+ const options={registry,event,repo:f.source};
+ const measured={baselineSha256:a.inputs.baselineSha256,preEditCaptureHash:a.state.preEditCaptureHash};
+ assert.deepEqual(registeredPreEditSubject(options,measured),structuralAuthoritySubjects(a.context,a.inputs,a.state).preEdit);
+ const pre=verifyRegisteredPreEdit(options,{...measured,attestation:a.context.attestations.preEdit});
+ assert.equal(pre.status,'PRE_EDIT_SIGNATURE_MATCHED',JSON.stringify(pre));
+ assert.equal(pre.mutationAuthorized,false);
+ assert.equal(verifyRegisteredPreEdit(options,{...measured,attestation:a.context.attestations.runtime}).valid,false);
+ assert.equal(verifyRegisteredPreEdit(options,{...measured,preEditCaptureHash:'0'.repeat(64),attestation:a.context.attestations.preEdit}).valid,false);
+ assert.deepEqual(registeredFinalSubjects(options,a.inputs,a.state),structuralAuthoritySubjects(a.context,a.inputs,a.state));
+ for(const bad of [{...event,repositoryId:'456'},{...event,repository:'fixture/other'},{...event,base:'0'.repeat(40)}]){
+  assert.equal(verifyRegisteredPreEdit({...options,event:bad},{...measured,attestation:a.context.attestations.preEdit}).valid,false);
+  assert.equal(evaluateRegisteredConsumer({...options,event:bad},{proofOptions:a.proofOptions,createProof:true}).success,false);
+ }
+ const result=evaluateRegisteredConsumer(options,{proofOptions:a.proofOptions,createProof:true});
+ assert.equal(result.status,'VERIFIED_COMPLETE',JSON.stringify(result));assert.equal(result.success,true);
+ assert.equal(evaluateRegisteredConsumer(options,{proofOptions:a.proofOptions}).success,true);
+ writeFileSync(join(f.source,'app.js'),'stale');
+ assert.equal(evaluateRegisteredConsumer(options,{proofOptions:a.proofOptions}).success,false);
+},{consumer:true,registered:true}));

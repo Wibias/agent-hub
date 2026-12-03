@@ -6,6 +6,18 @@ does not authorize an edit, reopen the design choice or replace protected
 pre-edit authority. Load the complete applicable verification contract before
 any new completion claim.
 
+## Use the documented tool interface first
+
+For this route, both the parent and independent reviewer use the documented
+CLI arguments and structured results of the installed helpers directly.
+Do not read their implementation source or reconstruct their internal checks
+as routine context. Use --help only for a missing invocation detail. Inspect
+only the relevant source when a concrete execution error, undocumented
+result, contract ambiguity, integrity concern or explicit code-review task
+requires it. Mandatory reference reads, evidence inspection and existing
+verification requirements remain unchanged. The reviewer independently
+checks the actual images and semantic mapping, not the helper implementation.
+
 ## Read-only triage
 
 Use the known receipt, proof, baseline and canonical ledger. Run:
@@ -73,6 +85,17 @@ Prior review observations can be reused when the actual reviewed artifact
 identity is corroborated; request only missing observations and confirmation
 of the exact new subject. Do not manufacture a reviewer result.
 
+A scope PASS is not a craft, accessibility or experience PASS. Preserve
+concrete residual quality observations from the reviewer in the durable
+review reason or linked review transcript and carry them into the next
+applicable current-state experience assessment. Distinguish historical
+concept weaknesses from observed current product defects. If current
+inspection confirms a new defect, use the existing findings-ledger workflow;
+otherwise retain it as an unverified lead, not a resolved finding. Do not
+reopen closed findings or invent repair work merely to finish a scope-only
+correction. Do not omit a residual observation from the handoff or upgrade
+any gate because the scope review passed.
+
 Record the actual independent review as a separate JSON:
 {schemaVersion:1,kind:"POST_EDIT_SCOPE_REVIEW",subjectHash,reviewerRunId,
 implementerRunId,channelRef,inspectedImages,verdict,reason}.
@@ -115,6 +138,11 @@ new record as a DIRECTION_DECISION or pre-edit checkpoint or feed it to the
 protected gate as an alternative authority.
 
 ## Consumer authority setup (owner-controlled)
+
+For central AgentHub GitHub consumer registration and trusted host integration,
+use the documented workflow in `references/authority-coordinator.md` instead
+of inventing a project ID or signer setup. For an independently managed
+consumer outside that coordinator, retain the setup below.
 
 Read the enrolled independent acceptance section of
 references/codex-stop-enforcement.md for the existing protected host contract.

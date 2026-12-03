@@ -27,3 +27,14 @@ test('verification reference reuse requires a complete current read, not a summa
   assert.match(invariants, /summary[\s\S]{0,100}not equivalent/i);
   assert.match(invariants, /load .references\/verification-contract\.md. before declaring completion/);
 });
+
+test('post-edit helpers use documented interfaces and retain residual quality observations', () => {
+  const postEdit = read('../references/post-edit-acceptance.md');
+  assert.match(postEdit, /both the parent and independent reviewer use the documented/);
+  assert.match(postEdit, /Do not read their implementation source[\s\S]{0,120}routine context/);
+  assert.match(postEdit, /concrete execution error[\s\S]{0,180}explicit code-review task/);
+  assert.match(postEdit, /Mandatory reference reads, evidence inspection and existing\s+verification requirements remain unchanged/);
+  assert.match(postEdit, /A scope PASS is not a craft, accessibility or experience PASS/);
+  assert.match(postEdit, /residual quality observations[\s\S]{0,200}next\s+applicable current-state experience assessment/);
+  assert.match(postEdit, /current\s+inspection confirms a new defect[\s\S]{0,160}unverified lead, not a resolved finding/);
+});

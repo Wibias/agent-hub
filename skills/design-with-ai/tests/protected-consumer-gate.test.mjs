@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generateKeyPairSync } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import {draftRegistration,validateRegistry,registeredAuthorityContext,evaluateRegisteredConsumer} from '../scripts/dwa-authority-coordinator.mjs';
 import {draftConsumerAuthority,inspectConsumerEnrollment} from '../scripts/consumer-authority-setup.mjs';
 import { inspectConsumerImpact, evaluateConsumerGate, sameRepositoryRoot } from '../scripts/protected-consumer-gate.mjs';
 
@@ -131,4 +132,42 @@ test('enrollment inspection uses exact immutable base bytes, never candidate-onl
  assert.equal(inspectConsumerEnrollment(opts).status,'ENROLLMENT_NOT_VERIFIED');
  const r=inspectConsumerEnrollment({...opts,base:head});assert.equal(r.status,'BASE_POLICY_MATCHED');assert.equal(r.protectedAcceptance,'NOT_VERIFIED');assert.equal(r.completionEligible,false);
  assert.equal(inspectConsumerEnrollment({...opts,base:head,expectedPolicySha256:'0'.repeat(64)}).status,'ENROLLMENT_NOT_VERIFIED');
+}));
+
+test('central registration has stable project IDs, distinct role identities and only public keys',()=>{
+ const collector={actorRef:'collector-1',publicKey:generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'pem'})};
+ const reviewer={actorRef:'reviewer-1',publicKey:generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'pem'})};
+ const opts={repositoryId:'123',repository:'Fixture/Product',collector,reviewer};
+ const draft=draftRegistration(opts);
+ assert.equal(draft.status,'REGISTRATION_DRAFT');
+ assert.equal(draft.registration.projectId,'github:123');
+ assert.equal(draft.registration.repository,'fixture/product');
+ assert.equal(draft.completionEligible,false);
+ const reg={schemaVersion:1,projects:[draft.registration]};
+ assert.equal(validateRegistry(reg).size,1);
+ assert.throws(()=>draftRegistration({...opts,reviewer:{...reviewer,actorRef:collector.actorRef}}),/separate actors/);
+ assert.throws(()=>draftRegistration({...opts,reviewer:{...reviewer,publicKey:collector.publicKey}}),/independently enrolled/);
+ assert.throws(()=>validateRegistry({...reg,projects:[draft.registration,draft.registration]}),/Duplicate repository/);
+ const second=draftRegistration({...opts,repositoryId:'124',repository:'fixture/other'}).registration;
+ assert.equal(validateRegistry({...reg,projects:[draft.registration,second]}).size,2);
+ const swapped=draftRegistration({...opts,repositoryId:'124',repository:'fixture/other',collector:reviewer,reviewer:collector}).registration;
+ assert.throws(()=>validateRegistry({...reg,projects:[draft.registration,swapped]}),/Cross-role authority reuse/);
+ assert.throws(()=>validateRegistry({...reg,projects:[{...draft.registration,policySha256:'0'.repeat(64)}]}),/exact canonical policy/);
+ assert.throws(()=>validateRegistry({...reg,projects:[{...draft.registration,projectId:'github:999'}]}),/exact canonical policy/);
+});
+test('central coordinator does not trust a candidate-only policy or a changed enrolled policy',()=>fixture(f=>{
+ const collector={actorRef:'collector-1',publicKey:generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'pem'})};
+ const reviewer={actorRef:'reviewer-1',publicKey:generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'pem'})};
+ const d=draftRegistration({repositoryId:'123',repository:'fixture/product',collector,reviewer});
+ const registry={schemaVersion:1,projects:[d.registration]};
+ f.put('.design-with-ai/consumer-policy.json',d.policyText);
+ const head=f.commit();
+ const opts={registry,event:{repositoryId:'123',repository:'fixture/product',base:f.base,head},repo:f.repo};
+ assert.throws(()=>registeredAuthorityContext(opts),/Base policy does not match/);
+ assert.equal(evaluateRegisteredConsumer(opts).success,false);
+ const accepted={...opts,event:{...opts.event,base:head}};
+ assert.equal(registeredAuthorityContext(accepted).policy.projectId,'github:123');
+ f.put('.design-with-ai/consumer-policy.json',d.policyText.trimEnd());
+ const altered=f.commit();
+ assert.throws(()=>registeredAuthorityContext({...opts,event:{...opts.event,base:altered,head:altered}}),/Base policy does not match/);
 }));
