@@ -83,7 +83,7 @@ function runProcess(command, args, {
   });
 }
 
-async function initializeWorkspace(workspace, env, label) {
+async function initializeWorkspace(workspace, env, label, timeoutMs = 30_000) {
   await mkdir(workspace, { recursive: true });
   await writeFile(
     join(workspace, 'README.md'),
@@ -96,7 +96,7 @@ async function initializeWorkspace(workspace, env, label) {
     {
       cwd: workspace,
       env,
-      timeoutMs: 30_000,
+      timeoutMs,
     },
   );
   if (initialized.code !== 0) {
@@ -114,6 +114,7 @@ export async function createIsolatedCodexJsonJudge({
   reasoningEffort = 'medium',
   env = process.env,
   timeoutMs = 120_000,
+  deadlineMs = null,
   sourceCodexHome = (
     process.env.CODEX_HOME
     || join(homedir(), '.codex')
@@ -136,6 +137,13 @@ export async function createIsolatedCodexJsonJudge({
     throw new TypeError('executable must be a non-empty string');
   }
 
+  if (deadlineMs !== null && !Number.isSafeInteger(deadlineMs)) throw new TypeError('deadlineMs must be a timestamp or null');
+  const bounded = (requested) => {
+    const ms = deadlineMs === null ? requested : Math.min(requested, deadlineMs - Date.now());
+    if (ms < 1) throw Error('Isolated memory judge time budget exhausted');
+    return ms;
+  };
+  bounded(timeoutMs);
   const resolvedCodex = resolveCodexJudgeExecutable({
     env, ...((executable && executable !== 'codex')
       ? { env: { ...env, AGENT_HUB_MEMORY_JUDGE_CODEX_BIN: executable } } : {}),
@@ -159,7 +167,7 @@ export async function createIsolatedCodexJsonJudge({
     }
 
     const isolatedEnv = createIsolatedCodexEnv(env, isolatedCodexHome);
-    await initializeWorkspace(workspace, isolatedEnv, workspaceLabel);
+    await initializeWorkspace(workspace, isolatedEnv, workspaceLabel, bounded(30_000));
 
     const evaluatorId = [
       'codex',
@@ -189,7 +197,7 @@ export async function createIsolatedCodexJsonJudge({
         cwd: workspace,
         env: isolatedEnv,
         input: prompt,
-        timeoutMs,
+        timeoutMs: bounded(timeoutMs),
       });
       if (executed.code !== 0) {
         throw new Error(
