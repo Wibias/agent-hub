@@ -21,6 +21,35 @@ This diagnostic is conditional; routine UI edits do not need it.
 
 ## Shared execution contract
 
+### Requested scope and design opportunities
+
+For an improvement, polish, restyle or redesign of a named module, flow or
+surface, retain the user's requested scope throughout the task. Before
+selecting the first repair, inspect representative actual screens, primary
+user journeys, meaningful states and applicable desktop/mobile layouts across
+that scope. Use the existing scope/coverage and finding-to-outcome ledger to
+record this assessment, including any inaccessible states. A bounded first
+change or a passing test is not a decision to narrow the assignment.
+
+Evaluate design quality even when the product works and the findings ledger
+is empty: task clarity, information priority, composition, typography,
+spacing, responsive fit, interaction feedback and distinctive project identity.
+Identify the most consequential visible opportunities and compare plausible
+improvements against the incumbent where the risk contract calls for it.
+Do not require a reproducible functional bug to justify better design.
+Do not invent defects, force changes to sound surfaces, or add features merely
+to produce a diff. Use actual pixels and product context to justify retention.
+Preserve locked behavior and direction; use the existing approval rules for
+material structural or creative choices.
+
+Prioritize real critical defects, then execute the highest-value authorized
+visual improvements. Continue through the remaining requested scope in the
+same task rather than treating one isolated successful repair as completion.
+Keep the review proportional: inspect representative states rather than every
+permutation; reuse valid evidence, existing references, tests and receipts.
+Do not create a new planning artifact, gate or approval step for this contract.
+
+
 ### Auditable provider Gate
 
 For every resolved local web UI source scope, execute the additive profile-aware
@@ -198,8 +227,11 @@ Before the quality stack:
    `REGRESSED`, `KEEP_JUSTIFIED`, `DEFERRED`, or `UNVERIFIED` with matched
    evidence. Call the repair-loop controller and execute its next action
    before deciding to finish. Preserve the frozen baseline across attempts.
-   Stop only on an actual COMPLETE proof, a documented blocker, stalled
-   unchanged source/render evidence, or the bounded iteration limit.
+   A COMPLETE proof for one repair finishes only that repair. Reconcile
+   the original requested scope before stopping, as specified above. Continue
+   material authorized improvements or report the exact remaining scope and
+   reason for partial coverage. Stop on complete requested-scope acceptance,
+   a documented blocker, stalled evidence, or the bounded iteration limit.
 
 Profile depth:
 
@@ -306,7 +338,11 @@ be `COMPLETE`. Do not mark a state-dependent action verified from a screenshot
 or a green source taste scan.
 
 Modifying work is incomplete until applicable quality gates and rendered
-verification pass, or a concrete tooling/environment limitation is recorded as
-blocked. Report partial progress when critical findings remain open, even if
+verification pass for the requested scope, or a concrete tooling/environment
+limitation is recorded as blocked. Distinguish the verified repair verdict
+from the whole requested design outcome. An uninspected journey or an
+unaddressed material visual opportunity cannot inherit a subtask's COMPLETE.
+Report what visibly improved, what was retained and why, and any remaining
+scope or limitation. Report partial progress when critical findings remain open, even if
 a newly styled screen looks better. Mechanical green never overrides a failed
 product-role, similarity, visual-world, motion-craft, or rendered-result verdict.

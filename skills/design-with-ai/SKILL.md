@@ -98,6 +98,11 @@ requirement or alter its policy.
 | `learn-design-taste <project-or-surface>` | quick | `references/taste-correction-retention.md` |
 | `impeccable <verb> [target]` (explicit only) | command-specific | `references/impeccable-routes.md` |
 
+A module-wide or flow-wide design improvement retains that user scope;
+selecting one repair does not narrow the assignment. Apply the requested-scope
+and design-opportunity contract in `references/existing-ui-workflows.md`
+before choosing a bounded first change or declaring the task finished.
+
 An explicit bounded defect repair without a requested profile may use
 quick only after actual baseline and affected-consumer inspection
 qualify it as LOW (or NONE for no visible impact). Preserve the frozen

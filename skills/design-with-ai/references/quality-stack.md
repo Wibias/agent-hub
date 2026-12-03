@@ -176,9 +176,11 @@ checkpoint**, not automatically the end of work. After each reconciliation,
 run `scripts/repair-loop-controller.mjs` with the frozen baseline, latest
 receipt, actual attempts and current proof. Execute its CONTINUE action
 (repair, collect current evidence, rerender, or finish the missing gates)
-within the same request. Only a verified COMPLETE or a truthful blocked,
-stalled, or bounded-limit result permits the agent to stop. Do not ask the
-user to launch another iteration merely because the receipt says PARTIAL.
+within the same request. A verified COMPLETE closes the current iteration,
+not uninspected portions of a larger design request. Apply the requested-scope
+and design-opportunity contract in `existing-ui-workflows.md` before final
+handoff. Stop on fulfilled scope or a truthful blocked, stalled, or bounded-limit
+result; do not ask for another prompt just because the receipt says PARTIAL.
 
 ## 4. Gate
 
