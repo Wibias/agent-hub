@@ -8,6 +8,22 @@ import { validateSceneContexts, checkContextScan, inspectContextArtifacts, scene
 const demand=(ok,message)=>{if(!ok)throw new Error(message);};
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const rowsOf=packet=>packet?.structuralEvidence?.stateMatrix;
+export function checkStructuralScope(packet,scope,label='findings baseline'){
+ const targets=packet?.structuralEvidence?.riskInput?.affectedScope?.targets;
+ const valid=a=>Array.isArray(a)&&a.length>0&&a.every(x=>typeof x==='string'&&x.trim().length>0)&&new Set(a).size===a.length;
+ const ok=valid(targets)&&valid(scope)&&targets.length===scope.length&&targets.every(t=>scope.includes(t));
+ return {ok,targets:targets??null,scope:scope??null,problems:ok?[]:['STRUCTURAL_SCOPE_MISMATCH: '+label+' must use the exact affected surface IDs; targets='+JSON.stringify(targets??null)+' scope='+JSON.stringify(scope??null)]};
+}
+export function inspectFindingsScope(packet,read){
+ const ref=packet?.structuralEvidence?.findingsBaseline;
+ if(ref===undefined)return null;
+ const baseline=JSON.parse(read(ref,'FINDINGS_BASELINE').toString('utf8'));
+ demand(baseline?.schemaVersion===1&&typeof baseline.ledgerSnapshot?.runId==='string'&&baseline.ledgerSnapshot.runId.trim()&&Number.isInteger(baseline.ledgerSnapshot.eventCount)&&baseline.ledgerSnapshot.eventCount>=0&&/^[a-f0-9]{64}$/.test(baseline.ledgerSnapshot.eventsSha256??'')&&Array.isArray(baseline.findings),'STRUCTURAL_SCOPE_BASELINE_INVALID: expected frozen findings baseline');
+ const check=checkStructuralScope(packet,baseline.scope);
+ demand(check.ok,check.problems.join('; '));
+ demand(baseline.findings.every(f=>baseline.scope.includes(f?.route)),'STRUCTURAL_SCOPE_BASELINE_INVALID: finding outside scope');
+ return {sha256:ref.sha256,scope:baseline.scope};
+}
 export function needsRenderedConcepts(packet,riskLevel) {
   return packet?.schemaVersion===2 && (riskLevel==='HIGH' ||
     (Array.isArray(packet.structuralEvidence?.inventory?.requests) && packet.structuralEvidence.inventory.requests.some(r=>r?.sceneUse || r?.domains?.includes('spatial'))));
@@ -97,6 +113,7 @@ export function verifyConceptFiles(packet,riskLevel,root,{onRead}={}) {
   }
   const baseline=packet.structuralEvidence.baseline;
   read({path:baseline.evidenceRef,sha256:baseline.evidenceHash});
+  inspectFindingsScope(packet,read);
   const observations=inspectSceneScans(packet,read);
   const result=inspectConceptImages(packet,riskLevel,read);
   const rows=new Map(rowsOf(packet).map(r=>[r.id,r]));

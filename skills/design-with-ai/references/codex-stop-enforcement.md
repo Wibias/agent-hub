@@ -316,7 +316,13 @@ During EXPLORING:
   Freeze the applicable canonical findings ledger baseline in scratch
   before production edits. If no ledger exists, prepare the initial
   ledger there; after release initialize/copy it without rewriting prior
-  history. Preserve original evidence bytes.
+  history. Preserve original evidence bytes. Use the exact same scope IDs
+  in the ledger baseline, affectedScope.targets, matrix surfaceId and
+  iteration receipt. Bind the frozen baseline JSON as
+  structuralEvidence.findingsBaseline before review. Newly reviewed packets
+  with a canonical or scratch ledger must supply this binding; a mismatch
+  is a mechanical preflight finding, not a reason to run the reviewer.
+  Existing already-ready legacy phases preserve their original packet.
 - Obtain real independent concept criticism in a separately controlled
   read-only reviewer session, not a fictional reviewer ID. The local
   lock does not permit spawning arbitrary write-capable subagents.

@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, resolve, relative, isAbsolute, sep } from 'node:path';
-import { inspectConceptImages, inspectSceneScans } from './concept-exploration.mjs';
+import { inspectConceptImages, inspectSceneScans, inspectFindingsScope, checkStructuralScope } from './concept-exploration.mjs';
 import { pngDimensions } from './concept-png.mjs';
 import { canonicalStringify, hashArtifact, validateAll, validCaptureContext } from './validate-design-decision.mjs';
 import { buildExperienceReviewRequest, validateExperienceReview } from './experience-review.mjs';
@@ -24,7 +24,7 @@ const MAX_FILE = 16*1024*1024, MAX_TOTAL = 256*1024*1024;
 const MAX_ROWS = 128, MAX_FILES = 1024;
 
 
-export function inspectStateEvidence(receiptPath, receipt, currentDigest) {
+export function inspectStateEvidence(receiptPath, receipt, currentDigest, {findingsBaselineSha256}={}) {
   const files=[], problems=[];
   let total=0;
   try {
@@ -63,9 +63,10 @@ export function inspectStateEvidence(receiptPath, receipt, currentDigest) {
     demand(check.ok && check.structuralIdentity==='MATCHED','MISSING_PRE_EDIT: '+check.errors.join('; '));
     const s=record.packet.structuralEvidence;
     demand(Array.isArray(s.stateMatrix) && s.stateMatrix.length<=MAX_ROWS,'state matrix exceeds budget');
-    const scope=new Set((Array.isArray(receipt.scope)?receipt.scope:[]).map(x=>x?.route));
-    const targets=new Set(s.riskInput.affectedScope.targets);
-    demand(scope.size===targets.size && [...targets].every(t=>scope.has(t)),'state matrix scope differs from receipt scope');
+    const scope=checkStructuralScope(record.packet,(Array.isArray(receipt.scope)?receipt.scope:[]).map(x=>x?.route),'receipt');
+    demand(scope.ok,'state matrix scope differs from receipt scope; '+scope.problems.join('; '));
+    const frozenFindings=inspectFindingsScope(record.packet,read);
+    if(frozenFindings&&findingsBaselineSha256!==undefined)demand(frozenFindings.sha256===findingsBaselineSha256,'STRUCTURAL_SCOPE_BASELINE_CHANGED: selected ledger baseline differs from approved packet');
     read({path:s.baseline.evidenceRef,sha256:s.baseline.evidenceHash},'BASELINE_INSPECTION');
     inspectSceneScans(record.packet,read);
     const {conceptHashes,conceptPixels}=inspectConceptImages(record.packet,check.riskLevel,read);

@@ -121,7 +121,7 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
     : snapshotRootedSource(effectiveRoot, { ignorePaths: ignored });
   const structural = receiptData?.schemaVersion === 2;
   const stateEvidence = structural && receiptData.stateEvidence !== undefined
-    ? inspectStateEvidence(resolve(receipt), receiptData, projectSource?.sha256) : null;
+    ? inspectStateEvidence(resolve(receipt), receiptData, projectSource?.sha256,{findingsBaselineSha256:baselineInput?.sha256??null}) : null;
   const structuralInputs = structural ? structuralValidators.map(name => inputHash(resolve(here,name))) : null;
   let renderScreens = null;
   if (renderEvidenceInput) {
@@ -186,7 +186,7 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
   if (structural) {
     if (hash(receiptInput.path) !== receiptInput.sha256) throw new Error('Structural receipt changed during gate execution');
     if (stateEvidence?.valid) {
-      const again = inspectStateEvidence(resolve(receipt), receiptData, sourceAfterValidation?.sha256);
+      const again = inspectStateEvidence(resolve(receipt), receiptData, sourceAfterValidation?.sha256,{findingsBaselineSha256:baselineInput?.sha256??null});
       if (!again.valid || JSON.stringify(again) !== JSON.stringify(stateEvidence)) throw new Error('State evidence changed during gate execution');
     }
     if (structuralInputs.some(input => hash(input.path) !== input.sha256)) throw new Error('Structural validators changed during gate execution');
@@ -337,7 +337,7 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
       : snapshotRootedSource(effectiveRoot, { ignorePaths });
     const saved = evidence?.projectSource;
     if (structural) {
-      const state = receiptData.stateEvidence !== undefined ? inspectStateEvidence(resolve(receipt), receiptData, current?.sha256) : null;
+      const state = receiptData.stateEvidence !== undefined ? inspectStateEvidence(resolve(receipt), receiptData, current?.sha256,{findingsBaselineSha256:baseline===null?null:hash(resolve(baseline))}) : null;
       if ((state && !state.valid) || JSON.stringify(state) !== JSON.stringify(evidence?.stateEvidence)) fail('State evidence changed, missing or invalid after recorded execution');
       if (state?.experienceReview?.findings.length > 0 && ledger === null) fail('Review findings require the durable ledger');
       if(trustedMode){
@@ -422,7 +422,7 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
       if ((current?.sha256??null)!==(evidence.projectSource?.sha256??null)) fail('Project source changed during independent receipt validation');
       if (structural && JSON.stringify(structuralValidators.map(name=>inputHash(resolve(here,name))))!==JSON.stringify(evidence.structuralValidators)) fail('Structural validator inputs changed during independent receipt validation');
       if (structural && receiptData.stateEvidence !== undefined) {
-        const state=inspectStateEvidence(resolve(receipt),receiptData,current?.sha256);
+        const state=inspectStateEvidence(resolve(receipt),receiptData,current?.sha256,{findingsBaselineSha256:baseline===null?null:hash(resolve(baseline))});
         if (!state.valid || JSON.stringify(state)!==JSON.stringify(evidence.stateEvidence)) fail('State evidence changed during independent receipt validation');
         if(trustedMode){
           const again=verifyStructuralAuthority(authorityContext,authorityInputs(inputHash(resolve(receipt)),inputHash(resolve(baseline)),inputHash(resolve(ledger)),inputHash(renderEvidence===null?null:resolve(renderEvidence)),renderEvidence===null?null:snapshotDesktopCaptureFiles(renderEvidence).files),state);

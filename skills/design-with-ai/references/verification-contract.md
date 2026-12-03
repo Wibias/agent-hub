@@ -290,7 +290,54 @@ excluded evidence directory. Keep the existing iteration receipt/ledger
 and existing `run-iteration-gate.mjs` CLI, not a second completion command.
 For new structural work use iteration receipt schemaVersion 2 with
 `stateEvidence: { "path": "bundle.json", "sha256": "<file SHA-256>" }`
-and the separate `gates.experience` field. A bundle has schemaVersion 1,
+and the separate `gates.experience` field.
+
+Use `scripts/assemble-state-evidence.mjs` instead of writing a new
+project-specific assembly script solely to transcribe state records and hash
+files. Put the exact packet, decision and checkpoint (plus applicable
+slice/refinement files) beside a draft receipt in the evidence directory,
+or supply a combined decision record with `--record`. The capture harness
+must write actual observed runtime JSON for each frame: stateId, phase,
+surfaceId, state, viewport, context, sourceDigest, command, environment,
+assertion and result (and applicable baselineKind). Do not copy the desired
+matrix context into a runtime record as if it were observed, infer PASS from
+a screenshot, or assign a current source hash to historical captures.
+Use this manifest shape (paths relative to the evidence directory):
+
+```json
+{"schemaVersion":1,"captures":[{"image":"ready-before.png","runtime":"ready-before.json","transitionFrames":[]},{"image":"ready-final.png","runtime":"ready-final.json","transitionFrames":[]}]}
+```
+
+Include every frozen state and both phases. Each transition frame names
+path and measured offsetMs. Optional manifest fields experienceReview and
+productTestEvidence reference actual existing JSON reports. Invoke from the
+actual product workspace with the complete project root:
+
+```powershell
+node SKILL/scripts/assemble-state-evidence.mjs --receipt <draft.json> --captures <manifest.json> --bundle <fresh-filename.json> --project-root <root> --baseline <frozen-findings.json>
+```
+
+The assembler validates actual artifact bytes, scope, source and recorded
+contexts, returns the stateEvidence reference and exact experience-review
+request, and never modifies the receipt, existing captures, verdict or
+prior proof. Use the returned ref only after validation. A MATCHED bundle
+is not authenticated observation or final review. Run the ordinary gate
+and ledger checks; do not strip a rejected bundle just to make the gate
+green. Keep unresolved obligations explicit.
+
+For iterative browser repair, first run the smallest affected state/route
+test that reproduces the defect. Collect independent viewport/formation
+assertions in one sweep where setup is valid; retain failure status for
+every soft assertion and stop if prerequisites are invalid. Preserve
+unchanged qualified evidence. Do not repeatedly run unrelated layout suites
+while still adjusting the same target. Run the required broader regression
+suite after the repair is stable. If later changes invalidate prior results,
+rerun all affected checks (the broader suite again if impact is uncertain).
+Do not weaken assertions, change fixtures to hide real failures, or claim
+previous tests validate changed source. Preflight scope and required artifact
+shape before costly final capture or independent review.
+
+A bundle has schemaVersion 1,
 the exact `decisionRecord` (packet, decision, separate preEditCheckpoint,
 applicable slice/refinement/binding) and `captures[]`. The decision packet's
 baseline evidenceRef/evidenceHash must identify an actual inspection file;

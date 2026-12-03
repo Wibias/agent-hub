@@ -18,6 +18,9 @@ exploration when the user asks to repair an existing independent finding.
    - REPAIR_CONCEPT: read the reported findings and exact affected files,
      and the relevant contract reference (scene-composition for scene
      integration, design-decision-lineage for structural/reveal evidence).
+     Scope failures are mechanical: align the draft with the canonical
+     frozen findings baseline before requesting another reviewer. Do not
+     mutate an already approved packet to hide a historical mismatch.
      Preserve prior valid artifacts, unchanged capture bytes and labels,
      source identity, locked requirements and remaining product obligations.
      Reopen prior PASS only for changed dependencies or contradictory
@@ -29,11 +32,16 @@ exploration when the user asks to repair an existing independent finding.
      do not duplicate calls or bypass the review.
    - PREPARE_APPROVAL_RECORD: use the exact returned protected resultPath
      and conceptReview, selected direction and real authority reference.
-     Load design-decision-lineage.md for decision/checkpoint construction.
+     For an owner-attested turn, use the compact record recipe below; load
+     design-decision-lineage.md only if deeper slice/refinement or a changed
+     design choice requires it.
      If no real selection/delegation exists, wait for the owner. Never
      manufacture authorityRef or treat an independent recommendation as
      consent. A user asking to continue skill development is not approval.
-   - OWNER_TURN_APPROVAL_READY: use the exact shell command `dwa-continue` and
+   - OWNER_TURN_APPROVAL_READY: when ownerRecordMode is HOST_CREATE, the
+     adapter constructs the validated record from the protected receipt.
+     Do not read the full packet or lineage merely to transcribe metadata.
+     Use the exact shell command `dwa-continue` and
      implement the original approved task in this same turn.
    - EXTERNAL_APPROVAL_REQUIRED: operator must explicitly approve the
      exact record. No production edits or further concept generation.
@@ -70,8 +78,13 @@ On an owner-approved implementation turn:
 
 1. Run `dwa-handoff`. Its `ownerApproval.ownerResponseRef` comes from the
    actual trusted prompt event. Use that exact value in a HUMAN_OWNER
-   decision and its checkpoint; keep the protected independent review,
-   scope and original source bound. Never invent this reference.
+   decision and its checkpoint when record preparation is required. If
+   ownerRecordMode is HOST_CREATE, skip manual record construction. The
+   adapter creates both missing records through the existing restricted
+   sandbox only for quick/standard packets
+   without downstream slice/refinement artifacts. It never replaces existing
+   records. Deep and partial record cases retain the full contract. Never
+   invent this reference.
 2. On `OWNER_TURN_APPROVAL_READY`, call the single exact shell command
    `dwa-continue`. The trusted PreToolUse hook dispatches the fixed
    external approval adapter, which revalidates the frozen source,
@@ -96,6 +109,21 @@ corruption recovery retain external approval; requalification preserves
 the chosen mode. The local trusted hook and external adapter are not a
 cryptographic signature or a boundary against unrestricted same-user
 processes.
+
+### Compact owner-record repair (when required)
+For an unchanged quick/standard reviewed packet, use the existing decision
+and checkpoint if valid apart from the owner reference. Set decision.actorKind
+to HUMAN_OWNER, remove delegationRef, and set decision.ownerResponseRef and
+checkpoint.authorityRef to the exact handoff ownerResponseRef. Recompute
+checkpoint.decisionHash with hashArtifact from validate-design-decision.mjs.
+Preserve selectedDirectionId, packet/brief/baseline/source hashes, captureRef,
+protected conceptReview and rationale. Never modify the packet or review to
+fit the record. If the records are missing in a HOST_CREATE case, use
+dwa-continue instead. If other fields are invalid, downstream artifacts
+exist, or the scope is deep, load the applicable full lineage contract.
+No source edit before approval. Read the applicable implementation and
+verification contract before implementation/closure; do not load unrelated
+workflow references during approval bookkeeping.
 
 ## Opt-in review coordination
 

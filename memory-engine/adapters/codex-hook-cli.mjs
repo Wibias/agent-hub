@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runBoundedMemoryHookProcess } from './codex-hook-process-budget.mjs';
 
 import { GraphRecallShadowStore } from '../graph-recall-shadow-store.mjs';
 import {
@@ -92,19 +93,36 @@ async function readStdin(stream = process.stdin) {
   return raw;
 }
 
+export function memoryHookProcessFailure(event, options, status) {
+  const failure = explicitMemoryCommandFailure(event, {enabled: options.explicitMemoryRequests === true});
+  if (failure !== null && ['timeout','failed'].includes(status)) {
+    return {decision: 'block', reason: status === 'timeout' ? 'AgentHub Memory command exceeded its time budget. Its outcome is unconfirmed. Inspect Memory state before retrying.' : 'AgentHub Memory command worker failed. Its outcome is unconfirmed. Inspect Memory state before retrying.'};
+  }
+  if (failure !== null) return failure;
+  return status === 'timeout' ? {systemMessage: 'AgentHub Memory recall skipped: internal time budget exceeded.'} : null;
+}
+
 async function main() {
   let event = null;
   try {
     const raw = await readStdin();
     event = JSON.parse(raw);
-    const options = parseCodexHookCliOptions(process.argv.slice(2));
-    const output = await runCodexMemoryHook({
-      event,
-      configOptions: options,
-    });
-    const response = output ?? explicitMemoryCommandFailure(event, {
-      enabled: options.explicitMemoryRequests === true,
-    });
+    const args = process.argv.slice(2);
+    const worker = args[0] === '--internal-hook-worker';
+    const options = parseCodexHookCliOptions(worker ? args.slice(2) : args);
+    let response;
+    if (!worker && event?.hook_event_name === 'UserPromptSubmit') {
+      const result = await runBoundedMemoryHookProcess({event,args});
+      response = result.status === 'ok' ? result.output : memoryHookProcessFailure(event, options, result.status);
+    } else {
+      if (worker) {
+        const deadline = Number(args[1]);
+        if (!Number.isSafeInteger(deadline) || deadline <= Date.now() || deadline > Date.now() + 22_000) throw Error('Invalid memory hook deadline');
+        options.hookDeadlineMs = deadline;
+      }
+      response = await runCodexMemoryHook({event,configOptions: options});
+    }
+    response ??= explicitMemoryCommandFailure(event, {enabled: options.explicitMemoryRequests === true});
     if (response !== null) {
       process.stdout.write(`${JSON.stringify(response)}\n`);
     }

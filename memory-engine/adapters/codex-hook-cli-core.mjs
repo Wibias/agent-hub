@@ -432,6 +432,8 @@ export async function runCodexMemoryHook({
     throw new TypeError('harness must be a lowercase host identifier');
   }
   const config = parseCodexMemoryConfig(env, configOptions);
+  const hookDeadline = Number.isSafeInteger(configOptions.hookDeadlineMs) ? configOptions.hookDeadlineMs : null;
+  const remaining = () => hookDeadline === null ? Infinity : hookDeadline - Date.now();
   const recallFastPathModeCount = [
     configOptions.recallFastPath === true,
     configOptions.recallFastPathShadow === true,
@@ -495,7 +497,11 @@ export async function runCodexMemoryHook({
         // second opt-in and only runs when relevance selection is enabled.
         relevanceSelectorEnabled: configOptions.recallRelevance === true,
         createJsonJudge: configOptions.recallRelevance === true
-          ? createRecallJsonJudge
+          ? (hookDeadline === null ? createRecallJsonJudge : async (options) => {
+            const budget = Math.min(options.timeoutMs, remaining() - 3_000);
+            if (budget < 500) throw Error('Recall judge time budget exhausted');
+            return createRecallJsonJudge({...options, timeoutMs: budget, deadlineMs: Date.now() + budget});
+          })
           : null,
         relevanceTimeoutMs: Number.isInteger(
           configOptions.recallRelevanceTimeoutMs,
@@ -540,7 +546,7 @@ export async function runCodexMemoryHook({
               configOptions.embeddingStartupTimeoutMs,
             )
               ? configOptions.embeddingStartupTimeoutMs
-              : 5_000,
+              : (hookDeadline === null ? 5_000 : Math.max(1, Math.min(1_500, remaining() - 4_000))),
           });
         } catch {
           // SessionStart is only an optimization. If a host skips it and

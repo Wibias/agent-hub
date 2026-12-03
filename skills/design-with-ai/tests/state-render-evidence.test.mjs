@@ -14,6 +14,7 @@ import { structuralAuthoritySubjects, verifyStructuralAuthority, verifyPreEditAu
 import { evaluateConsumerGate } from '../scripts/protected-consumer-gate.mjs';
 import { snapshotRootedSource } from '../scripts/project-source-snapshot.mjs';
 import { inspectStateEvidence } from '../scripts/state-render-evidence.mjs';
+import { assembleStateEvidence } from '../scripts/assemble-state-evidence.mjs';
 import { LENSES, RUBRIC_VERSION, buildExperienceReviewRequest } from '../scripts/experience-review.mjs';
 import { initializeLedger, readLedger, makeLedgerBaseline, syncLedger } from '../scripts/findings-ledger.mjs';
 import { decideRepairLoop } from '../scripts/repair-loop-controller.mjs';
@@ -41,10 +42,15 @@ function png(width, height, seed) {
   for(let y=0;y<height;y++) for(let x=0;x<width*3;x++) scan[y*(width*3+1)+1+x]=(x+y+seed)%256;
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);
 }
-function fixture(fn,{consumer=false}={}) {
+function fixture(fn,{consumer=false,aliasedParent=false}={}) {
   const root=mkdtempSync(join(tmpdir(),'dwa-state-proof-'));
   try {
-    const source=join(root,'source'), evidence=consumer?join(source,'.design-with-ai'):join(root,'evidence');
+    let parent=root;
+    if(aliasedParent){
+      const actual=join(root,'actual'),alias=join(root,'alias');
+      mkdirSync(actual);symlinkSync(actual,alias,process.platform==='win32'?'junction':'dir');parent=alias;
+    }
+    const source=join(parent,'source'), evidence=consumer?join(source,'.design-with-ai'):join(root,'evidence');
     mkdirSync(source); mkdirSync(evidence);
     let trust=null;
     function git(...args){
@@ -623,3 +629,60 @@ test('result consistency evidence binds actual captures including retained outco
  assert.throws(()=>verifyConceptFiles(packet,'HIGH',f.evidence),/Concept bytes changed/);
  assert.match(inspect(f).problems.join('; '),/artifact bytes changed/);
 }));
+
+test('bound findings baseline must match the exact matrix scope and selected ledger baseline',()=>{
+ for(const mode of ['valid','mismatched-scope','changed-selected-baseline','omitted-selected-baseline'])fixture(f=>{
+  const r=f.bundle.decisionRecord;
+  const baseline={schemaVersion:1,scope:mode==='mismatched-scope'?['wrong']:['draw'],findings:[],ledgerSnapshot:{runId:'scope-fixture',eventCount:0,eventsSha256:sha(Buffer.from('[]'))}};
+  const ref=f.file('findings-baseline.json',Buffer.from(JSON.stringify(baseline)));
+  r.packet.structuralEvidence.findingsBaseline=ref;
+  r.decision.checkpointHash=hashArtifact(r.packet);
+  r.preEditCheckpoint.checkpointHash=r.decision.checkpointHash;
+  r.preEditCheckpoint.decisionHash=hashArtifact(r.decision);
+  r.preEditCheckpoint.conceptReview=syntheticConceptReview(r.packet,r.decision,r.decision.checkpointHash);
+  f.save();
+  const result=inspectStateEvidence(f.receipt,f.data,f.current,{findingsBaselineSha256:mode==='changed-selected-baseline'?'0'.repeat(64):mode==='omitted-selected-baseline'?null:ref.sha256});
+  assert.equal(result.valid,mode==='valid',result.problems.join('; '));
+  if(mode!=='valid')assert.match(result.problems.join(' '),/STRUCTURAL_SCOPE_/);
+ });
+});
+
+test('standard assembly reuses exact runtime observations and emits only mechanically validated evidence',()=>fixture(f=>{
+ const manifest={schemaVersion:1,captures:f.bundle.captures.map(c=>({image:c.image.path,runtime:c.runtime.path,transitionFrames:c.transitionFrames.map(t=>({path:t.path,offsetMs:t.offsetMs}))}))};
+ const opts={receiptPath:f.receipt,receipt:f.data,decisionRecord:f.bundle.decisionRecord,manifest,sourceDigest:f.current,bundleName:'assembled.json'};
+ const r=assembleStateEvidence(opts);
+ assert.equal(r.status,'MATCHED');assert.equal(r.captureCount,f.bundle.captures.length);
+ const assembled=JSON.parse(readFileSync(join(f.evidence,'assembled.json'),'utf8'));
+ assert.deepEqual(assembled,f.bundle);
+ assert.equal(r.experienceReviewStatus,'MISSING');
+ assert.throws(()=>assembleStateEvidence(opts),/EEXIST/);
+ assert.equal(inspectStateEvidence(f.receipt,{...f.data,stateEvidence:r.stateEvidence},f.current).valid,true);
+}));
+test('assembler rejects scope errors and stale runtime records without publishing a bundle',()=>{
+ for(const mode of ['scope','stale','missing','assertion','path'])fixture(f=>{
+  const manifest={schemaVersion:1,captures:f.bundle.captures.map(c=>({image:c.image.path,runtime:c.runtime.path,transitionFrames:[]}))};
+  if(mode==='scope')f.data.scope[0].route='unrelated';
+  if(mode==='stale'||mode==='assertion'){
+   const path=join(f.evidence,manifest.captures[1].runtime),r=JSON.parse(readFileSync(path,'utf8'));
+   if(mode==='stale')r.sourceDigest='0'.repeat(64);else delete r.assertion;
+   writeFileSync(path,JSON.stringify(r));
+  }
+  if(mode==='missing')manifest.captures.pop();
+  if(mode==='path')manifest.captures[0].image='../outside.png';
+  assert.throws(()=>assembleStateEvidence({receiptPath:f.receipt,receipt:f.data,decisionRecord:f.bundle.decisionRecord,manifest,sourceDigest:f.current,bundleName:'must-not-exist.json'}));
+  assert.throws(()=>readFileSync(join(f.evidence,'must-not-exist.json')),/ENOENT/);
+ });
+});
+
+for(const aliasedParent of [false,true])test('actual assembly CLI produces a new bundle from captured observations without changing the draft receipt'+(aliasedParent?' through a directory alias':''),()=>fixture(f=>{
+ const manifest={schemaVersion:1,captures:f.bundle.captures.map(c=>({image:c.image.path,runtime:c.runtime.path,transitionFrames:[]}))};
+ const draft=readFileSync(f.receipt);
+ const captures=join(f.evidence,'capture-manifest.json'),record=join(f.evidence,'record.json');
+ writeFileSync(captures,JSON.stringify(manifest));writeFileSync(record,JSON.stringify(f.bundle.decisionRecord));
+ const script=fileURLToPath(new URL('../scripts/assemble-state-evidence.mjs',import.meta.url));
+ const result=spawnSync(process.execPath,[script,'--receipt',f.receipt,'--captures',captures,'--record',record,'--bundle','cli-assembled.json','--project-root',f.source],{cwd:f.source,encoding:'utf8',timeout:15000,windowsHide:true});
+ assert.equal(result.status,0,result.stderr);
+ const value=JSON.parse(result.stdout);
+ assert.equal(value.status,'MATCHED');assert.deepEqual(readFileSync(f.receipt),draft);
+ assert.equal(inspectStateEvidence(f.receipt,{...f.data,stateEvidence:value.stateEvidence},f.current).valid,true);
+},{aliasedParent}));

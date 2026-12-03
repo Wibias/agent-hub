@@ -51,7 +51,10 @@ Then load only the selected workflow bundle.
 For a continuation of an already armed, independently reviewed concept
 with unchanged task and target, use `references/concept-resume.md` before
 reloading any full workflow. The protected handoff determines the next
-action; new scope or structural choices return to the ordinary route.
+action. For exact owner approval, do not reload full lineage or final
+verification solely to transcribe already-reviewed metadata; use the compact
+record route, then load applicable implementation/verification rules at their
+actual gates. New scope or structural choices return to the ordinary route.
 This never grants authority or waives final verification.
 
 ## Route

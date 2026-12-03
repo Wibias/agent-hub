@@ -374,6 +374,19 @@ Stop/SubagentStop -> memory-engine/adapters/codex-agent-decision-hook-cli.mjs
 
 `UserPromptSubmit` owns recall, explicit memory management, and conservative direct-user candidate capture. When current memory is available, it performs broad bounded recall, applies the existing `answer` reliance policy, and writes reliance-selected authoritative evidence as Codex-compatible `hookSpecificOutput.additionalContext` JSON.
 
+The installed Codex prompt CLI keeps the host's 30-second timeout unchanged.
+A supervised prompt worker has a 22-second internal wall-clock budget, so a
+stalled synchronous or asynchronous operation cannot consume the entire host
+allowance. Prompt-time embedding startup waits at most 1.5 seconds by default
+when this deadline applies. The isolated recall judge shares a bounded setup
+and inference deadline with a cleanup reserve. Existing authority and reliance
+filters remain in effect. Ordinary deadline exhaustion reports skipped recall;
+explicit commands are blocked with an unconfirmed outcome and require state
+inspection before retrying. Partial worker output is never accepted as a
+mutation receipt. The supervisor terminates its direct worker on deadline;
+this is not a guarantee of cleanup of arbitrary descendants after an OS-level
+failure. The deadline does not make an unavailable model or database healthy.
+
 Promoted agent decisions are the one deliberate exception to the normal exclusion of `agent_inference`: active Claims with `kind=agent_inference`, `subject=agent decision`, and `predicate=states` may be injected only in a separately labelled **advisory prior agent decisions** block. That block explicitly says it is lower authority and may never override `user_direct`, `repo_trusted`, or `tool_observation`. Other `agent_inference`, `external_untrusted`, and `unclassified` evidence remains excluded from answer context. Agent decisions attached to unresolved conflicts are also withheld.
 
 `Stop` and `SubagentStop` own only conservative capture of explicit finalized agent commitments from `last_assistant_message`. They never relabel agent output as user authority, never parse transcript history, and fail open if capture cannot run.

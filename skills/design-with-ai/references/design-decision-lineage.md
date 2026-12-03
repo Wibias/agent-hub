@@ -65,6 +65,32 @@ surface/state/viewport may be separate rows. Every affected surface and every
 required row must be represented in each candidate's comparison. Establish
 actual required states from the task and source, not from the candidate's
 convenient subset. Later state-evidence verification must bind that same matrix.
+
+### Freeze scope before review, not at final assembly
+
+Use the canonical findings-ledger route/component IDs verbatim as
+riskInput.affectedScope.targets and each corresponding stateMatrix.surfaceId.
+Distinguish a subflow, role or variant through state, outcome and captureContext,
+not a new alias for an existing ledger route. Freeze the scoped findings
+baseline first (including the initial scratch ledger for an armed project
+without one). Bind the separate baseline JSON in
+structuralEvidence.findingsBaseline: {path, sha256}; the path is relative to
+the same evidence directory as the concept. This is distinct from the
+baseline inspection evidence. Run the scope check on the draft before
+paying for independent review:
+
+node SKILL/scripts/validate-design-decision.mjs --packet direction-set.json --findings-baseline findings-baseline.json --json
+
+The scope preflight checks exact IDs and, if already bound, baseline bytes.
+It does not replace the ordinary packet validator or ledger history check.
+The local guard checks the bound baseline against the current pre-edit
+ledger and rejects missing/mismatched bindings when a canonical or scratch
+ledger exists. A scratch ledger must retain the canonical history prefix.
+The final gate checks the exact baseline bytes as well as receipt scope.
+No fuzzy aliasing, dropped findings, post-approval ID rewrite, or silent
+relabeling of captures. Preserve older approved packet bytes; a genuine
+legacy mismatch remains explicitly unverified rather than being repaired
+by editing its historical identity.
 For HIGH risk or any structural spatial request, each candidate must have
 actual representative full-viewport PNG renders, not only sketches or prose.
 Use comparison.evidence entries {ref, sha256, stateId}, where stateId is a
