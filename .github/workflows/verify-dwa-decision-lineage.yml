@@ -43,6 +43,9 @@ jobs:
           node --check skills/design-with-ai/scripts/protected-consumer-gate.mjs
           node --check skills/design-with-ai/scripts/reconcile-design-scope.mjs
           node --check skills/design-with-ai/scripts/consumer-authority-setup.mjs
+          node --check skills/design-with-ai/scripts/dwa-authority-coordinator.mjs
+          node --check skills/design-with-ai/authority-host/windows/custody-lab.mjs
+          node --check skills/design-with-ai/authority-host/windows/verify-custody-lab.mjs
           node --check skills/design-with-ai/scripts/run-iteration-gate.mjs
           node --check skills/design-with-ai/scripts/codex-turn-context.mjs
           node --check skills/design-with-ai/scripts/repair-loop-controller.mjs
@@ -57,6 +60,29 @@ jobs:
         run: node --test skills/design-with-ai/tests/protected-consumer-gate.test.mjs
       - name: Verify pre-edit review, handoff and scene evidence contracts
         run: node --test skills/design-with-ai/tests/codex-preedit-guard.test.mjs skills/design-with-ai/tests/independent-concept-review.test.mjs skills/design-with-ai/tests/design-handoff-contract.test.mjs
+      - name: Test synthetic Ed25519 custody witness contract
+        run: node --test skills/design-with-ai/tests/authority-custody-lab.test.mjs
+      - name: Set up native Windows custody lab SDK
+        if: runner.os == 'Windows' && matrix.node == 24
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: 'ga'
+      - name: Verify disposable restricted Windows custody roles (no production signing)
+        if: runner.os == 'Windows' && matrix.node == 24
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project = 'skills/design-with-ai/authority-host/windows/DwaCustodyLab/DwaCustodyLab.csproj'
+          $output = Join-Path $env:RUNNER_TEMP 'dwa-custody-lab-publish'
+          $artifacts = Join-Path $env:RUNNER_TEMP 'dwa-custody-lab-build'
+          dotnet publish $project -c Release --runtime win-x64 --self-contained true --artifacts-path $artifacts --output $output
+          if ($LASTEXITCODE -ne 0) { throw 'native custody lab publish failed' }
+          $node = node -p 'process.execPath'
+          if ($LASTEXITCODE -ne 0 -or $node -isnot [string] -or -not (Test-Path -LiteralPath $node -PathType Leaf)) {
+            throw 'active Node executable could not be resolved'
+          }
+          ./skills/design-with-ai/authority-host/windows/test-custody-lab.ps1 -PublishedDirectory $output -NodeExe $node
       - name: Validate DWA skill structure and retained regressions
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/design-with-ai --json
   required-summary:

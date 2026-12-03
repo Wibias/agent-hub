@@ -287,6 +287,7 @@ not a mandatory reading list. The complete reference inventory follows.
 <!-- eval:references -->
 - references/concept-resume.md -- when to read: same-task continuation of an existing armed concept phase or already implemented PARTIAL; protected review handoff, focused repair or approval record; no new brief or direction
 - references/post-edit-acceptance.md -- when to read: actual post-edit canonical scope correction, formal acceptance reconciliation or consumer-authority enrollment
+- references/authority-coordinator.md -- when to read: central GitHub consumer registration or trusted DWA authority host integration
 - references/hard-invariants.md -- when to read: after target resolution and before acting on any design-with-ai workflow
 - references/design-methods.md -- when to read: no command or vague look-better request
 - references/existing-ui-workflows.md -- when to read: audit-surface; improve-existing; restyle-existing; redesign-existing
