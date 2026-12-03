@@ -5,6 +5,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {closeSync,existsSync,fsyncSync,lstatSync,mkdirSync,openSync,readFileSync,realpathSync,renameSync,rmSync,rmdirSync,writeFileSync} from 'node:fs';
 import {homedir} from 'node:os';
+import {performance} from 'node:perf_hooks';
 import {dirname,join,resolve,relative,isAbsolute,sep} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -12,6 +13,7 @@ import {gitRoot,snapshotProjectSource} from './project-source-snapshot.mjs';
 import {hashArtifact,validateAll} from './validate-design-decision.mjs';
 import {needsRenderedConcepts,verifyConceptFiles,validateConceptReview} from './concept-exploration.mjs';
 import {runIndependentConceptReview} from './independent-concept-review.mjs';
+import {discoverProjectLedger,readLedger,makeLedgerBaseline} from './findings-ledger.mjs';
 
 const script=fileURLToPath(import.meta.url);
 const MAX_JSON=4*1024*1024;
@@ -58,9 +60,17 @@ function replaceState(p,v){
   demand(readFileSync(p).equals(bytes),'PRE_EDIT_STATE_WRITE_FAILED: published bytes differ');
  }finally{rmSync(temp,{force:true});}
 }
-function withPhaseLock(file,run){
- const lock=file+'.lock';
- try{mkdirSync(lock);}catch(error){if(error.code==='EEXIST')throw Error('Phase transition busy; retry after the current check');throw error;}
+function withPhaseLock(file,run,{waitMs=0}={}){
+ const lock=file+'.lock',deadline=performance.now()+waitMs;
+ const sleeper=new Int32Array(new SharedArrayBuffer(4));
+ while(true){
+  try{mkdirSync(lock);break;}catch(error){
+   if(error.code!=='EEXIST')throw error;
+   const remaining=deadline-performance.now();
+   if(remaining<=0)throw Error('Phase transition busy; retry after the current check');
+   Atomics.wait(sleeper,0,0,Math.min(25,remaining));
+  }
+ }
  try{return run();}finally{rmdirSync(lock);}
 }
 function stateFor(project,root){
@@ -120,7 +130,7 @@ function prepareState({project,scratch,codex,shell,root,probe,ownerTurnApproval=
  demand(!existsSync(scratch)&&!inside(scratch,project)&&!inside(project,scratch)&&!inside(scratch,root)&&!inside(root,scratch),'Use a new isolated scratch directory outside project/control root');
  mkdirSync(scratch);scratch=directory(scratch);
  mkdirSync(join(scratch,'tmp'));
- const state={schemaVersion:1,id:randomUUID(),project,scratch,codex:executable(codex),shell:executable(shell),phase:'EXPLORING',ownerTurnApproval,sourceDigest:sourceDigest(project),armedAt:new Date().toISOString(),session:null,turn:null};
+ const state={schemaVersion:1,id:randomUUID(),project,scratch,codex:executable(codex),shell:executable(shell),phase:'EXPLORING',ownerTurnApproval,findingsScopePolicy:'BIND_WHEN_LEDGER_EXISTS',sourceDigest:sourceDigest(project),armedAt:new Date().toISOString(),session:null,turn:null};
  const evidence=probe(state,root);
  demand(sourceDigest(project)===state.sourceDigest,'Project changed during arm');
  mkdirSync(join(scratch,'evidence'));
@@ -197,11 +207,14 @@ function readRecord(state){
  for(const [key,name] of [['slice','slice.json'],['revisedSlice','revised-slice.json'],['refinement','refinement.json']]){
   if(existsSync(join(root,name)))record[key]=readJson(join(root,name));
  }
+ return validateRecord(state,record,root);
+}
+function validateRecord(state,record,root){
  const result=validateAll(record);
  demand(result.ok&&result.structuralIdentity==='MATCHED',result.errors.join('; '));
  demand(needsRenderedConcepts(record.packet,result.riskLevel),'Armed structural work requires rendered concepts');
  demand(record.packet.structuralEvidence.baseline.sourceDigest===state.sourceDigest,'Concept baseline does not match the armed source');
- const evidence=verifyConceptFiles(record.packet,result.riskLevel,root);
+ const evidence=verifyArmedConceptFiles(state,record.packet,result.riskLevel,root);
  return {recordHash:hashArtifact(record),packetHash:hashArtifact(record.packet),conceptReviewHash:hashArtifact(record.preEditCheckpoint.conceptReview),reviewer:record.preEditCheckpoint.conceptReview.reviewer,evidence,selectedDirectionId:record.decision.selectedDirectionId,actorKind:record.decision.actorKind,ownerResponseRef:record.decision.ownerResponseRef??null};
 }
 // A review is an external control-plane action, not an approval. Freeze
@@ -214,6 +227,34 @@ function externalReviewLocation(review,root){
  const control=directory(root),folder=directory(review.reviewRoot),file=regular(review.resultPath);
  demand(inside(folder,control)&&!equal(folder,control)&&equal(dirname(file),folder),'Invalid external review location');
  return {folder,file};
+}
+// Newly reviewed packets must bind the ledger snapshot whenever a durable
+// ledger exists (including an initialized scratch ledger). Existing ready
+// legacy packets retain their original immutable identity.
+function requireBoundFindingsScope(state,packet,evidenceRoot,{legacyReady=false}={}){
+ if(packet?.structuralEvidence?.findingsBaseline)return;
+ if(legacyReady&&!state.findingsScopePolicy&&state.review?.status==='REVIEW_READY'&&state.review.packetHash===hashArtifact(packet))return;
+ demand(!discoverProjectLedger(state.project)&&!existsSync(join(evidenceRoot,'findings-ledger.json')),'STRUCTURAL_SCOPE_BASELINE_REQUIRED: bind the frozen findings baseline before independent review');
+}
+function verifyArmedConceptFiles(state,packet,riskLevel,evidenceRoot){
+ requireBoundFindingsScope(state,packet,evidenceRoot,{legacyReady:true});
+ const binding=packet.structuralEvidence.findingsBaseline;
+ return verifyConceptFiles(packet,riskLevel,evidenceRoot,{onRead:(ref,bytes)=>{
+  if(!binding||ref.path!==binding.path)return;
+  try{
+   const canonical=discoverProjectLedger(state.project);
+   const scratch=join(evidenceRoot,'findings-ledger.json');
+   const load=path=>{regular(path);demand(lstatSync(path).size<=MAX_JSON,'Ledger exceeds bounded preflight');return readLedger(path);};
+   const existing=canonical?load(canonical):null;
+   const candidate=existsSync(scratch)?load(scratch):existing;
+   demand(candidate,'No durable ledger for bound baseline');
+   if(existing)demand(JSON.stringify(candidate.events.slice(0,existing.events.length))===JSON.stringify(existing.events),'Scratch ledger rewrites canonical history');
+   const baseline=JSON.parse(bytes.toString('utf8'));
+   demand(['IMPROVE','RESTYLE','SCOPED_COSMETIC'].includes(baseline.intent)&&string(baseline.ledgerSnapshot?.runId),'Invalid frozen baseline identity');
+   const actual=makeLedgerBaseline(candidate,{scope:baseline.scope,intent:baseline.intent,runId:baseline.ledgerSnapshot.runId});
+   demand(hashArtifact(actual)===hashArtifact(baseline),'Frozen baseline does not cover the current pre-edit ledger');
+  }catch(error){throw Error('STRUCTURAL_SCOPE_BASELINE_INVALID: '+error.message);}
+ }});
 }
 function previousReview(state,root){
  for(const r of [state.review,state.lastIndependentReview]){
@@ -261,8 +302,8 @@ export function reviewConcepts({project,root=defaultRoot(),blender,expectedPacke
  try{
   const check=validateAll({packet});
   if(!check.ok)receipt={schemaVersion:1,packetHash,sourceDigest:state.sourceDigest,status:'REWORK_REQUIRED',errors:check.errors,review:null,authority:'MECHANICAL_PREFLIGHT_NOT_APPROVAL'};
-  else receipt=run({packet,evidenceRoot,reviewRoot,codex:state.codex,implementerSession:state.session,project,blender,previous});
- }catch(error){receipt={schemaVersion:1,packetHash,sourceDigest:state.sourceDigest,status:/^CONSISTENCY_/.test(error.message)?'REWORK_REQUIRED':'REVIEW_UNVERIFIED',errors:[error.message],review:null,authority:'LOCAL_REVIEW_NOT_APPROVAL'};}
+  else {requireBoundFindingsScope(state,packet,evidenceRoot);if(packet.structuralEvidence.findingsBaseline)verifyArmedConceptFiles(state,packet,check.riskLevel,evidenceRoot);receipt=run({packet,evidenceRoot,reviewRoot,codex:state.codex,implementerSession:state.session,project,blender,previous});}
+ }catch(error){receipt={schemaVersion:1,packetHash,sourceDigest:state.sourceDigest,status:/^(CONSISTENCY_|STRUCTURAL_SCOPE_)/.test(error.message)?'REWORK_REQUIRED':'REVIEW_UNVERIFIED',errors:[error.message],review:null,authority:'LOCAL_REVIEW_NOT_APPROVAL'};}
  demand(receipt?.packetHash===packetHash&&receipt.sourceDigest===state.sourceDigest&&['REWORK_REQUIRED','REVIEW_UNVERIFIED','REVIEW_READY'].includes(receipt.status),'Reviewer returned an unrelated result');
  if(receipt.status==='REVIEW_READY'){
   const errors=validateConceptReview(receipt.review,packet,{selectedDirectionId:receipt.review?.selectedDirectionId},packetHash);
@@ -276,7 +317,7 @@ export function reviewConcepts({project,root=defaultRoot(),blender,expectedPacke
   demand(sourceDigest(project)===state.sourceDigest,'PRE_EDIT_SOURCE_CHANGED during independent review');
   const now=readJson(join(evidenceRoot,'direction-set.json'));
   demand(hashArtifact(now)===packetHash,'PRE_EDIT_CONCEPT_CHANGED during independent review');
-  if(receipt.status==='REVIEW_READY')verifyConceptFiles(packet,validateAll({packet}).riskLevel,evidenceRoot);
+  if(receipt.status==='REVIEW_READY')verifyArmedConceptFiles(current,packet,validateAll({packet}).riskLevel,evidenceRoot);
   const bytes=readFileSync(regular(resultPath));
   const review={status:receipt.status,packetHash,reviewRoot,resultPath,resultSha256:digest(bytes),reviewHash:receipt.review?hashArtifact(receipt.review):null,selectedDirectionId:receipt.review?.selectedDirectionId??null};
   replaceState(file,{...current,review,lastIndependentReview:receipt.assessment&&receipt.manifestHash?review:current.lastIndependentReview??null});
@@ -305,7 +346,7 @@ export function conceptHandoff({project,root=defaultRoot()}){
  const check=validateAll({packet});
  if(!check.ok)return {...result,nextAction:'REPAIR_CONCEPT',errors:check.errors};
  demand(packet.structuralEvidence?.baseline?.sourceDigest===state.sourceDigest,'Review packet must bind the active structural baseline');
- verifyConceptFiles(packet,check.riskLevel,evidenceRoot);
+ try{verifyArmedConceptFiles(state,packet,check.riskLevel,evidenceRoot);}catch(error){if(/^STRUCTURAL_SCOPE_/.test(error.message))return {...result,nextAction:'REPAIR_CONCEPT',errors:[error.message]};throw error;}
  const r=state.review;
  if(!r||r.packetHash!==packetHash)return {...result,nextAction:'REVIEW_NEW_PACKET'};
  const {file:resultFile}=externalReviewLocation(r,root);
@@ -329,10 +370,11 @@ export function conceptHandoff({project,root=defaultRoot()}){
  demand(!errors.length,'Invalid independent review: '+errors.join('; '));
  // A checkpoint is prepared by the designer only with actual user authority.
  // Do not equate REVIEW_READY with APPROVED or fabricate delegation.
+ const hostRecord=details.ownerApproval&&canCreateOwnerRecord(packet,evidenceRoot);
  const hasRecord=['decision.json','checkpoint.json'].every(n=>existsSync(join(evidenceRoot,n)));
  let recordReady=false,recordError=null;
  if(hasRecord){try{const record=readRecord(state);requireExternalReview(state,record,undefined,root);recordReady=true;if(details.ownerApproval&&(record.actorKind!=='HUMAN_OWNER'||record.ownerResponseRef!==details.ownerApproval.ownerResponseRef)){recordReady=false;recordError='Use the host-attested ownerResponseRef for this turn';}}catch(e){recordError=e.message;}}
- return {...details,nextAction:recordReady?(details.ownerApproval?'OWNER_TURN_APPROVAL_READY':'EXTERNAL_APPROVAL_REQUIRED'):'PREPARE_APPROVAL_RECORD',selectedDirectionId:r.selectedDirectionId,reviewHash:r.reviewHash,productionObligations:receipt.review.productionObligations??[],recordError,preserve:'Use the exact protected conceptReview and actual owner/delegation reference. No new concept review or production writes.'};
+ return {...details,nextAction:hostRecord?'OWNER_TURN_APPROVAL_READY':recordReady?(details.ownerApproval?'OWNER_TURN_APPROVAL_READY':'EXTERNAL_APPROVAL_REQUIRED'):'PREPARE_APPROVAL_RECORD',...(hostRecord?{ownerRecordMode:'HOST_CREATE'}:{}),selectedDirectionId:r.selectedDirectionId,reviewHash:r.reviewHash,productionObligations:receipt.review.productionObligations??[],recordError,preserve:'Use the exact protected conceptReview and actual owner/delegation reference. No new concept review or production writes.'};
 }
 
 // One bounded external step. An unchanged rejection, unavailable reviewer,
@@ -461,7 +503,38 @@ export function handoffRequest(payload,{root=defaultRoot()}={}){
  return {...handoff,scratchRoot:state.scratch};
 }
 
-export function ownerApprovalRequest(payload,{root=defaultRoot()}={}){
+function canCreateOwnerRecord(packet,evidenceRoot){
+ return ['quick','standard'].includes(packet.profile)&&['decision.json','checkpoint.json','slice.json','revised-slice.json','refinement.json'].every(n=>!existsSync(join(evidenceRoot,n)));
+}
+function createOwnerRecord(state,intent,root,runRecordSandbox){
+ const evidenceRoot=directory(join(state.scratch,'evidence'));
+ demand(inside(evidenceRoot,state.scratch),'Evidence escaped scratch');
+ const packet=readJson(join(evidenceRoot,'direction-set.json'));
+ if(!canCreateOwnerRecord(packet,evidenceRoot))return;
+ demand(hashArtifact(packet)===intent.packetHash,'PRE_EDIT_CONCEPT_CHANGED');
+ const {folder,file}=externalReviewLocation(state.review,root);
+ const receipt=readJson(file);
+ demand(digest(readFileSync(file))===intent.resultSha256&&hashArtifact(receipt.review)===intent.reviewHash&&receipt.status==='REVIEW_READY'&&receipt.packetHash===intent.packetHash&&receipt.sourceDigest===intent.sourceDigest&&receipt.review.selectedDirectionId===intent.selectedDirectionId,'PRE_EDIT_EXTERNAL_REVIEW_MISMATCH');
+ const reviewed=receipt.review.directions;
+ const selected=reviewed.find(d=>d.directionId===intent.selectedDirectionId);
+ demand(selected&&string(selected.reason),'Selected direction has no review rationale');
+ const decision={schemaVersion:2,artifactType:'DIRECTION_DECISION',artifactId:packet.artifactId+'-owner-decision',checkpointHash:intent.packetHash,briefHash:hashArtifact(packet.brief),selectedDirectionId:intent.selectedDirectionId,actorKind:'HUMAN_OWNER',ownerResponseRef:intent.ownerResponseRef,rationale:'Owner explicitly selected '+intent.selectedDirectionId+'. Independent review: '+selected.reason,rejectedDirections:packet.directions.filter(d=>d.id!==intent.selectedDirectionId).map(d=>{const observation=reviewed.find(v=>v.directionId===d.id);demand(observation&&string(observation.reason),'Missing reviewed alternative rationale');return {directionId:d.id,reason:'Not selected by owner. Independent review: '+observation.reason};})};
+ const preEditCheckpoint={schemaVersion:1,artifactType:'DESIGN_PRE_EDIT_CHECKPOINT',checkpointHash:intent.packetHash,decisionHash:hashArtifact(decision),baselineHash:hashArtifact(packet.structuralEvidence.baseline),sourceDigest:intent.sourceDigest,authorityRef:intent.ownerResponseRef,captureRef:'codex-protected-review:'+intent.resultSha256,conceptReview:receipt.review};
+ const record=validateRecord(state,{packet,decision,preEditCheckpoint,requireStructural:true},evidenceRoot);
+ requireExternalReview(state,record,undefined,root);
+ demand(sourceDigest(state.project)===state.sourceDigest,'PRE_EDIT_SOURCE_CHANGED before record creation');
+ const staged=join(folder,'owner-record-'+randomUUID()+'.json');
+ writeFileSync(staged,JSON.stringify({decision,preEditCheckpoint}),{flag:'wx',flush:true,mode:0o600});
+ try{
+  // Write into candidate-controlled paths only through the actual sandbox.
+  // Exclusive file creation leaves any interrupted pair unapproved.
+  const body="const fs=require('node:fs'),path=require('node:path');const [source,dir]=process.argv.slice(1);const data=JSON.parse(fs.readFileSync(source,'utf8'));for(const [name,value] of [['decision.json',data.decision],['checkpoint.json',data.preEditCheckpoint]])fs.writeFileSync(path.join(dir,name),JSON.stringify(value,null,2)+'\\n',{flag:'wx',flush:true,mode:0o600});";
+  const result=runRecordSandbox(state,process.execPath,['-e',body,staged,evidenceRoot],{encoding:'utf8',timeout:30000,maxBuffer:65536},root);
+  demand(result.status===0,'Owner record sandbox write failed: '+String(result.stderr??'').slice(0,500));
+ }finally{rmSync(staged,{force:true});}
+ return record.recordHash;
+}
+export function ownerApprovalRequest(payload,{root=defaultRoot(),runRecordSandbox=runSandbox}={}){
  demand(typeof payload==='string'&&/^[A-Za-z0-9_-]+$/.test(payload)&&payload.length<=12000,'Invalid owner approval request');
  const data=JSON.parse(Buffer.from(payload,'base64url').toString('utf8'));
  demand(data&&Object.keys(data).length===4&&['id','project','session','turn'].every(k=>string(data[k])),'Invalid owner approval identity');
@@ -473,21 +546,24 @@ export function ownerApprovalRequest(payload,{root=defaultRoot()}={}){
   const record=readRecord(state);requireExternalReview(state,record,undefined,root);
   demand(record.recordHash===state.approval.recordHash,'PRE_EDIT_CONCEPT_CHANGED after approval');
   approved=state;
- }else approved=approve({project:data.project,root,ownerRequest:data});
+ }else approved=approve({project:data.project,root,ownerRequest:data,runRecordSandbox});
  return {phase:approved.phase,nextAction:'CONTINUE_CURRENT_TURN',selectedDirectionId:approved.approval.selectedDirectionId,packetHash:approved.approval.packetHash,authority:approved.approval.authority,approvalRequired:false};
 }
 
 // Explicit trusted operator action OUTSIDE the locked agent sandbox. This
 // is local approval, not a claim of signed independent reviewer authority.
-export function approve({project,root=defaultRoot(),manualReview,ownerRequest}){
+export function approve({project,root=defaultRoot(),manualReview,ownerRequest,runRecordSandbox=runSandbox}){
  const {file}=stateFor(directory(project),root);
  return withPhaseLock(file,()=>{
  const state=readState(file);
  demand(state.phase==='EXPLORING'&&state.session&&state.turn,'An active exploration session is required');
  demand(sourceDigest(state.project)===state.sourceDigest,'PRE_EDIT_SOURCE_CHANGED');
- const record=readRecord(state);
- const authority=requireExternalReview(state,record,manualReview,root);
  const ownerIntent=ownerRequest?matchingOwnerIntent(state,ownerRequest):null;
+ let createdHash;
+ if(ownerIntent){demand(!manualReview,'Owner prompt approval requires independent review');createdHash=createOwnerRecord(state,ownerIntent,root,runRecordSandbox);}
+ const record=readRecord(state);
+ if(createdHash)demand(record.recordHash===createdHash,'PRE_EDIT_CREATED_RECORD_CHANGED');
+ const authority=requireExternalReview(state,record,manualReview,root);
  if(ownerIntent)demand(!manualReview&&record.actorKind==='HUMAN_OWNER'&&record.ownerResponseRef===ownerIntent.ownerResponseRef&&record.selectedDirectionId===ownerIntent.selectedDirectionId&&record.packetHash===ownerIntent.packetHash&&record.conceptReviewHash===ownerIntent.reviewHash,'PRE_EDIT_OWNER_RECORD_MISMATCH');
  demand(sourceDigest(state.project)===state.sourceDigest,'PRE_EDIT_SOURCE_CHANGED during approval');
  const current=readState(file);
@@ -570,6 +646,7 @@ export function beforeTool(event,{root=defaultRoot()}={}){
   if(observed.phase==="EXPLORING"&&identity(event)&&observed.session===event.session_id&&observed.turn===event.turn_id)return explorationTool(event,observed);
   return withPhaseLock(file,()=>{
   let state=readState(file);
+  demand(state.id===observed.id,'PRE_EDIT_PHASE_CHANGED: retry against the current phase');
   demand(identity(event),'Missing host turn identity');
   if(state.session===null){
    state={...state,session:event.session_id,turn:event.turn_id};replaceState(file,state);
@@ -607,7 +684,7 @@ export function beforeTool(event,{root=defaultRoot()}={}){
    return {};
   }
   return explorationTool(event,state);
-  });
+  },{waitMs:observed.phase==='IMPLEMENTING'&&identity(event)&&observed.session===event.session_id&&observed.turn===event.turn_id?1000:0});
  }catch(error){return deny('DWA_PRE_EDIT_LOCK: '+error.message);}
 }
 // A deliberately stopped exploration is not a completed design iteration.

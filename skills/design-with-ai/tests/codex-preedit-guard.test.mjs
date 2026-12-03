@@ -9,7 +9,7 @@ import {pngDimensions} from '../scripts/concept-png.mjs';
 import {handleStop} from '../scripts/codex-stop-gate.mjs';
 import {recordTurnHook,readTurnContext} from '../scripts/codex-turn-context.mjs';
 import {tmpdir} from 'node:os';
-import {spawnSync} from 'node:child_process';
+import {spawnSync,spawn} from 'node:child_process';
 import {arm,approve,beforeTool,sandboxCommand,inspectPhaseForStop,recover,requalify,reviewConcepts,conceptHandoff,advanceConcepts,delegateReviewRequests,delegatedReviewRequest,parseOwnerApproval,captureOwnerTurnApproval,ownerApprovalRequest,handoffRequest} from '../scripts/codex-preedit-guard.mjs';
 import {runIndependentConceptReview} from '../scripts/independent-concept-review.mjs';
 import {snapshotProjectSource} from '../scripts/project-source-snapshot.mjs';
@@ -682,3 +682,72 @@ test('fixed host handoff is read-only, scoped to the current phase and turn, and
  assert.throws(()=>handoffRequest(payload,f.opts),/PRE_EDIT_HANDOFF_STALE/);
  assert.equal(f.readState().phase,'EXPLORING');
 }));
+
+function fixtureOwnerRecordWriter(_state,program,args,options){return spawnSync(program,args,options);}
+function verifyAutoOwnerRecord(f,runRecordSandbox){
+ const x=ownerFixture(f);const intent=x.capture();
+ for(const name of ['decision.json','checkpoint.json'])rmSync(join(f.scratch,'evidence',name));
+ const h=conceptHandoff({project:f.project,root:f.control});
+ assert.equal(h.nextAction,'OWNER_TURN_APPROVAL_READY');assert.equal(h.ownerRecordMode,'HOST_CREATE');
+ assert.equal(existsSync(join(f.scratch,'evidence','decision.json')),false);
+ isDenied(f.hook('apply_patch',{},{turn_id:x.prompt.turn_id}));
+ const payload=x.invoke().updatedInput.command.split(' ').at(-1);
+ assert.equal(ownerApprovalRequest(payload,{...f.opts,...(runRecordSandbox?{runRecordSandbox}:{})}).nextAction,'CONTINUE_CURRENT_TURN');
+ const decision=JSON.parse(readFileSync(join(f.scratch,'evidence','decision.json'),'utf8'));
+ const checkpoint=JSON.parse(readFileSync(join(f.scratch,'evidence','checkpoint.json'),'utf8'));
+ assert.equal(decision.actorKind,'HUMAN_OWNER');assert.equal(decision.ownerResponseRef,intent.ownerResponseRef);
+ assert.equal(decision.selectedDirectionId,'B');assert.equal(checkpoint.decisionHash,hashArtifact(decision));
+ assert.equal(hashArtifact(checkpoint.conceptReview),intent.reviewHash);
+ assert.equal(f.hook('apply_patch',{},{turn_id:x.prompt.turn_id}),undefined);
+ assert.equal(f.readState().phase,'IMPLEMENTING');
+}
+test('host creates only absent owner records from the exact reviewed packet without a model transcription step',()=>fixture(f=>verifyAutoOwnerRecord(f,fixtureOwnerRecordWriter)));
+test('actual Windows sandbox creates the exact owner record before release',{skip:process.platform!=='win32'||!process.env.DWA_TEST_CODEX_EXE||!process.env.DWA_TEST_PWSH_EXE},()=>fixture(f=>verifyAutoOwnerRecord(f),{real:true}));
+test('host record creation does not replace partial or downstream artifacts and still rejects tampered evidence',()=>{
+ for(const mode of ['partial','slice','tamper'])fixture(f=>{
+  const x=ownerFixture(f);x.capture();
+  const decision=join(f.scratch,'evidence','decision.json'),checkpoint=join(f.scratch,'evidence','checkpoint.json');
+  const bytes=readFileSync(decision);
+  rmSync(checkpoint);
+  if(mode!=='partial')rmSync(decision);
+  if(mode==='slice')writeFileSync(join(f.scratch,'evidence','slice.json'),'{}');
+  if(mode==='tamper')writeFileSync(join(f.scratch,'evidence','concept-0-0.png'),png(99));
+  const payload=x.invoke().updatedInput.command.split(' ').at(-1);
+  assert.throws(()=>ownerApprovalRequest(payload,f.opts));
+  assert.equal(f.readState().phase,'EXPLORING');assert.equal(existsSync(checkpoint),false);
+  if(mode==='partial')assert.deepEqual(readFileSync(decision),bytes);
+  else assert.equal(existsSync(decision),false);
+ });
+});
+
+test('already released same-turn calls tolerate short lock contention but never release a different turn',()=>fixture(f=>{
+ isDenied(f.hook('apply_patch'));validRecord(f);f.approve();
+ assert.equal(f.hook('apply_patch',{},{turn_id:'implementation-turn'}),undefined);
+ const lock=f.stateFile+'.lock';mkdirSync(lock);
+ const child=spawn(process.execPath,['-e',"setTimeout(()=>require('node:fs').rmdirSync(process.argv[1]),100)",lock],{stdio:'ignore',windowsHide:true});
+ try{
+  assert.equal(f.hook('apply_patch',{},{turn_id:'implementation-turn'}),undefined);
+  mkdirSync(lock);isDenied(f.hook('apply_patch',{},{turn_id:'other-turn'}));
+  isDenied(f.hook('apply_patch',{},{turn_id:'implementation-turn'}));
+ }finally{child.kill();rmSync(lock,{recursive:true,force:true});}
+}));
+test('new independent review rejects missing or mismatched ledger scope before model invocation',()=>{
+ for(const mode of ['missing','mismatch','stale-history','match'])fixture(f=>{
+  isDenied(f.hook('apply_patch'));const {packet}=validRecord(f);
+  const root=join(f.scratch,'evidence');
+  writeFileSync(join(root,'findings-ledger.json'),'{"schemaVersion":1,"events":[]}');
+  if(mode!=='missing'){
+   const baseline={schemaVersion:1,intent:'IMPROVE',scope:mode==='mismatch'?['different-route']:packet.structuralEvidence.riskInput.affectedScope.targets,findings:[],ledgerSnapshot:{runId:'fixture',eventCount:0,eventsSha256:mode==='stale-history'?'0'.repeat(64):sha(Buffer.from('[]'))}};
+   const bytes=Buffer.from(JSON.stringify(baseline));writeFileSync(join(root,'findings-baseline.json'),bytes);
+   packet.structuralEvidence.findingsBaseline={path:'findings-baseline.json',sha256:sha(bytes)};
+   writeFileSync(join(root,'direction-set.json'),JSON.stringify(packet));
+  }
+  const h=conceptHandoff({project:f.project,root:f.control});
+  assert.equal(h.nextAction,mode==='match'?'REVIEW_NEW_PACKET':'REPAIR_CONCEPT');
+  let calls=0;
+  const r=reviewConcepts({project:f.project,root:f.control,run:({packet})=>{calls++;return {schemaVersion:1,packetHash:hashArtifact(packet),sourceDigest:f.state.sourceDigest,status:'REWORK_REQUIRED',review:null};}});
+  assert.equal(r.status,'REWORK_REQUIRED');assert.equal(calls,mode==='match'?1:0);
+  if(mode!=='match')assert.match(r.errors.join(' '),/STRUCTURAL_SCOPE_/);
+  assert.equal(f.readState().phase,'EXPLORING');
+ });
+});

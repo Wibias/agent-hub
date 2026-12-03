@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classifyDesignRisk } from './classify-design-risk.mjs';
 import { evaluateDesignInventory } from './design-inventory.mjs';
-import { needsRenderedConcepts, validateConceptCoverage, verifyConceptFiles, validateConceptReview, validateSceneScanCoverage } from './concept-exploration.mjs';
+import { needsRenderedConcepts, validateConceptCoverage, verifyConceptFiles, validateConceptReview, validateSceneScanCoverage, checkStructuralScope } from './concept-exploration.mjs';
 import {validateConsistencyRef} from './concept-state-consistency.mjs';
 import { validateSceneContexts } from './scene-concept-contract.mjs';
 import { snapshotProjectSource, snapshotRootedSource } from './project-source-snapshot.mjs';
@@ -83,7 +83,8 @@ export function validCaptureContext(c) {
 
 function structuralEvidence(packet, errors) {
   const s = packet.structuralEvidence;
-  if (!keys(s, ['riskInput', 'baseline', 'challengedPremises', 'stateMatrix', 'inventory'], ['thirdDirectionReason', 'sceneScans', 'sceneIntents'], 'structuralEvidence', errors)) return null;
+  if (!keys(s, ['riskInput', 'baseline', 'challengedPremises', 'stateMatrix', 'inventory'], ['thirdDirectionReason', 'sceneScans', 'sceneIntents', 'findingsBaseline'], 'structuralEvidence', errors)) return null;
+  if (Object.hasOwn(s,'findingsBaseline') && !validateConsistencyRef(s.findingsBaseline)) errors.push('structuralEvidence.findingsBaseline: expected JSON path and SHA-256');
   let risk = null;
   if (keys(s.riskInput, ['visualImpact', 'affectedScope', 'baseline', 'observations'], [], 'structuralEvidence.riskInput', errors)) {
     keys(s.riskInput.affectedScope, ['status', 'targets', 'evidenceRef'], [], 'riskInput.affectedScope', errors);
@@ -461,13 +462,13 @@ export function validateAll({ packet, decision = null, slice = null, revisedSlic
 }
 
 function usage() {
-  return 'Usage: node validate-design-decision.mjs --packet direction-set.json [--decision decision.json] [--slice representative-slice.json] [--revised-slice revised.json --refinement critique.json] [--contract grammar.json] [--implementation-binding binding.json] [--pre-edit-checkpoint checkpoint.json] [--require-structural --evidence-root <dir> --project-root <dir>] [--json]';
+  return 'Usage: node validate-design-decision.mjs --packet direction-set.json [--decision decision.json] [--slice representative-slice.json] [--revised-slice revised.json --refinement critique.json] [--contract grammar.json] [--implementation-binding binding.json] [--pre-edit-checkpoint checkpoint.json] [--findings-baseline <json>] [--require-structural --evidence-root <dir> --project-root <dir>] [--json]';
 }
 
 export function runCli(argv = process.argv.slice(2)) {
   if (argv.includes('--help')) { console.log(usage()); return 0; }
   const paths = {};
-  const allowed = new Set(['--packet', '--decision', '--slice', '--revised-slice', '--refinement', '--contract', '--implementation-binding', '--pre-edit-checkpoint', '--evidence-root', '--project-root']);
+  const allowed = new Set(['--packet', '--decision', '--slice', '--revised-slice', '--refinement', '--contract', '--implementation-binding', '--pre-edit-checkpoint', '--evidence-root', '--project-root', '--findings-baseline']);
   let json = false, requireStructural = false;
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
@@ -492,6 +493,14 @@ export function runCli(argv = process.argv.slice(2)) {
       preEditCheckpoint: paths['--pre-edit-checkpoint'] ? read(paths['--pre-edit-checkpoint']) : null,
       requireStructural,
     });
+    if(paths['--findings-baseline']) {
+      const packet=read(paths['--packet']), bytes=readFileSync(paths['--findings-baseline']);
+      const scope=checkStructuralScope(packet,JSON.parse(bytes.toString('utf8')).scope);
+      const ref=packet?.structuralEvidence?.findingsBaseline;
+      if(ref&&createHash('sha256').update(bytes).digest('hex')!==ref.sha256)scope.problems.push('STRUCTURAL_SCOPE_BASELINE_CHANGED');
+      result.scopePreflight={...scope,ok:scope.problems.length===0};
+      if(!result.scopePreflight.ok){result.ok=false;result.structuralIdentity='INVALID';result.errors.push(...scope.problems);}
+    }
     // Structural packet identity is distinct from a pre-production byte check.
     if (requireStructural && result.ok) {
       const packet=read(paths['--packet']);
