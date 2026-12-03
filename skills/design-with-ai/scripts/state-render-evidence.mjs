@@ -8,6 +8,8 @@ import { pngDimensions } from './concept-png.mjs';
 import { canonicalStringify, hashArtifact, validateAll, validCaptureContext } from './validate-design-decision.mjs';
 import { buildExperienceReviewRequest, validateExperienceReview } from './experience-review.mjs';
 import { preEditCaptureIdentity } from './structural-authority.mjs';
+import { inspectLocalScope } from './reconcile-design-scope.mjs';
+import { readLedger } from './findings-ledger.mjs';
 
 const obj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = v => typeof v === 'string' && v.trim().length > 0;
@@ -25,7 +27,7 @@ const MAX_ROWS = 128, MAX_FILES = 1024;
 
 
 export function inspectStateEvidence(receiptPath, receipt, currentDigest, options={}) {
-  return inspectEvidence(receiptPath,receipt,currentDigest,options.findingsBaselineSha256,false);
+  return inspectEvidence(receiptPath,receipt,currentDigest,options.findingsBaselineSha256,false,options.ledgerPath);
 }
 
 // A separate pre-edit diagnostic never supplies a final MATCHED state.
@@ -33,7 +35,7 @@ export function inspectPreEditStateEvidence(bundlePath, bundleRef, currentDigest
   return inspectEvidence(bundlePath,{schemaVersion:2,scope:Array.isArray(scope)?scope.map(route=>({route})):[],stateEvidence:bundleRef},currentDigest,findingsBaselineSha256,true);
 }
 
-function inspectEvidence(receiptPath, receipt, currentDigest, findingsBaselineSha256, beforeOnly) {
+function inspectEvidence(receiptPath, receipt, currentDigest, findingsBaselineSha256, beforeOnly, ledgerPath) {
   const files=[], problems=[];
   let total=0;
   try {
@@ -65,24 +67,33 @@ function inspectEvidence(receiptPath, receipt, currentDigest, findingsBaselineSh
       return bytes;
     }
     const bundle=JSON.parse(read(receipt.stateEvidence,'BUNDLE').toString('utf8'));
-    demand(keys(bundle,['schemaVersion','decisionRecord','captures'],beforeOnly?[]:['experienceReview','productTestEvidence']) && bundle.schemaVersion===1,'invalid state evidence bundle');
+    demand(keys(bundle,['schemaVersion','decisionRecord','captures'],beforeOnly?[]:['experienceReview','productTestEvidence','scopeReconciliation']) && bundle.schemaVersion===1,'invalid state evidence bundle');
     const record=bundle.decisionRecord;
     demand(keys(record,['packet','decision','preEditCheckpoint'],['slice','revisedSlice','refinement','designContract','implementationBinding','requireStructural']),'invalid decision record');
     const check=validateAll({...record,requireStructural:true});
     demand(check.ok && check.structuralIdentity==='MATCHED','MISSING_PRE_EDIT: '+check.errors.join('; '));
-    const s=record.packet.structuralEvidence;
+    let packet=record.packet,scopeReconciliation=null,baselineBytes;
+    if(bundle.scopeReconciliation!==undefined){
+      demand(ledgerPath&&hex(findingsBaselineSha256),'Reconciled local scope requires the canonical ledger and exact frozen baseline');
+      const candidate=bundle.scopeReconciliation.candidate;
+      baselineBytes=read(candidate?.structuralEvidence?.findingsBaseline,'FINDINGS_BASELINE');
+      demand(sha(baselineBytes)===findingsBaselineSha256,'STRUCTURAL_SCOPE_BASELINE_CHANGED');
+      scopeReconciliation=inspectLocalScope({record,reconciliation:bundle.scopeReconciliation,baselineBytes,ledger:readLedger(ledgerPath),receipt,evidenceRoot:root});
+      packet=candidate;
+    }
+    const s=packet.structuralEvidence;
     demand(Array.isArray(s.stateMatrix) && s.stateMatrix.length<=MAX_ROWS,'state matrix exceeds budget');
-    const scope=checkStructuralScope(record.packet,(Array.isArray(receipt.scope)?receipt.scope:[]).map(x=>x?.route),'receipt');
+    const scope=checkStructuralScope(packet,(Array.isArray(receipt.scope)?receipt.scope:[]).map(x=>x?.route),'receipt');
     demand(scope.ok,'state matrix scope differs from receipt scope; '+scope.problems.join('; '));
-    const frozenFindings=inspectFindingsScope(record.packet,read);
+    const frozenFindings=inspectFindingsScope(packet,baselineBytes?()=>baselineBytes:read);
     if(frozenFindings&&findingsBaselineSha256!==undefined)demand(frozenFindings.sha256===findingsBaselineSha256,'STRUCTURAL_SCOPE_BASELINE_CHANGED: selected ledger baseline differs from approved packet');
     if(beforeOnly){
       demand(frozenFindings&&hex(findingsBaselineSha256),'PRE_EDIT_FROZEN_LEDGER_REQUIRED');
       demand(s.baseline.sourceDigest===currentDigest,'PRE_EDIT_SOURCE_CHANGED before observation');
     }
     read({path:s.baseline.evidenceRef,sha256:s.baseline.evidenceHash},'BASELINE_INSPECTION');
-    inspectSceneScans(record.packet,read);
-    const {conceptHashes,conceptPixels}=inspectConceptImages(record.packet,check.riskLevel,read);
+    inspectSceneScans(packet,read);
+    const {conceptHashes,conceptPixels}=inspectConceptImages(packet,check.riskLevel,read);
     const rows=new Map();
     for(const row of s.stateMatrix) {
       demand(validCaptureContext(row.captureContext) && typeof row.transition==='boolean','MISSING_STATE: frozen capture context/transition flag missing: '+row.id);
@@ -108,7 +119,8 @@ function inspectEvidence(receiptPath, receipt, currentDigest, findingsBaselineSh
       demand(row && phases.includes(c.phase),'unexpected capture state or phase');
       const key=c.stateId+':'+c.phase;
       demand(!seen.has(key),'duplicate state capture: '+key); seen.add(key);
-      demand(c.surfaceId===row.surfaceId && c.state===row.state && c.viewport===row.viewport && same(c.context,row.captureContext),'capture context mismatch: '+key);
+      const historicalSurface=scopeReconciliation?record.packet.structuralEvidence.stateMatrix.find(r=>r.id===row.id)?.surfaceId:row.surfaceId;
+      demand((c.surfaceId===row.surfaceId || c.surfaceId===historicalSurface) && c.state===row.state && c.viewport===row.viewport && same(c.context,row.captureContext),'capture context mismatch: '+key);
       demand(c.sourceDigest===(c.phase==='BEFORE'?s.baseline.sourceDigest:currentDigest),'STATE_SOURCE_STALE: '+key);
       demand(c.phase==='BEFORE' && absent ? c.baselineKind==='ADJACENT' : c.baselineKind===undefined || c.baselineKind==='MATCHED','baseline kind mismatch: '+key);
       demand(['command','environment','assertion'].every(k=>text(c[k])) && c.result==='PASS','runtime assertion missing or not passing: '+key);
@@ -130,7 +142,7 @@ function inspectEvidence(receiptPath, receipt, currentDigest, findingsBaselineSh
     }
     for(const id of rows.keys()) for(const phase of phases) demand(seen.has(id+':'+phase),'MISSING_STATE: '+id+':'+phase);
     if(beforeOnly)return {valid:true,status:'PRE_EDIT_BYTES_MATCHED',files:files.sort((a,b)=>a.path.localeCompare(b.path,'en')),decisionHash:check.hashes.decisionHash,preEditCaptureHash:preEditCaptureIdentity(record,bundle.captures),sourceDigest:currentDigest,scope:scope.targets,selectedDirectionId:record.decision.selectedDirectionId,preEditAuthority:'UNVERIFIED',problems};
-    const request=buildExperienceReviewRequest(bundle,currentDigest);
+    const request=buildExperienceReviewRequest(bundle,currentDigest,scopeReconciliation?{packet,scopeSubjectHash:scopeReconciliation.subjectHash}:undefined);
     let experienceReview={status:'MISSING',verdict:'NOT_VERIFIED',authority:'UNVERIFIED',findings:[]};
     if(Object.hasOwn(bundle,'experienceReview')) {
       const review=JSON.parse(read(bundle.experienceReview,'EXPERIENCE_REVIEW').toString('utf8'));
@@ -172,7 +184,7 @@ function inspectEvidence(receiptPath, receipt, currentDigest, findingsBaselineSh
     if(receipt.gates?.experience==='PASS') demand(experienceReview.verdict==='PASS'&&['HUMAN_REVIEW','INDEPENDENT_REVIEW'].includes(experienceReview.mode)&&productTestEvidence?.status==='MATCHED','EXPERIENCE_PASS_REQUIRES_INDEPENDENT_REVIEW_AND_PRODUCT_TESTS');
     return {valid:true,status:'MATCHED',files:files.sort((a,b)=>a.path.localeCompare(b.path,'en')),decisionHash:check.hashes.decisionHash,
       preEditCaptureHash:preEditCaptureIdentity(record,bundle.captures.filter(c=>c.phase==='BEFORE')),
-      preEditAuthority:'UNVERIFIED',reviewRequest:request,experienceReview,productTestEvidence,problems};
+      preEditAuthority:'UNVERIFIED',...(scopeReconciliation?{scopeReconciliation:{status:scopeReconciliation.status,subjectHash:scopeReconciliation.subjectHash}}:{}),reviewRequest:request,experienceReview,productTestEvidence,problems};
   } catch(error) {
     problems.push('STATE_EVIDENCE_INVALID: '+error.message);
     return {valid:false,status:'INVALID',files:[],decisionHash:null,preEditAuthority:'UNVERIFIED',problems};

@@ -103,6 +103,15 @@ export function inspectScopeReconciliation({record,candidate,scopeMap,baselineBy
  return {...result,...reviewIdentity(result,review,owner)};
 }
 
+export function inspectLocalScope({record,reconciliation,baselineBytes,ledger,receipt,evidenceRoot}){
+ demand(keys(reconciliation,['candidate','scopeMap','historicalReceipt','review','owner']),'Expected existing candidate, mapping, historical receipt, review and owner confirmation');
+ const result=inspectScopeReconciliation({record,candidate:reconciliation.candidate,scopeMap:reconciliation.scopeMap,baselineBytes,ledger,receipt:reconciliation.historicalReceipt,evidenceRoot,review:reconciliation.review,owner:reconciliation.owner});
+ demand(result.status==='POST_EDIT_SCOPE_RECONCILED','Scope reconciliation is not confirmed: '+result.status);
+ const scope=checkStructuralScope(reconciliation.candidate,receipt.scope.map(r=>r.route),'current receipt');
+ demand(scope.ok,scope.problems.join('; '));
+ return result;
+}
+
 // A current proof can establish input freshness, not authenticity or a
 // previously missing render gate. Never use reconciliation to upgrade it.
 export function inspectPostEditStatus({receipt,baseline,ledger,proof,projectRoot,sourceRoot=null,renderEvidence=null}){

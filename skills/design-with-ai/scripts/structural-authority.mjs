@@ -42,6 +42,7 @@ export function preEditAuthoritySubject(context,baselineSha256,preEditCaptureHas
    assertions:{capturedBeforeProductionEdits:true,actualBaselineAndConcepts:true,independentConceptReview:true,ownerOrDelegationCorroborated:true,scopeVerified:true}};
 }
 export function structuralAuthoritySubjects(context,inputs,state){
+ demand(state?.scopeReconciliation===undefined,'Post-edit scope reconciliation is local-only, not protected pre-edit authority');
  demand(commit(context.base)&&commit(context.head)&&digest(context.policySha256),'Expected trusted immutable PR context');
  demand(digest(inputs.receiptSha256)&&digest(inputs.baselineSha256)&&digest(inputs.ledgerSha256)&&
   (inputs.renderEvidenceSha256===null||digest(inputs.renderEvidenceSha256)),'Independent receipt, baseline and ledger hashes required');

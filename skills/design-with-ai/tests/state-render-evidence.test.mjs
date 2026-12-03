@@ -295,8 +295,7 @@ test('new surface requires explicit adjacent baseline rather than a fabricated i
   f.save();assert.equal(inspect(f).valid,true,inspect(f).problems.join('; '));
 }));
 
-function attachReview(f,negative=false) {
-  const request=buildExperienceReviewRequest(f.bundle,f.current);
+function attachReview(f,negative=false,request=buildExperienceReviewRequest(f.bundle,f.current)) {
   const review={schemaVersion:1,rubricVersion:RUBRIC_VERSION,requestHash:hashArtifact(request),
     reviewer:{kind:'AGENT',runId:'shadow-fixture',implementerRunId:'author-fixture',channelRef:'test:critic',mode:'SHADOW',context:'FRESH_SAME_MODEL'},
     inspection:{visualInput:'ACTUAL_IMAGES',order:'RENDERS_THEN_RATIONALE',readOnly:true},
@@ -837,6 +836,50 @@ test('post-edit scope reconciliation preserves original decision and artifact id
  assert.throws(()=>inspectScopeReconciliation({...args,review:{...review,verdict:'REVISE'},owner}),/rejected scope/);
  assert.equal(inspectScopeReconciliation({...args,review:{...review,verdict:'REVISE'}}).status,'REVIEW_REVISE');
  assert.equal(hashArtifact(args.record),old);
+}));
+test('confirmed scope correction feeds the existing local gate without rewriting original runtime observations',()=>fixture(f=>{
+ const a=scopeReconciliationFixture(f),prepared=inspectScopeReconciliation(a);
+ const review={schemaVersion:1,kind:'POST_EDIT_SCOPE_REVIEW',subjectHash:prepared.subjectHash,reviewerRunId:'synthetic-reviewer',implementerRunId:'synthetic-builder',channelRef:'fixture-review',inspectedImages:prepared.requiredImages,verdict:'PASS',reason:'Synthetic identity fixture'};
+ const owner={schemaVersion:1,kind:'POST_EDIT_SCOPE_CONFIRMATION',subjectHash:prepared.subjectHash,reviewHash:hashArtifact(review),selectedDirectionId:prepared.selectedDirectionId,ownerResponseRef:'fixture-owner-response'};
+ const correction={candidate:a.candidate,scopeMap:a.scopeMap,historicalReceipt:a.receipt,review,owner};
+ const ledgerPath=join(f.evidence,'scope-ledger.json'),baseline=join(f.evidence,'frozen-findings.json');
+ writeFileSync(ledgerPath,JSON.stringify(a.ledger));
+ Object.assign(f.data,structuredClone(a.receipt));
+ f.data.findings[0].reassessment={method:'VISUAL',reason:a.receipt.findings[0].justification,evidenceRef:'ready-FINAL.png'};
+ f.data.gates.render='PASS';
+ const opts={receiptPath:f.receipt,receipt:f.data,decisionRecord:a.record,findingsBaseline:a.baselineBytes,scopeReconciliation:correction,ledgerPath};
+ const pre=preflightStateEvidence(opts);assert.equal(pre.status,'READY_FOR_CAPTURE',JSON.stringify(pre));
+ assert.equal(pre.scopeReconciliation,'POST_EDIT_SCOPE_RECONCILED');
+ assert.equal(preflightStateEvidence({...opts,scopeReconciliation:{...correction,owner:{...owner,subjectHash:'0'.repeat(64)}}}).status,'BLOCKED');
+ const originalRuntime=readFileSync(join(f.evidence,f.bundle.captures[0].runtime.path));
+ const manifest={schemaVersion:1,captures:f.bundle.captures.map(c=>({image:c.image.path,runtime:c.runtime.path,transitionFrames:[]}))};
+ const assemble={...opts,manifest,sourceDigest:f.current,bundleName:'reconciled.json',findingsBaselineSha256:sha(a.baselineBytes)};
+ const first=assembleStateEvidence(assemble);
+ assert.equal(first.status,'MATCHED');assert.equal(first.reviewRequest.states[0].surfaceId,'/draw');
+ const assembled=JSON.parse(readFileSync(join(f.evidence,'reconciled.json'),'utf8'));
+ assert.deepEqual(assembled.decisionRecord,a.record);
+ assert.equal(assembled.captures[0].surfaceId,'draw');assert.deepEqual(readFileSync(join(f.evidence,f.bundle.captures[0].runtime.path)),originalRuntime);
+ f.bundle.scopeReconciliation=correction;
+ const finalReview=attachReview(f,false,first.reviewRequest);
+ finalReview.reviewer.mode='INDEPENDENT_REVIEW';
+ f.bundle.experienceReview=f.file('review.json',Buffer.from(JSON.stringify(finalReview)));
+ f.bundle.productTestEvidence=f.file('product-tests.json',Buffer.from(JSON.stringify({sourceDigest:f.current,command:'synthetic fixture only',environment:'node fixture',exitCode:0,result:'PASS',checks:['FUNCTIONAL','ACCESSIBILITY','PERFORMANCE'].map(kind=>({kind,result:'PASS',evidence:'synthetic assertion only'}))})));
+ f.data.iterationVerdict='COMPLETE';f.data.gates.experience='PASS';delete f.data.verdictReason;
+ f.data.changeSummary={kind:'NO_CHANGE',rationale:'Synthetic fixture only',addressedFindingIds:[]};
+ f.save();
+ const gate={...f.options,baseline,ledger:ledgerPath,requireStructural:true};
+ const ran=runGate(gate);assert.equal(ran.exitCode,0,JSON.stringify(ran.proof.result));
+ const checked=checkProof({...gate,checkProof:f.proof});
+ assert.equal(checked.completionEligible,true,JSON.stringify(checked));
+ assert.equal(checked.protectedAcceptance,'NOT_VERIFIED');
+ assert.equal(checked.preEditAuthority,'UNVERIFIED');
+ assert.throws(()=>structuralAuthoritySubjects({}, {},ran.proof.stateEvidence),/local-only/);
+ const saved=f.bundle.scopeReconciliation;f.bundle.scopeReconciliation={...saved,owner:{...owner,ownerResponseRef:''}};f.save();
+ assert.equal(inspectStateEvidence(f.receipt,f.data,f.current,{findingsBaselineSha256:sha(a.baselineBytes),ledgerPath}).valid,false);
+ f.bundle.scopeReconciliation=saved;f.save();
+ const runtime=join(f.evidence,f.bundle.captures[1].runtime.path);
+ writeFileSync(runtime,'tampered');
+ assert.equal(checkProof({...gate,checkProof:f.proof}).completionEligible,false);
 }));
 test('post-edit scope reconciliation rejects semantic changes, dropped findings, rewritten ledger and tampered images',()=>fixture(f=>{
  const args=scopeReconciliationFixture(f);

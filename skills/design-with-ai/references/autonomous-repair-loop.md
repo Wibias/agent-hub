@@ -110,8 +110,8 @@ author a detailed verification plan.
      A bare narrative claim of UIPI failure is not a substitute for the
      attempted state. Newly gained evidence updates the existing manifest
      and receipt before any new proof.
-   - **VERIFY_ACCEPTANCE**: the declared desktop coverage matrix is
-     present but a valid checked proof remains PARTIAL. Diagnose the
+   - **VERIFY_ACCEPTANCE**: a structural task has no remaining repairable
+     findings but a valid checked proof remains PARTIAL. Diagnose the
      remaining product/receipt/interaction gap instead of generating a
      second identical proof. A completed attempt uses
      `{ "action":"VERIFY_ACCEPTANCE", "target":"ACCEPTANCE:FINAL",

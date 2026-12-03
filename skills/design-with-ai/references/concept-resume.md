@@ -82,14 +82,18 @@ Do not start a new exploration merely to repair an existing finding.
    affected-state checks. A genuinely changed scope or decision returns to the
    proper owner/independent review route. For a canonical ID-only correction
    or consumer authority setup, use `references/post-edit-acceptance.md`.
-   Reuse the mechanical reconciliation and compact review instead of bespoke
-   hash, artifact or ledger probes. Do not restart concept exploration for
+   Reuse the confirmed scope correction directly in the assembler as
+   documented in post-edit-acceptance.md. Reuse the mechanical reconciliation
+   and compact review instead of bespoke hash, artifact or ledger probes. Do not restart concept exploration for
    an unchanged decision, rehash old captures under new source, or repeat
    unrelated tests merely to change an authority-blocked verdict.
 3. **Closure.** The complete applicable verification contract and existing gates
    are mandatory. Reuse an unchanged complete read only under hard invariants;
    keep local design completion and any explicitly required protected
-   acceptance separate.
+   acceptance separate. Resolve mechanical evidence errors in the same task;
+   if the actual missing observation cannot be acquired, identify it once
+   with its effect on confidence. Do not ask for another continuation or
+   change the product just to obtain a PASS.
 
 ## One owner message, one implementation turn (Windows Codex)
 
