@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// Assemble recorded state observations; never invent PASS, source identities,
-// runtime assertions or authority. The ordinary iteration gate remains required.
 import {createHash} from 'node:crypto';
 import {existsSync,lstatSync,readFileSync,realpathSync,writeFileSync,rmSync} from 'node:fs';
 import {dirname,relative,resolve,isAbsolute,sep} from 'node:path';
@@ -63,7 +61,6 @@ export function assembleStateEvidence({receiptPath,receipt,decisionRecord,manife
  const bytes=Buffer.from(JSON.stringify(bundle,null,2)+'\n');
  demand(bytes.length<=MAX_FILE,'Bundle exceeds evidence budget');
  const ref={path:bundleName,sha256:sha(bytes)},output=resolve(root,bundleName);
- // No existing receipt, evidence file or previous proof is overwritten.
  writeFileSync(output,bytes,{flag:'wx'});
  try{
   const verified=inspectStateEvidence(receiptPath,{...receipt,stateEvidence:ref},sourceDigest,{findingsBaselineSha256});

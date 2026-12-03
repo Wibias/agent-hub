@@ -8,7 +8,6 @@ import { validateSceneContexts, checkContextScan, inspectContextArtifacts, scene
 const demand=(ok,message)=>{if(!ok)throw new Error(message);};
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const rowsOf=packet=>packet?.structuralEvidence?.stateMatrix;
-// Same canonical scope across concept, ledger and receipt. No fuzzy aliases.
 export function checkStructuralScope(packet,scope,label='findings baseline'){
  const targets=packet?.structuralEvidence?.riskInput?.affectedScope?.targets;
  const valid=a=>Array.isArray(a)&&a.length>0&&a.every(x=>typeof x==='string'&&x.trim().length>0)&&new Set(a).size===a.length;

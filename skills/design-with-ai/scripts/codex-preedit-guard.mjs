@@ -228,9 +228,6 @@ function externalReviewLocation(review,root){
  demand(inside(folder,control)&&!equal(folder,control)&&equal(dirname(file),folder),'Invalid external review location');
  return {folder,file};
 }
-// Newly reviewed packets must bind the ledger snapshot whenever a durable
-// ledger exists (including an initialized scratch ledger). Existing ready
-// legacy packets retain their original immutable identity.
 function requireBoundFindingsScope(state,packet,evidenceRoot,{legacyReady=false}={}){
  if(packet?.structuralEvidence?.findingsBaseline)return;
  if(legacyReady&&!state.findingsScopePolicy&&state.review?.status==='REVIEW_READY'&&state.review.packetHash===hashArtifact(packet))return;
@@ -527,7 +524,6 @@ function createOwnerRecord(state,intent,root,runRecordSandbox){
  writeFileSync(staged,JSON.stringify({decision,preEditCheckpoint}),{flag:'wx',flush:true,mode:0o600});
  try{
   // Write into candidate-controlled paths only through the actual sandbox.
-  // Exclusive file creation leaves any interrupted pair unapproved.
   const body="const fs=require('node:fs'),path=require('node:path');const [source,dir]=process.argv.slice(1);const data=JSON.parse(fs.readFileSync(source,'utf8'));for(const [name,value] of [['decision.json',data.decision],['checkpoint.json',data.preEditCheckpoint]])fs.writeFileSync(path.join(dir,name),JSON.stringify(value,null,2)+'\\n',{flag:'wx',flush:true,mode:0o600});";
   const result=runRecordSandbox(state,process.execPath,['-e',body,staged,evidenceRoot],{encoding:'utf8',timeout:30000,maxBuffer:65536},root);
   demand(result.status===0,'Owner record sandbox write failed: '+String(result.stderr??'').slice(0,500));
