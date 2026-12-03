@@ -28,3 +28,17 @@ test('required result never accepts missing, failed, cancelled or skipped select
  assert.throws(()=>verifyRequired({...scope,memory:undefined},needs));
  assert.throws(()=>verifyRequired(scope,{...needs,dwa:{result:'success'}}),/dwa/);
 });
+
+test('all 32 scope combinations require the matching job set and reject unknown jobs',()=>{
+ const groups={skills:['skills'],dwa:['dwa','dwa-unit'],memory:['memory-foundation','memory-graph','memory-capture','memory-evidence','memory-mcp'],reference:['reference-graph','reference-boundaries'],formal:['formal']};
+ for(let mask=0;mask<2**domains.length;mask++){
+  const scope=Object.fromEntries(domains.map((k,i)=>[k,String(Boolean(mask & 2**i))]));
+  const needs={scope:{result:'success'},core:{result:'success'}};
+  for(const [k,jobs] of Object.entries(groups))for(const j of jobs)needs[j]={result:scope[k]==='true'?'success':'skipped'};
+  needs['memory-console']={result:scope.memory==='true'||scope.dwa==='true'?'success':'skipped'};
+  assert.equal(verifyRequired(scope,needs),true);
+  for(const j of Object.keys(needs))assert.throws(()=>verifyRequired(scope,{...needs,[j]:{result:'failure'}}));
+  assert.throws(()=>verifyRequired(scope,{...needs,unclassified:{result:'failure'}}),/Unclassified required job/);
+  assert.throws(()=>verifyRequired({...scope,newScope:'true'},needs),/Unclassified scope output/);
+ }
+});

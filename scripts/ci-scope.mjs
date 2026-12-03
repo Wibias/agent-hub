@@ -1,4 +1,3 @@
-// Conservative path classifier for the always-running release gate.
 import { readFileSync, appendFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -16,12 +15,9 @@ export function classifyPaths(paths) {
     if (p.startsWith('knowledge/design-references/')) {add('skills','dwa','reference');continue;}
     if (p.startsWith('skills/design-with-ai/') || p.startsWith('knowledge/design-guidance/')) {add('skills','dwa');continue;}
     if (p.startsWith('skills/formal-verification/')) {add('skills','formal');continue;}
-    // Other skills may share design/runtime dependencies; broad fallback.
     if (/^(memory-engine|memory-ui|tests\/memory-engine)\//.test(p)) {add('memory');continue;}
     if (/^(reference-graph|tests\/reference-graph)\//.test(p)) {add('reference','dwa');continue;}
     if (p.startsWith('tests/memory-ratchet/')) {add('memory');continue;}
-    // Unclassified files, shared scripts, policy, dependencies, workflow
-    // changes and docs are intentionally full verification.
     return full();
   }
   return result;
@@ -46,6 +42,9 @@ export function eventScope({event, payload, head, cwd=process.cwd(), git=spawnSy
 export function verifyRequired(scope, needs) {
   if (needs?.scope?.result!=='success'||needs?.core?.result!=='success')throw Error('Required core or scope did not succeed');
   const expected = {skills:['skills'],dwa:['dwa','dwa-unit'],memory:['memory-foundation','memory-graph','memory-capture','memory-evidence','memory-mcp'],reference:['reference-graph','reference-boundaries'],formal:['formal']};
+  const jobNames=new Set(['scope','core','memory-console',...Object.values(expected).flat()]);
+  if(Object.keys(needs??{}).some(k=>!jobNames.has(k)))throw Error('Unclassified required job');
+  if(Object.keys(scope??{}).some(k=>!domains.includes(k)))throw Error('Unclassified scope output');
   for(const [domain,jobs] of Object.entries(expected)){
     if(!['true','false'].includes(scope?.[domain]))throw Error('Unknown scope: '+domain);
     for(const job of jobs){
