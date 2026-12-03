@@ -25,10 +25,10 @@ const digest=s=>createHash('sha256').update(s).digest('hex');
 const statePath=(root,project)=>join(root,digest(canonical(project))+'.json');
 const string=v=>typeof v==='string'&&v.length>0&&v.length<=4096;
 function directory(p){
- const s=lstatSync(p);demand(s.isDirectory()&&!s.isSymbolicLink(),'Expected real directory: '+p);return realpathSync(p);
+ const s=lstatSync(p);demand(s.isDirectory()&&!s.isSymbolicLink(),'Expected real directory: '+p);return realpathSync.native(p);
 }
 function regular(p){
- const s=lstatSync(p);demand(s.isFile()&&!s.isSymbolicLink()&&s.nlink===1,'Expected regular file: '+p);return realpathSync(p);
+ const s=lstatSync(p);demand(s.isFile()&&!s.isSymbolicLink()&&s.nlink===1,'Expected regular file: '+p);return realpathSync.native(p);
 }
 function readJson(p){
  regular(p);demand(lstatSync(p).size<=MAX_JSON,'JSON size limit: '+p);
@@ -67,9 +67,13 @@ function stateFor(project,root){
  const file=statePath(root,project);
  return {file,state:readState(file)};
 }
+function completeGitRoot(project){
+ const root=gitRoot(project);
+ return root!==null&&equal(root,realpathSync.native(project));
+}
 function sourceDigest(project){
  const result=snapshotProjectSource(project);
- demand(result&&equal(gitRoot(project),project),'Expected complete Git project');
+ demand(result&&completeGitRoot(project),'Expected complete Git project');
  return result.sha256;
 }
 function executable(p){demand(isAbsolute(p)&&!/[\"\r\n]/.test(p),'Use absolute executable path');return regular(p);}
@@ -126,7 +130,7 @@ function prepareState({project,scratch,codex,shell,root,probe}){
 export function arm({project,scratch,codex,shell,root=defaultRoot(),probe=probeSandbox}){
  demand(process.platform==='win32','This local sandbox adapter is qualified for Windows only');
  project=directory(project);
- demand(equal(gitRoot(project),project),'Arm the complete Git project root');
+ demand(completeGitRoot(project),'Arm the complete Git project root');
  mkdirSync(root,{recursive:true,mode:0o700});root=directory(root);
  demand(!inside(root,project)&&!inside(project,root),'Control root must be separate from project');
  const file=statePath(root,project);
@@ -144,7 +148,7 @@ export function arm({project,scratch,codex,shell,root=defaultRoot(),probe=probeS
 export function requalify({project,scratch,codex,shell,root=defaultRoot(),probe=probeSandbox}){
  demand(process.platform==='win32','This local sandbox adapter is qualified for Windows only');
  project=directory(project);root=directory(root);
- demand(equal(gitRoot(project),project)&&!inside(root,project)&&!inside(project,root),'Invalid qualification roots');
+ demand(completeGitRoot(project)&&!inside(root,project)&&!inside(project,root),'Invalid qualification roots');
  const file=statePath(root,project);
  return withPhaseLock(file,()=>{
   const previous=readState(file);
@@ -164,7 +168,7 @@ export function requalify({project,scratch,codex,shell,root=defaultRoot(),probe=
 // IMPLEMENTING from backups or infer the prior session from damaged bytes.
 export function recover({project,scratch,codex,shell,expectedSource,corruptSha256,root=defaultRoot(),probe=probeSandbox}){
  project=directory(project);root=directory(root);
- demand(equal(gitRoot(project),project)&&!inside(root,project)&&!inside(project,root),'Invalid recovery roots');
+ demand(completeGitRoot(project)&&!inside(root,project)&&!inside(project,root),'Invalid recovery roots');
  demand(/^[a-f0-9]{64}$/.test(expectedSource??'')&&/^[a-f0-9]{64}$/.test(corruptSha256??''),'Recovery requires independently recorded source digest and corrupt file SHA-256');
  const file=statePath(root,project);
  return withPhaseLock(file,()=>{
@@ -202,13 +206,19 @@ function readRecord(state){
 // A review is an external control-plane action, not an approval. Freeze
 // inputs in an operator-owned directory; never trust a candidate-authored
 // reviewer identity or carry a verdict across a changed packet.
+// Resolve both sides of the control-plane boundary before comparing paths.
+// A Windows short name or aliased ancestor must not change file identity;
+// the final directory and file still have to be real, non-linked objects.
+function externalReviewLocation(review,root){
+ const control=directory(root),folder=directory(review.reviewRoot),file=regular(review.resultPath);
+ demand(inside(folder,control)&&!equal(folder,control)&&equal(dirname(file),folder),'Invalid external review location');
+ return {folder,file};
+}
 function previousReview(state,root){
  for(const r of [state.review,state.lastIndependentReview]){
  if(!r||!['REWORK_REQUIRED','REVIEW_READY'].includes(r.status))continue;
  try{
-  const folder=directory(r.reviewRoot);
-  demand(inside(folder,root)&&!equal(folder,root)&&equal(dirname(r.resultPath),folder),'Invalid prior review location');
-  const file=regular(r.resultPath),bytes=readFileSync(file);
+  const {folder,file}=externalReviewLocation(r,root),bytes=readFileSync(file);
   demand(bytes.length<=MAX_JSON&&digest(bytes)===r.resultSha256,'Prior review bytes changed');
   const receipt=JSON.parse(bytes.toString('utf8'));
   demand(receipt.packetHash===r.packetHash&&receipt.sourceDigest===state.sourceDigest&&receipt.status===r.status,'Prior review identity mismatch');
@@ -297,9 +307,8 @@ export function conceptHandoff({project,root=defaultRoot()}){
  verifyConceptFiles(packet,check.riskLevel,evidenceRoot);
  const r=state.review;
  if(!r||r.packetHash!==packetHash)return {...result,nextAction:'REVIEW_NEW_PACKET'};
- const folder=directory(r.reviewRoot);
- demand(inside(folder,root)&&!equal(folder,root)&&equal(dirname(r.resultPath),folder),'Invalid external review location');
- const bytes=readFileSync(regular(r.resultPath));
+ const {file:resultFile}=externalReviewLocation(r,root);
+ const bytes=readFileSync(resultFile);
  demand(bytes.length<=MAX_JSON&&digest(bytes)===r.resultSha256,'PRE_EDIT_EXTERNAL_REVIEW_CHANGED');
  const receipt=JSON.parse(bytes.toString('utf8'));
  demand(receipt.packetHash===packetHash&&receipt.sourceDigest===state.sourceDigest&&receipt.status===r.status,'External review identity mismatch');
@@ -377,8 +386,7 @@ function requireExternalReview(state,record,manualReview,root){
  if(state.review){
   const review=state.review;
   demand(review.status==='REVIEW_READY'&&review.packetHash===record.packetHash,'PRE_EDIT_EXTERNAL_REVIEW_REQUIRED: current packet needs a qualified independent review');
-  demand(inside(directory(review.reviewRoot),root)&&equal(dirname(review.resultPath),review.reviewRoot),'Invalid external review location');
-  const path=regular(review.resultPath),bytes=readFileSync(path);
+  const {file:path}=externalReviewLocation(review,root),bytes=readFileSync(path);
   demand(bytes.length<=MAX_JSON&&digest(bytes)===review.resultSha256,'PRE_EDIT_EXTERNAL_REVIEW_CHANGED');
   const receipt=JSON.parse(bytes.toString('utf8'));
   demand(receipt.status==='REVIEW_READY'&&receipt.packetHash===record.packetHash&&receipt.sourceDigest===state.sourceDigest&&receipt.review?.reviewer?.implementerRunId===state.session&&hashArtifact(receipt.review)===review.reviewHash&&record.conceptReviewHash===review.reviewHash&&record.selectedDirectionId===review.selectedDirectionId,'PRE_EDIT_EXTERNAL_REVIEW_MISMATCH');

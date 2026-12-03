@@ -1,0 +1,738 @@
+name: Reference Graph P16-P21 boundaries
+on:
+  workflow_call: null
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: ci-verify-reference-graph-boundaries-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  p16:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 24
+
+      - name: Test P16 contracts
+        run: node --test tests/reference-graph/p16-*.test.mjs
+
+      - name: Scan Reference Graph tree for common secrets
+        run: python3 scripts/scan-secrets.py reference-graph
+
+      - name: Install PostgreSQL client when needed
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+
+      - name: Bootstrap Supabase-compatible database roles
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          create schema if not exists extensions;
+          do $$
+          begin
+            if not exists (select 1 from pg_roles where rolname = 'anon') then
+              create role anon nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'authenticated') then
+              create role authenticated nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'service_role') then
+              create role service_role nologin;
+            end if;
+          end
+          $$;
+          SQL
+
+      - name: Execute Reference Graph migrations through P16
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/001_reference_graph.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/002_reference_graph_rpc.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/003_reference_graph_embeddings_rpc.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/004_reference_graph_lexical_overlap.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/005_reference_graph_freshness.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/006_reference_graph_retrieval_quality.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/007_reference_graph_lexical_parity.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/008_reference_graph_runtime_canary.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/009_reference_graph_runtime_projection.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/010_reference_graph_activation_grant_consumption.sql
+
+      - name: Smoke-test P16 durable grant consumption replay and privileges
+        env:
+          PGPASSWORD: postgres
+        run: |
+          consume_sql="set role service_role; select public.reference_graph_consume_activation_grant_nonce_p16('1616161616161616161616161616161616161616161616161616161616161616','bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb','cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc','dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd')::text;"
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atqc "$consume_sql" > /tmp/p16-consume-a &
+          pid_a=$!
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atqc "$consume_sql" > /tmp/p16-consume-b &
+          pid_b=$!
+          wait "$pid_a"
+          wait "$pid_b"
+
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const results = [
+            JSON.parse(fs.readFileSync('/tmp/p16-consume-a', 'utf8').trim()),
+            JSON.parse(fs.readFileSync('/tmp/p16-consume-b', 'utf8').trim()),
+          ];
+          const consumed = results.filter((value) => value.consumed === true && typeof value.consumption_id === 'string' && value.consumption_id.length > 0);
+          const replay = results.filter((value) => value.consumed === false && value.consumption_id === null);
+          if (consumed.length !== 1 || replay.length !== 1) {
+            throw new Error(`expected one P16 first-use success and one false/null replay: ${JSON.stringify(results)}`);
+          }
+          console.log(JSON.stringify(results));
+          NODE
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          declare
+            v_count bigint;
+          begin
+            select count(*) into v_count
+            from reference_graph.activation_grant_consumptions_p16;
+            if v_count <> 1 then
+              raise exception 'expected exactly one P16 consumption row, got %', v_count;
+            end if;
+
+            if has_function_privilege('anon', 'public.reference_graph_consume_activation_grant_nonce_p16(text,text,text,text)', 'EXECUTE') then
+              raise exception 'anon unexpectedly has P16 consume RPC execute';
+            end if;
+            if has_function_privilege('authenticated', 'public.reference_graph_consume_activation_grant_nonce_p16(text,text,text,text)', 'EXECUTE') then
+              raise exception 'authenticated unexpectedly has P16 consume RPC execute';
+            end if;
+            if not has_function_privilege('service_role', 'public.reference_graph_consume_activation_grant_nonce_p16(text,text,text,text)', 'EXECUTE') then
+              raise exception 'service_role lacks P16 consume RPC execute';
+            end if;
+
+            if has_table_privilege('anon', 'reference_graph.activation_grant_consumptions_p16', 'SELECT')
+              or has_table_privilege('authenticated', 'reference_graph.activation_grant_consumptions_p16', 'SELECT')
+              or has_table_privilege('service_role', 'reference_graph.activation_grant_consumptions_p16', 'SELECT') then
+              raise exception 'P16 private ledger unexpectedly exposes SELECT';
+            end if;
+            if has_table_privilege('anon', 'reference_graph.activation_grant_consumptions_p16', 'INSERT')
+              or has_table_privilege('authenticated', 'reference_graph.activation_grant_consumptions_p16', 'INSERT')
+              or has_table_privilege('service_role', 'reference_graph.activation_grant_consumptions_p16', 'INSERT') then
+              raise exception 'P16 private ledger unexpectedly exposes INSERT';
+            end if;
+          end
+          $$;
+          SQL
+
+  p17:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 24
+
+      - name: Configure disposable P17 state
+        shell: bash
+        run: echo "AGENT_HUB_REFERENCE_GRAPH_STATE=$RUNNER_TEMP/reference-graph-p17/activation-state-v1.json" >> "$GITHUB_ENV"
+
+      - name: Test P17 contracts
+        run: node --test tests/reference-graph/p17-*.test.mjs
+
+      - name: Scan Reference Graph tree for common secrets
+        run: python3 scripts/scan-secrets.py reference-graph
+
+      - name: Verify public release safety
+        run: node scripts/verify-public-release.mjs
+
+      - name: Smoke-test repository-default legacy projection
+        env:
+          REFERENCE_GRAPH_QUICK_RUNTIME: graph
+        shell: bash
+        run: |
+          rm -f "$AGENT_HUB_REFERENCE_GRAPH_STATE"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { planP17QueryRuntime } from './knowledge/design-references/scripts/query-runtime.mjs';
+
+          const plan = await planP17QueryRuntime({
+            argv: ['--profile', 'quick'],
+            env: {
+              ...process.env,
+              REFERENCE_GRAPH_QUICK_RUNTIME: 'graph',
+            },
+            statePath: process.env.AGENT_HUB_REFERENCE_GRAPH_STATE,
+          });
+
+          assert.equal(plan.mode, 'legacy');
+          assert.equal(
+            Object.hasOwn(plan.env, 'REFERENCE_GRAPH_QUICK_RUNTIME'),
+            false,
+          );
+          NODE
+
+  p18:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 24
+
+      - name: Configure disposable P18 local state
+        shell: bash
+        run: echo "AGENT_HUB_REFERENCE_GRAPH_STATE=$RUNNER_TEMP/reference-graph-p18/activation-state-v1.json" >> "$GITHUB_ENV"
+
+      - name: Test P18 contracts
+        run: node --test tests/reference-graph/p18-*.test.mjs
+
+      - name: Scan Reference Graph tree for common secrets
+        run: python3 scripts/scan-secrets.py reference-graph
+
+      - name: Verify public release safety
+        run: node scripts/verify-public-release.mjs
+
+      - name: Verify external OpenSSL Ed25519 ceremony compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          openssl version
+          CEREMONY_DIR="$RUNNER_TEMP/p18-openssl-ceremony"
+          mkdir -p "$CEREMONY_DIR"
+
+          openssl genpkey -algorithm ED25519 -out "$CEREMONY_DIR/authority-private.pem"
+          openssl pkey -in "$CEREMONY_DIR/authority-private.pem" -pubout -outform DER -out "$CEREMONY_DIR/authority-public.der"
+
+          AUTHORITY_HASH="$(node reference-graph/cli/p18-production-activation.mjs \
+            --authority-descriptor \
+            "$CEREMONY_DIR/authority-public.der" \
+            "p18-ci-ephemeral-authority" \
+            "p18-ci-ephemeral-key" \
+            "$CEREMONY_DIR/authority.json")"
+          printf '%s\n' "$AUTHORITY_HASH" > "$CEREMONY_DIR/authority-approved.sha256"
+
+          PAYLOAD_HASH="$(node reference-graph/cli/p18-production-activation.mjs \
+            --prepare-grant \
+            "$CEREMONY_DIR/authority.json" \
+            "$CEREMONY_DIR/authority-approved.sha256" \
+            "$CEREMONY_DIR/grant.payload.json" \
+            "$CEREMONY_DIR/grant.canonical.json")"
+          test "${#PAYLOAD_HASH}" -eq 64
+
+          openssl pkeyutl -sign -rawin \
+            -inkey "$CEREMONY_DIR/authority-private.pem" \
+            -in "$CEREMONY_DIR/grant.canonical.json" \
+            -out "$CEREMONY_DIR/grant.sig"
+
+          ASSEMBLED="$(node reference-graph/cli/p18-production-activation.mjs \
+            --assemble-grant \
+            "$CEREMONY_DIR/authority.json" \
+            "$CEREMONY_DIR/authority-approved.sha256" \
+            "$CEREMONY_DIR/grant.payload.json" \
+            "$CEREMONY_DIR/grant.sig" \
+            "$CEREMONY_DIR/grant.json")"
+          node -e '
+            const value = JSON.parse(process.argv[1]);
+            if (value.grant_verified !== true || value.activation_authorized !== true || value.activation_performed !== false) process.exit(1);
+          ' "$ASSEMBLED"
+
+          rm -rf "$CEREMONY_DIR"
+
+  p19:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 24
+
+      - name: Test P19 contracts
+        run: node --test tests/reference-graph/p19-*.test.mjs
+
+      - name: Scan Reference Graph tree for common secrets
+        run: python3 scripts/scan-secrets.py reference-graph
+
+      - name: Verify public release safety
+        run: node scripts/verify-public-release.mjs
+
+      - name: Install PostgreSQL client when needed
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+
+      - name: Bootstrap Supabase-compatible database roles
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          create schema if not exists extensions;
+          do $$
+          begin
+            if not exists (select 1 from pg_roles where rolname = 'anon') then
+              create role anon nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'authenticated') then
+              create role authenticated nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'service_role') then
+              create role service_role nologin;
+            end if;
+          end
+          $$;
+          SQL
+
+      - name: Execute Reference Graph migrations through P19
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/001_reference_graph.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/002_reference_graph_rpc.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/003_reference_graph_embeddings_rpc.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/004_reference_graph_lexical_overlap.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/005_reference_graph_freshness.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/006_reference_graph_retrieval_quality.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/007_reference_graph_lexical_parity.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/008_reference_graph_runtime_canary.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/009_reference_graph_runtime_projection.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/010_reference_graph_activation_grant_consumption.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/011_reference_graph_activation_attestation.sql
+
+      - name: Smoke-test P19 read-only activation attestation and privileges
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atqc "
+            set role service_role;
+            select public.reference_graph_consume_activation_grant_nonce_p16(
+              '1919191919191919191919191919191919191919191919191919191919191919',
+              'a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1',
+              'b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2',
+              'c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3'
+            )::text;
+          " > /tmp/p19-consume.json
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atqc "
+            set role service_role;
+            select public.reference_graph_attest_activation_consumption_p19(
+              'a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1',
+              'b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2',
+              'c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3'
+            )::text;
+          " > /tmp/p19-attestation.json
+
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const consumed = JSON.parse(fs.readFileSync('/tmp/p19-consume.json', 'utf8').trim());
+          if (consumed.consumed !== true || typeof consumed.consumption_id !== 'string' || !consumed.consumption_id) {
+            throw new Error(`expected one synthetic P16 first-use consumption: ${JSON.stringify(consumed)}`);
+          }
+          const attestation = JSON.parse(fs.readFileSync('/tmp/p19-attestation.json', 'utf8').trim());
+          if (attestation.matching_count !== 1) {
+            throw new Error(`expected P19 matching_count 1, got ${JSON.stringify(attestation)}`);
+          }
+          if (attestation.total_count !== 1) {
+            throw new Error(`expected P19 total_count 1, got ${JSON.stringify(attestation)}`);
+          }
+          if (attestation.exact_match !== true) {
+            throw new Error(`expected P19 exact_match true, got ${JSON.stringify(attestation)}`);
+          }
+          console.log(JSON.stringify(attestation));
+          NODE
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          declare
+            v_count bigint;
+            v_definition text;
+          begin
+            select count(*) into v_count
+            from reference_graph.activation_grant_consumptions_p16;
+            if v_count <> 1 then
+              raise exception 'expected exactly one synthetic P16 row, got %', v_count;
+            end if;
+
+            if has_function_privilege(
+              'anon',
+              'public.reference_graph_attest_activation_consumption_p19(text,text,text)',
+              'EXECUTE'
+            ) then
+              raise exception 'anon unexpectedly has P19 attestation execute';
+            end if;
+            if has_function_privilege(
+              'authenticated',
+              'public.reference_graph_attest_activation_consumption_p19(text,text,text)',
+              'EXECUTE'
+            ) then
+              raise exception 'authenticated unexpectedly has P19 attestation execute';
+            end if;
+            if not has_function_privilege(
+              'service_role',
+              'public.reference_graph_attest_activation_consumption_p19(text,text,text)',
+              'EXECUTE'
+            ) then
+              raise exception 'service_role lacks P19 attestation execute';
+            end if;
+
+            if has_table_privilege('anon', 'reference_graph.activation_grant_consumptions_p16', 'SELECT')
+              or has_table_privilege('authenticated', 'reference_graph.activation_grant_consumptions_p16', 'SELECT')
+              or has_table_privilege('service_role', 'reference_graph.activation_grant_consumptions_p16', 'SELECT') then
+              raise exception 'P19 unexpectedly widened P16 ledger SELECT';
+            end if;
+            if has_table_privilege('anon', 'reference_graph.activation_grant_consumptions_p16', 'INSERT')
+              or has_table_privilege('authenticated', 'reference_graph.activation_grant_consumptions_p16', 'INSERT')
+              or has_table_privilege('service_role', 'reference_graph.activation_grant_consumptions_p16', 'INSERT') then
+              raise exception 'P19 unexpectedly widened P16 ledger INSERT';
+            end if;
+
+            select pg_get_functiondef(
+              'public.reference_graph_attest_activation_consumption_p19(text,text,text)'::regprocedure
+            ) into v_definition;
+            if v_definition ~* '\m(insert|update|delete|truncate)\M' then
+              raise exception 'P19 attestation function unexpectedly contains DML';
+            end if;
+          end
+          $$;
+          SQL
+
+  p20:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 24
+
+      - name: Test P20 contracts
+        run: node --test tests/reference-graph/p20-*.test.mjs
+
+      - name: Scan Reference Graph tree for common secrets
+        run: python3 scripts/scan-secrets.py reference-graph
+
+      - name: Verify public release safety
+        run: node scripts/verify-public-release.mjs
+
+      - name: Install PostgreSQL client when needed
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+
+      - name: Bootstrap Supabase-compatible database roles
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          create schema if not exists extensions;
+          do $$
+          begin
+            if not exists (select 1 from pg_roles where rolname = 'anon') then
+              create role anon nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'authenticated') then
+              create role authenticated nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'service_role') then
+              create role service_role nologin;
+            end if;
+          end
+          $$;
+          SQL
+
+      - name: Execute Reference Graph migrations through P20
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/001_reference_graph.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/002_reference_graph_rpc.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/003_reference_graph_embeddings_rpc.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/004_reference_graph_lexical_overlap.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/005_reference_graph_freshness.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/006_reference_graph_retrieval_quality.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/007_reference_graph_lexical_parity.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/008_reference_graph_runtime_canary.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/009_reference_graph_runtime_projection.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/010_reference_graph_activation_grant_consumption.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/011_reference_graph_activation_attestation.sql
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/012_reference_graph_safeupdate_refresh.sql
+
+      - name: Smoke-test P20 refresh execution and privileges
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -Atqc "
+            set role service_role;
+            select public.reference_graph_refresh_quick_runtime_projection_p10()::text;
+          " > /tmp/p20-refresh.json
+
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const receipt = JSON.parse(fs.readFileSync('/tmp/p20-refresh.json', 'utf8').trim());
+          if (typeof receipt.snapshot_date !== 'string') {
+            throw new Error(`missing snapshot_date: ${JSON.stringify(receipt)}`);
+          }
+          if (!Number.isInteger(receipt.candidate_count) || receipt.candidate_count < 0) {
+            throw new Error(`invalid candidate_count: ${JSON.stringify(receipt)}`);
+          }
+          if (typeof receipt.refreshed_at !== 'string') {
+            throw new Error(`missing refreshed_at: ${JSON.stringify(receipt)}`);
+          }
+          console.log(JSON.stringify(receipt));
+          NODE
+
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          begin
+            if has_function_privilege(
+              'anon',
+              'public.reference_graph_refresh_quick_runtime_projection_p10()',
+              'EXECUTE'
+            ) then
+              raise exception 'anon unexpectedly has P10 refresh execute';
+            end if;
+            if has_function_privilege(
+              'authenticated',
+              'public.reference_graph_refresh_quick_runtime_projection_p10()',
+              'EXECUTE'
+            ) then
+              raise exception 'authenticated unexpectedly has P10 refresh execute';
+            end if;
+            if not has_function_privilege(
+              'service_role',
+              'public.reference_graph_refresh_quick_runtime_projection_p10()',
+              'EXECUTE'
+            ) then
+              raise exception 'service_role lacks P10 refresh execute';
+            end if;
+          end
+          $$;
+          SQL
+
+  p21:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: supabase/postgres:17.11.0.007
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U supabase_admin -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 24
+
+      - name: Test P21 contracts
+        run: node --test tests/reference-graph/p21-*.test.mjs
+
+      - name: Scan Reference Graph tree for common secrets
+        run: python3 scripts/scan-secrets.py reference-graph
+
+      - name: Verify public release safety
+        run: node scripts/verify-public-release.mjs
+
+      - name: Install PostgreSQL client when needed
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client
+          fi
+
+      - name: Bootstrap Supabase-compatible database roles
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          create schema if not exists extensions;
+          do $$
+          begin
+            if not exists (select 1 from pg_roles where rolname = 'anon') then
+              create role anon nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'authenticated') then
+              create role authenticated nologin;
+            end if;
+            if not exists (select 1 from pg_roles where rolname = 'service_role') then
+              create role service_role nologin;
+            end if;
+          end
+          $$;
+          SQL
+
+      - name: Execute Reference Graph migrations through P21
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/001_reference_graph.sql
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/002_reference_graph_rpc.sql
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/003_reference_graph_embeddings_rpc.sql
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/004_reference_graph_lexical_overlap.sql
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/005_reference_graph_freshness.sql
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/006_reference_graph_retrieval_quality.sql
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/007_reference_graph_lexical_parity.sql
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/008_reference_graph_runtime_canary.sql
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/009_reference_graph_runtime_projection.sql
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/010_reference_graph_activation_grant_consumption.sql
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/011_reference_graph_activation_attestation.sql
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/012_reference_graph_safeupdate_refresh.sql
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/013_reference_graph_daily_refresh_cron.sql
+
+      - name: Reapply P21 scheduler migration to prove idempotence
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f reference-graph/schema/013_reference_graph_daily_refresh_cron.sql
+
+      - name: Smoke-test P21 cron identity, refresh execution, and privileges
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          declare
+            v_count integer;
+            v_active boolean;
+            v_schedule text;
+            v_command text;
+          begin
+            select count(*)
+              into v_count
+              from cron.job
+             where jobname = 'reference-graph-p10-daily-refresh';
+
+            if v_count <> 1 then
+              raise exception 'expected exactly one P21 cron job, got %', v_count;
+            end if;
+
+            select active, schedule, command
+              into v_active, v_schedule, v_command
+              from cron.job
+             where jobname = 'reference-graph-p10-daily-refresh';
+
+            if v_active is not true then
+              raise exception 'P21 cron job is not active';
+            end if;
+            if v_schedule <> '0,5 0 * * *' then
+              raise exception 'unexpected P21 cron schedule: %', v_schedule;
+            end if;
+            if btrim(regexp_replace(v_command, '\s+', ' ', 'g')) <>
+               'select public.reference_graph_refresh_quick_runtime_projection_p10();' then
+              raise exception 'unexpected P21 cron command: %', v_command;
+            end if;
+          end
+          $$;
+          SQL
+
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -Atqc "
+            set role service_role;
+            select public.reference_graph_refresh_quick_runtime_projection_p10()::text;
+          " > /tmp/p21-refresh.json
+
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const receipt = JSON.parse(fs.readFileSync('/tmp/p21-refresh.json', 'utf8').trim());
+          if (typeof receipt.snapshot_date !== 'string') {
+            throw new Error(`missing snapshot_date: ${JSON.stringify(receipt)}`);
+          }
+          if (!Number.isInteger(receipt.candidate_count) || receipt.candidate_count < 0) {
+            throw new Error(`invalid candidate_count: ${JSON.stringify(receipt)}`);
+          }
+          if (typeof receipt.refreshed_at !== 'string') {
+            throw new Error(`missing refreshed_at: ${JSON.stringify(receipt)}`);
+          }
+          console.log(JSON.stringify(receipt));
+          NODE
+
+          psql -h localhost -U supabase_admin -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          begin
+            if has_function_privilege(
+              'anon',
+              'public.reference_graph_refresh_quick_runtime_projection_p10()',
+              'EXECUTE'
+            ) then
+              raise exception 'anon unexpectedly has P10 refresh execute';
+            end if;
+            if has_function_privilege(
+              'authenticated',
+              'public.reference_graph_refresh_quick_runtime_projection_p10()',
+              'EXECUTE'
+            ) then
+              raise exception 'authenticated unexpectedly has P10 refresh execute';
+            end if;
+            if not has_function_privilege(
+              'service_role',
+              'public.reference_graph_refresh_quick_runtime_projection_p10()',
+              'EXECUTE'
+            ) then
+              raise exception 'service_role lacks P10 refresh execute';
+            end if;
+          end
+          $$;
+          SQL

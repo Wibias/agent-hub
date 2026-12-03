@@ -1,20 +1,16 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import {boundaryJob} from './ci-boundary-job.mjs';
 
-const WORKFLOW_PATH = '.github/workflows/verify-reference-graph-p21.yml';
 
 function workflow() {
-  assert.equal(existsSync(WORKFLOW_PATH), true, 'P21 governance workflow must exist');
-  return readFileSync(WORKFLOW_PATH, 'utf8');
+  return boundaryJob('p21');
 }
 
 test('P21 governance runs contracts on PRs and main with Supabase Postgres 17', () => {
   const value = workflow();
 
-  assert.match(value, /^name:\s*Reference graph P21 governance/m);
-  assert.match(value, /pull_request\s*:/);
-  assert.match(value, /push\s*:[\s\S]*branches\s*:[\s\S]*-\s+main/);
   assert.match(value, /node --test tests\/reference-graph\/p21-\*\.test\.mjs/);
   assert.match(value, /image:\s*supabase\/postgres:17\.11\.0\.007/);
   assert.match(value, /013_reference_graph_daily_refresh_cron\.sql/);

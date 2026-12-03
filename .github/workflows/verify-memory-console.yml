@@ -1,0 +1,46 @@
+name: Memory Console CI
+on:
+  workflow_call: null
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: ci-verify-memory-console-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  console-design:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: "24"
+      - name: Verify UI, WebAuthn syntax and console regressions
+        run: |
+          node --check memory-ui/app.js
+          node --check memory-ui/webauthn-probe.js
+          node --check memory-engine/evidence-webauthn-local-probe.mjs
+          node --check scripts/memory-ui.mjs
+          node --check tests/memory-engine/memory-console-d12-design.test.mjs
+          node scripts/run-ci-suite.mjs memory-console/console-design
+      - name: Design with AI source taste gate
+        run: |
+          node skills/design-with-ai/scripts/taste-gate.mjs --path memory-ui --json
+
+  capture-diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: "24"
+      - name: Check syntax and run read-only capture diagnostics tests
+        run: |
+          node --check memory-engine/memory-capture-diagnostics.mjs
+          node --check scripts/diagnose-memory-capture.mjs
+          node --check scripts/doctor-codex-candidate-judge.mjs
+          node scripts/run-ci-suite.mjs memory-console/capture-diagnostics

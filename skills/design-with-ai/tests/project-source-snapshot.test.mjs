@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, utimesSync, realpathSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, utimesSync, realpathSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
-import { snapshotProjectSource, snapshotRootedSource, discoverNativeSourceRoot } from "../scripts/project-source-snapshot.mjs";
+import { gitRoot, snapshotProjectSource, snapshotRootedSource, discoverNativeSourceRoot } from "../scripts/project-source-snapshot.mjs";
 import { runGate, checkProof } from "../scripts/run-iteration-gate.mjs";
 import { decideStop } from "../scripts/codex-stop-gate.mjs";
 import {
@@ -343,4 +343,12 @@ test("structural web proof is indexed at the whole Git project and not accepted 
   writeFileSync(f.source,"changed after verification");
   const stale=decideStop(f.event,report,{gateIndexRoot:indexRoot});
   assert.equal(stale.proofStatus,"WORKTREE_CHANGED",JSON.stringify(stale));
+}));
+
+test("Git root and source fingerprint use the canonical directory identity", () => fixture(f => {
+  const alias = join(f.root, "product-alias");
+  symlinkSync(f.repo, alias, process.platform === "win32" ? "junction" : "dir");
+  assert.equal(gitRoot(alias), realpathSync.native(f.repo));
+  assert.equal(gitRoot(join(alias, "ui")), realpathSync.native(f.repo));
+  assert.equal(snapshotProjectSource(alias).sha256, snapshotProjectSource(f.repo).sha256);
 }));

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import {boundaryJob} from './ci-boundary-job.mjs';
 
-const WORKFLOW_PATH = '.github/workflows/verify-reference-graph-p19.yml';
 const RUNBOOK_PATH = 'reference-graph/P19.md';
 
 function workflow() {
-  return readFileSync(WORKFLOW_PATH, 'utf8');
+  return boundaryJob('p19');
 }
 
 function runbook() {
@@ -15,10 +15,7 @@ function runbook() {
 
 test('P19 governance runs permanent contract, secret, release, and disposable PostgreSQL gates', () => {
   const source = workflow();
-  assert.match(source, /^name:\s*Reference graph P19 governance/m);
-  assert.match(source, /pull_request\s*:/);
-  assert.match(source, /push\s*:[\s\S]*branches\s*:[\s\S]*-\s+main/);
-  assert.match(source, /actions\/setup-node@v4[\s\S]*node-version:\s*24/);
+  assert.match(source, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7\.2\.0[\s\S]*node-version:\s*24/);
   assert.match(source, /node --test tests\/reference-graph\/p19-\*\.test\.mjs/);
   assert.match(source, /scripts\/scan-secrets\.py reference-graph/);
   assert.match(source, /node scripts\/verify-public-release\.mjs/);

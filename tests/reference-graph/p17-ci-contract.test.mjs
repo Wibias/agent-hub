@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import {boundaryJob} from './ci-boundary-job.mjs';
 
-const WORKFLOW = '.github/workflows/verify-reference-graph-p17.yml';
 const DOC = 'reference-graph/P17.md';
 
 function workflow() {
-  assert.equal(existsSync(WORKFLOW), true, 'P17 governance workflow must exist');
-  return readFileSync(WORKFLOW, 'utf8');
+  return boundaryJob('p17');
 }
 
 function runbook() {

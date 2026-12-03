@@ -1,253 +1,309 @@
 name: Release governance
-
 on:
   pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+      - edited
   push:
     branches:
       - main
-  workflow_dispatch:
-
+  workflow_dispatch: null
 permissions:
   contents: read
-
 concurrency:
-  group: release-governance-${{ github.workflow }}-${{ github.ref }}
+  group: ci-verify-skill-routing-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
-  verify:
-    name: AgentHub release governance
+  scope:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skills: ${{ steps.scope.outputs.skills }}
+      dwa: ${{ steps.scope.outputs.dwa }}
+      memory: ${{ steps.scope.outputs.memory }}
+      reference: ${{ steps.scope.outputs.reference }}
+      formal: ${{ steps.scope.outputs.formal }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 20
-
+          package-manager-cache: false
+          node-version: 24
+      - id: scope
+        run: node scripts/ci-scope.mjs scope
+  core:
+    name: Release core
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 24
       - name: Test public release safety
         run: node --test tests/public-release/verify-public-release.test.mjs
-
       - name: Test memory ratchet specification
         run: node --test tests/memory-ratchet/spec.test.mjs
-
       - name: Test memory ratchet fixture, runner, adapter contract, receipts, core track, and candidate adapters
         run: node --test tests/memory-ratchet/fixture.test.mjs tests/memory-ratchet/runner.test.mjs tests/memory-ratchet/adapter-contract.test.mjs tests/memory-ratchet/receipt.test.mjs tests/memory-ratchet/core-track.test.mjs tests/memory-ratchet/adapters/*.test.mjs
-
       - name: Test knowledge index portability
         run: node --test tests/knowledge/build-index-portability.test.mjs
-
       - name: Test GitHub delivery worktree portability
         run: node --test skills/github-delivery/tests/worktree-locations.test.mjs
-
       - name: Validate GitHub delivery skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/github-delivery
-
       - name: Verify public release safety
         run: node scripts/verify-public-release.mjs
-
       - name: Verify portable skills
         run: node scripts/verify-portable-skills.mjs
-
       - name: Verify runtime adapters
         run: node scripts/render-agent-runtime.mjs --check
-
       - name: Validate routing cases
         run: node scripts/verify-skill-routing.mjs
-
       - name: Test formal verification statechart runtime
         run: node --test skills/formal-verification/tests/statechart-runtime.test.mjs
-
       - name: Validate formal verification skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/formal-verification
-
       - name: Test catalog discovery audit
         run: node --test tests/skill-catalog/*.test.mjs
-
       - name: Run catalog discovery audit
         run: node scripts/audit-skill-catalog.mjs
-
       - name: Test Skill Ratchet validator
         run: node --test skills/skill-ratchet/tests/*.test.mjs
-
       - name: Validate Skill Ratchet structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/skill-ratchet
-
-      - name: Verify intentionally retired skills remain absent
-        run: node --test tests/skill-catalog/decommissioned-skills.test.mjs
-
       - name: Validate active retrospective skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/retrospective
-
       - name: Test read github target normalization
         run: node --test skills/read-github/tests/*.test.mjs
-
       - name: Test YouTube transcript portability
         run: node --test skills/youtube-transcript/tests/*.test.mjs
-
       - name: Validate read github skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/read-github
-
       - name: Validate source driven development skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/source-driven-development
-
       - name: Validate Playwright skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/playwright
-
       - name: Validate YouTube transcript skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/youtube-transcript
-
       - name: Validate Understand skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/understand
-
       - name: Validate dynamic workflows skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/codex-dynamic-workflows
-
       - name: Validate diagnose skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/diagnose
-
       - name: Validate performance skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/performance
-
       - name: Validate grilling skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/grilling
-
       - name: Validate codebase design skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/codebase-design
-
-      - name: Validate retrospective skill structure
-        run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/retrospective
-
       - name: Validate diagram design skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/diagram-design
-
       - name: Validate diagram design vendored helpers
         run: |
           python3 -m py_compile skills/diagram-design/scripts/*.py
           python3 skills/diagram-design/scripts/self_check.py skills/diagram-design/assets/example-architecture.html
-
       - name: Validate diagram design eval JSON
         run: |
           node -e "const fs=require('fs'); JSON.parse(fs.readFileSync('skills/diagram-design/tests/evals/regression-lock.json','utf8')); for (const p of ['skills/diagram-design/tests/evals/cases.jsonl','skills/diagram-design/tests/evals/regression-cases.jsonl','tests/skill-catalog/diagram-design-routing.jsonl']) fs.readFileSync(p,'utf8').split(/\\r?\\n/).filter(Boolean).forEach(JSON.parse)"
-
       - name: Validate video production skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/video-production
-
-      - name: Test bounded design guidance query
-        run: node --test knowledge/design-guidance/tests/*.test.mjs
-
-      - name: Test design foundations refresh contracts
-        run: node --test skills/design-with-ai/tests/design-foundations-refresh.test.mjs
-
-      - name: Test design provider foundation
-        run: node --test skills/design-with-ai/tests/providers/*.test.mjs
-
-      - name: Test vendored Impeccable provider adapter
-        run: node --test skills/design-with-ai/tests/providers/impeccable.test.mjs
-
-      - name: Test optional Taste Skill browser provider
-        run: node --test skills/design-with-ai/tests/providers/taste-skill.test.mjs
-
-      - name: Test optional provider fusion and durable sidecar journal
-        run: node --test skills/design-with-ai/tests/providers/fuse.test.mjs skills/design-with-ai/tests/providers/evidence-journal.test.mjs
-
-      - name: Test profile-aware provider selection and real local source chain
-        run: node --test skills/design-with-ai/tests/providers/workflow.test.mjs skills/design-with-ai/tests/providers/workflow-e2e.test.mjs
-
-      - name: Test cluster-aware design taste gate
-        run: node --test skills/design-with-ai/tests/taste-gate.test.mjs skills/design-with-ai/tests/taste-rule-context.test.mjs
-
-      - name: Test source anti-slop calibration matrix
-        run: node --test skills/design-with-ai/tests/source-calibration.test.mjs
-
-      - name: Test rendered design taste gate
-        run: node --test skills/design-with-ai/tests/render-taste-gate.test.mjs
-
-      - name: Test source-render taste evidence fusion
-        run: node --test skills/design-with-ai/tests/taste-evidence-fusion.test.mjs
-
-      - name: Test unified taste evidence receipt
-        run: node --test skills/design-with-ai/tests/taste-evidence-receipt.test.mjs
-
-      - name: Test durable historical design findings ledger
-        run: node --test skills/design-with-ai/tests/findings-ledger.test.mjs
-
-      - name: Test design iteration evidence closure
-        run: node --test skills/design-with-ai/tests/verify-iteration-receipt.test.mjs
-
-      - name: Test post-gate source freshness and precise stale proof diagnostics
-        run: node --test skills/design-with-ai/tests/project-source-snapshot.test.mjs
-
-      - name: Test design gate execution evidence
-        run: node --test skills/design-with-ai/tests/run-iteration-gate.test.mjs
-
-      - name: Test Codex rollout execution trace inspector
-        run: node --test skills/design-with-ai/tests/inspect-codex-rollout.test.mjs
-
-      - name: Test DWA autonomous within-turn repair decisions
-        run: node --test skills/design-with-ai/tests/repair-loop-controller.test.mjs
-
-      - name: Test Codex design Stop completion hook
-        run: node --test skills/design-with-ai/tests/codex-stop-gate.test.mjs
-
-      - name: Test native Codex turn context without transcripts
-        run: node --test skills/design-with-ai/tests/codex-turn-context.test.mjs
-
-      - name: Test privacy-safe local Stop event diagnostics
-        run: node --test skills/design-with-ai/tests/stop-diagnostic-journal.test.mjs
-
-      - name: Test Codex design Stop hook installer
-        run: node --test skills/design-with-ai/tests/install-codex-stop-gate.test.mjs
-
-      - name: Test local design skill activation diagnostic
-        run: node --test skills/design-with-ai/tests/check-activation.test.mjs
-
-      - name: Test rendered design calibration matrix
-        run: node --test skills/design-with-ai/tests/render-calibration.test.mjs
-
-      - name: Test cross-surface design taste gate
-        run: node --test skills/design-with-ai/tests/compare-render-snapshots.test.mjs
-
       - name: Stage repository as canonical agent home
         run: |
           rm -rf "$HOME/.agents"
           ln -s "$GITHUB_WORKSPACE" "$HOME/.agents"
-
       - name: Test verification harness contract
         run: node --test skills/verification-harness/tests/*.test.mjs
-
       - name: Validate verification harness skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/verification-harness
-
       - name: Validate design skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/design-with-ai
-
       - name: Run design skill local structural validator
         shell: pwsh
         run: ./skills/design-with-ai/tests/validate.ps1 -SkillRoot ./skills/design-with-ai
-
       - name: Regenerate skill index
         run: node knowledge/build-index.mjs
-
       - name: Require generated index to be current
         run: git diff --exit-code -- knowledge/INDEX.md knowledge/index.json
-
       - name: Validate regenerated routing index
         run: node scripts/verify-skill-routing.mjs --check-index
-
       - name: Validate generated JSON
         run: |
           node -e "const fs=require('fs'); for (const p of ['knowledge/index.json','knowledge/schema.json','knowledge/design-guidance/catalog.json','skills/design-with-ai/references/slop-signals.json','skills/design-with-ai/tests/evals/regression-lock.json','skills/read-github/tests/evals/regression-lock.json','skills/source-driven-development/tests/evals/regression-lock.json','skills/codex-dynamic-workflows/tests/evals/regression-lock.json','skills/diagnose/tests/evals/regression-lock.json','skills/performance/tests/evals/regression-lock.json','skills/formal-verification/tests/evals/regression-lock.json','skills/grilling/tests/evals/regression-lock.json','skills/codebase-design/tests/evals/regression-lock.json','skills/retrospective/tests/evals/regression-lock.json','skills/video-production/tests/evals/regression-lock.json','skills/understand/tests/evals/regression-lock.json','skills/youtube-transcript/tests/evals/regression-lock.json','skills/playwright/tests/evals/regression-lock.json']) JSON.parse(fs.readFileSync(p,'utf8')); for (const p of ['skills/design-with-ai/tests/evals/cases.jsonl','skills/design-with-ai/tests/evals/ui-routing-ownership.jsonl','skills/design-with-ai/tests/evals/regression-cases.jsonl','skills/design-with-ai/tests/source-calibration-cases.jsonl','skills/design-with-ai/tests/render-calibration-cases.jsonl','skills/read-github/tests/evals/cases.jsonl','skills/read-github/tests/evals/regression-cases.jsonl','skills/source-driven-development/tests/evals/cases.jsonl','skills/source-driven-development/tests/evals/regression-cases.jsonl','skills/codex-dynamic-workflows/tests/evals/regression-cases.jsonl','skills/codex-dynamic-workflows/tests/evals/cases.jsonl','skills/diagnose/tests/evals/regression-cases.jsonl','skills/diagnose/tests/evals/cases.jsonl','skills/performance/tests/evals/regression-cases.jsonl','skills/performance/tests/evals/cases.jsonl','skills/formal-verification/tests/evals/regression-cases.jsonl','skills/formal-verification/tests/evals/cases.jsonl','skills/grilling/tests/evals/regression-cases.jsonl','skills/grilling/tests/evals/cases.jsonl','skills/codebase-design/tests/evals/regression-cases.jsonl','skills/codebase-design/tests/evals/cases.jsonl','skills/retrospective/tests/evals/regression-cases.jsonl','skills/retrospective/tests/evals/cases.jsonl','skills/video-production/tests/evals/regression-cases.jsonl','skills/video-production/tests/evals/cases.jsonl','skills/understand/tests/evals/regression-cases.jsonl','skills/understand/tests/evals/cases.jsonl','skills/youtube-transcript/tests/evals/regression-cases.jsonl','skills/youtube-transcript/tests/evals/cases.jsonl','skills/playwright/tests/evals/regression-cases.jsonl','skills/playwright/tests/evals/cases.jsonl','tests/skill-catalog/catalog-routing.jsonl']) fs.readFileSync(p,'utf8').split(/\\r?\\n/).filter(Boolean).forEach(JSON.parse)"
-
-      - name: Use Node 24 for memory engine foundation
-        uses: actions/setup-node@v4
+      - name: Verify instruction budget and CI routing contracts
+        run: |
+          node scripts/check-instruction-context.mjs --root .
+          node --test tests/skill-catalog/ci-scope.test.mjs
+      - name: Ensure standalone Impeccable is no longer discoverable
+        run: |
+          test ! -e skills/impeccable/SKILL.md
+          test ! -e skills/design-with-ai/internal/impeccable/SKILL.md
+  dwa-unit:
+    if: needs.scope.outputs.dwa == 'true'
+    needs:
+      - scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
           node-version: 24
-
+      - name: Test bounded design guidance query
+        run: node --test knowledge/design-guidance/tests/*.test.mjs
+      - name: Test design foundations refresh contracts
+        run: node --test skills/design-with-ai/tests/design-foundations-refresh.test.mjs
+      - name: Test design provider foundation
+        run: node --test skills/design-with-ai/tests/providers/*.test.mjs
+      - name: Test cluster-aware design taste gate
+        run: node --test skills/design-with-ai/tests/taste-gate.test.mjs skills/design-with-ai/tests/taste-rule-context.test.mjs
+      - name: Test source anti-slop calibration matrix
+        run: node --test skills/design-with-ai/tests/source-calibration.test.mjs
+      - name: Test rendered design taste gate
+        run: node --test skills/design-with-ai/tests/render-taste-gate.test.mjs
+      - name: Test source-render taste evidence fusion
+        run: node --test skills/design-with-ai/tests/taste-evidence-fusion.test.mjs
+      - name: Test unified taste evidence receipt
+        run: node --test skills/design-with-ai/tests/taste-evidence-receipt.test.mjs
+      - name: Test Codex rollout execution trace inspector
+        run: node --test skills/design-with-ai/tests/inspect-codex-rollout.test.mjs
+      - name: Test privacy-safe local Stop event diagnostics
+        run: node --test skills/design-with-ai/tests/stop-diagnostic-journal.test.mjs
+      - name: Test local design skill activation diagnostic
+        run: node --test skills/design-with-ai/tests/check-activation.test.mjs
+      - name: Test rendered design calibration matrix
+        run: node --test skills/design-with-ai/tests/render-calibration.test.mjs
+      - name: Test cross-surface design taste gate
+        run: node --test skills/design-with-ai/tests/compare-render-snapshots.test.mjs
+      - name: Test integrated Impeccable ownership and provider routing
+        run: node --test skills/design-with-ai/tests/impeccable-unified-routes.test.mjs
+      - name: Test opt-in Impeccable hook migration
+        run: node --test skills/design-with-ai/tests/impeccable-hook-migration.test.mjs
+      - name: Test internal Impeccable Live loopback server
+        run: node --test skills/design-with-ai/tests/impeccable-live-smoke.test.mjs
+      - name: Test selective DWA upstream adaptations
+        run: node --test skills/design-with-ai/tests/impeccable-v410-selective-review.test.mjs
+      - name: Test 2026-11-27 Addy accessibility and Penpot source contracts
+        run: node --test skills/design-with-ai/tests/upstream-source-adaptation.test.mjs
+  memory-foundation:
+    if: needs.scope.outputs.memory == 'true'
+    needs:
+      - scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 24
+      - name: Stage repository as canonical agent home
+        run: |
+          rm -rf "$HOME/.agents"
+          ln -s "$GITHUB_WORKSPACE" "$HOME/.agents"
       - name: Install memory engine provider dependencies
         run: npm ci --prefix memory-engine
-
       - name: Test memory engine foundation
         run: node --test tests/memory-engine/*.test.mjs
+  skills:
+    if: needs.scope.outputs.skills == 'true'
+    needs:
+      - scope
+    uses: ./.github/workflows/verify-agenthub-skills.yml
+  dwa:
+    if: needs.scope.outputs.dwa == 'true'
+    needs:
+      - scope
+    uses: ./.github/workflows/verify-dwa-decision-lineage.yml
+  memory-graph:
+    if: needs.scope.outputs.memory == 'true'
+    needs:
+      - scope
+    uses: ./.github/workflows/verify-memory-graph.yml
+  memory-console:
+    if: needs.scope.outputs.memory == 'true' || needs.scope.outputs.dwa == 'true'
+    needs:
+      - scope
+    uses: ./.github/workflows/verify-memory-console.yml
+  memory-capture:
+    if: needs.scope.outputs.memory == 'true'
+    needs:
+      - scope
+    uses: ./.github/workflows/verify-memory-capture.yml
+  memory-evidence:
+    if: needs.scope.outputs.memory == 'true'
+    needs:
+      - scope
+    uses: ./.github/workflows/verify-memory-evidence.yml
+  memory-mcp:
+    if: needs.scope.outputs.memory == 'true'
+    needs:
+      - scope
+    uses: ./.github/workflows/verify-memory-mcp.yml
+  reference-graph:
+    if: needs.scope.outputs.reference == 'true'
+    needs:
+      - scope
+    uses: ./.github/workflows/verify-reference-graph.yml
+  reference-boundaries:
+    if: needs.scope.outputs.reference == 'true'
+    needs:
+      - scope
+    uses: ./.github/workflows/verify-reference-graph-boundaries.yml
+  formal:
+    if: needs.scope.outputs.formal == 'true'
+    needs:
+      - scope
+    uses: ./.github/workflows/verify-statechart.yml
+  verify:
+    name: AgentHub release governance
+    if: always()
+    needs:
+      - scope
+      - core
+      - dwa-unit
+      - memory-foundation
+      - skills
+      - dwa
+      - memory-graph
+      - memory-console
+      - memory-capture
+      - memory-evidence
+      - memory-mcp
+      - reference-graph
+      - reference-boundaries
+      - formal
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          package-manager-cache: false
+          node-version: 24
+      - name: Require all selected checks
+        env:
+          CI_SCOPE: ${{ toJSON(needs.scope.outputs) }}
+          CI_NEEDS: ${{ toJSON(needs) }}
+        run: node scripts/ci-scope.mjs verify

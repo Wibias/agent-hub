@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { verifyOnlineResult } from '../../scripts/lib/upstream-online-result.mjs';
+import { inspectOnlineResult, verifyOnlineResult } from '../../scripts/lib/upstream-online-result.mjs';
 
 const a = 'a'.repeat(40), b = 'b'.repeat(40), c = 'c'.repeat(40);
 const source = { id: 'vendor', repository: 'owner/vendor', reviewedCommit: a, scope: 'skill/', decision: 'update-pending', localPin: b };
@@ -28,4 +28,17 @@ test('new relevant drift, missing rows, contradictory labels and wrong pins fail
   assert.throws(() => verifyOnlineResult(registry, output(pending, current.replace('REFERENCE_CURRENT', 'REFERENCE_REMOTE_ADVANCED')), 1), /classification mismatch/);
   assert.throws(() => verifyOnlineResult(registry, output(), 2), /exit status/);
   assert.throws(() => verifyOnlineResult(registry, output(), 0), /exit status/);
+});
+
+test('monitor integrity exposes drift but rejects corrupt, incomplete or contradictory results', () => {
+  const changed = current.replace('REFERENCE_CURRENT', 'REFERENCE_SCOPE_CHANGED').replace('head=' + a, 'head=' + c).replace('same-head', 'scope-changed');
+  assert.deepEqual(inspectOnlineResult(registry, output(pending, changed), 1), {
+    sources: 2, pending: 1, drift: [{ id: 'reference', status: 'SCOPE_CHANGED', reviewed: a, head: c }],
+  });
+  assert.throws(() => inspectOnlineResult(registry, output(pending, changed), 0), /exit status/);
+  assert.throws(() => inspectOnlineResult(registry, output(pending, changed), 2), /exit status/);
+  assert.throws(() => inspectOnlineResult(registry, pending, 1), /incomplete/);
+  assert.throws(() => inspectOnlineResult(registry, output(pending, changed.replace('scope-changed', 'scope-unchanged')), 1), /classification mismatch/);
+  assert.throws(() => inspectOnlineResult(registry, output(pending.replace('local=' + b, 'local=' + c), changed), 1), /registry mismatch/);
+  assert.throws(() => verifyOnlineResult(registry, output(pending, changed), 1), /unexpected relevant upstream drift/);
 });

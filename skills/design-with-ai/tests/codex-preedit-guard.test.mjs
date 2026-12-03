@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {deflateSync} from 'node:zlib';
-import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync,realpathSync,existsSync} from 'node:fs';
-import {join} from 'node:path';
+import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync,realpathSync,existsSync,symlinkSync} from 'node:fs';
+import {join,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {pngDimensions} from '../scripts/concept-png.mjs';
 import {handleStop} from '../scripts/codex-stop-gate.mjs';
@@ -37,12 +37,12 @@ function fixture(run,{real=false}={}){
   assert.equal(git.status,0,git.stderr);
   writeFileSync(join(project,'README.md'),'original source');
   const sourceDigest=snapshotProjectSource(project).sha256;
-  const stateFile=join(control,sha(process.platform==='win32'?realpathSync(project).toLowerCase():realpathSync(project))+'.json');
+  const stateFile=join(control,sha(process.platform==='win32'?realpathSync.native(project).toLowerCase():realpathSync.native(project))+'.json');
   let state;
   if(real)state=arm({project,scratch,root:control,codex:process.env.DWA_TEST_CODEX_EXE,shell:process.env.DWA_TEST_PWSH_EXE});
   else{
    mkdirSync(join(scratch,'evidence'),{recursive:true});
-   state={schemaVersion:1,id:'fixture-id',project:realpathSync(project),scratch:realpathSync(scratch),codex:process.execPath,shell:process.execPath,phase:'EXPLORING',sourceDigest,session:null,turn:null};
+   state={schemaVersion:1,id:'fixture-id',project:realpathSync.native(project),scratch:realpathSync.native(scratch),codex:process.execPath,shell:process.execPath,phase:'EXPLORING',sourceDigest,session:null,turn:null};
    writeFileSync(stateFile,JSON.stringify(state));
   }
   const opts={root:control},event={hook_event_name:'PreToolUse',cwd:project,session_id:'fixture-session',turn_id:'exploration-turn'};
@@ -288,7 +288,7 @@ test('review runner snapshots verified bytes, withholds recommendation in visual
  const record=validRecord(f);
  const root=join(f.control,'review-fixture');mkdirSync(root);
  const r=runIndependentConceptReview({packet:record.packet,evidenceRoot:join(f.scratch,'evidence'),reviewRoot:root,codex:process.execPath,implementerSession:'builder-thread',invoke:({stage,prompt,images,schema})=>{
-  assert.ok(images.every(p=>existsSync(p)&&p.startsWith(root)));
+  assert.ok(images.every(p=>existsSync(p)&&dirname(realpathSync.native(p))===realpathSync.native(root)));
   const manifest=JSON.parse(readFileSync(join(root,'manifest.json'),'utf8'));
   assert.equal(manifest.labels.length,images.length);
   for(const [i,p] of images.entries())assert.ok(pngDimensions(readFileSync(p)).width>0);
@@ -493,4 +493,44 @@ test('delegated ready review still requires real approval; unchanged request spe
  assert.equal(calls,1);isDenied(f.hook('apply_patch'));
  assert.equal(f.readState().phase,'EXPLORING');
  assert.throws(f.approve,/PRE_EDIT_EXTERNAL_REVIEW_MISMATCH/);
+}));
+
+test('an armed project remains locked when accessed through another directory spelling',()=>fixture(f=>{
+ const alias=join(f.root,'product-alias');
+ symlinkSync(f.project,alias,process.platform==='win32'?'junction':'dir');
+ isDenied(f.hook('apply_patch',{},{cwd:alias}));
+ assert.equal(f.readState().session,null);
+ mkdirSync(join(f.project,'nested'));
+ isDenied(f.hook('apply_patch',{},{cwd:join(alias,'nested')}));
+ assert.equal(f.readState().session,f.event.session_id);
+ isDenied(f.hook('apply_patch'));
+ assert.equal(f.readState().phase,'EXPLORING');
+}));
+
+test('external review approval and release resolve an aliased control parent without weakening receipt checks',()=>fixture(f=>{
+ const alias=join(f.root,'control-parent-alias');
+ symlinkSync(f.root,alias,process.platform==='win32'?'junction':'dir');
+ const control=join(alias,'control');
+ try{
+  isDenied(f.hook('apply_patch'));
+  const record=validRecord(f);
+  const review=syntheticConceptReview(record.packet,record.decision,hashArtifact(record.packet));
+  review.reviewer={runId:'alias-reviewer',implementerRunId:f.event.session_id,channelRef:'operator-fixture',context:'FRESH_SESSION'};
+  const r=reviewConcepts({project:f.project,root:control,run:({packet})=>({schemaVersion:1,packetHash:hashArtifact(packet),sourceDigest:f.state.sourceDigest,status:'REVIEW_READY',review})});
+  assert.equal(r.status,'REVIEW_READY');
+  assert.throws(()=>approve({project:f.project,root:control}),/PRE_EDIT_EXTERNAL_REVIEW_MISMATCH/);
+  record.preEditCheckpoint.conceptReview=review;
+  writeFileSync(join(f.scratch,'evidence','checkpoint.json'),JSON.stringify(record.preEditCheckpoint));
+  const original=readFileSync(f.stateFile);
+  const escaped=join(f.root,'outside-review');mkdirSync(escaped);
+  const bad=f.readState();bad.review.reviewRoot=escaped;bad.review.resultPath=join(escaped,'operator-result.json');
+  writeFileSync(bad.review.resultPath,readFileSync(r.resultPath));writeFileSync(f.stateFile,JSON.stringify(bad));
+  assert.throws(()=>approve({project:f.project,root:control}),/Invalid external review location/);
+  assert.equal(f.readState().phase,'EXPLORING');
+  writeFileSync(f.stateFile,original);
+  assert.equal(approve({project:f.project,root:control}).phase,'APPROVED');
+  writeFileSync(r.resultPath,'{}');
+  isDenied(beforeTool({...f.event,tool_name:'apply_patch',tool_input:{},turn_id:'implementation-turn'},{root:control}).hookSpecificOutput);
+  assert.equal(f.readState().phase,'APPROVED');
+ }finally{rmSync(alias);}
 }));

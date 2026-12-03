@@ -1,6 +1,7 @@
 name: Upstream registry online integration
 
 on:
+  workflow_dispatch: null
   pull_request:
     paths:
       - 'upstream-sources.json'
@@ -10,35 +11,65 @@ on:
       - 'scripts/lib/upstream-online-result.mjs'
       - 'tests/skill-catalog/upstream-online-result.test.mjs'
       - 'tests/skill-catalog/upstream-update-check.test.mjs'
+      - 'docs/upstream-reviews/**'
       - '.github/workflows/verify-upstream-reference-online.yml'
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-verify-upstream-reference-online-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   remote-heads:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+          fetch-depth: 2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          package-manager-cache: false
           node-version: '24'
-      - name: Inspect all real upstream HEADs and reject unexpected adoption drift
+      - name: Verify live monitor integrity and enforce registry freshness on adoption changes
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          set -euo pipefail
+          mode=strict
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            git cat-file -e "$BASE_SHA^{commit}"
+            test "$(git rev-parse HEAD^1)" = "$BASE_SHA"
+            if git diff --quiet "$BASE_SHA" HEAD -- upstream-sources.json docs/upstream-reviews; then
+              mode=monitor
+            else
+              diff_code=$?
+              test "$diff_code" = 1
+            fi
+          fi
           set +e
           node scripts/check-upstream-sources.mjs > "$RUNNER_TEMP/upstream-monitor.txt" 2> "$RUNNER_TEMP/upstream-errors.txt"
           code=$?
           set -e
           cat "$RUNNER_TEMP/upstream-monitor.txt"
           cat "$RUNNER_TEMP/upstream-errors.txt" >&2
-          node --input-type=module - "$RUNNER_TEMP/upstream-monitor.txt" "$code" <<'NODE'
+          node --input-type=module - "$RUNNER_TEMP/upstream-monitor.txt" "$code" "$mode" <<'NODE'
           import { readFileSync } from 'node:fs';
-          import { verifyOnlineResult } from './scripts/lib/upstream-online-result.mjs';
+          import { inspectOnlineResult, verifyOnlineResult } from './scripts/lib/upstream-online-result.mjs';
           const registry = JSON.parse(readFileSync('upstream-sources.json', 'utf8'));
-          const result = verifyOnlineResult(registry, readFileSync(process.argv[2], 'utf8'), Number(process.argv[3]));
-          console.log('PASS:', result.sources, 'sources checked;', result.pending, 'explicitly pending adoptions; no unreviewed relevant drift.');
+          const output = readFileSync(process.argv[2], 'utf8');
+          const code = Number(process.argv[3]);
+          if (process.argv[4] === 'monitor') {
+            const result = inspectOnlineResult(registry, output, code);
+            for (const row of result.drift) {
+              console.log(`::warning::Upstream review outstanding: ${row.id} ${row.reviewed} -> ${row.head} (${row.status})`);
+            }
+            console.log('PASS: live monitor integrity;', result.sources, 'sources checked;', result.drift.length, 'unreviewed drift findings;', result.pending, 'pending adoptions. Registry unchanged; no adoption approval implied.');
+          } else {
+            const result = verifyOnlineResult(registry, output, code);
+            console.log('PASS:', result.sources, 'sources checked;', result.pending, 'explicitly pending adoptions; no unreviewed relevant drift.');
+          }
           NODE
