@@ -74,15 +74,23 @@ function authorityInputs(receipt,baseline,ledger,renderEvidence,renderScreens) {
   return {receiptSha256:receipt?.sha256??null,baselineSha256:baseline?.sha256??null,ledgerSha256:ledger?.sha256??null,
     renderEvidenceSha256:renderEvidence?.sha256??null,renderScreens:renderScreens??null};
 }
-function validateWithAuthority(receipt, baseline, ledger, renderEvidence) {
+function validateReviewedReceipt(receipt, baseline, ledger, renderEvidence, {authorityVerified=false,localEvidenceVerified=false}={}) {
   const data=JSON.parse(readFileSync(receipt,'utf8'));
   const prior=JSON.parse(readFileSync(baseline,'utf8'));
   const desktop=renderEvidence===null?null:JSON.parse(readFileSync(renderEvidence,'utf8'));
-  const result=validateIterationReceipt(data,prior,desktop,{authorityVerified:true});
+  const result=validateIterationReceipt(data,prior,desktop,{authorityVerified,localEvidenceVerified});
   const coverage=verifyLedgerCoverage(readLedger(ledger),prior,data);
   result.ledgerChecked=true;
   if(!coverage.valid){result.valid=false;result.problems.push(...coverage.problems);}
   return result;
+}
+
+function localReviewMatched(state,baselineHash,sourceRoot,ledger){
+  return !!sourceRoot && !!ledger && !!baselineHash && state?.valid===true && state.status==='MATCHED' &&
+    state.files.some(f=>f.kind==='FINDINGS_BASELINE'&&f.sha256===baselineHash) &&
+    state.experienceReview?.status==='MATCHED' && state.experienceReview.verdict==='PASS' &&
+    ['INDEPENDENT_REVIEW','HUMAN_REVIEW'].includes(state.experienceReview.mode) &&
+    state.experienceReview.findings.length===0 && state.productTestEvidence?.status==='MATCHED';
 }
 
 export function runGate({ receipt, baseline = null, ledger = null, renderEvidence = null, sourceRoot = null, proof, workspaceCwd = process.cwd(), nativeGateIndexRoot = undefined, requireStructural = false, authorityContext = null }) {
@@ -140,12 +148,14 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
     authority=verifyStructuralAuthority(authorityContext,authorityInputs(receiptInput,baselineInput,ledgerInput,renderEvidenceInput,renderScreens),stateEvidence);
     if(!authority.valid)throw new Error('Structural authority invalid: '+authority.problems.join('; '));
   }
-  const command = trustedMode ? null : [process.execPath, validator, "--receipt", receiptInput.path,
+  const localMode = structural && authorityContext===null && receiptData.gates?.experience==='PASS' && localReviewMatched(stateEvidence,baselineInput?.sha256,effectiveRoot??projectRoot,ledger);
+  const inProcess = trustedMode || localMode;
+  const command = inProcess ? null : [process.execPath, validator, "--receipt", receiptInput.path,
     ...(baselineInput ? ["--baseline", baselineInput.path] : []),
     ...(ledgerInput ? ["--ledger", ledgerInput.path] : []),
     ...(renderEvidenceInput ? ["--render-evidence", renderEvidenceInput.path] : [])];
   let result=null,validatorExitCode=null;
-  if(trustedMode) result=validateWithAuthority(receiptInput.path,baselineInput.path,ledgerInput.path,renderEvidenceInput?.path??null);
+  if(inProcess) result=validateReviewedReceipt(receiptInput.path,baselineInput.path,ledgerInput.path,renderEvidenceInput?.path??null,{authorityVerified:trustedMode,localEvidenceVerified:localMode});
   else {
     const child=spawnSync(command[0],command.slice(1),{encoding:'utf8',shell:false,maxBuffer:4*1024*1024,timeout:30000,windowsHide:true});
     try{result=JSON.parse(child.stdout);}catch{/* CLI failure may not return JSON */}
@@ -176,7 +186,7 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
     result.valid = false;
     result.problems = [...(Array.isArray(result.problems) ? result.problems : []), ...stateEvidence.problems];
   }
-  const exitCode = staleReceipt || reviewLedgerMissing || (stateEvidence && !stateEvidence.valid) ? 1 : trustedMode ? (result?.valid===true?0:1) : validatorExitCode;
+  const exitCode = staleReceipt || reviewLedgerMissing || (stateEvidence && !stateEvidence.valid) ? 1 : inProcess ? (result?.valid===true?0:1) : validatorExitCode;
   const sourceAfterValidation = effectiveRoot === null
     ? snapshotProjectSource(workspaceCwd, { ignorePaths: ignored })
     : snapshotRootedSource(effectiveRoot, { ignorePaths: ignored });
@@ -190,17 +200,19 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
       if (!again.valid || JSON.stringify(again) !== JSON.stringify(stateEvidence)) throw new Error('State evidence changed during gate execution');
     }
     if (structuralInputs.some(input => hash(input.path) !== input.sha256)) throw new Error('Structural validators changed during gate execution');
-    if(trustedMode){
+    if(inProcess){
       for(const input of [receiptInput,baselineInput,ledgerInput,renderEvidenceInput,scriptInput,ledgerScriptInput,desktopValidatorInput,snapshotScriptInput].filter(Boolean)) if(hash(input.path)!==input.sha256)throw new Error('Trusted validation input changed');
       if(renderEvidenceInput && JSON.stringify(snapshotDesktopCaptureFiles(renderEvidenceInput.path).files)!==JSON.stringify(renderScreens)) throw new Error('Trusted desktop captures changed');
-      const again=verifyStructuralAuthority(authorityContext,authorityInputs(receiptInput,baselineInput,ledgerInput,renderEvidenceInput,renderScreens),stateEvidence);
-      if(!again.valid || JSON.stringify(again)!==JSON.stringify(authority))throw new Error('Structural authority expired or changed during validation');
+      if(trustedMode){
+        const again=verifyStructuralAuthority(authorityContext,authorityInputs(receiptInput,baselineInput,ledgerInput,renderEvidenceInput,renderScreens),stateEvidence);
+        if(!again.valid || JSON.stringify(again)!==JSON.stringify(authority))throw new Error('Structural authority expired or changed during validation');
+      }
     }
   }
   const proofData = {
     schemaVersion: structural ? 3 : ledgerInput ? 2 : 1,
     ...(structural ? {stateEvidence, structuralValidators: structuralInputs} : {}),
-    ...(trustedMode ? {validationMode:'TRUSTED_HOST_IN_PROCESS',authority} : {}),
+    ...(trustedMode ? {validationMode:'TRUSTED_HOST_IN_PROCESS',authority} : localMode ? {validationMode:'LOCAL_EVIDENCE_IN_PROCESS'} : {}),
     generator: "design-with-ai/run-iteration-gate.mjs",
     executedAt: new Date().toISOString(),
     command,
@@ -275,7 +287,9 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
   const trustedMode = structural && receiptData.iterationVerdict==='COMPLETE' && receiptData.gates?.experience==='PASS' && authorityContext!==null;
   let authority=null;
   if(trustedMode && (effectiveRoot===null||ledger===null||baseline===null||evidence?.validationMode!=='TRUSTED_HOST_IN_PROCESS'))fail('Structural COMPLETE missing trusted source, ledger, baseline or validation mode');
-  if(!trustedMode && (evidence?.validationMode!==undefined || evidence?.authority!==undefined))fail('Structural COMPLETE cannot use author-selected authority');
+  const localMode=structural && authorityContext===null && receiptData.gates?.experience==='PASS' && evidence?.validationMode==='LOCAL_EVIDENCE_IN_PROCESS';
+  const inProcess=trustedMode||localMode;
+  if(!trustedMode && (evidence?.authority!==undefined || (!localMode && evidence?.validationMode!==undefined)))fail('Structural COMPLETE cannot use author-selected authority');
   if (!object(evidence) || !(structural ? [3] : [1, 2]).includes(evidence.schemaVersion) ||
       evidence.generator !== "design-with-ai/run-iteration-gate.mjs") {
     fail("Unsupported proof format");
@@ -285,7 +299,7 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
       const currentValidators = structuralValidators.map(name => inputHash(resolve(here,name)));
       if (JSON.stringify(currentValidators) !== JSON.stringify(evidence?.structuralValidators)) fail('Structural validator inputs changed or missing');
     } catch { fail('Structural validator inputs unavailable'); }
-    if (!trustedMode && (receiptData.iterationVerdict === 'COMPLETE' || !['NOT_VERIFIED','REVISE'].includes(receiptData.gates?.experience))) fail('Structural COMPLETE or experience PASS requires authenticated independent review');
+    if (!inProcess && (receiptData.iterationVerdict === 'COMPLETE' || !['NOT_VERIFIED','REVISE'].includes(receiptData.gates?.experience))) fail('Structural COMPLETE or experience PASS requires current independent review and product evidence');
     if (receiptData.gates?.render === 'PASS' && !receiptData.stateEvidence) fail('Structural render PASS is missing state evidence');
   }
   if (!structural && (receiptData?.stateEvidence !== undefined || receiptData?.gates?.experience !== undefined)) fail('Structural claims require receipt schemaVersion 2');
@@ -340,6 +354,7 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
       const state = receiptData.stateEvidence !== undefined ? inspectStateEvidence(resolve(receipt), receiptData, current?.sha256,{findingsBaselineSha256:baseline===null?null:hash(resolve(baseline))}) : null;
       if ((state && !state.valid) || JSON.stringify(state) !== JSON.stringify(evidence?.stateEvidence)) fail('State evidence changed, missing or invalid after recorded execution');
       if (state?.experienceReview?.findings.length > 0 && ledger === null) fail('Review findings require the durable ledger');
+      if(localMode&&!localReviewMatched(state,baseline===null?null:hash(resolve(baseline)),effectiveRoot??projectRoot,ledger))fail('Structural COMPLETE local review, frozen baseline, source or product evidence missing');
       if(trustedMode){
         authority=verifyStructuralAuthority(authorityContext,authorityInputs(inputHash(resolve(receipt)),inputHash(baseline===null?null:resolve(baseline)),inputHash(ledger===null?null:resolve(ledger)),inputHash(renderEvidence===null?null:resolve(renderEvidence)),renderEvidence===null?null:snapshotDesktopCaptureFiles(renderEvidence).files),state);
         if(!authority.valid || JSON.stringify(authority)!==JSON.stringify(evidence?.authority))fail('Structural COMPLETE authority invalid, stale or not enrolled');
@@ -370,7 +385,7 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
     ...(baseline ? ["--baseline", resolve(baseline)] : []),
     ...(ledger ? ["--ledger", resolve(ledger)] : []),
     ...(renderEvidence ? ["--render-evidence", resolve(renderEvidence)] : [])];
-  if (trustedMode ? cmd!==null || evidence?.validatorProcessExitCode!==null : !Array.isArray(cmd) || cmd.length!==expected.length || cmd.some((v,i)=>v!==expected[i])) fail('Validator command differs from recorded inputs');
+  if (inProcess ? cmd!==null || evidence?.validatorProcessExitCode!==null : !Array.isArray(cmd) || cmd.length!==expected.length || cmd.some((v,i)=>v!==expected[i])) fail('Validator command differs from recorded inputs');
   if (!Number.isInteger(evidence?.processExitCode) ||
       ![0, 1, 2].includes(evidence.processExitCode)) fail("Missing or invalid process exit code");
   if (!object(evidence?.result)) fail("No validator JSON result recorded");
@@ -401,7 +416,7 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
   if (issues.length === 0 && evidence?.processExitCode === 0) {
     let actual,validationFailed=false;
     try{
-      if(trustedMode)actual=validateWithAuthority(resolve(receipt),resolve(baseline),resolve(ledger),renderEvidence===null?null:resolve(renderEvidence));
+      if(inProcess)actual=validateReviewedReceipt(resolve(receipt),resolve(baseline),resolve(ledger),renderEvidence===null?null:resolve(renderEvidence),{authorityVerified:trustedMode,localEvidenceVerified:localMode});
       else{
         const child=spawnSync(expected[0],expected.slice(1),{encoding:'utf8',shell:false,windowsHide:true,timeout:30000,maxBuffer:4*1024*1024});
         validationFailed=!!child.error||child.status!==0;
@@ -468,6 +483,7 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
   return {
     valid: issues.length === 0,
     completionEligible,
+    ...(structural?{acceptanceMode:trustedMode?'PROTECTED': 'LOCAL',protectedAcceptance:issues.length===0&&authority?.valid&&completionEligible?'VERIFIED':'NOT_VERIFIED'}:{}),
     sourceBound: object(evidence?.projectSource) && typeof evidence.projectSource.sha256 === "string",
     issueCodes,
     ...(structural ? {stateEvidenceStatus: evidence?.stateEvidence?.status ?? 'NOT_VERIFIED', preEditAuthority: issues.length===0&&authority?.valid?'VERIFIED_BY_PINNED_SIGNERS':'UNVERIFIED', experienceReview: issues.length===0 ? (authority?.valid ? {...evidence.stateEvidence.experienceReview,authority:'VERIFIED_BY_PINNED_SIGNERS'} : evidence?.stateEvidence?.experienceReview ?? null) : null, ...(issues.length===0&&authority?.valid?{authority}:{})} : {}),
@@ -497,7 +513,7 @@ function main() {
       processExitCode: result.exitCode,
       verdict: result.proof.result?.verdict ?? null,
       valid: result.proof.result?.valid === true,
-      ...(result.proof.schemaVersion === 3 ? {stateEvidenceStatus: result.proof.stateEvidence?.status ?? 'NOT_VERIFIED', preEditAuthority: 'UNVERIFIED', experienceReviewStatus: result.proof.stateEvidence?.experienceReview?.status ?? 'MISSING'} : {}),
+      ...(result.proof.schemaVersion === 3 ? {acceptanceMode:'LOCAL',protectedAcceptance:'NOT_VERIFIED',stateEvidenceStatus: result.proof.stateEvidence?.status ?? 'NOT_VERIFIED', preEditAuthority: 'UNVERIFIED', experienceReviewStatus: result.proof.stateEvidence?.experienceReview?.status ?? 'MISSING'} : {}),
     }, null, 2) + "\n");
     process.exitCode = result.exitCode;
   } catch (error) {

@@ -68,7 +68,9 @@ Do not start a new exploration merely to repair an existing finding.
    before costly tests or review. Use the previously recorded, still applicable
    read-only command inputs; if those inputs or their meaning are unclear, load
    the owning contract before executing. A missing policy or protected pre-edit
-   checkpoint is an authority blocker, not a local design defect. Do not try to
+   checkpoint is a blocker only for explicitly required protected acceptance,
+   not a local design defect. Ordinary local completion follows the current
+   evidence contract without enrollment. Do not try to
    reconstruct or sign historical approval. If the next action is only to
    report read-only status or an authority blocker, do not load the full
    `references/verification-contract.md` just to restate it. Do not claim completion.
@@ -86,7 +88,8 @@ Do not start a new exploration merely to repair an existing finding.
    unrelated tests merely to change an authority-blocked verdict.
 3. **Closure.** The complete applicable verification contract and existing gates
    are mandatory. Reuse an unchanged complete read only under hard invariants;
-   keep local repair evidence and formal acceptance separate.
+   keep local design completion and any explicitly required protected
+   acceptance separate.
 
 ## One owner message, one implementation turn (Windows Codex)
 

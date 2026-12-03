@@ -169,7 +169,7 @@ function inspectEvidence(receiptPath, receipt, currentDigest, findingsBaselineSh
       productTestEvidence={status:'MATCHED',sha256:bundle.productTestEvidence.sha256};
     }
     if(obligations.length&&receipt.iterationVerdict==='COMPLETE')demand(productTestEvidence?.status==='MATCHED','PRODUCT_OBLIGATIONS_REQUIRE_FINAL_TESTS');
-    if(receipt.gates?.experience==='PASS') demand(experienceReview.verdict==='PASS'&&experienceReview.mode==='HUMAN_REVIEW'&&productTestEvidence?.status==='MATCHED','EXPERIENCE_PASS_REQUIRES_HUMAN_REVIEW_AND_PRODUCT_TESTS');
+    if(receipt.gates?.experience==='PASS') demand(experienceReview.verdict==='PASS'&&['HUMAN_REVIEW','INDEPENDENT_REVIEW'].includes(experienceReview.mode)&&productTestEvidence?.status==='MATCHED','EXPERIENCE_PASS_REQUIRES_INDEPENDENT_REVIEW_AND_PRODUCT_TESTS');
     return {valid:true,status:'MATCHED',files:files.sort((a,b)=>a.path.localeCompare(b.path,'en')),decisionHash:check.hashes.decisionHash,
       preEditCaptureHash:preEditCaptureIdentity(record,bundle.captures.filter(c=>c.phase==='BEFORE')),
       preEditAuthority:'UNVERIFIED',reviewRequest:request,experienceReview,productTestEvidence,problems};

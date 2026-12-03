@@ -55,7 +55,8 @@ author a detailed verification plan.
    For structural work, obtain a fresh independent review after changes to
    the source, decision or capture artifacts. An unchanged prior reviewer
    receipt cannot certify the new subject. If state evidence is matched but
-   acceptance is missing, VERIFY_ACCEPTANCE requests actual review/authority;
+   acceptance is missing, VERIFY_ACCEPTANCE requests actual independent review
+   and missing current evidence, not service enrollment for ordinary work;
    a documented unavailable reviewer can end only as honest PARTIAL, not
    an infinite loop of identical proofs.
    A new proof alone cannot rehabilitate an old receipt: native source file

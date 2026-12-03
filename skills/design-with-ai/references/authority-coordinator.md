@@ -1,5 +1,9 @@
 # Central DWA authority coordinator (opt-in)
 
+**Frozen experimental path.** Ordinary DWA completion does not require this
+infrastructure. Do not extend or deploy it during routine design work. Existing
+explicit protected requirements remain unchanged.
+
 Use this reference when enrolling a GitHub consumer or connecting an actual
 trusted pre-edit/final acceptance host. Routine design work and read-only
 PARTIAL triage do not load it. The portable coordinator is a library and

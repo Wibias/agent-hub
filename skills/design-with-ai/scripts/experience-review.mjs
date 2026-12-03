@@ -41,7 +41,7 @@ export function validateExperienceReview(review,request) {
     demand(review.requestHash===hashArtifact(request),'REVIEW_STALE: reviewed subject changed');
     const actor=review.reviewer;
     demand(keys(actor,['kind','runId','implementerRunId','channelRef','mode','context']) && [actor.runId,actor.implementerRunId,actor.channelRef].every(text) && actor.runId!==actor.implementerRunId,'invalid or self-review identity');
-    demand(actor.kind==='AGENT' && actor.mode==='SHADOW' && ['FRESH_SAME_MODEL','DIFFERENT_MODEL'].includes(actor.context) || actor.kind==='HUMAN' && actor.mode==='HUMAN_REVIEW' && actor.context==='HUMAN','unsupported review mode or context');
+    demand(actor.kind==='AGENT' && ['SHADOW','INDEPENDENT_REVIEW'].includes(actor.mode) && ['FRESH_SAME_MODEL','DIFFERENT_MODEL'].includes(actor.context) || actor.kind==='HUMAN' && actor.mode==='HUMAN_REVIEW' && actor.context==='HUMAN','unsupported review mode or context');
     const inspection=review.inspection;
     demand(keys(inspection,['visualInput','order','readOnly']) && inspection.visualInput==='ACTUAL_IMAGES' && inspection.order==='RENDERS_THEN_RATIONALE' && inspection.readOnly===true,'actual visual input, independent order and read-only review required');
     const states=new Map(request.states.map(s=>[s.id,s]));

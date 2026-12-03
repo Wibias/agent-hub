@@ -119,7 +119,7 @@ Exit 0 is a valid diagnostic (including REVIEW_REQUIRED or
 OWNER_CONFIRMATION_REQUIRED); exit 1 is rejected review or stale proof;
 exit 2 is invalid input/evidence or technical failure. None is COMPLETE.
 
-## Closure and future protected acceptance
+## Closure and optional protected acceptance
 
 Report these independent facts without upgrading any gate:
 
@@ -129,7 +129,11 @@ Report these independent facts without upgrading any gate:
 - Protected acceptance: NOT_VERIFIED until the existing protected gate passes.
 
 A scope-only correction may close its administrative issue while the original
-structural iteration remains PARTIAL. If protected COMPLETE is required,
+structural iteration remains PARTIAL. For ordinary local completion, retain
+that historical record and use the reconciled scope, exact current evidence,
+actual independent review and ordinary gate. Do not invent missing historical
+captures or approvals. Signer enrollment is not needed. If protected COMPLETE
+is explicitly required,
 start a fresh genuinely authorized iteration with the actual current baseline,
 base-approved authority and real pre-edit observation before any future
 production edits. Preserve the earlier PARTIAL and its history. Do not invent
@@ -137,7 +141,10 @@ a cosmetic edit solely to launder the historical acceptance. Do not use the
 new record as a DIRECTION_DECISION or pre-edit checkpoint or feed it to the
 protected gate as an alternative authority.
 
-## Consumer authority setup (owner-controlled)
+## Consumer authority setup (explicit opt-in, owner-controlled)
+
+Do not enter this section for ordinary DWA work or as an automatic next step
+following a local PARTIAL.
 
 For central AgentHub GitHub consumer registration and trusted host integration,
 use the documented workflow in `references/authority-coordinator.md` instead

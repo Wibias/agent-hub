@@ -162,7 +162,7 @@ test('v2 valid PARTIAL proof rechecks artifact bytes and rejects changed binary 
   writeFileSync(join(f.source,'board.glb'),'asset-two');
   assert.equal(check().valid,false);
 }));
-test('new structural COMPLETE is blocked until independent authority and review exist',()=>fixture(f=>{
+test('new structural COMPLETE is blocked until independent review and required evidence exist',()=>fixture(f=>{
   f.data.iterationVerdict='COMPLETE';f.data.gates.experience='PASS';f.save();
   const r=runGate(f.options);assert.notEqual(r.exitCode,0);assert.equal(checkProof({...f.options,checkProof:f.proof}).completionEligible,false);
 }));
@@ -402,6 +402,41 @@ function prepareAuthorityFixture(f,changeFinal=()=>{}){
   const proofOptions={receipt:f.receipt,baseline,ledger,proof:f.proof,renderEvidence:null,authority};
   return {context,inputs,state,proofOptions,options:{...f.options,baseline,ledger,authorityContext:context,requireStructural:true}};
 }
+test('ordinary local structural completion needs evidence and a separate review, not enrolled signers',()=>fixture(f=>{
+ const ledger=join(f.evidence,'findings-ledger.json'),baseline=join(f.evidence,'prior.json');
+ initializeLedger(ledger);
+ const frozen=makeLedgerBaseline(readLedger(ledger),{scope:['draw'],runId:'local-review-fixture'});
+ const record=f.bundle.decisionRecord;
+ record.packet.structuralEvidence.findingsBaseline=f.file('prior.json',Buffer.from(JSON.stringify(frozen)));
+ rebind(f);
+ record.preEditCheckpoint.conceptReview=syntheticConceptReview(record.packet,record.decision,record.decision.checkpointHash);
+ Object.assign(f.data.findings[0],{kind:'VISUAL',priority:'LOW',evidenceRef:'ready-FINAL.png'});
+ f.data.changeSummary={kind:'NO_CHANGE',rationale:'Synthetic fixture only',addressedFindingIds:[]};
+ const review=attachReview(f);
+ syncLedger(ledger,frozen,f.data);
+ f.data.iterationVerdict='COMPLETE';f.data.gates.experience='PASS';delete f.data.verdictReason;
+ f.bundle.productTestEvidence=f.file('product-tests.json',Buffer.from(JSON.stringify({sourceDigest:f.current,command:'synthetic fixture only',environment:'node fixture',exitCode:0,result:'PASS',checks:['FUNCTIONAL','ACCESSIBILITY','PERFORMANCE'].map(kind=>({kind,result:'PASS',evidence:'synthetic assertion only'}))})));
+ const opts={...f.options,baseline,ledger,requireStructural:true};
+ const failed=(name)=>{f.save();const proof=join(f.evidence,name+'.json');const ran=runGate({...opts,proof});assert.notEqual(ran.exitCode,0,JSON.stringify(ran.proof.result));};
+ failed('shadow-cannot-complete');
+ review.reviewer.mode='INDEPENDENT_REVIEW';
+ f.bundle.experienceReview=f.file('review.json',Buffer.from(JSON.stringify(review)));
+ const product=f.bundle.productTestEvidence;delete f.bundle.productTestEvidence;
+ failed('missing-product-evidence');
+ f.bundle.productTestEvidence=product;
+ f.data.gates.functional='NOT_VERIFIED';failed('functional-failure');f.data.gates.functional='PASS';
+ f.save();
+ const ran=runGate(opts);assert.equal(ran.exitCode,0,JSON.stringify(ran.proof.result));
+ const checked=checkProof({...opts,checkProof:f.proof});
+ assert.equal(checked.valid,true,JSON.stringify(checked));assert.equal(checked.completionEligible,true);
+ assert.equal(checked.acceptanceMode,'LOCAL');assert.equal(checked.protectedAcceptance,'NOT_VERIFIED');assert.equal(checked.preEditAuthority,'UNVERIFIED');
+ assert.equal(checked.experienceReview.authority,'UNVERIFIED');
+ const r=evaluateConsumerGate({repo:f.source,base:f.trust.base,head:f.trust.head,proofOptions:{receipt:f.receipt,baseline,ledger,proof:f.proof,renderEvidence:null}});
+ assert.equal(r.success,false,JSON.stringify(r));
+ writeFileSync(join(f.source,'app.js'),'export const ui = 9;');
+ assert.equal(checkProof({...opts,checkProof:f.proof}).completionEligible,false);
+},{consumer:true}));
+
 test('base-enrolled independent signed authority permits a synthetic structural COMPLETE through the existing gate',()=>fixture(f=>{
   const a=prepareAuthorityFixture(f);
   assert.equal(verifyStructuralAuthority(a.context,a.inputs,a.state).valid,true);
