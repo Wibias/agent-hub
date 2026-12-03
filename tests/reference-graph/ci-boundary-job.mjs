@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
-const read = p => readFileSync(p, 'utf8');
+const read = p => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 export function boundaryJob(id) {
   assert.match(id, /^p(?:16|17|18|19|20|21)$/);
   const source=read('.github/workflows/verify-reference-graph-boundaries.yml');

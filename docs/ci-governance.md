@@ -38,8 +38,10 @@ Regenerate the index locally with `node knowledge/build-index.mjs` and
 commit changes together with their source.
 
 Use Node 24 for the default release runtime. Retain explicit compatibility
-runtimes until their compatibility intent is requalified. Existing reviewed
-Action revisions are full SHA pins; Dependabot proposes updates in PRs,
+runtimes until their compatibility intent is requalified. Node-based Actions
+use verified Node 24 runtime revisions. Automatic package-manager caching
+is disabled to preserve explicit cache ownership. Reviewed Action revisions
+are full SHA pins; Dependabot proposes updates in PRs,
 not automatic installation or merge. Engine smoke derives its runtime
 version from the canonical VERSION file, while independent release
 digest tests still bind the exact approved release.

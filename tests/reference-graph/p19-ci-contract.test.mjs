@@ -15,7 +15,7 @@ function runbook() {
 
 test('P19 governance runs permanent contract, secret, release, and disposable PostgreSQL gates', () => {
   const source = workflow();
-  assert.match(source, /actions\/setup-node@[0-9a-f]{40} # v4[\s\S]*node-version:\s*24/);
+  assert.match(source, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7\.2\.0[\s\S]*node-version:\s*24/);
   assert.match(source, /node --test tests\/reference-graph\/p19-\*\.test\.mjs/);
   assert.match(source, /scripts\/scan-secrets\.py reference-graph/);
   assert.match(source, /node scripts\/verify-public-release\.mjs/);

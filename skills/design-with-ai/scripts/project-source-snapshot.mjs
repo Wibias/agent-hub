@@ -3,7 +3,7 @@
 // design iteration gate. Records only a digest and count, not file contents.
 // This is a freshness check, not a cryptographic proof of honest tool use.
 import { createHash } from "node:crypto";
-import { lstatSync, openSync, readSync, closeSync, fstatSync, readlinkSync, readdirSync, statSync } from "node:fs";
+import { lstatSync, openSync, readSync, closeSync, fstatSync, readlinkSync, readdirSync, statSync, realpathSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,7 +53,7 @@ export function gitRoot(cwd) {
     return null;
   }
   if (result.error) throw new Error("Git executable is unavailable");
-  return resolve(result.stdout.trim());
+  return realpathSync(resolve(result.stdout.trim()));
 }
 
 function eligible(path) {

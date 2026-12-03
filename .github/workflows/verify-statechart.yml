@@ -16,10 +16,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          package-manager-cache: false
           node-version: 22.18.0
 
       - name: Verify pinned upstream vendor bytes
@@ -29,8 +30,14 @@ jobs:
           set -euo pipefail
           pin='4d5593ed7f5d978ab643800443aad3d8c131d289'
           upstream="$RUNNER_TEMP/cursor-plugins"
-          git clone --filter=blob:none --no-checkout https://github.com/cursor/plugins.git "$upstream"
-          git -C "$upstream" fetch --depth=1 origin "$pin"
+          git init -q "$upstream"
+          git -C "$upstream" remote add origin https://github.com/cursor/plugins.git
+          for attempt in 1 2 3; do
+            if git -C "$upstream" fetch --no-tags --depth=1 origin "$pin"; then break; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep "$((attempt * 15))"
+          done
+          test "$(git -C "$upstream" rev-parse FETCH_HEAD)" = "$pin"
           git -C "$upstream" checkout --detach FETCH_HEAD
           rm -rf "$upstream/pstack/skills/statechart/scripts/test"
           diff -qr "$upstream/pstack/skills/statechart/scripts" skills/formal-verification/statechart/scripts

@@ -115,10 +115,10 @@ test('P50 privileged and unprivileged workflow actions use exact approved commit
   // A mutable action tag can change the source executed in the privileged job.
   // This list is an allowlisted, independently resolved GitHub Actions v4 pin set.
   const expected=[
-    'actions/checkout@11d5960a326750d5838078e36cf38b85af677262',
-    'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020',
-    'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02',
-    'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093',
+    'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+    'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce',
+    'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9',
+    'actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333',
     'actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6',
   ].sort();
   const used=[...workflow.matchAll(/^\s*(?:-\s*)?uses:\s+([^\s#]+)/gm)].map(match=>match[1]).sort();
