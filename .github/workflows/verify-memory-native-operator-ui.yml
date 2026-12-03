@@ -15,6 +15,9 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-verify-memory-native-operator-ui-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   operator-ui-contract:
     runs-on: windows-2022

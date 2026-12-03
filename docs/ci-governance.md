@@ -51,6 +51,28 @@ not automatic installation or merge. Engine smoke derives its runtime
 version from the canonical VERSION file, while independent release
 digest tests still bind the exact approved release.
 
+## Execution budgets and test ownership
+
+Every runner job has an explicit timeout. Existing measured native/browser
+budgets remain intact; new bounds are chosen by lane (15 minutes for
+focused checks, 25 for database/reference integration). Workflow concurrency
+namespaces include the workflow file identity, caller workflow, event and ref
+so a reusable lane cannot cancel its caller or a separate manual run.
+Verification lanes cancel superseded runs; manual attestation, semantic
+evaluation, historical C9 and release synchronization do not cancel active
+runs. Release sync keeps its existing dedicated job-level lock.
+
+Memory graph, console, capture, evidence and MCP suites share
+`.github/ci/memory-suites.json`. Each path or glob is maintained once and
+may belong to more than one named suite. The runner resolves nonempty
+test lists, rejects unknown memberships and propagates Node test failures.
+Console design/navigation use a single identical-environment job and retain
+the union of syntax, taste and regression checks. Capture, evidence and MCP
+jobs keep separate clean runner/authority boundaries and platform matrices;
+overlapping tests across distinct lanes are intentional. The broad memory
+foundation retains its dependency-installed context and full test discovery.
+Use `node scripts/run-ci-suite.mjs --list` to inspect resolved memberships.
+
 ## Maintenance
 
 For any future CI change, check the exact base and candidate job/step

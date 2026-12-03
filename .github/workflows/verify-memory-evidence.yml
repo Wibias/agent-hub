@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-memory-evidence-and-authorization-ci-${{ github.ref }}
+  group: ci-verify-memory-evidence-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   decision-preflight:
@@ -24,22 +24,7 @@ jobs:
           package-manager-cache: false
           node-version: '24'
       - name: Validate nonmutating proposal review, strict scope and existing stores
-        run: >-
-          node --test
-          tests/memory-engine/evidence-bound-decision-preflight.test.mjs
-          tests/memory-engine/export-protected-evidence-review.test.mjs
-          tests/memory-engine/export-reviewed-shadow-to-operator.test.mjs
-          tests/memory-engine/memory-console-evidence-review.test.mjs
-          tests/memory-engine/evidence-webauthn-local-probe.test.mjs
-          tests/memory-engine/memory-evidence-shadow.test.mjs
-          tests/memory-engine/memory-shadow-extraction.test.mjs
-          tests/memory-engine/memory-shadow-acceptance-rules.test.mjs
-          tests/memory-engine/memory-shadow-verbatim-rule.test.mjs
-          tests/memory-engine/memory-shadow-auto-review.test.mjs
-          tests/memory-engine/memory-shadow-importance.test.mjs
-          tests/memory-engine/memory-shadow-support.test.mjs
-          tests/memory-engine/evidence-bound-proposal-store.test.mjs
-          tests/memory-engine/memory-local-proposal-evidence-review.test.mjs
+        run: node scripts/run-ci-suite.mjs memory-evidence/decision-preflight
 
   intent-visibility:
     strategy:
@@ -60,11 +45,7 @@ jobs:
         run: >-
           node --check memory-ui/app.js
       - name: Verify intent display and real Codex command blocking
-        run: >-
-          node --test
-          tests/memory-engine/memory-console-evidence-review.test.mjs
-          tests/memory-engine/codex-memory-command-failclosed.test.mjs
-          tests/memory-engine/memory-console-d12-1-readable.test.mjs
+        run: node scripts/run-ci-suite.mjs memory-evidence/intent-visibility
 
   review-intent:
     strategy:
@@ -82,11 +63,7 @@ jobs:
           package-manager-cache: false
           node-version: '24'
       - name: Verify staged intent, current review and existing proposal ledger
-        run: >-
-          node --test
-          tests/memory-engine/evidence-bound-review-intent-staging.test.mjs
-          tests/memory-engine/evidence-bound-decision-preflight.test.mjs
-          tests/memory-engine/evidence-bound-proposal-store.test.mjs
+        run: node scripts/run-ci-suite.mjs memory-evidence/review-intent
 
   webauthn:
     strategy:
@@ -104,8 +81,4 @@ jobs:
           package-manager-cache: false
           node-version: '24'
       - name: Verify scope-bound WebAuthn signature, UV and counter failures
-        run: >-
-          node --test
-          tests/memory-engine/evidence-bound-webauthn-verifier.test.mjs
-          tests/memory-engine/evidence-bound-decision-preflight.test.mjs
-          tests/memory-engine/evidence-bound-review-intent-staging.test.mjs
+        run: node scripts/run-ci-suite.mjs memory-evidence/webauthn

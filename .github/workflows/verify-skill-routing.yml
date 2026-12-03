@@ -14,7 +14,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: release-governance-${{ github.workflow }}-${{ github.ref }}
+  group: ci-verify-skill-routing-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   scope:

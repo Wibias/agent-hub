@@ -5,11 +5,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-reference-graph-p16-p21-boundaries-${{ github.ref }}
+  group: ci-verify-reference-graph-boundaries-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   p16:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -142,6 +143,7 @@ jobs:
 
   p17:
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -190,6 +192,7 @@ jobs:
 
   p18:
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -258,6 +261,7 @@ jobs:
 
   p19:
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -431,6 +435,7 @@ jobs:
 
   p20:
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     services:
       postgres:
         image: pgvector/pgvector:pg16
@@ -560,6 +565,7 @@ jobs:
 
   p21:
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     services:
       postgres:
         image: supabase/postgres:17.11.0.007

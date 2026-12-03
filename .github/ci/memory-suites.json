@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "suites": [
+    "memory-capture/confirm-capture",
+    "memory-capture/mixed-intent-preview",
+    "memory-capture/readonly-reconciliation",
+    "memory-capture/readonly-review",
+    "memory-capture/staging-preflight",
+    "memory-console/capture-diagnostics",
+    "memory-console/console-design",
+    "memory-evidence/decision-preflight",
+    "memory-evidence/intent-visibility",
+    "memory-evidence/review-intent",
+    "memory-evidence/webauthn",
+    "memory-graph/verify",
+    "memory-mcp/actual-memory-write-stdio",
+    "memory-mcp/real-stdio-mcp"
+  ],
+  "files": {
+    "tests/memory-engine/claude-code-event-normalization.test.mjs": [
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/codex-approved-memory-write-mcp.test.mjs": [
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/codex-candidate-process-error.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-ci-one-shot-read.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-global-memory-scope.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-hooks.test.mjs": [
+      "memory-capture/confirm-capture"
+    ],
+    "tests/memory-engine/codex-hybrid-recall.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-judge-auto-retry.test.mjs": [
+      "memory-mcp/real-stdio-mcp",
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/codex-judge-executable.test.mjs": [
+      "memory-mcp/real-stdio-mcp",
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/codex-judge-smoke.test.mjs": [
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/codex-local-read-doctor.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-memory-behavioral-eval.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-memory-command-consumption.test.mjs": [
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/codex-memory-command-failclosed.test.mjs": [
+      "memory-capture/confirm-capture",
+      "memory-capture/staging-preflight",
+      "memory-evidence/intent-visibility",
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-memory-commit-cli.test.mjs": [
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/codex-memory-forget.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-memory-hook-installer.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-memory-list.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-memory-pipeline-diagnostics.test.mjs": [
+      "memory-mcp/real-stdio-mcp",
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/codex-memory-refs.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-natural-memory-e2e.test.mjs": [
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/codex-project-memory-scope.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-protected-claim-pipe.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-protected-direct-read-ci.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-protected-user-ci-mcp.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-readonly-memory-mcp.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/codex-stop-backlog-windows.test.mjs": [
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/embedding-ipc.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/evidence-bound-decision-preflight.test.mjs": [
+      "memory-evidence/decision-preflight",
+      "memory-evidence/review-intent",
+      "memory-evidence/webauthn"
+    ],
+    "tests/memory-engine/evidence-bound-proposal-store.test.mjs": [
+      "memory-evidence/decision-preflight",
+      "memory-evidence/review-intent"
+    ],
+    "tests/memory-engine/evidence-bound-review-intent-staging.test.mjs": [
+      "memory-evidence/review-intent",
+      "memory-evidence/webauthn"
+    ],
+    "tests/memory-engine/evidence-bound-webauthn-verifier.test.mjs": [
+      "memory-evidence/webauthn"
+    ],
+    "tests/memory-engine/evidence-webauthn-local-probe.test.mjs": [
+      "memory-evidence/decision-preflight"
+    ],
+    "tests/memory-engine/export-protected-evidence-review.test.mjs": [
+      "memory-evidence/decision-preflight"
+    ],
+    "tests/memory-engine/export-reviewed-shadow-to-operator.test.mjs": [
+      "memory-evidence/decision-preflight"
+    ],
+    "tests/memory-engine/git-freshness-helper.test.mjs": [
+      "memory-graph/verify"
+    ],
+    "tests/memory-engine/memory-atomic-candidate-shadow.test.mjs": [
+      "memory-capture/mixed-intent-preview"
+    ],
+    "tests/memory-engine/memory-atomic-command-reserved.test.mjs": [
+      "memory-capture/confirm-capture",
+      "memory-capture/staging-preflight"
+    ],
+    "tests/memory-engine/memory-atomic-confirmation-capture.test.mjs": [
+      "memory-capture/confirm-capture"
+    ],
+    "tests/memory-engine/memory-atomic-confirmed-staging.test.mjs": [
+      "memory-capture/staging-preflight"
+    ],
+    "tests/memory-engine/memory-atomic-promotion-preflight.test.mjs": [
+      "memory-capture/staging-preflight"
+    ],
+    "tests/memory-engine/memory-atomic-review-provenance.test.mjs": [
+      "memory-capture/mixed-intent-preview"
+    ],
+    "tests/memory-engine/memory-atomic-rule-draft.test.mjs": [
+      "memory-capture/mixed-intent-preview"
+    ],
+    "tests/memory-engine/memory-atomic-shadow-db.test.mjs": [
+      "memory-capture/mixed-intent-preview"
+    ],
+    "tests/memory-engine/memory-atomic-shadow-eval.test.mjs": [
+      "memory-capture/mixed-intent-preview"
+    ],
+    "tests/memory-engine/memory-auto-pipeline.test.mjs": [
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/memory-candidate-fence-redaction.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/memory-candidate-judge-probe.test.mjs": [
+      "memory-console/capture-diagnostics"
+    ],
+    "tests/memory-engine/memory-candidate-judge.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/memory-candidates.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/memory-capture-diagnostics.test.mjs": [
+      "memory-console/capture-diagnostics"
+    ],
+    "tests/memory-engine/memory-console-d12-1-readable.test.mjs": [
+      "memory-console/console-design",
+      "memory-evidence/intent-visibility"
+    ],
+    "tests/memory-engine/memory-console-d12-design.test.mjs": [
+      "memory-console/console-design"
+    ],
+    "tests/memory-engine/memory-console-evidence-review.test.mjs": [
+      "memory-console/console-design",
+      "memory-evidence/decision-preflight",
+      "memory-evidence/intent-visibility"
+    ],
+    "tests/memory-engine/memory-console-git*.test.mjs": [
+      "memory-graph/verify"
+    ],
+    "tests/memory-engine/memory-cross-branch-claim-evidence-review.test.mjs": [
+      "memory-capture/readonly-reconciliation"
+    ],
+    "tests/memory-engine/memory-cross-branch-decision-reconciliation.test.mjs": [
+      "memory-capture/readonly-reconciliation"
+    ],
+    "tests/memory-engine/memory-cross-branch-legacy-candidate-review.test.mjs": [
+      "memory-capture/readonly-reconciliation"
+    ],
+    "tests/memory-engine/memory-cross-branch-metadata-inventory.test.mjs": [
+      "memory-capture/readonly-review"
+    ],
+    "tests/memory-engine/memory-cross-branch-proposal-evidence-review.test.mjs": [
+      "memory-capture/readonly-review"
+    ],
+    "tests/memory-engine/memory-evidence-shadow.test.mjs": [
+      "memory-evidence/decision-preflight"
+    ],
+    "tests/memory-engine/memory-final-108-review-reconciliation.test.mjs": [
+      "memory-capture/readonly-reconciliation"
+    ],
+    "tests/memory-engine/memory-graph-d11*.test.mjs": [
+      "memory-graph/verify"
+    ],
+    "tests/memory-engine/memory-graph-d7*.test.mjs": [
+      "memory-graph/verify"
+    ],
+    "tests/memory-engine/memory-graph-d8*.test.mjs": [
+      "memory-graph/verify"
+    ],
+    "tests/memory-engine/memory-graph-d9*.test.mjs": [
+      "memory-graph/verify"
+    ],
+    "tests/memory-engine/memory-graph-diagnostics*.test.mjs": [
+      "memory-graph/verify"
+    ],
+    "tests/memory-engine/memory-graph-entities.test.mjs": [
+      "memory-console/console-design",
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/memory-graph-ui.test.mjs": [
+      "memory-console/console-design"
+    ],
+    "tests/memory-engine/memory-graph-v2*.test.mjs": [
+      "memory-graph/verify"
+    ],
+    "tests/memory-engine/memory-graph-v2-integration.test.mjs": [
+      "memory-console/console-design",
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/memory-graph-v2-ui.test.mjs": [
+      "memory-console/console-design"
+    ],
+    "tests/memory-engine/memory-graph-v2.test.mjs": [
+      "memory-console/console-design"
+    ],
+    "tests/memory-engine/memory-graph.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/memory-local-decision-reconciliation.test.mjs": [
+      "memory-capture/readonly-reconciliation"
+    ],
+    "tests/memory-engine/memory-local-proposal-evidence-review.test.mjs": [
+      "memory-capture/readonly-review",
+      "memory-evidence/decision-preflight"
+    ],
+    "tests/memory-engine/memory-mvp-vertical-baseline.test.mjs": [
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/memory-private-legacy-candidate-export.test.mjs": [
+      "memory-capture/readonly-reconciliation"
+    ],
+    "tests/memory-engine/memory-project-scope-readonly-audit.test.mjs": [
+      "memory-capture/readonly-review"
+    ],
+    "tests/memory-engine/memory-quality-review.test.mjs": [
+      "memory-console/console-design"
+    ],
+    "tests/memory-engine/memory-recall-telemetry.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/memory-shadow-acceptance-rules.test.mjs": [
+      "memory-evidence/decision-preflight"
+    ],
+    "tests/memory-engine/memory-shadow-auto-review.test.mjs": [
+      "memory-evidence/decision-preflight"
+    ],
+    "tests/memory-engine/memory-shadow-extraction.test.mjs": [
+      "memory-evidence/decision-preflight"
+    ],
+    "tests/memory-engine/memory-shadow-importance.test.mjs": [
+      "memory-evidence/decision-preflight"
+    ],
+    "tests/memory-engine/memory-shadow-support.test.mjs": [
+      "memory-evidence/decision-preflight"
+    ],
+    "tests/memory-engine/memory-shadow-verbatim-rule.test.mjs": [
+      "memory-evidence/decision-preflight"
+    ],
+    "tests/memory-engine/memory-ui.test.mjs": [
+      "memory-console/console-design"
+    ],
+    "tests/memory-engine/memory-unresolved-proposals-audit.test.mjs": [
+      "memory-capture/readonly-review"
+    ],
+    "tests/memory-engine/operator-web-authn-probe-pipe.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/project-wide-user-memory.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/reindex-memory-semantic.test.mjs": [
+      "memory-mcp/actual-memory-write-stdio"
+    ],
+    "tests/memory-engine/semantic-relation-judge.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/semantic-relation-live-eval.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/semantic-relation-shadow-cli.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/semantic-relation-shadow.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
+    "tests/memory-engine/typed-relation-discovery.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ]
+  }
+}

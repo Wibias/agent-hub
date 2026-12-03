@@ -25,6 +25,9 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-verify-memory-local-preview-install-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   protected-temporary-preview:
     runs-on: windows-2022

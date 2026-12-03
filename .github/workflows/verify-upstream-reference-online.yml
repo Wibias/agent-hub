@@ -17,6 +17,9 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-verify-upstream-reference-online-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   remote-heads:
     runs-on: ubuntu-latest

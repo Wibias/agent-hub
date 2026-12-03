@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-memory-mcp-integration-ci-${{ github.ref }}
+  group: ci-verify-memory-mcp-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   real-stdio-mcp:
@@ -25,7 +25,7 @@ jobs:
           package-manager-cache: false
           node-version: '24'
       - name: Test real stdio MCP, canonical SQLite read-only and scoped authority
-        run: node --test tests/memory-engine/codex-readonly-memory-mcp.test.mjs tests/memory-engine/codex-protected-claim-pipe.test.mjs tests/memory-engine/codex-protected-direct-read-ci.test.mjs tests/memory-engine/codex-protected-user-ci-mcp.test.mjs tests/memory-engine/codex-ci-one-shot-read.test.mjs tests/memory-engine/operator-web-authn-probe-pipe.test.mjs tests/memory-engine/codex-project-memory-scope.test.mjs tests/memory-engine/codex-global-memory-scope.test.mjs tests/memory-engine/codex-local-read-doctor.test.mjs tests/memory-engine/project-wide-user-memory.test.mjs tests/memory-engine/codex-memory-pipeline-diagnostics.test.mjs tests/memory-engine/memory-candidates.test.mjs tests/memory-engine/codex-hybrid-recall.test.mjs tests/memory-engine/memory-candidate-judge.test.mjs tests/memory-engine/memory-candidate-fence-redaction.test.mjs tests/memory-engine/codex-candidate-process-error.test.mjs tests/memory-engine/codex-judge-executable.test.mjs tests/memory-engine/codex-judge-auto-retry.test.mjs tests/memory-engine/codex-memory-command-failclosed.test.mjs tests/memory-engine/embedding-ipc.test.mjs tests/memory-engine/codex-memory-hook-installer.test.mjs tests/memory-engine/codex-memory-forget.test.mjs tests/memory-engine/codex-memory-list.test.mjs tests/memory-engine/codex-memory-refs.test.mjs tests/memory-engine/typed-relation-discovery.test.mjs tests/memory-engine/memory-graph-entities.test.mjs tests/memory-engine/memory-graph.test.mjs tests/memory-engine/memory-graph-v2-integration.test.mjs tests/memory-engine/memory-recall-telemetry.test.mjs tests/memory-engine/codex-memory-behavioral-eval.test.mjs tests/memory-engine/semantic-relation-judge.test.mjs tests/memory-engine/semantic-relation-shadow.test.mjs tests/memory-engine/semantic-relation-shadow-cli.test.mjs tests/memory-engine/semantic-relation-live-eval.test.mjs
+        run: node scripts/run-ci-suite.mjs memory-mcp/real-stdio-mcp
 
   actual-memory-write-stdio:
     strategy:
@@ -43,4 +43,4 @@ jobs:
           package-manager-cache: false
           node-version: '24'
       - name: Real stdio tools/call, one-use approval and canonical readback
-        run: node --test tests/memory-engine/reindex-memory-semantic.test.mjs tests/memory-engine/codex-judge-auto-retry.test.mjs tests/memory-engine/codex-judge-executable.test.mjs tests/memory-engine/codex-memory-pipeline-diagnostics.test.mjs tests/memory-engine/codex-judge-smoke.test.mjs tests/memory-engine/codex-approved-memory-write-mcp.test.mjs tests/memory-engine/codex-memory-commit-cli.test.mjs tests/memory-engine/codex-natural-memory-e2e.test.mjs tests/memory-engine/claude-code-event-normalization.test.mjs tests/memory-engine/codex-memory-command-consumption.test.mjs tests/memory-engine/codex-stop-backlog-windows.test.mjs tests/memory-engine/memory-auto-pipeline.test.mjs tests/memory-engine/memory-mvp-vertical-baseline.test.mjs
+        run: node scripts/run-ci-suite.mjs memory-mcp/actual-memory-write-stdio

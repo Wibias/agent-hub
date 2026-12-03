@@ -6,6 +6,9 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-verify-c9-readonly-windows-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   compile-and-hash:
     name: Windows x64 pinned SDK / no service

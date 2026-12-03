@@ -18,6 +18,9 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-verify-memory-same-sid-process-origin-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   native-two-process-negative:
     runs-on: windows-2022

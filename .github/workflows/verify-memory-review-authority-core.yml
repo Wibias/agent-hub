@@ -16,6 +16,9 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-verify-memory-review-authority-core-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   native-offline:
     runs-on: windows-2022

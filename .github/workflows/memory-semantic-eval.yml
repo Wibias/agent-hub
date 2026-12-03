@@ -6,6 +6,9 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-memory-semantic-eval-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   semantic-eval:
     runs-on: ubuntu-latest

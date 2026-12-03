@@ -5,12 +5,13 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-skill-governance-ci-${{ github.ref }}
+  group: ci-verify-agenthub-skills-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   focused:
     name: focused (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
