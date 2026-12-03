@@ -159,11 +159,11 @@ export function decideRepairLoop(receipt, baseline, {
   if (receipt.iterationVerdict === "COMPLETE" && checkedProof?.completionEligible !== true) {
     return next("RUN_GATES", null, "Claimed COMPLETE still requires a real, fresh final gate proof");
   }
-  if (receipt.schemaVersion === 2 && receipt.surfaceKind !== 'DENSE_DESKTOP_MONITOR' && checkedProof?.valid === true && checkedProof.processExitCode === 0 && checkedProof.completionEligible === false && checkedProof.stateEvidenceStatus === 'MATCHED') {
+  if (receipt.schemaVersion === 2 && receipt.surfaceKind !== 'DENSE_DESKTOP_MONITOR' && checkedProof?.valid === true && checkedProof.processExitCode === 0 && checkedProof.completionEligible === false) {
     const prior = attempts.filter(a => a.action === 'VERIFY_ACCEPTANCE' && a.target === 'ACCEPTANCE:FINAL').at(-1);
     if (prior?.result === 'BLOCKED' && filled(prior.blocker) && filled(prior.nextStep) && filled(prior.evidenceRef)) return {outcome:'STOP_BLOCKED',reason:'Independent experience review or required evidence remains unavailable; preserve PARTIAL',remaining:['ACCEPTANCE:FINAL']};
     if (prior?.result === 'PASS') return {outcome:'STOP_STALLED',reason:'Acceptance attempt did not produce a new eligible proof; obtain actual independent evidence, do not repeat the same gate'};
-    return next('VERIFY_ACCEPTANCE', null, checkedProof.experienceReview?.status === 'MATCHED' ? 'Check the actual independent review channel, reconcile findings and complete the current product evidence; no signer enrollment required for local acceptance' : 'Obtain independent visual review of the current states and alternatives before another completion attempt', {target:'ACCEPTANCE:FINAL'});
+    return next('VERIFY_ACCEPTANCE', null, checkedProof.stateEvidenceStatus !== 'MATCHED' ? 'No recorded open product findings remain. Diagnose the exact missing or mismatched state evidence or failed product check, reuse verified scope reconciliation and valid existing observations, and repair the evidence binding in this task. Do not edit the UI merely for paperwork or ask the owner to continue just to obtain a new proof.' : checkedProof.experienceReview?.status === 'MATCHED' ? 'Check the actual independent review channel, reconcile findings and complete the current product evidence; no signer enrollment required for local acceptance' : 'Obtain independent visual review of the current states and alternatives before another completion attempt', {target:'ACCEPTANCE:FINAL'});
   }
   if (receipt.surfaceKind === "DENSE_DESKTOP_MONITOR") {
     const coverage = planDesktopCoverage(manifest, attempts);

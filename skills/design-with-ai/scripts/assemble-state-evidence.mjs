@@ -6,6 +6,8 @@ import {fileURLToPath} from 'node:url';
 import {inspectStateEvidence} from './state-render-evidence.mjs';
 import {checkStructuralScope,verifyConceptFiles} from './concept-exploration.mjs';
 import {validateAll} from './validate-design-decision.mjs';
+import {inspectLocalScope} from './reconcile-design-scope.mjs';
+import {readLedger} from './findings-ledger.mjs';
 import {gitRoot,snapshotProjectSource,snapshotRootedSource} from './project-source-snapshot.mjs';
 
 const demand=(v,m)=>{if(!v)throw Error(m);};
@@ -40,19 +42,24 @@ function evidenceReader(root){
 
 // Check frozen identity and bytes before final capture on an already changed
 // product. This is not a fresh pre-edit source or authority verification.
-export function preflightStateEvidence({receiptPath,receipt,decisionRecord,findingsBaseline}){
+export function preflightStateEvidence({receiptPath,receipt,decisionRecord,findingsBaseline,scopeReconciliation,ledgerPath,evidenceRoot=dirname(resolve(receiptPath))}){
  const problems=[];
  if(receipt?.schemaVersion!==2)problems.push('A v2 draft iteration receipt is required');
  const record=decisionRecord;
- const scope=checkStructuralScope(record?.packet,(Array.isArray(receipt?.scope)?receipt.scope:[]).map(x=>x?.route),'receipt');
+ let packet=record?.packet,scopeStatus=null;
+ if(scopeReconciliation!==undefined){
+  try{const result=inspectLocalScope({record,reconciliation:scopeReconciliation,baselineBytes:findingsBaseline,ledger:readLedger(ledgerPath),receipt,evidenceRoot});scopeStatus=result.status;packet=scopeReconciliation.candidate;}
+  catch(error){problems.push('SCOPE_RECONCILIATION_INVALID: '+error.message);}
+ }
+ const scope=checkStructuralScope(packet,(Array.isArray(receipt?.scope)?receipt.scope:[]).map(x=>x?.route),'receipt');
  problems.push(...scope.problems);
- const ref=record?.packet?.structuralEvidence?.findingsBaseline;
+ const ref=packet?.structuralEvidence?.findingsBaseline;
  if(ref&&!Buffer.isBuffer(findingsBaseline))problems.push('STRUCTURAL_SCOPE_BASELINE_REQUIRED: supply the exact frozen findings baseline');
  if(Buffer.isBuffer(findingsBaseline)){
   try{
    demand(findingsBaseline.length>0&&findingsBaseline.length<=MAX_FILE,'Invalid frozen findings baseline size');
    const baseline=JSON.parse(findingsBaseline.toString('utf8'));
-   problems.push(...checkStructuralScope(record?.packet,baseline.scope).problems);
+   problems.push(...checkStructuralScope(packet,baseline.scope).problems);
    if(ref&&sha(findingsBaseline)!==ref.sha256)problems.push('STRUCTURAL_SCOPE_BASELINE_CHANGED');
   }catch(error){problems.push('Invalid frozen findings baseline: '+error.message);}
  }
@@ -62,18 +69,18 @@ export function preflightStateEvidence({receiptPath,receipt,decisionRecord,findi
   const check=validateAll({...record,requireStructural:true});
   identity=check.structuralIdentity;
   if(!check.ok||identity!=='MATCHED')problems.push('MISSING_PRE_EDIT: '+check.errors.join('; '));
-  if(!problems.length)conceptEvidence=verifyConceptFiles(record.packet,check.riskLevel,dirname(resolve(receiptPath))).status;
+  if(!problems.length)conceptEvidence=verifyConceptFiles(packet,check.riskLevel,evidenceRoot).status;
  }catch(error){problems.push(error.message);}
  return {status:problems.length?'BLOCKED':'READY_FOR_CAPTURE',problems,structuralIdentity:identity,conceptEvidence,
-  completionEligible:false,limitation:'Mechanical scope, decision identity and concept bytes only. No current-source proof, capture, authenticated authority or final acceptance.'};
+  ...(scopeStatus?{scopeReconciliation:scopeStatus}:{}),completionEligible:false,limitation:'Mechanical scope, decision identity and concept bytes only. No current-source proof, capture, authenticated authority or final acceptance.'};
 }
 
-export function assembleStateEvidence({receiptPath,receipt,decisionRecord,manifest,sourceDigest,bundleName,findingsBaselineSha256}){
+export function assembleStateEvidence({receiptPath,receipt,decisionRecord,manifest,sourceDigest,bundleName,findingsBaselineSha256,scopeReconciliation,ledgerPath}){
  demand(receipt?.schemaVersion===2,'A v2 draft iteration receipt is required');
  demand(typeof sourceDigest==='string'&&/^[a-f0-9]{64}$/.test(sourceDigest),'Current product fingerprint required');
  demand(portable(bundleName)&&!bundleName.includes('/')&&/\.json$/i.test(bundleName),'Use a fresh JSON bundle filename beside the receipt');
  const root=dirname(resolve(receiptPath)),read=evidenceReader(root);
- const scope=checkStructuralScope(decisionRecord?.packet,(Array.isArray(receipt.scope)?receipt.scope:[]).map(x=>x?.route),'receipt');
+ const scope=checkStructuralScope(scopeReconciliation?.candidate??decisionRecord?.packet,(Array.isArray(receipt.scope)?receipt.scope:[]).map(x=>x?.route),'receipt');
  demand(scope.ok,scope.problems.join('; '));
  demand(keys(manifest,['schemaVersion','captures'],['experienceReview','productTestEvidence'])&&manifest.schemaVersion===1&&Array.isArray(manifest.captures)&&manifest.captures.length>0&&manifest.captures.length<=256,'Invalid capture manifest');
  const captures=manifest.captures.map(c=>{
@@ -87,14 +94,14 @@ export function assembleStateEvidence({receiptPath,receipt,decisionRecord,manife
    return {...read(f.path).ref,offsetMs:f.offsetMs};
   })};
  });
- const bundle={schemaVersion:1,decisionRecord,captures};
+ const bundle={schemaVersion:1,decisionRecord,captures,...(scopeReconciliation!==undefined?{scopeReconciliation}:{})};
  for(const k of ['experienceReview','productTestEvidence'])if(Object.hasOwn(manifest,k))bundle[k]=read(manifest[k]).ref;
  const bytes=Buffer.from(JSON.stringify(bundle,null,2)+'\n');
  demand(bytes.length<=MAX_FILE,'Bundle exceeds evidence budget');
  const ref={path:bundleName,sha256:sha(bytes)},output=resolve(root,bundleName);
  writeFileSync(output,bytes,{flag:'wx'});
  try{
-  const verified=inspectStateEvidence(receiptPath,{...receipt,stateEvidence:ref},sourceDigest,{findingsBaselineSha256});
+  const verified=inspectStateEvidence(receiptPath,{...receipt,stateEvidence:ref},sourceDigest,{findingsBaselineSha256,ledgerPath});
   demand(verified.valid,verified.problems.join('; '));
   return {status:'MATCHED',stateEvidence:ref,captureCount:captures.length,reviewRequest:verified.reviewRequest,experienceReviewStatus:verified.experienceReview.status,limitation:'Mechanical evidence assembly only; no independent approval, test execution or COMPLETE verdict.'};
  }catch(error){rmSync(output,{force:true});throw error;}
@@ -102,12 +109,12 @@ export function assembleStateEvidence({receiptPath,receipt,decisionRecord,manife
 
 function cli(args){
  if(args.length===1&&args[0]==='--help'){
-  console.log('Usage: node assemble-state-evidence.mjs --receipt <draft.json> --captures <manifest.json> --bundle <fresh-filename.json> --project-root <root> [--record <decision-record.json>] [--baseline <frozen-findings.json>]\nPreflight: node assemble-state-evidence.mjs --preflight --receipt <draft.json> [--record <decision-record.json>] [--baseline <frozen-findings.json>]');
+  console.log('Usage: node assemble-state-evidence.mjs --receipt <draft.json> --captures <manifest.json> --bundle <fresh-filename.json> --project-root <root> [--record <decision-record.json>] [--baseline <frozen-findings.json>]\nPreflight: node assemble-state-evidence.mjs --preflight --receipt <draft.json> [--record <decision-record.json>] [--baseline <frozen-findings.json>]\nExisting confirmed correction (either mode): --reconciled-scope <direction-set-scope-draft.json> --ledger <canonical-ledger.json> [--historical-receipt <original-partial.json>]');
   return 0;
  }
  const preflight=args[0]==='--preflight';if(preflight)args=args.slice(1);
  const opts=new Map();
- const allowed=preflight?['--receipt','--record','--baseline']:['--receipt','--captures','--bundle','--project-root','--record','--baseline'];
+ const allowed=[...(preflight?['--receipt','--record','--baseline']:['--receipt','--captures','--bundle','--project-root','--record','--baseline']),'--reconciled-scope','--ledger','--historical-receipt'];
  for(let i=0;i<args.length;i+=2){demand(allowed.includes(args[i])&&text(args[i+1])&&!opts.has(args[i]),'Expected unique options; use --help');opts.set(args[i],args[i+1]);}
  for(const k of preflight?['--receipt']:['--receipt','--captures','--bundle','--project-root'])demand(opts.has(k),'Missing '+k);
  const receiptPath=resolve(opts.get('--receipt')),root=dirname(receiptPath),read=evidenceReader(root);
@@ -115,21 +122,29 @@ function cli(args){
  const relativeName=path=>relative(root,resolve(path)).split(sep).join('/');
  const receipt=load(relativeName(receiptPath));
  const loadDecision=name=>preflight&&!existsSync(resolve(root,name))?null:load(name);
- const record=opts.has('--record')?load(relativeName(opts.get('--record'))):{packet:load('direction-set.json'),decision:loadDecision('decision.json'),preEditCheckpoint:loadDecision('checkpoint.json')};
+ const correction=opts.get('--reconciled-scope');
+ const externalRead=path=>evidenceReader(dirname(resolve(path)))(relative(dirname(resolve(path)),resolve(path))).bytes;
+ const externalLoad=path=>JSON.parse(externalRead(path).toString('utf8'));
+ demand(correction?opts.has('--record')&&opts.has('--baseline')&&opts.has('--ledger'):!opts.has('--historical-receipt'),'Reconciliation requires the original record, baseline and canonical ledger');
+ const record=opts.has('--record')?(correction?externalLoad(opts.get('--record')):load(relativeName(opts.get('--record')))):{packet:load('direction-set.json'),decision:loadDecision('decision.json'),preEditCheckpoint:loadDecision('checkpoint.json')};
  if(!opts.has('--record'))for(const [key,name] of [['slice','slice.json'],['revisedSlice','revised-slice.json'],['refinement','refinement.json'],['designContract','design-contract.json'],['implementationBinding','implementation-binding.json']])if(existsSync(resolve(root,name)))record[key]=load(name);
+ const correctionRoot=correction?dirname(resolve(correction)):root;
+ const scopeReconciliation=correction?{candidate:externalLoad(correction),scopeMap:externalLoad(resolve(correctionRoot,'scope-map.json')),historicalReceipt:externalLoad(opts.get('--historical-receipt')??receiptPath),review:externalLoad(resolve(correctionRoot,'post-edit-scope-review.json')),owner:externalLoad(resolve(correctionRoot,'post-edit-scope-confirmation.json'))}:undefined;
+ const ledgerPath=opts.get('--ledger');
+ const findingsBaseline=opts.has('--baseline')?(correction?externalRead(opts.get('--baseline')):read(relativeName(opts.get('--baseline'))).bytes):undefined;
  if(preflight){
-  const findingsBaseline=opts.has('--baseline')?read(relativeName(opts.get('--baseline'))).bytes:undefined;
-  const result=preflightStateEvidence({receiptPath,receipt,decisionRecord:record,findingsBaseline});
+  const result=preflightStateEvidence({receiptPath,receipt,decisionRecord:record,findingsBaseline,scopeReconciliation,ledgerPath,evidenceRoot:correctionRoot});
   console.log(JSON.stringify(result,null,2));return result.status==='READY_FOR_CAPTURE'?0:1;
  }
+ demand(!correction||realpathSync(root)===realpathSync(correctionRoot),'Place the new receipt and capture manifest alongside the confirmed corrected packet; reuse original artifact bytes');
  const manifest=load(relativeName(opts.get('--captures')));
  const project=resolve(opts.get('--project-root')),git=gitRoot(project);
  demand(!git||realpathSync.native(git)===realpathSync.native(project),'Use the complete Git project root');
  demand(!git||gitRoot(process.cwd())===git,'Run in the actual project workspace');
  const snapshot=()=>git?snapshotProjectSource(project):snapshotRootedSource(project);
  const source=snapshot();
- const baseline=opts.has('--baseline')?read(relativeName(opts.get('--baseline'))).ref.sha256:null;
- const result=assembleStateEvidence({receiptPath,receipt,decisionRecord:record,manifest,sourceDigest:source.sha256,bundleName:opts.get('--bundle'),findingsBaselineSha256:baseline});
+ const baseline=findingsBaseline?sha(findingsBaseline):null;
+ const result=assembleStateEvidence({receiptPath,receipt,decisionRecord:record,manifest,sourceDigest:source.sha256,bundleName:opts.get('--bundle'),findingsBaselineSha256:baseline,scopeReconciliation,ledgerPath});
  try{demand(snapshot().sha256===source.sha256,'Product source changed during evidence assembly; use a project-ignored evidence directory');}
  catch(error){rmSync(resolve(root,result.stateEvidence.path),{force:true});throw error;}
  console.log(JSON.stringify(result,null,2));

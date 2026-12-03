@@ -274,6 +274,20 @@ test("a fully enumerated matrix with a valid PARTIAL proof requires acceptance r
   assert.equal(stalled.outcome, "STOP_STALLED");
 });
 
+test("closed structural findings with an incomplete evidence binding select acceptance, not another gate or UI repair", () => {
+  const x = receipt();
+  x.schemaVersion = 2;
+  delete x.surfaceKind;
+  x.findings = x.findings.map(f => ({ ...f, disposition: "RESOLVED" }));
+  x.currentVisualObservations = [];
+  const checkedProof = { valid: true, processExitCode: 0, completionEligible: false, stateEvidenceStatus: "NOT_VERIFIED" };
+  const result = decideRepairLoop(x, baseline(), { checkedProof });
+  assert.equal(result.action, "VERIFY_ACCEPTANCE");
+  assert.match(result.reason, /repair the evidence binding in this task/);
+  assert.match(result.reason, /Do not edit the UI merely for paperwork or ask the owner/);
+  assert.equal(decideRepairLoop(x, baseline(), { checkedProof, attempts: [{ action: "VERIFY_ACCEPTANCE", target: "ACCEPTANCE:FINAL", result: "BLOCKED", blocker: "Actual capture unavailable", evidenceRef: "capture-error.log", nextStep: "Acquire missing current capture" }] }).outcome, "STOP_BLOCKED");
+});
+
 test("a source repair still requires a real rerender if the finding was prematurely closed", () => {
   const x = receipt();
   x.findings = x.findings.map(f => ({ ...f, disposition: "RESOLVED" }));

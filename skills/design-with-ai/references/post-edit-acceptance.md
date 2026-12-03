@@ -119,6 +119,40 @@ Exit 0 is a valid diagnostic (including REVIEW_REQUIRED or
 OWNER_CONFIRMATION_REQUIRED); exit 1 is rejected review or stale proof;
 exit 2 is invalid input/evidence or technical failure. None is COMPLETE.
 
+## Use confirmed reconciliation in ordinary assembly
+
+Do not re-request a confirmed owner choice, rebuild concepts or rewrite the
+original decision/capture metadata. Pass the original record, exact frozen
+baseline and the existing corrected packet to the ordinary assembler:
+
+    node SKILL/scripts/assemble-state-evidence.mjs --preflight --receipt RECEIPT --record ORIGINAL --baseline BASELINE --reconciled-scope CANDIDATE --ledger LEDGER
+
+The helper reads scope-map.json, post-edit-scope-review.json and
+post-edit-scope-confirmation.json beside CANDIDATE and rechecks the exact
+confirmed subject. If the receipt has subsequently changed, add
+--historical-receipt ORIGINAL_PARTIAL. A successful preflight reports
+POST_EDIT_SCOPE_RECONCILED and READY_FOR_CAPTURE, not completion.
+
+For assembly, place a new draft receipt and capture manifest alongside
+the corrected packet; reuse original artifact bytes. Use the same options
+(without --preflight), --historical-receipt ORIGINAL_PARTIAL,
+--captures MANIFEST --bundle FRESH_FILENAME --project-root PRODUCT.
+The original decision record, historical receipt and runtime observations
+remain unchanged. The review request uses the canonical route and exact
+reconciliation subject. Reuse an actual review only when its reviewed
+subject and observations are corroborated; ask the independent reviewer
+only for missing material observations. Use the ordinary final gate with
+the exact baseline and canonical ledger. This route cannot qualify signed
+protected acceptance.
+
+Finish all mechanical corrections and available product checks in the
+current authorized task. Do not stop merely because a validator initially
+returns PARTIAL or a receipt needs assembly. If actual evidence remains
+unavailable, identify the exact missing observation or incompatible source
+identity and explain its effect on product confidence. Report completed
+product work separately from incomplete evidence. Never ask the owner to
+repeat a continuation prompt for unchanged inputs.
+
 ## Closure and optional protected acceptance
 
 Report these independent facts without upgrading any gate:

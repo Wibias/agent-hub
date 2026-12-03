@@ -13,13 +13,13 @@ const keys = (v, required) => obj(v) && required.every(k => Object.hasOwn(v,k)) 
 const demand = (ok,msg) => {if(!ok) throw new Error(msg);};
 const sameSet = (actual,expected) => Array.isArray(actual) && actual.every(text) && new Set(actual).size===actual.length && canonicalStringify([...actual].sort())===canonicalStringify([...expected].sort());
 
-export function buildExperienceReviewRequest(bundle,sourceDigest) {
+export function buildExperienceReviewRequest(bundle,sourceDigest,scope={}) {
   demand(typeof sourceDigest==='string' && /^[a-f0-9]{64}$/.test(sourceDigest),'current source digest required');
-  const record=bundle.decisionRecord, packet=record.packet;
+  const record=bundle.decisionRecord, packet=scope.packet??record.packet;
   // Do not hash the review itself: the request identifies only the subject.
   return {
     schemaVersion:1,rubricVersion:RUBRIC_VERSION,
-    sourceDigest,subjectHash:hashArtifact({decisionRecord:record,captures:bundle.captures,sourceDigest}),
+    sourceDigest,subjectHash:hashArtifact({decisionRecord:record,captures:bundle.captures,sourceDigest,...(scope.scopeSubjectHash?{scopeSubjectHash:scope.scopeSubjectHash}:{})}),
     brief:packet.brief,selectedDirectionId:record.decision.selectedDirectionId,
     requiredLenses:[...new Set([
       ...(packet.structuralEvidence.riskInput?.observations?.some(o=>['SEMANTIC_DUPLICATION','ASSET_PRESENTATION','SCENE_CHANGE','CAMERA_MOVEMENT'].includes(o.kind))?['REUSE','ASSET_CRAFT']:[]),

@@ -68,7 +68,12 @@ actual applicable owner decision, independent read-only visual review, current
 product tests, matched renders and closed findings. A separate fresh reviewer
 agent or human can perform the final review; do not make up review records.
 No signature service, project enrollment, extra owner approval or Windows
-permission change is required. Report local COMPLETE separately from protected
+permission change is required. Finish resolvable evidence administration
+and actual repairs in the same authorized task. Do not treat PARTIAL or a
+nonzero gate exit as an instruction to stop; diagnose the precise cause.
+Never demand another user prompt for an unchanged task, known approval or
+mechanical correction. If evidence is truly unavailable, report the product
+outcome separately from the exact outstanding verification limitation. Report local COMPLETE separately from protected
 acceptance, which remains NOT_VERIFIED. Only an explicit protected-acceptance
 request or an independently established repository requirement activates the
 optional signed consumer path. Do not silently downgrade an existing protected
