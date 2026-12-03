@@ -1,8 +1,9 @@
 # Resume a frozen concept or protected review
 
-Use only for an existing, actually armed concept phase, same task and
-target, no new brief/scope/authority decision. Do not start a new design
-exploration when the user asks to repair an existing independent finding.
+The armed handoff below applies only to an existing, actually armed concept
+phase, same task and target, with no new brief/scope/authority decision.
+For an already implemented, unarmed PARTIAL, use the post-edit section below.
+Do not start a new exploration merely to repair an existing finding.
 
 1. Load root SKILL.md and hard-invariants.md. Run the read-only local
    status/continuation command from the armed agent shell: `dwa-handoff`
@@ -53,6 +54,26 @@ exploration when the user asks to repair an existing independent finding.
    New or widened scope, new direction, unresolved structural risk or
    missing baseline returns to normal risk classification and workflow.
    This continuation route does not waive pre-edit review or any final gate.
+
+
+## Already implemented, unarmed PARTIAL
+
+For the same approved target, open the last receipt, proof, ledger and actual
+resume record first. Do not recreate alternatives or restart the armed
+handoff workflow solely because the implementation is PARTIAL. Load the
+applicable verification contract; use its reusable browser evidence helpers
+for new captures. Check the original approved record and canonical frozen
+scope with the assembler's read-only --preflight before new final captures.
+When authenticated structural acceptance is requested, inspect the actual
+base policy and enrolled authority using protected-consumer-gate before
+costly tests/review. A missing policy or protected pre-edit checkpoint is an
+authority blocker, not a local design defect. Do not attempt to reconstruct
+or sign historical pre-edit approval retrospectively. Continue authorized
+local repair, preserving existing valid evidence, but report local evidence
+and formal acceptance separately. A genuinely changed scope or decision
+returns to the proper owner/independent review route. Do not rehash old
+captures with a new source digest, or repeat unrelated tests merely to try
+to change an authority-blocked verdict.
 
 ## One owner message, one implementation turn (Windows Codex)
 

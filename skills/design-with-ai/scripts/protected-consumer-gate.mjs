@@ -76,7 +76,7 @@ export function inspectConsumerImpact({repo,base,head}){
  demand(text(repo),'Repository object store required');
  const root=resolve(repo);
  commit(root,base);commit(root,head);
- const {allowed,policySha256}=readPolicy(root,base);
+ const {allowed,policySha256,structuralAuthority}=readPolicy(root,base);
  // Compare the actual PR merge-base diff AND base-to-head. Divergence
  // cannot silently exempt paths touched on one side of the comparison.
  const mergeBases=decode(git(root,['merge-base','--all',base,head],4096)).trim().split(/\s+/);
@@ -94,7 +94,7 @@ export function inspectConsumerImpact({repo,base,head}){
  }
  const changedPaths=[...byPath.values()].sort((a,b)=>a.path.localeCompare(b.path,'en'));
  const requiredPaths=changedPaths.filter(x=>!x.nonvisual).map(x=>x.path);
- return {status:requiredPaths.length?'STRUCTURAL_EVIDENCE_REQUIRED':'NOT_APPLICABLE',base,head,mergeBase:mergeBases[0],policySha256,changedPaths,requiredPaths};
+ return {status:requiredPaths.length?'STRUCTURAL_EVIDENCE_REQUIRED':'NOT_APPLICABLE',base,head,mergeBase:mergeBases[0],policySha256,structuralAuthorityConfigured:structuralAuthority!==null,changedPaths,requiredPaths};
 }
 function artifactPath(root,path,{newFile=false}={}){
  demand(text(path)&&isAbsolute(path),'Expected absolute proof input path from trusted caller');
@@ -125,7 +125,7 @@ export function evaluateConsumerGate({repo,base,head,projectId=null,proofOptions
  try{
   const impact=inspectConsumerImpact({repo,base,head});
   if(impact.status==='NOT_APPLICABLE')return {...impact,success:true,verdict:'NOT_APPLICABLE',limitation:'Base policy determines nonvisual applicability; this is not visual acceptance.'};
-  if(proofOptions===null)return {...impact,success:false,verdict:'NOT_VERIFIED',reason:'Current structural proof and authenticated independent authority required'};
+  if(proofOptions===null)return {...impact,success:false,verdict:'NOT_VERIFIED',reason:impact.structuralAuthorityConfigured?'Current structural proof and authenticated independent authority required':'Missing independently enrolled structural authority in the base-approved consumer policy'};
   // Optional diagnostics on a trusted isolated runner holding the exact
   // candidate checkout and product evidence. Never execute candidate code
   // or use an artifact's declared source root as authority.

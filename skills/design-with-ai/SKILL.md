@@ -56,6 +56,9 @@ verification solely to transcribe already-reviewed metadata; use the compact
 record route, then load applicable implementation/verification rules at their
 actual gates. New scope or structural choices return to the ordinary route.
 This never grants authority or waives final verification.
+For an already implemented same-target PARTIAL, use the unarmed post-edit
+continuation section of references/concept-resume.md rather than restarting
+concept exploration.
 
 ## Route
 

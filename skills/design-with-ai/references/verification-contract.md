@@ -292,6 +292,32 @@ For new structural work use iteration receipt schemaVersion 2 with
 `stateEvidence: { "path": "bundle.json", "sha256": "<file SHA-256>" }`
 and the separate `gates.experience` field.
 
+
+Before expensive final capture or independent review of an implemented
+structural iteration, run the same assembler in read-only preflight mode:
+
+```powershell
+node SKILL/scripts/assemble-state-evidence.mjs --preflight --receipt <draft.json> --record <decision-record.json> --baseline <frozen-findings.json>
+```
+
+The preflight checks receipt scope, frozen baseline scope/hash, structural
+decision/checkpoint identity and actual concept evidence bytes without
+requiring new screenshots or matching the current edited source to the
+historical baseline. A READY_FOR_CAPTURE result is only mechanical readiness,
+not authenticated acceptance. If a separate protected consumer gate is
+required, inspect the actual base/head via protected-consumer-gate.mjs first.
+Its structuralAuthorityConfigured field reports base enrollment even before
+edits; NOT_APPLICABLE on an unchanged diff is not authorization for planned
+UI changes. Missing policy/enrollment remains a formal blocker; local repairs
+can still be useful, but cannot complete protected acceptance.
+
+For a product-owned interactive Playwright harness, load
+references/web-runtime-evidence.md and reuse scripts/web-evidence.mjs for
+settled capture, boundary, resource, timing and accessibility observations.
+Keep product-specific setup, interaction and semantic assertions in the
+small adapter or existing product tests. Never copy a previous task's
+hard-coded selectors, ports, credentials or observed context as defaults.
+
 Use `scripts/assemble-state-evidence.mjs` instead of writing a new
 project-specific assembly script solely to transcribe state records and hash
 files. Put the exact packet, decision and checkpoint (plus applicable

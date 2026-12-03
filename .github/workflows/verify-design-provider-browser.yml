@@ -110,7 +110,7 @@ jobs:
       - name: Real Chrome state-matrix and proof regression
         env:
           DWA_TEST_PLAYWRIGHT_ROOT: ${{ runner.temp }}/dwa-playwright-test/node_modules/playwright-core
-        run: node --test skills/design-with-ai/tests/state-render-evidence.test.mjs
+        run: node --test skills/design-with-ai/tests/state-render-evidence.test.mjs skills/design-with-ai/tests/web-evidence.test.mjs
 
       - name: Real Chrome cross-surface experience fixtures (mechanical only)
         env:
