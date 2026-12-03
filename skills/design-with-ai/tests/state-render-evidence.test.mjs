@@ -900,7 +900,6 @@ function prepareOperatorFixture(f){
  const approve=(role,challenge)=>{const payload={challenge,decision:'APPROVE',channelRef:'synthetic-fixture:'+role};return {payload,signature:sign(null,operatorApprovalBytes(payload),authKeys[role].privateKey).toString('base64')};};
  const operator=(role,confirmObservation=async({challenge})=>approve(role,challenge))=>({actorRef:role+'-operator',privateKey:f.trust[role].privateKey,confirmObservation});
  function final(){
-  // Synthetic fixture only: restore the prepared candidate in the same root.
   f.git('checkout','--detach',f.trust.head);
   const review=attachReview(f);review.reviewer.kind='HUMAN';review.reviewer.mode='HUMAN_REVIEW';review.reviewer.context='HUMAN';
   f.bundle.experienceReview=f.file('review.json',Buffer.from(JSON.stringify(review)));
@@ -995,7 +994,6 @@ test('protected pre-edit reservation consumes the exact enrolled base once and n
  assert.equal(r.reservation.operatorApprovalHash,hashArtifact(signed.operatorApproval));
  const marker=join(journal,r.reservation.id+'.json');
  assert.deepEqual(JSON.parse(readFileSync(marker,'utf8')),r.reservation);
- // A new process and new run identity cannot consume the same base again.
  const input=join(f.root,'reservation-input.json');
  writeFileSync(input,JSON.stringify({options:a.options,paths:a.paths,signed,journalRoot:journal}));
  const moduleUrl=new URL('../authority-host/pre-edit-reservation.mjs',import.meta.url).href;
@@ -1005,7 +1003,6 @@ test('protected pre-edit reservation consumes the exact enrolled base once and n
  const renewed=await signObservedStage(a.options,request,a.operator('collector'));
  assert.throws(()=>reserve(renewed,'fresh-run'),/PRE_EDIT_RELEASE_ALREADY_RESERVED/);
  assert.deepEqual(JSON.parse(readFileSync(marker,'utf8')),r.reservation);
- // Even a torn/corrupt marker never silently opens the base.
  writeFileSync(marker,'incomplete reservation');
  assert.throws(()=>reserve(signed,'after-crash'),/PRE_EDIT_RELEASE_ALREADY_RESERVED/);
 },{consumer:true,registered:true}));

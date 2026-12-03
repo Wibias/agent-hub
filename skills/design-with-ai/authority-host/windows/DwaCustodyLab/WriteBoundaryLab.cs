@@ -196,7 +196,6 @@ internal static class WriteBoundaryLab
         var item = new FileInfo(Product);
         var original = item.GetAccessControl(AccessControlSections.Access);
         var originalSddl = original.GetSecurityDescriptorSddlForm(AccessControlSections.Access);
-        // Only a fixed lab file is released, never a directory or user account.
         Program.Require(original.GetAccessRules(true, true, typeof(SecurityIdentifier))
             .OfType<FileSystemAccessRule>()
             .Where(a => a.IdentityReference.Equals(WriterSid()))
