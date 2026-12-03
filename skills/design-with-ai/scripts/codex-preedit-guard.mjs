@@ -114,12 +114,13 @@ function probeSandbox(state,controlRoot){
  }finally{for(const p of [sentinel,probe,out])rmSync(p,{force:true});}
 }
 
-function prepareState({project,scratch,codex,shell,root,probe}){
+function prepareState({project,scratch,codex,shell,root,probe,ownerTurnApproval='host-prompt'}){
+ demand(['host-prompt','external'].includes(ownerTurnApproval),'Invalid owner turn approval mode');
  const parent=directory(dirname(resolve(scratch)));scratch=join(parent,resolve(scratch).split(sep).at(-1));
  demand(!existsSync(scratch)&&!inside(scratch,project)&&!inside(project,scratch)&&!inside(scratch,root)&&!inside(root,scratch),'Use a new isolated scratch directory outside project/control root');
  mkdirSync(scratch);scratch=directory(scratch);
  mkdirSync(join(scratch,'tmp'));
- const state={schemaVersion:1,id:randomUUID(),project,scratch,codex:executable(codex),shell:executable(shell),phase:'EXPLORING',sourceDigest:sourceDigest(project),armedAt:new Date().toISOString(),session:null,turn:null};
+ const state={schemaVersion:1,id:randomUUID(),project,scratch,codex:executable(codex),shell:executable(shell),phase:'EXPLORING',ownerTurnApproval,sourceDigest:sourceDigest(project),armedAt:new Date().toISOString(),session:null,turn:null};
  const evidence=probe(state,root);
  demand(sourceDigest(project)===state.sourceDigest,'Project changed during arm');
  mkdirSync(join(scratch,'evidence'));
@@ -127,7 +128,7 @@ function prepareState({project,scratch,codex,shell,root,probe}){
  return state;
 }
 
-export function arm({project,scratch,codex,shell,root=defaultRoot(),probe=probeSandbox}){
+export function arm({project,scratch,codex,shell,root=defaultRoot(),probe=probeSandbox,ownerTurnApproval='host-prompt'}){
  demand(process.platform==='win32','This local sandbox adapter is qualified for Windows only');
  project=directory(project);
  demand(completeGitRoot(project),'Arm the complete Git project root');
@@ -136,7 +137,7 @@ export function arm({project,scratch,codex,shell,root=defaultRoot(),probe=probeS
  const file=statePath(root,project);
  return withPhaseLock(file,()=>{
   demand(!existsSync(file),'Project already armed; inspect status or explicitly disarm');
-  const state=prepareState({project,scratch,codex,shell,root,probe});
+  const state=prepareState({project,scratch,codex,shell,root,probe,ownerTurnApproval});
   replaceState(file,state);
   return state;
  });
@@ -156,7 +157,7 @@ export function requalify({project,scratch,codex,shell,root=defaultRoot(),probe=
   demand(previous.phase==='EXPLORING'&&previous.session===null&&previous.turn===null&&!previous.approval,'Requalification requires an unbound exploration; finish the active session before a new arm');
   demand(sourceDigest(project)===previous.sourceDigest,'PRE_EDIT_SOURCE_CHANGED');
   const bytes=readFileSync(file);
-  const state=prepareState({project,scratch,codex,shell,root,probe});
+  const state=prepareState({project,scratch,codex,shell,root,probe,ownerTurnApproval:previous.ownerTurnApproval??'external'});
   demand(state.sourceDigest===previous.sourceDigest&&readFileSync(file).equals(bytes),'Qualification inputs changed');
   replaceState(file,state);
   return {...state,previousScratchPreserved:previous.scratch};
@@ -183,7 +184,7 @@ export function recover({project,scratch,codex,shell,expectedSource,corruptSha25
   const backup=file+'.corrupt-'+randomUUID()+'.bin';
   writeFileSync(backup,bytes,{flag:'wx',mode:0o600,flush:true});
   demand(readFileSync(backup).equals(bytes),'Corrupt-state backup verification failed');
-  const state=prepareState({project,scratch,codex,shell,root,probe});
+  const state=prepareState({project,scratch,codex,shell,root,probe,ownerTurnApproval:'external'});
   demand(state.sourceDigest===expectedSource&&readFileSync(file).equals(bytes),'Recovery inputs changed');
   replaceState(file,state);
   return {...state,corruptBackup:backup};
@@ -201,7 +202,7 @@ function readRecord(state){
  demand(needsRenderedConcepts(record.packet,result.riskLevel),'Armed structural work requires rendered concepts');
  demand(record.packet.structuralEvidence.baseline.sourceDigest===state.sourceDigest,'Concept baseline does not match the armed source');
  const evidence=verifyConceptFiles(record.packet,result.riskLevel,root);
- return {recordHash:hashArtifact(record),packetHash:hashArtifact(record.packet),conceptReviewHash:hashArtifact(record.preEditCheckpoint.conceptReview),reviewer:record.preEditCheckpoint.conceptReview.reviewer,evidence,selectedDirectionId:record.decision.selectedDirectionId};
+ return {recordHash:hashArtifact(record),packetHash:hashArtifact(record.packet),conceptReviewHash:hashArtifact(record.preEditCheckpoint.conceptReview),reviewer:record.preEditCheckpoint.conceptReview.reviewer,evidence,selectedDirectionId:record.decision.selectedDirectionId,actorKind:record.decision.actorKind,ownerResponseRef:record.decision.ownerResponseRef??null};
 }
 // A review is an external control-plane action, not an approval. Freeze
 // inputs in an operator-owned directory; never trust a candidate-authored
@@ -316,6 +317,7 @@ export function conceptHandoff({project,root=defaultRoot()}){
  const current=readState(file);
  demand(current.id===state.id&&current.phase===state.phase&&current.session===state.session&&current.turn===state.turn&&hashArtifact(current.review)===hashArtifact(r)&&hashArtifact(readJson(path))===packetHash,'PRE_EDIT_HANDOFF_STALE');
  const details={...result,reviewStatus:receipt.status,resultPath:r.resultPath,summary:receipt.summary??null,errors:receipt.errors??[],efficiency:receipt.efficiency??null};
+ if(state.ownerApprovalIntent){try{const i=matchingOwnerIntent(state,{id:state.id,session:state.session,turn:state.turn});details.ownerApproval={selectedDirectionId:i.selectedDirectionId,ownerResponseRef:i.ownerResponseRef,turn:i.turn};}catch{}}
  if(receipt.status==='REVIEW_UNVERIFIED')return {...details,nextAction:'EXTERNAL_RETRY_REQUIRED'};
  if(receipt.status==='REWORK_REQUIRED'){
   const failures=Object.entries(receipt.assessment?.checks??{}).filter(([,v])=>v.verdict==='FAIL').map(([check,v])=>({check,reason:v.reason}));
@@ -329,8 +331,8 @@ export function conceptHandoff({project,root=defaultRoot()}){
  // Do not equate REVIEW_READY with APPROVED or fabricate delegation.
  const hasRecord=['decision.json','checkpoint.json'].every(n=>existsSync(join(evidenceRoot,n)));
  let recordReady=false,recordError=null;
- if(hasRecord){try{const record=readRecord(state);requireExternalReview(state,record,undefined,root);recordReady=true;}catch(e){recordError=e.message;}}
- return {...details,nextAction:recordReady?'EXTERNAL_APPROVAL_REQUIRED':'PREPARE_APPROVAL_RECORD',selectedDirectionId:r.selectedDirectionId,reviewHash:r.reviewHash,productionObligations:receipt.review.productionObligations??[],recordError,preserve:'Use the exact protected conceptReview and actual owner/delegation reference. No new concept review or production writes.'};
+ if(hasRecord){try{const record=readRecord(state);requireExternalReview(state,record,undefined,root);recordReady=true;if(details.ownerApproval&&(record.actorKind!=='HUMAN_OWNER'||record.ownerResponseRef!==details.ownerApproval.ownerResponseRef)){recordReady=false;recordError='Use the host-attested ownerResponseRef for this turn';}}catch(e){recordError=e.message;}}
+ return {...details,nextAction:recordReady?(details.ownerApproval?'OWNER_TURN_APPROVAL_READY':'EXTERNAL_APPROVAL_REQUIRED'):'PREPARE_APPROVAL_RECORD',selectedDirectionId:r.selectedDirectionId,reviewHash:r.reviewHash,productionObligations:receipt.review.productionObligations??[],recordError,preserve:'Use the exact protected conceptReview and actual owner/delegation reference. No new concept review or production writes.'};
 }
 
 // One bounded external step. An unchanged rejection, unavailable reviewer,
@@ -398,9 +400,86 @@ function requireExternalReview(state,record,manualReview,root){
  return 'LOCAL_OPERATOR_NOT_SIGNED';
 }
 
+// The trusted UserPromptSubmit hook, not the implementer, can attest an
+// explicit owner selection. Accept only complete, unambiguous forms; never
+// infer authority from a pasted transcript, a quote, a model recommendation
+// or a generic "continue". No raw prompt is retained.
+export function parseOwnerApproval(prompt){
+ if(typeof prompt!=='string'||prompt.length>512||/[\r\n]/.test(prompt))return null;
+ const value=prompt.trim();
+ let m=/^DWA approve ([A-Za-z0-9_-]{1,64}) ([A-Za-z0-9_.-]{1,128}) and implement\.?$/i.exec(value);
+ if(m)return {direction:m[1],artifact:m[2],kind:'exact'};
+ m=/^(?:Nutze design-with-ai\. )?Ich genehmige Variante ([A-Za-z0-9_-]{1,64}) des gepr\u00fcften (v[1-9][0-9]*)-Konzepts\. Setze sie um(?: und verifiziere das Ergebnis)?\.$/iu.exec(value);
+ if(m)return {direction:m[1],artifact:m[2].toLowerCase(),kind:'version'};
+ m=/^(?:Use design-with-ai\. )?I approve (?:option|variant|direction) ([A-Za-z0-9_-]{1,64}) of the reviewed (v[1-9][0-9]*) concept\. Implement it(?: and verify the result)?\.$/i.exec(value);
+ if(m)return {direction:m[1],artifact:m[2].toLowerCase(),kind:'version'};
+ return null;
+}
+function matchingOwnerIntent(state,request){
+ const i=state.ownerApprovalIntent,r=state.review;
+ demand(state.ownerTurnApproval==='host-prompt'&&state.phase==='EXPLORING'&&i&&r?.status==='REVIEW_READY'&&state.id===request.id&&state.session===request.session&&state.turn===request.turn&&i.phaseId===state.id&&i.session===state.session&&i.turn===state.turn&&i.packetHash===r.packetHash&&i.reviewHash===r.reviewHash&&i.resultSha256===r.resultSha256&&i.selectedDirectionId===r.selectedDirectionId&&i.sourceDigest===state.sourceDigest&&string(i.ownerResponseRef),'PRE_EDIT_OWNER_APPROVAL_MISSING_OR_STALE');
+ return i;
+}
+export function captureOwnerTurnApproval(event,{root=defaultRoot()}={}){
+ if(event?.hook_event_name!=='UserPromptSubmit'||!identity(event)||!string(event.cwd))return null;
+ const armed=active(event.cwd,root);
+ if(!armed||armed.state.phase!=='EXPLORING'||armed.state.ownerTurnApproval!=='host-prompt'||armed.state.session!==event.session_id)return null;
+ return withPhaseLock(armed.file,()=>{
+  const state=readState(armed.file);
+  if(state.phase!=='EXPLORING'||state.session!==event.session_id||state.ownerTurnApproval!=='host-prompt')return null;
+  let intent=null;
+  const selection=parseOwnerApproval(event.prompt),r=state.review;
+  if(selection&&r?.status==='REVIEW_READY'&&r.selectedDirectionId===selection.direction){
+   try{
+    const packet=readJson(join(state.scratch,'evidence','direction-set.json'));
+    const matches=selection.kind==='exact'?packet.artifactId===selection.artifact:typeof packet.artifactId==='string'&&packet.artifactId.toLowerCase().endsWith('-'+selection.artifact);
+    const {file}=externalReviewLocation(r,root);
+    demand(lstatSync(file).size<=MAX_JSON,'Oversized review receipt');
+    const bytes=readFileSync(file);
+    const receipt=JSON.parse(bytes.toString('utf8'));
+    if(matches&&hashArtifact(packet)===r.packetHash&&bytes.length<=MAX_JSON&&digest(bytes)===r.resultSha256&&receipt.status==='REVIEW_READY'&&receipt.packetHash===r.packetHash&&receipt.sourceDigest===state.sourceDigest&&receipt.review?.reviewer?.implementerRunId===state.session&&hashArtifact(receipt.review)===r.reviewHash&&receipt.review.selectedDirectionId===selection.direction){
+     intent={phaseId:state.id,session:state.session,turn:event.turn_id,packetHash:r.packetHash,reviewHash:r.reviewHash,resultSha256:r.resultSha256,sourceDigest:state.sourceDigest,selectedDirectionId:selection.direction,ownerResponseRef:'codex-user-turn:'+state.session+':'+event.turn_id,at:new Date().toISOString()};
+    }
+   }catch{}
+  }
+  if(state.ownerApprovalIntent||intent)replaceState(armed.file,{...state,turn:event.turn_id,ownerApprovalIntent:intent});
+  return intent;
+ });
+}
+// Read-only handoff is a fixed host operation: a restricted Windows
+// sandbox may not be able to query the Git worktree. No caller-chosen paths
+// or commands are evaluated here, and this never changes authorization.
+export function handoffRequest(payload,{root=defaultRoot()}={}){
+ demand(typeof payload==='string'&&/^[A-Za-z0-9_-]+$/.test(payload)&&payload.length<=12000,'Invalid handoff request');
+ const data=JSON.parse(Buffer.from(payload,'base64url').toString('utf8'));
+ demand(data&&Object.keys(data).length===4&&['id','project','session','turn'].every(k=>string(data[k])),'Invalid handoff request identity');
+ const {file,state}=stateFor(directory(data.project),root);
+ const matches=s=>s.phase===state.phase&&s.id===data.id&&s.session===data.session&&s.turn===data.turn;
+ demand(matches(state),'PRE_EDIT_HANDOFF_STALE');
+ const handoff=conceptHandoff({project:state.project,root});
+ demand(matches(readState(file)),'PRE_EDIT_HANDOFF_STALE');
+ return {...handoff,scratchRoot:state.scratch};
+}
+
+export function ownerApprovalRequest(payload,{root=defaultRoot()}={}){
+ demand(typeof payload==='string'&&/^[A-Za-z0-9_-]+$/.test(payload)&&payload.length<=12000,'Invalid owner approval request');
+ const data=JSON.parse(Buffer.from(payload,'base64url').toString('utf8'));
+ demand(data&&Object.keys(data).length===4&&['id','project','session','turn'].every(k=>string(data[k])),'Invalid owner approval identity');
+ const {state}=stateFor(directory(data.project),root);
+ let approved;
+ if(state.phase==='APPROVED'&&state.approval?.ownerTurn){
+  demand(state.id===data.id&&state.session===data.session&&state.turn===data.turn&&state.approval.ownerTurn===data.turn,'PRE_EDIT_OWNER_APPROVAL_MISSING_OR_STALE');
+  demand(sourceDigest(state.project)===state.sourceDigest,'PRE_EDIT_SOURCE_CHANGED');
+  const record=readRecord(state);requireExternalReview(state,record,undefined,root);
+  demand(record.recordHash===state.approval.recordHash,'PRE_EDIT_CONCEPT_CHANGED after approval');
+  approved=state;
+ }else approved=approve({project:data.project,root,ownerRequest:data});
+ return {phase:approved.phase,nextAction:'CONTINUE_CURRENT_TURN',selectedDirectionId:approved.approval.selectedDirectionId,packetHash:approved.approval.packetHash,authority:approved.approval.authority,approvalRequired:false};
+}
+
 // Explicit trusted operator action OUTSIDE the locked agent sandbox. This
 // is local approval, not a claim of signed independent reviewer authority.
-export function approve({project,root=defaultRoot(),manualReview}){
+export function approve({project,root=defaultRoot(),manualReview,ownerRequest}){
  const {file}=stateFor(directory(project),root);
  return withPhaseLock(file,()=>{
  const state=readState(file);
@@ -408,10 +487,12 @@ export function approve({project,root=defaultRoot(),manualReview}){
  demand(sourceDigest(state.project)===state.sourceDigest,'PRE_EDIT_SOURCE_CHANGED');
  const record=readRecord(state);
  const authority=requireExternalReview(state,record,manualReview,root);
+ const ownerIntent=ownerRequest?matchingOwnerIntent(state,ownerRequest):null;
+ if(ownerIntent)demand(!manualReview&&record.actorKind==='HUMAN_OWNER'&&record.ownerResponseRef===ownerIntent.ownerResponseRef&&record.selectedDirectionId===ownerIntent.selectedDirectionId&&record.packetHash===ownerIntent.packetHash&&record.conceptReviewHash===ownerIntent.reviewHash,'PRE_EDIT_OWNER_RECORD_MISMATCH');
  demand(sourceDigest(state.project)===state.sourceDigest,'PRE_EDIT_SOURCE_CHANGED during approval');
  const current=readState(file);
  demand(current.id===state.id&&current.phase==='EXPLORING'&&current.session===state.session&&current.turn===state.turn,'Phase changed during approval');
- const approved={...state,phase:'APPROVED',approval:{...record,at:new Date().toISOString(),authority}};
+ const approved={...state,phase:'APPROVED',ownerApprovalIntent:null,approval:{...record,at:new Date().toISOString(),authority,...(ownerIntent?{ownerTurn:ownerIntent.turn,ownerResponseRef:ownerIntent.ownerResponseRef}: {})}};
  replaceState(file,approved);return approved;
  });
 }
@@ -429,6 +510,17 @@ const rewrite=(event,command)=>({hookSpecificOutput:{hookEventName:'PreToolUse',
 const identity=e=>string(e.session_id)&&string(e.turn_id);
 const readOnlyTool=name=>['view_image','update_plan'].includes(name);
 const shellTool=name=>['Bash','exec_command'].includes(name);
+const isHandoff=event=>shellTool(event.tool_name)&&typeof event.tool_input?.command==='string'&&event.tool_input.command.trim()==='dwa-handoff';
+function handoffTool(event,state){
+ const input=event.tool_input;
+ demand(!input.sandbox_permissions||input.sandbox_permissions==='use_default','Permission escalation is not allowed');
+ const cwd=input.workdir?directory(resolve(state.project,input.workdir)):directory(event.cwd);
+ demand(inside(cwd,state.project)||inside(cwd,state.scratch),'Shell workdir outside project or scratch');
+ const request=Buffer.from(JSON.stringify({id:state.id,project:state.project,session:state.session,turn:state.turn})).toString('base64url');
+ const output=rewrite(event,'& '+commandQuote(process.execPath)+' '+commandQuote(script)+' handoff-request '+request);
+ output.hookSpecificOutput.additionalContext='DWA read-only host handoff. Follow nextAction. This command never releases production writes.';
+ return output;
+}
 // Pure exploration decision: cannot publish state or authorize a write.
 function explorationTool(event,state){
   if(readOnlyTool(event.tool_name))return {};
@@ -438,6 +530,14 @@ function explorationTool(event,state){
    demand(!input.sandbox_permissions||input.sandbox_permissions==='use_default','Permission escalation is not allowed during exploration');
    const cwd=input.workdir?directory(resolve(state.project,input.workdir)):directory(event.cwd);
    demand(inside(cwd,state.project)||inside(cwd,state.scratch),'Shell workdir outside project or scratch');
+   if(input.command.trim()==='dwa-handoff')return handoffTool(event,state);
+   if(input.command.trim()==='dwa-continue'){
+    matchingOwnerIntent(state,{id:state.id,session:state.session,turn:state.turn});
+    const request=Buffer.from(JSON.stringify({id:state.id,project:state.project,session:state.session,turn:state.turn})).toString('base64url');
+    const output=rewrite(event,'& '+commandQuote(process.execPath)+' '+commandQuote(script)+' owner-approval-request '+request);
+    output.hookSpecificOutput.additionalContext='Validate the actual owner selection captured by the trusted prompt hook and exact independent review. On CONTINUE_CURRENT_TURN implement and verify the original task immediately, without a new user message.';
+    return output;
+   }
    if(input.command.trim()==='dwa-review'){
     requestIdentity(state,{id:state.id,session:state.session,turn:state.turn});
     const request=Buffer.from(JSON.stringify({id:state.id,project:state.project,session:state.session,turn:state.turn})).toString('base64url');
@@ -477,6 +577,7 @@ export function beforeTool(event,{root=defaultRoot()}={}){
   demand(state.session===event.session_id,'This phase is bound to another session; an external operator must re-arm or disarm it');
   if(state.phase==='IMPLEMENTING'){
    demand(state.turn===event.turn_id,'Implementation authorization belongs to a completed/different turn; an external operator must disarm or re-arm');
+   if(isHandoff(event))return handoffTool(event,state);
    return {};
   }
   // An exploration may stop for review. Approval permits the next turn of
@@ -486,6 +587,17 @@ export function beforeTool(event,{root=defaultRoot()}={}){
   }
   if(readOnlyTool(event.tool_name))return {};
   if(state.phase==='APPROVED'){
+   if(state.approval.ownerTurn){
+    demand(state.approval.ownerTurn===event.turn_id,'PRE_EDIT_OWNER_TURN_ENDED: external operator must inspect before resuming');
+    if(shellTool(event.tool_name)&&event.tool_input?.command?.trim()==='dwa-continue'){
+     demand(!event.tool_input.sandbox_permissions||event.tool_input.sandbox_permissions==='use_default','Permission escalation is not allowed');
+     const cwd=event.tool_input.workdir?directory(resolve(state.project,event.tool_input.workdir)):directory(event.cwd);
+     demand(inside(cwd,state.project)||inside(cwd,state.scratch),'Shell workdir outside project or scratch');
+     const request=Buffer.from(JSON.stringify({id:state.id,project:state.project,session:state.session,turn:state.turn})).toString('base64url');
+     return rewrite(event,'& '+commandQuote(process.execPath)+' '+commandQuote(script)+' owner-approval-request '+request);
+    }
+   }
+   if(isHandoff(event))return handoffTool(event,state);
    demand(sourceDigest(state.project)===state.sourceDigest,'PRE_EDIT_SOURCE_CHANGED before first write');
    const record=readRecord(state);
    if(state.approval.authority==='LOCAL_INDEPENDENT_SESSION_NOT_SIGNED')requireExternalReview(state,record,undefined,root);
@@ -508,6 +620,8 @@ export function inspectPhaseForStop(event,{root=defaultRoot()}={}){
   if(!armed||armed.state.session!==event.session_id||armed.state.phase==='IMPLEMENTING')return null;
   const state=armed.state;
   if(sourceDigest(state.project)!==state.sourceDigest)return {status:'PRE_EDIT_SOURCE_CHANGED'};
+  if(state.phase==='APPROVED'&&state.approval?.ownerTurn===event.turn_id)return {status:'PRE_EDIT_OWNER_TURN_APPROVED'};
+  if(state.phase==='EXPLORING'&&state.ownerApprovalIntent){try{matchingOwnerIntent(state,{id:state.id,session:event.session_id,turn:event.turn_id});return {status:'PRE_EDIT_OWNER_TURN_PENDING'};}catch{}}
   return {status:state.phase==='APPROVED'?'PRE_EDIT_APPROVED_AWAITING_IMPLEMENTATION':'PRE_EDIT_AWAITING_APPROVAL'};
  }catch{return {status:'PRE_EDIT_STATE_UNVERIFIED'};}
 }
@@ -528,7 +642,7 @@ export function sandboxCommand(payload,root=defaultRoot()){
 function parseArgs(args){
  const values={};
  for(let i=0;i<args.length;i+=2){
-  demand(/^--(?:project|scratch|codex|shell|expected-source|corrupt-sha256|manual-review|blender|max-reviews)$/.test(args[i]??'')&&string(args[i+1])&&!Object.hasOwn(values,args[i].slice(2).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())),'Expected unique --project/--scratch/--codex/--shell values');
+  demand(/^--(?:project|scratch|codex|shell|expected-source|corrupt-sha256|manual-review|blender|max-reviews|owner-turn-approval)$/.test(args[i]??'')&&string(args[i+1])&&!Object.hasOwn(values,args[i].slice(2).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())),'Expected unique --project/--scratch/--codex/--shell values');
   values[args[i].slice(2).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=args[i+1];
  }
  return values;
@@ -536,6 +650,8 @@ function parseArgs(args){
 async function main(){
  const [command,...args]=process.argv.slice(2);
  if(command==='sandbox'){process.exitCode=sandboxCommand(args[0]);return;}
+ if(command==='handoff-request'){demand(args.length===1,'Expected one handoff request');console.log(JSON.stringify(handoffRequest(args[0]),null,2));return;}
+ if(command==='owner-approval-request'){demand(args.length===1,'Expected one owner approval request');console.log(JSON.stringify(ownerApprovalRequest(args[0]),null,2));return;}
  if(command==='review-request'){demand(args.length===1,'Expected one review request payload');console.log(JSON.stringify(delegatedReviewRequest(args[0]),null,2));return;}
  if(command){
   const options=parseArgs(args);
@@ -552,7 +668,7 @@ async function main(){
    const {file}=stateFor(directory(options.project),defaultRoot());
    const state=withPhaseLock(file,()=>{const v=readState(file);rmSync(file);return v;});
    console.log(JSON.stringify({disarmed:true,scratchPreserved:state.scratch}));
-  }else throw Error('Usage: codex-preedit-guard.mjs arm|requalify|recover|review|handoff|advance|delegate-review|approve|status|disarm --project <root> [--scratch <new-dir> --codex <exe> --shell <exe>] [--expected-source <sha256> --corrupt-sha256 <sha256>] [--manual-review <external-channel-ref>] [--blender <absolute-exe>] [--max-reviews <1..3>]');
+  }else throw Error('Usage: codex-preedit-guard.mjs arm|requalify|recover|review|handoff|advance|delegate-review|approve|status|disarm --project <root> [--scratch <new-dir> --codex <exe> --shell <exe>] [--expected-source <sha256> --corrupt-sha256 <sha256>] [--manual-review <external-channel-ref>] [--blender <absolute-exe>] [--max-reviews <1..3>] [--owner-turn-approval host-prompt|external]');
   return;
  }
  let input='';for await(const chunk of process.stdin){input+=chunk;demand(input.length<=256*1024,'Hook input too large');}

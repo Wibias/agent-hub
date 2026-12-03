@@ -5,7 +5,10 @@ target, no new brief/scope/authority decision. Do not start a new design
 exploration when the user asks to repair an existing independent finding.
 
 1. Load root SKILL.md and hard-invariants.md. Run the read-only local
-   status/continuation command from the project:
+   status/continuation command from the armed agent shell: `dwa-handoff`
+   (exact command, no arguments). The trusted hook routes this read-only
+   operation outside the restricted sandbox, where Git and the complete
+   source fingerprint are available. An external operator can use
    `node <skill-root>/scripts/codex-preedit-guard.mjs handoff --project <git-root>`.
    It checks phase, source, packet, evidence and protected receipt identity.
    The host's production lock remains the authority. Missing/invalid
@@ -30,6 +33,8 @@ exploration when the user asks to repair an existing independent finding.
      If no real selection/delegation exists, wait for the owner. Never
      manufacture authorityRef or treat an independent recommendation as
      consent. A user asking to continue skill development is not approval.
+   - OWNER_TURN_APPROVAL_READY: use the exact shell command `dwa-continue` and
+     implement the original approved task in this same turn.
    - EXTERNAL_APPROVAL_REQUIRED: operator must explicitly approve the
      exact record. No production edits or further concept generation.
    - RESUME_APPROVED_SESSION: use the approved direction in the same
@@ -40,6 +45,57 @@ exploration when the user asks to repair an existing independent finding.
    New or widened scope, new direction, unresolved structural risk or
    missing baseline returns to normal risk classification and workflow.
    This continuation route does not waive pre-edit review or any final gate.
+
+## One owner message, one implementation turn (Windows Codex)
+
+Newly armed phases use `host-prompt` mode by default. This is a local,
+trusted-host approval route, not agent self-approval. The installed
+trusted UserPromptSubmit turn-context hook must observe an actual,
+unambiguous owner message in the already-bound session, after the
+independent review is ready. Supported forms include:
+
+- `DWA approve B <exact-artifact-id> and implement`
+- `Nutze design-with-ai. Ich genehmige Variante B des geprüften v4-Konzepts. Setze sie um und verifiziere das Ergebnis.`
+- `Use design-with-ai. I approve option B of the reviewed v4 concept. Implement it and verify the result.`
+
+The version form must match the unique active reviewed artifact's
+version suffix; the direction must match the independently accepted
+direction. Exact artifact IDs are preferred if a version is ambiguous.
+Do not infer authority from a quote, a pasted log, an ambiguous request,
+a rejected/changed packet or a different turn/session. Unrecognized
+wording requires the external approval path; do not claim approval.
+The hook stores the minimum structured identity, never raw prompt text.
+
+On an owner-approved implementation turn:
+
+1. Run `dwa-handoff`. Its `ownerApproval.ownerResponseRef` comes from the
+   actual trusted prompt event. Use that exact value in a HUMAN_OWNER
+   decision and its checkpoint; keep the protected independent review,
+   scope and original source bound. Never invent this reference.
+2. On `OWNER_TURN_APPROVAL_READY`, call the single exact shell command
+   `dwa-continue`. The trusted PreToolUse hook dispatches the fixed
+   external approval adapter, which revalidates the frozen source,
+   images, decision, owner event, selected direction and independent
+   review. It can only approve the recorded user turn. No arbitrary
+   parameters, new user message or additional operator action is needed.
+3. On `CONTINUE_CURRENT_TURN`, immediately implement the already
+   requested task and run all applicable verification. The first
+   subsequent non-read-only tool rechecks the approved inputs before
+   opening the one implementation turn. Do not stop or ask the owner
+   to say "continue". A Stop before implementation requests at most one
+   bounded continuation, never claims completion.
+4. If the hook, authority or evidence cannot be verified, stay locked
+   and report the exact blocker. The external operator may use the
+   ordinary `approve` path. A turn that has already ended cannot be
+   retroactively reopened by a hook; do not launch a second builder
+   against a live interactive session or silently extend authority.
+
+Use `arm --owner-turn-approval external` for installations requiring
+an explicitly separate operator action. Existing legacy phases and
+corruption recovery retain external approval; requalification preserves
+the chosen mode. The local trusted hook and external adapter are not a
+cryptographic signature or a boundary against unrestricted same-user
+processes.
 
 ## Opt-in review coordination
 
