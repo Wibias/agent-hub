@@ -740,10 +740,11 @@ render calibration matrices, the receipt/fusion/cross-surface tests, Skill
 Ratchet structural validation, the local PowerShell structural validator, and
 generated-index freshness checks without pushing commits.
 
-The generated-index writer is a separate workflow scoped to its maintenance
-branch/manual trigger. Repository code can provide the check but cannot make it
-a live branch-protection requirement by itself; before calling the repository
-fully protected, verify that the `Release governance / verify` status check is
+Regenerate the index locally with `node knowledge/build-index.mjs` and commit
+the generated changes with the source change. No index workflow pushes to a
+branch. Repository code can provide the check but cannot make it a live
+branch-protection requirement by itself; before calling the repository fully
+protected, verify that the `AgentHub release governance` status check is
 required by the live GitHub ruleset or branch protection.
 
 ## Completion

@@ -12,10 +12,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Use Node 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24
 
@@ -24,7 +24,7 @@ jobs:
 
       - name: Restore pinned E5 model cache
         id: e5-cache
-        uses: actions/cache@v4
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4
         with:
           path: .cache/memory-engine/e5
           key: ${{ runner.os }}-memory-e5-${{ hashFiles('memory-engine/package-lock.json') }}-6a0d452a575215f80b8f66276dd4ee5d504942c6

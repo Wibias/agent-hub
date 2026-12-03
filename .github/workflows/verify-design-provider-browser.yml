@@ -3,29 +3,12 @@ name: Design provider real browser smoke
 on:
   pull_request:
     paths:
-      - 'skills/design-with-ai/scripts/providers/**'
-      - 'skills/design-with-ai/scripts/state-render-evidence.mjs'
-      - 'skills/design-with-ai/scripts/experience-review.mjs'
-      - 'skills/design-with-ai/scripts/structural-authority.mjs'
-      - 'skills/design-with-ai/scripts/protected-consumer-gate.mjs'
-      - 'skills/design-with-ai/scripts/codex-turn-context.mjs'
-      - 'skills/design-with-ai/scripts/repair-loop-controller.mjs'
-      - 'skills/design-with-ai/scripts/validate-design-decision.mjs'
-      - 'skills/design-with-ai/scripts/classify-design-risk.mjs'
-      - 'skills/design-with-ai/scripts/design-inventory.mjs'
-      - 'skills/design-with-ai/scripts/run-iteration-gate.mjs'
-      - 'skills/design-with-ai/scripts/verify-iteration-receipt.mjs'
-      - 'skills/design-with-ai/scripts/project-source-snapshot.mjs'
-      - 'skills/design-with-ai/tests/state-render-evidence.test.mjs'
-      - 'skills/design-with-ai/tests/fixtures/experience-surfaces.html'
-      - 'skills/design-with-ai/tests/providers/experience-quality-browser-smoke.mjs'
-      - 'skills/design-with-ai/presets/structural-design-decision.example.json'
+      - 'skills/design-with-ai/scripts/**'
+      - 'skills/design-with-ai/tests/**'
+      - 'skills/design-with-ai/presets/**'
       - 'skills/design-with-ai/internal/impeccable/**'
-      - 'skills/design-with-ai/tests/impeccable-live-chrome-smoke.mjs'
-      - 'skills/design-with-ai/tests/impeccable-engine-rust-live-chrome-smoke.mjs'
-      - 'skills/design-with-ai/tests/providers/**'
-      - 'skills/design-with-ai/scripts/taste-rule-context.mjs'
-      - 'skills/design-with-ai/scripts/taste-gate.mjs'
+      - 'knowledge/design-references/**'
+      - 'knowledge/design-guidance/**'
       - '.github/workflows/verify-design-provider-browser.yml'
   workflow_dispatch:
 
@@ -37,11 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
 
@@ -154,10 +137,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
       - name: Resolve local Chrome
@@ -172,13 +155,15 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/dwa-rust-live-playwright" --no-save --no-audit --no-fund --ignore-scripts --package-lock=false playwright-core@1.64.1
           test -f "$RUNNER_TEMP/dwa-rust-live-playwright/node_modules/playwright-core/index.mjs"
           echo "DWA_PLAYWRIGHT_ROOT=$RUNNER_TEMP/dwa-rust-live-playwright/node_modules/playwright-core" >> "$GITHUB_ENV"
-      - name: Populate manifest-verified official Rust 0.1.33 cache
+      - name: Populate manifest-verified official pinned Rust cache
         run: |
           set -euo pipefail
           export IMPECCABLE_HOME="$RUNNER_TEMP/dwa-rust-live-cache"
-          sh skills/design-with-ai/internal/impeccable/scripts/impeccable engine-probe | grep -qx 'impeccable-engine 0.1.33'
-          test -x "$IMPECCABLE_HOME/bin/0.1.33/impeccable"
-          echo "IMPECCABLE_TEST_ENGINE_PATH=$IMPECCABLE_HOME/bin/0.1.33/impeccable" >> "$GITHUB_ENV"
+          version="$(cat skills/design-with-ai/internal/impeccable/scripts/VERSION)"
+          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          sh skills/design-with-ai/internal/impeccable/scripts/impeccable engine-probe | grep -Fxq "impeccable-engine $version"
+          test -x "$IMPECCABLE_HOME/bin/$version/impeccable"
+          echo "IMPECCABLE_TEST_ENGINE_PATH=$IMPECCABLE_HOME/bin/$version/impeccable" >> "$GITHUB_ENV"
       - name: Real Chrome native Rust Live UI and non-mutating command surface
         run: node skills/design-with-ai/tests/impeccable-engine-rust-live-chrome-smoke.mjs
 
@@ -188,11 +173,11 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
 

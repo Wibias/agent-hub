@@ -1,13 +1,6 @@
 name: C9 read-only historical Windows build (review only)
 
 on:
-  push:
-    branches:
-      - codex/c9-source-review-20261111
-      - main
-    paths:
-      - 'experiments/c9/readonly-rc1/**'
-      - '.github/workflows/verify-c9-readonly-windows.yml'
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,107 @@
+name: Memory Evidence and Authorization CI
+on:
+  workflow_call: null
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: ci-memory-evidence-and-authorization-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  decision-preflight:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Validate nonmutating proposal review, strict scope and existing stores
+        run: >-
+          node --test
+          tests/memory-engine/evidence-bound-decision-preflight.test.mjs
+          tests/memory-engine/export-protected-evidence-review.test.mjs
+          tests/memory-engine/export-reviewed-shadow-to-operator.test.mjs
+          tests/memory-engine/memory-console-evidence-review.test.mjs
+          tests/memory-engine/evidence-webauthn-local-probe.test.mjs
+          tests/memory-engine/memory-evidence-shadow.test.mjs
+          tests/memory-engine/memory-shadow-extraction.test.mjs
+          tests/memory-engine/memory-shadow-acceptance-rules.test.mjs
+          tests/memory-engine/memory-shadow-verbatim-rule.test.mjs
+          tests/memory-engine/memory-shadow-auto-review.test.mjs
+          tests/memory-engine/memory-shadow-importance.test.mjs
+          tests/memory-engine/memory-shadow-support.test.mjs
+          tests/memory-engine/evidence-bound-proposal-store.test.mjs
+          tests/memory-engine/memory-local-proposal-evidence-review.test.mjs
+
+  intent-visibility:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Check UI script and hook parser
+        run: >-
+          node --check memory-ui/app.js
+      - name: Verify intent display and real Codex command blocking
+        run: >-
+          node --test
+          tests/memory-engine/memory-console-evidence-review.test.mjs
+          tests/memory-engine/codex-memory-command-failclosed.test.mjs
+          tests/memory-engine/memory-console-d12-1-readable.test.mjs
+
+  review-intent:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Verify staged intent, current review and existing proposal ledger
+        run: >-
+          node --test
+          tests/memory-engine/evidence-bound-review-intent-staging.test.mjs
+          tests/memory-engine/evidence-bound-decision-preflight.test.mjs
+          tests/memory-engine/evidence-bound-proposal-store.test.mjs
+
+  webauthn:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Verify scope-bound WebAuthn signature, UV and counter failures
+        run: >-
+          node --test
+          tests/memory-engine/evidence-bound-webauthn-verifier.test.mjs
+          tests/memory-engine/evidence-bound-decision-preflight.test.mjs
+          tests/memory-engine/evidence-bound-review-intent-staging.test.mjs

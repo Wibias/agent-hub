@@ -1,0 +1,59 @@
+# AgentHub CI governance
+
+The always-running Release governance workflow retains the required
+`AgentHub release governance` check. Its scope job compares the actual
+checked-out commit against the event's base, without a truncated API
+file list. Unknown paths, failed ancestry/diff checks, empty changes
+and manual dispatch run every routed domain. Cross-domain dependencies
+are selected together. The final job requires the core and scope to
+succeed, every selected reusable lane to succeed, and every unselected
+lane to be skipped. No required check is path-filtered at workflow level.
+
+## Domain ownership
+
+| Lane | Owner |
+|---|---|
+| Release core | Public release, catalog, generated index, skill contracts, CI routing |
+| DWA | Decision lineage, pre-edit and review tests, handoff and source/render verification |
+| Memory | Graph, console, capture/reconciliation, evidence/authorization, MCP and foundation |
+| Reference graph | Governance and isolated P16-P21 jobs |
+| Formal | Statechart compiler and real native toolchain checks |
+| Skills | Focused skill checks and native workflow structure |
+
+P16-P21 retain separate services, migration chains and smoke tests.
+Their contract tests inspect the individual job instead of conflating
+independent authority boundaries. Other specialist jobs (attested
+package, real browser/engine, native Windows service/authority,
+P49/P50 mTLS, semantic evaluation and online upstream checks) retain
+their independent triggers and actual runtime checks. They are not
+substituted by Node unit tests. Do not equate aggregate green with an
+unobserved independent runtime lane.
+
+The upstream authoring schedule monitors source drift. Local structural
+and adaptation checks are owned by release core/DWA. GitHub Delivery
+release sync retains its scoped synchronization credentials and PR flow.
+Historical C9 is manual only. The obsolete candidate echo, superseded
+Impeccable candidate smoke and direct-push generated-index job are retired.
+Regenerate the index locally with `node knowledge/build-index.mjs` and
+commit changes together with their source.
+
+Use Node 24 for the default release runtime. Retain explicit compatibility
+runtimes until their compatibility intent is requalified. Existing reviewed
+Action revisions are full SHA pins; Dependabot proposes updates in PRs,
+not automatic installation or merge. Engine smoke derives its runtime
+version from the canonical VERSION file, while independent release
+digest tests still bind the exact approved release.
+
+## Maintenance
+
+For any future CI change, check the exact base and candidate job/step
+coverage, OS and toolchain matrix, isolated service configuration,
+negative tests and scope routing. A reused or renamed job must not
+lose its assertions. Run actionlint and the CI scope tests. On manual
+dispatch the release workflow runs all routed groups.
+
+Workflow registrations left in GitHub's Actions sidebar are not
+repository files. Reconcile them after merge, including other active
+branches, and disable only genuinely retired workflows. Preserve run
+history. Do not delete refs, change the live ruleset, or disable current
+checks as part of this source migration.

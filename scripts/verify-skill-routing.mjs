@@ -32,7 +32,6 @@ const motionVocabularySourcePath = resolve(root, "skills/design-with-ai/referenc
 const guidanceCatalogPath = resolve(root, "knowledge/design-guidance/catalog.json");
 const reportPath = resolve(root, "knowledge/routing-overlap-report.md");
 const releaseGovernanceWorkflowPath = resolve(root, ".github/workflows/verify-skill-routing.yml");
-const refreshSkillIndexWorkflowPath = resolve(root, ".github/workflows/refresh-skill-index.yml");
 const checkIndex = process.argv.includes("--check-index");
 const retired = [
   "design-styles",
@@ -485,7 +484,6 @@ function assertCrossSurfaceTasteGateContract() {
 function assertReleaseGovernanceWorkflowContract() {
   for (const [label, path] of [
     ["release governance workflow", releaseGovernanceWorkflowPath],
-    ["generated index refresh workflow", refreshSkillIndexWorkflowPath],
   ]) {
     if (!existsSync(path)) throw new Error(`${label} is missing`);
   }
@@ -509,24 +507,17 @@ function assertReleaseGovernanceWorkflowContract() {
   if (release.includes("contents: write") || /\bgit\s+push\b/.test(release))
     throw new Error("release governance workflow must remain read-only");
 
-  const refresh = readFileSync(refreshSkillIndexWorkflowPath, "utf8");
-  for (const token of [
-    "name: Refresh skill routing index",
-    "agent/verify-skill-routing",
-    "contents: write",
-    "git push",
-  ]) {
-    if (!refresh.includes(token))
-      throw new Error(`generated index refresh workflow missing token: ${token}`);
+  if (existsSync(resolve(root, ".github/workflows/refresh-skill-index.yml")))
+    throw new Error("retired index writer must not push generated changes");
+  for (const token of ["AgentHub release governance", "if: always()", "node scripts/ci-scope.mjs verify", "node knowledge/build-index.mjs"]) {
+    if (!release.includes(token)) throw new Error("release governance missing required gate: " + token);
   }
-  if (refresh.includes("pull_request:") || /branches:\s*\n\s*- main/.test(refresh))
-    throw new Error("generated index refresh workflow must not become a PR/main release check");
 
   const verification = readFileSync(verificationContractPath, "utf8");
   for (const token of [
     "## Release governance",
     "read-only on pull",
-    "Release governance / verify",
+    "AgentHub release governance",
     "live GitHub ruleset",
   ]) {
     if (!verification.includes(token))

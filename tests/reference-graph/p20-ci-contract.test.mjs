@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import {boundaryJob} from './ci-boundary-job.mjs';
 
-const WORKFLOW_PATH = '.github/workflows/verify-reference-graph-p20.yml';
-const WORKFLOW = readFileSync(WORKFLOW_PATH, 'utf8');
+const WORKFLOW = boundaryJob('p20');
 
 test('P20 governance runs contracts and disposable PostgreSQL smoke', () => {
-  assert.match(WORKFLOW, /^name:\s*Reference graph P20 governance/m);
-  assert.match(WORKFLOW, /pull_request\s*:/);
-  assert.match(WORKFLOW, /push\s*:[\s\S]*branches\s*:[\s\S]*-\s+main/);
   assert.match(WORKFLOW, /node --test tests\/reference-graph\/p20-\*\.test\.mjs/);
   assert.match(WORKFLOW, /image:\s*pgvector\/pgvector:pg16/);
   assert.match(WORKFLOW, /012_reference_graph_safeupdate_refresh\.sql/);

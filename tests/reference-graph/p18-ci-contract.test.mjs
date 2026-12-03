@@ -1,20 +1,16 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import {boundaryJob} from './ci-boundary-job.mjs';
 
-const WORKFLOW = '.github/workflows/verify-reference-graph-p18.yml';
 const RUNBOOK = 'reference-graph/P18.md';
 
 function workflow() {
-  assert.equal(existsSync(WORKFLOW), true, 'P18 governance workflow must exist');
-  return readFileSync(WORKFLOW, 'utf8');
+  return boundaryJob('p18');
 }
 
 test('P18 governance is permanent, branch-verifiable, and runs all P18 contracts', () => {
   const source = workflow();
-  assert.match(source, /name:\s*Reference graph P18 governance/i);
-  assert.match(source, /pull_request:/);
-  assert.match(source, /agent\/reference-graph-p18/);
   assert.match(source, /node --test tests\/reference-graph\/p18-\*\.test\.mjs/);
   assert.match(source, /scripts\/scan-secrets\.py reference-graph/);
   assert.match(source, /verify-public-release\.mjs/);

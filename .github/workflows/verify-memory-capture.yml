@@ -1,0 +1,123 @@
+name: Memory Capture and Reconciliation CI
+on:
+  workflow_call: null
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: ci-memory-capture-and-reconciliation-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  confirm-capture:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Test opt-in capture and baseline hook behavior
+        run: >-
+          node --test
+          tests/memory-engine/memory-atomic-confirmation-capture.test.mjs
+          tests/memory-engine/memory-atomic-command-reserved.test.mjs
+          tests/memory-engine/codex-hooks.test.mjs
+          tests/memory-engine/codex-memory-command-failclosed.test.mjs
+
+  mixed-intent-preview:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Verify mixed-intent read-only capture preview without Claim writes
+        run: >-
+          node --test
+          tests/memory-engine/memory-atomic-candidate-shadow.test.mjs
+          tests/memory-engine/memory-atomic-shadow-db.test.mjs
+          tests/memory-engine/memory-atomic-shadow-eval.test.mjs
+          tests/memory-engine/memory-atomic-review-provenance.test.mjs
+          tests/memory-engine/memory-atomic-rule-draft.test.mjs
+
+  readonly-reconciliation:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Verify bounded read-only reconciliation and private export
+        run: >-
+          node --test
+          tests/memory-engine/memory-local-decision-reconciliation.test.mjs
+          tests/memory-engine/memory-cross-branch-claim-evidence-review.test.mjs
+          tests/memory-engine/memory-cross-branch-decision-reconciliation.test.mjs
+          tests/memory-engine/memory-cross-branch-legacy-candidate-review.test.mjs
+          tests/memory-engine/memory-private-legacy-candidate-export.test.mjs
+          tests/memory-engine/memory-final-108-review-reconciliation.test.mjs
+
+  readonly-review:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Read-only review, scope, privacy and legacy-schema regressions
+        run: >-
+          node --test
+          tests/memory-engine/memory-unresolved-proposals-audit.test.mjs
+          tests/memory-engine/memory-local-proposal-evidence-review.test.mjs
+          tests/memory-engine/memory-project-scope-readonly-audit.test.mjs
+          tests/memory-engine/memory-cross-branch-metadata-inventory.test.mjs
+          tests/memory-engine/memory-cross-branch-proposal-evidence-review.test.mjs
+
+  staging-preflight:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Test inactive confirmation, isolated staging, and non-authorizing preflight
+        run: >-
+          node --test
+          tests/memory-engine/memory-atomic-command-reserved.test.mjs
+          tests/memory-engine/memory-atomic-confirmed-staging.test.mjs
+          tests/memory-engine/memory-atomic-promotion-preflight.test.mjs
+          tests/memory-engine/codex-memory-command-failclosed.test.mjs
