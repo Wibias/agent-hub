@@ -317,7 +317,7 @@ export function conceptHandoff({project,root=defaultRoot()}){
  const current=readState(file);
  demand(current.id===state.id&&current.phase===state.phase&&current.session===state.session&&current.turn===state.turn&&hashArtifact(current.review)===hashArtifact(r)&&hashArtifact(readJson(path))===packetHash,'PRE_EDIT_HANDOFF_STALE');
  const details={...result,reviewStatus:receipt.status,resultPath:r.resultPath,summary:receipt.summary??null,errors:receipt.errors??[],efficiency:receipt.efficiency??null};
- if(state.ownerApprovalIntent){try{const i=matchingOwnerIntent(state,{id:state.id,session:state.session,turn:state.turn});details.ownerApproval={selectedDirectionId:i.selectedDirectionId,ownerResponseRef:i.ownerResponseRef,turn:i.turn};}catch{/* stale intent is not authority */}}
+ if(state.ownerApprovalIntent){try{const i=matchingOwnerIntent(state,{id:state.id,session:state.session,turn:state.turn});details.ownerApproval={selectedDirectionId:i.selectedDirectionId,ownerResponseRef:i.ownerResponseRef,turn:i.turn};}catch{}}
  if(receipt.status==='REVIEW_UNVERIFIED')return {...details,nextAction:'EXTERNAL_RETRY_REQUIRED'};
  if(receipt.status==='REWORK_REQUIRED'){
   const failures=Object.entries(receipt.assessment?.checks??{}).filter(([,v])=>v.verdict==='FAIL').map(([check,v])=>({check,reason:v.reason}));
@@ -440,10 +440,8 @@ export function captureOwnerTurnApproval(event,{root=defaultRoot()}={}){
     if(matches&&hashArtifact(packet)===r.packetHash&&bytes.length<=MAX_JSON&&digest(bytes)===r.resultSha256&&receipt.status==='REVIEW_READY'&&receipt.packetHash===r.packetHash&&receipt.sourceDigest===state.sourceDigest&&receipt.review?.reviewer?.implementerRunId===state.session&&hashArtifact(receipt.review)===r.reviewHash&&receipt.review.selectedDirectionId===selection.direction){
      intent={phaseId:state.id,session:state.session,turn:event.turn_id,packetHash:r.packetHash,reviewHash:r.reviewHash,resultSha256:r.resultSha256,sourceDigest:state.sourceDigest,selectedDirectionId:selection.direction,ownerResponseRef:'codex-user-turn:'+state.session+':'+event.turn_id,at:new Date().toISOString()};
     }
-   }catch{/* No authority on invalid/missing evidence. */}
+   }catch{}
   }
-  // Bind the new actual user turn before any builder tools run. A different
-  // prompt revokes unconsumed authority; the original evidence is retained.
   if(state.ownerApprovalIntent||intent)replaceState(armed.file,{...state,turn:event.turn_id,ownerApprovalIntent:intent});
   return intent;
  });
@@ -623,7 +621,7 @@ export function inspectPhaseForStop(event,{root=defaultRoot()}={}){
   const state=armed.state;
   if(sourceDigest(state.project)!==state.sourceDigest)return {status:'PRE_EDIT_SOURCE_CHANGED'};
   if(state.phase==='APPROVED'&&state.approval?.ownerTurn===event.turn_id)return {status:'PRE_EDIT_OWNER_TURN_APPROVED'};
-  if(state.phase==='EXPLORING'&&state.ownerApprovalIntent){try{matchingOwnerIntent(state,{id:state.id,session:event.session_id,turn:event.turn_id});return {status:'PRE_EDIT_OWNER_TURN_PENDING'};}catch{/* existing external fallback */}}
+  if(state.phase==='EXPLORING'&&state.ownerApprovalIntent){try{matchingOwnerIntent(state,{id:state.id,session:event.session_id,turn:event.turn_id});return {status:'PRE_EDIT_OWNER_TURN_PENDING'};}catch{}}
   return {status:state.phase==='APPROVED'?'PRE_EDIT_APPROVED_AWAITING_IMPLEMENTATION':'PRE_EDIT_AWAITING_APPROVAL'};
  }catch{return {status:'PRE_EDIT_STATE_UNVERIFIED'};}
 }

@@ -578,7 +578,6 @@ test('actual owner prompt hook plus exact adapter approves and releases the same
  const handoff=()=>conceptHandoff({project:f.project,root:f.control});
  assert.equal(handoff().nextAction,'PREPARE_APPROVAL_RECORD');
  assert.equal(handoff().ownerApproval.ownerResponseRef,intent.ownerResponseRef);
- // The protected prompt alone does not permit a production write or an agent-authored decision.
  isDenied(f.hook('apply_patch',{},{turn_id:x.prompt.turn_id}));
  const payload=x.invoke().updatedInput.command.split(' ').at(-1);
  assert.throws(()=>ownerApprovalRequest(payload,f.opts),/PRE_EDIT_OWNER_RECORD_MISMATCH/);

@@ -146,7 +146,7 @@ export function recordTurnHook(event, {
     let entry;
     if (event.hook_event_name === "UserPromptSubmit") {
       let ownerIntent=null;
-      try{ownerIntent=captureOwnerTurnApproval(event,preEditRoot?{root:preEditRoot}:{});}catch{/* missing hook authority never grants access */}
+      try{ownerIntent=captureOwnerTurnApproval(event,preEditRoot?{root:preEditRoot}:{});}catch{}
       entry = { kind: "prompt", at: new Date(now).toISOString(), ...classifyPrompt(event.prompt), ...(ownerIntent?{modifying:true,explicit:true,structuralRequired:true}:{}) };
       // Start the current turn fresh: never reuse a previous prompt or gate.
       writeFileSync(target, JSON.stringify(entry) + "\n", { mode: 0o600, flag: "w" });
