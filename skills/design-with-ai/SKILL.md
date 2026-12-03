@@ -264,10 +264,16 @@ cannot install or force its own hook. Installation/trust and limits are
 documented in `references/codex-stop-enforcement.md`; do not load that
 host-specific guide for ordinary cross-host design work.
 
-## Reference index
+## Reference map
 
-Use the route and activation conditions above. This index is navigation,
-not a mandatory reading list.
+Use the route and activation conditions above. This map is navigation,
+not a mandatory reading list. The complete reference inventory follows.
+
+- `references/hard-invariants.md`: mandatory constraints.
+- `references/design-methods.md`: method selection for new work.
+- `references/concept-resume.md`: same-task continuation of an armed concept.
+- `references/verification-contract.md`: applicable completion gates.
+- `references/scene-composition.md`: spatial and source-backed representation decisions.
 
 <!-- eval:references -->
 - references/concept-resume.md -- when to read: same-task continuation of an existing armed concept phase; protected review handoff, focused repair or approval record; no new brief or direction

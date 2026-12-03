@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, utimesSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, utimesSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -331,7 +331,7 @@ test("structural web proof is indexed at the whole Git project and not accepted 
   const startedAt=new Date(Date.now()-1000).toISOString();
   const result=runGate(options);
   assert.equal(result.exitCode,0,JSON.stringify(result.proof.result));
-  assert.equal(result.proof.projectRoot,f.repo);
+  assert.equal(realpathSync.native(result.proof.projectRoot),realpathSync.native(f.repo));
   assert.equal(result.proof.sourceRoot,null);
   assert.equal(checkProof({...options,checkProof:proof}).valid,true);
   const report={...f.report,gateCommands:[],proofHints:[],structuralRequired:true,promptAt:startedAt};

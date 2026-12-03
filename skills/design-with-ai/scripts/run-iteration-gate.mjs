@@ -2,7 +2,7 @@
 // Process-generated evidence that the existing iteration validator was run.
 // Not a cryptographic attestation or proof that the browser behavior is correct.
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, realpathSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -14,14 +14,20 @@ import { snapshotDesktopCaptureFiles } from "./desktop-render-evidence.mjs";
 import { recordNativeGateProof } from "./native-gate-proof-index.mjs";
 import { inspectStateEvidence } from './state-render-evidence.mjs';
 
-const structuralValidators = ['concept-png.mjs', 'concept-exploration.mjs', 'state-render-evidence.mjs', 'validate-design-decision.mjs', 'classify-design-risk.mjs', 'design-inventory.mjs', 'experience-review.mjs', 'structural-authority.mjs', 'run-iteration-gate.mjs'];
+const structuralValidators = ['concept-png.mjs', 'concept-exploration.mjs', 'scene-concept-contract.mjs', 'concept-state-consistency.mjs', 'state-render-evidence.mjs', 'validate-design-decision.mjs', 'classify-design-risk.mjs', 'design-inventory.mjs', 'experience-review.mjs', 'structural-authority.mjs', 'run-iteration-gate.mjs'];
 
 const here = dirname(fileURLToPath(import.meta.url));
 const validator = resolve(here, "verify-iteration-receipt.mjs");
 const ledgerValidator = resolve(here, "findings-ledger.mjs");
 const hash = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
 const populated = (v) => typeof v === "string" && v.trim().length > 0;
-const samePath=(a,b)=>a!==null&&b!==null&&(process.platform==='win32'?resolve(a).toLowerCase()===resolve(b).toLowerCase():resolve(a)===resolve(b));
+// Git on Windows can return the long name while the caller uses an 8.3 alias.
+// Resolve both existing paths to the same filesystem identity, never a subtree.
+function samePath(a,b){
+  if(typeof a!=='string'||typeof b!=='string')return false;
+  if(process.platform!=='win32')return resolve(a)===resolve(b);
+  try{return realpathSync.native(a).toLowerCase()===realpathSync.native(b).toLowerCase();}catch{return false;}
+}
 function structuralGitRoot(receipt, effectiveRoot, cwd) {
   if(receipt?.schemaVersion!==2||receipt.surfaceKind==='DENSE_DESKTOP_MONITOR')return null;
   const root=gitRoot(effectiveRoot??cwd);

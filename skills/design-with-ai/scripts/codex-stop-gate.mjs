@@ -28,8 +28,13 @@ const MAX_PATH_LENGTH = 2048;
 
 const obj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 const within = (path, parent) => {
-  const a = process.platform === "win32" ? resolve(path).toLowerCase() : resolve(path);
-  const b = process.platform === "win32" ? resolve(parent).toLowerCase() : resolve(parent);
+  let a=resolve(path),b=resolve(parent);
+  if(process.platform==="win32"){
+    // Existing artifacts and roots may use different long/short aliases.
+    // Keep lexical fallback for non-existent paths used by diagnostic hints.
+    try{a=realpathSync.native(a);b=realpathSync.native(b);}catch{a=resolve(path);b=resolve(parent);}
+    a=a.toLowerCase();b=b.toLowerCase();
+  }
   return a === b || a.startsWith(b + sep);
 };
 function commandValue(value) {
