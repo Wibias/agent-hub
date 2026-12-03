@@ -667,7 +667,7 @@ test('fixed host handoff is read-only, scoped to the current phase and turn, and
  const r=handoffRequest(payload,f.opts);
  assert.equal(r.ownerApproval.ownerResponseRef,intent.ownerResponseRef);
  assert.equal(r.nextAction,'PREPARE_APPROVAL_RECORD');
- assert.equal(r.scratchRoot,f.scratch);
+ assert.equal(r.scratchRoot,realpathSync.native(f.scratch));
  assert.deepEqual(readFileSync(f.stateFile),before);
  assert.match(f.hook('Bash',{command:'dwa-handoff --project other'},args).updatedInput.command,/ sandbox /);
  assert.match(f.hook('Bash',{command:'dwa-handoff; echo nope'},args).updatedInput.command,/ sandbox /);
