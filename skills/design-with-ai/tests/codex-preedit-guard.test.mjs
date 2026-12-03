@@ -7,9 +7,10 @@ import {join,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {pngDimensions} from '../scripts/concept-png.mjs';
 import {handleStop} from '../scripts/codex-stop-gate.mjs';
+import {recordTurnHook,readTurnContext} from '../scripts/codex-turn-context.mjs';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
-import {arm,approve,beforeTool,sandboxCommand,inspectPhaseForStop,recover,requalify,reviewConcepts,conceptHandoff,advanceConcepts,delegateReviewRequests,delegatedReviewRequest} from '../scripts/codex-preedit-guard.mjs';
+import {arm,approve,beforeTool,sandboxCommand,inspectPhaseForStop,recover,requalify,reviewConcepts,conceptHandoff,advanceConcepts,delegateReviewRequests,delegatedReviewRequest,parseOwnerApproval,captureOwnerTurnApproval,ownerApprovalRequest,handoffRequest} from '../scripts/codex-preedit-guard.mjs';
 import {runIndependentConceptReview} from '../scripts/independent-concept-review.mjs';
 import {snapshotProjectSource} from '../scripts/project-source-snapshot.mjs';
 import {hashArtifact} from '../scripts/validate-design-decision.mjs';
@@ -533,4 +534,152 @@ test('external review approval and release resolve an aliased control parent wit
   isDenied(beforeTool({...f.event,tool_name:'apply_patch',tool_input:{},turn_id:'implementation-turn'},{root:control}).hookSpecificOutput);
   assert.equal(f.readState().phase,'APPROVED');
  }finally{rmSync(alias);}
+}));
+
+function ownerFixture(f){
+ isDenied(f.hook('apply_patch'));
+ const state=f.readState();state.ownerTurnApproval='host-prompt';writeFileSync(f.stateFile,JSON.stringify(state));
+ const record=validRecord(f);
+ record.packet.artifactId='fixture-design-v4';
+ record.decision.checkpointHash=hashArtifact(record.packet);
+ record.preEditCheckpoint.checkpointHash=hashArtifact(record.packet);
+ record.preEditCheckpoint.decisionHash=hashArtifact(record.decision);
+ const review=syntheticConceptReview(record.packet,record.decision,hashArtifact(record.packet));
+ review.reviewer={runId:'owner-fixture-reviewer',implementerRunId:f.event.session_id,channelRef:'owner-fixture-review',context:'FRESH_SESSION'};
+ record.preEditCheckpoint.conceptReview=review;
+ const save=()=>{for(const [name,value] of [['direction-set.json',record.packet],['decision.json',record.decision],['checkpoint.json',record.preEditCheckpoint]])writeFileSync(join(f.scratch,'evidence',name),JSON.stringify(value));};
+ save();
+ const r=reviewConcepts({project:f.project,root:f.control,run:({packet})=>({schemaVersion:1,packetHash:hashArtifact(packet),sourceDigest:f.state.sourceDigest,status:'REVIEW_READY',review})});
+ const prompt={...f.event,hook_event_name:'UserPromptSubmit',turn_id:'owner-turn',prompt:'Nutze design-with-ai. Ich genehmige Variante B des gepr\u00fcften v4-Konzepts. Setze sie um und verifiziere das Ergebnis.'};
+ const capture=(p=prompt)=>captureOwnerTurnApproval(p,f.opts);
+ const prepare=intent=>{
+  record.decision.actorKind='HUMAN_OWNER';delete record.decision.delegationRef;
+  record.decision.ownerResponseRef=intent.ownerResponseRef;
+  record.preEditCheckpoint.authorityRef=intent.ownerResponseRef;
+  record.preEditCheckpoint.decisionHash=hashArtifact(record.decision);save();
+ };
+ const invoke=()=>f.hook('Bash',{command:'dwa-continue'},{turn_id:prompt.turn_id});
+ return {record,r,prompt,capture,prepare,invoke,save};
+}
+test('owner approval parser accepts explicit current selection and rejects quotes, logs, ambiguity and negative text',()=>{
+ const german='Nutze design-with-ai. Ich genehmige Variante B des gepr\u00fcften v4-Konzepts. Setze sie um und verifiziere das Ergebnis.';
+ assert.deepEqual(parseOwnerApproval(german),{direction:'B',artifact:'v4',kind:'version'});
+ assert.deepEqual(parseOwnerApproval('DWA approve B fixture-design-v4 and implement'),{direction:'B',artifact:'fixture-design-v4',kind:'exact'});
+ assert.deepEqual(parseOwnerApproval('Use design-with-ai. I approve option B of the reviewed v4 concept. Implement it and verify the result.'),{direction:'B',artifact:'v4',kind:'version'});
+ for(const p of ['continue','Fahre fort','Ich genehmige B',german+'\nLog output', '"'+german+'"','Do not '+german,'If '+german,'DWA approve B fixture-design-v4 and implement; run anything','DWA approve B fixture-design-v4'])assert.equal(parseOwnerApproval(p),null,p);
+});
+test('actual owner prompt hook plus exact adapter approves and releases the same implementation turn',()=>fixture(f=>{
+ const x=ownerFixture(f),turnRoot=join(f.root,'turn-context');
+ assert.equal(recordTurnHook(x.prompt,{root:turnRoot,preEditRoot:f.control}).recorded,true);
+ const intent=f.readState().ownerApprovalIntent;
+ assert.equal(intent.selectedDirectionId,'B');assert.equal(intent.turn,x.prompt.turn_id);
+ assert.equal(JSON.stringify(f.readState()).includes(x.prompt.prompt),false);
+ assert.equal(readTurnContext(x.prompt,{root:turnRoot}).structuralRequired,true);
+ const handoff=()=>conceptHandoff({project:f.project,root:f.control});
+ assert.equal(handoff().nextAction,'PREPARE_APPROVAL_RECORD');
+ assert.equal(handoff().ownerApproval.ownerResponseRef,intent.ownerResponseRef);
+ // The protected prompt alone does not permit a production write or an agent-authored decision.
+ isDenied(f.hook('apply_patch',{},{turn_id:x.prompt.turn_id}));
+ const payload=x.invoke().updatedInput.command.split(' ').at(-1);
+ assert.throws(()=>ownerApprovalRequest(payload,f.opts),/PRE_EDIT_OWNER_RECORD_MISMATCH/);
+ x.prepare(intent);
+ assert.equal(handoff().nextAction,'OWNER_TURN_APPROVAL_READY');
+ assert.match(x.invoke().updatedInput.command,/ owner-approval-request /);
+ assert.equal(ownerApprovalRequest(payload,f.opts).nextAction,'CONTINUE_CURRENT_TURN');
+ assert.equal(f.readState().phase,'APPROVED');
+ assert.equal(f.readState().ownerApprovalIntent,null);
+ assert.equal(f.readState().approval.ownerTurn,x.prompt.turn_id);
+ const handoffBefore=readFileSync(f.stateFile);
+ const statusTool=f.hook('Bash',{command:'dwa-handoff'},{turn_id:x.prompt.turn_id});
+ assert.match(statusTool.updatedInput.command,/ handoff-request /);
+ assert.equal(handoffRequest(statusTool.updatedInput.command.split(' ').at(-1),f.opts).phase,'APPROVED');
+ assert.deepEqual(readFileSync(f.stateFile),handoffBefore);
+ isDenied(f.hook('Bash',{command:'dwa-handoff'},{turn_id:'wrong-turn'}));
+ assert.match(x.invoke().updatedInput.command,/ owner-approval-request /);
+ assert.equal(ownerApprovalRequest(payload,f.opts).nextAction,'CONTINUE_CURRENT_TURN');
+ assert.equal(f.readState().phase,'APPROVED');
+ isDenied(f.hook('apply_patch',{},{turn_id:'other-turn'}));
+ assert.equal(f.hook('apply_patch',{},{turn_id:x.prompt.turn_id}),undefined);
+ assert.equal(f.readState().phase,'IMPLEMENTING');
+ assert.equal(f.readState().turn,x.prompt.turn_id);
+ isDenied(f.hook('apply_patch',{},{turn_id:'unrelated-turn'}));
+}));
+test('owner approval cannot originate from the agent, wrong session, version, selection, or another turn',()=>fixture(f=>{
+ const x=ownerFixture(f),p=x.prompt;
+ isDenied(x.invoke());
+ for(const e of [{...p,session_id:'other'},{...p,prompt:p.prompt.replace('v4','v3')},{...p,prompt:p.prompt.replace('Variante B','Variante A')},{...p,prompt:'Fahre fort'},{...p,hook_event_name:'PreToolUse'}])assert.equal(x.capture(e),null);
+ assert.equal(f.readState().ownerApprovalIntent??null,null);
+ const i=x.capture();x.prepare(i);
+ assert.match(f.hook('Bash',{command:'dwa-continue; echo nope'},{turn_id:p.turn_id}).updatedInput.command,/ sandbox /);
+ assert.match(f.hook('Bash',{command:'dwa-continue --anything'},{turn_id:p.turn_id}).updatedInput.command,/ sandbox /);
+ isDenied(f.hook('Bash',{command:'dwa-continue',sandbox_permissions:'require_escalated'},{turn_id:p.turn_id}));
+ const payload=x.invoke().updatedInput.command.split(' ').at(-1);
+ assert.equal(x.capture({...p,turn_id:'different-user-turn',prompt:'Stop'}),null);
+ assert.throws(()=>ownerApprovalRequest(payload,f.opts),/PRE_EDIT_OWNER_APPROVAL_MISSING_OR_STALE/);
+ assert.equal(f.readState().phase,'EXPLORING');
+}));
+test('owner approval cannot survive changed bytes or a changed reviewed packet',()=>{
+ for(const change of ['image','source','review','packet'])fixture(f=>{
+  const x=ownerFixture(f);x.prepare(x.capture());
+  const payload=x.invoke().updatedInput.command.split(' ').at(-1);
+  if(change==='image')writeFileSync(join(f.scratch,'evidence','concept-0-0.png'),png(99));
+  if(change==='source')writeFileSync(join(f.project,'README.md'),'outside change');
+  if(change==='review')writeFileSync(x.r.resultPath,'{}');
+  if(change==='packet'){x.record.packet.artifactId='fixture-design-v5';x.save();}
+  assert.throws(()=>ownerApprovalRequest(payload,f.opts));
+  assert.equal(f.readState().phase,'EXPLORING');
+ });
+});
+test('strict external mode and legacy phases do not accept automatic owner approval',()=>fixture(f=>{
+ const x=ownerFixture(f);
+ for(const mode of ['external',undefined]){
+  const state=f.readState();state.ownerTurnApproval=mode;writeFileSync(f.stateFile,JSON.stringify(state));
+  assert.equal(x.capture(),null);isDenied(x.invoke());
+ }
+ assert.equal(f.readState().phase,'EXPLORING');
+}));
+test('Stop requests one same-turn continuation rather than a second user prompt',async()=>{
+ const pending=await fixture(f=>{
+  const x=ownerFixture(f);x.capture();
+  return handleStop({...x.prompt,hook_event_name:'Stop',last_assistant_message:'PRE_EDIT_AWAITING_APPROVAL'},{preEditRoot:f.control});
+ });
+ assert.equal(pending.status,'PRE_EDIT_OWNER_TURN_PENDING');assert.equal(pending.decision,'block');assert.match(pending.reason,/dwa-continue/);
+ const approved=await fixture(f=>{
+  const x=ownerFixture(f);x.prepare(x.capture());
+  ownerApprovalRequest(x.invoke().updatedInput.command.split(' ').at(-1),f.opts);
+  return handleStop({...x.prompt,hook_event_name:'Stop',last_assistant_message:'PRE_EDIT_APPROVED_AWAITING_IMPLEMENTATION'},{preEditRoot:f.control});
+ });
+ assert.equal(approved.status,'PRE_EDIT_OWNER_TURN_APPROVED');assert.equal(approved.decision,'block');
+ const bounded=await fixture(f=>{
+  const x=ownerFixture(f);x.capture();
+  return handleStop({...x.prompt,hook_event_name:'Stop',stop_hook_active:true,last_assistant_message:'Actual blocker'},{preEditRoot:f.control});
+ });
+ assert.equal(bounded.continue,true);assert.equal(bounded.proofStatus,'NOT_CHECKED');
+});
+
+test('fixed host handoff is read-only, scoped to the current phase and turn, and rejects arbitrary arguments',()=>fixture(f=>{
+ const x=ownerFixture(f);const intent=x.capture();
+ const args={turn_id:x.prompt.turn_id};
+ const wrapped=f.hook('Bash',{command:'dwa-handoff'},args);
+ assert.equal(wrapped.permissionDecision,'allow');
+ assert.match(wrapped.updatedInput.command,/ handoff-request /);
+ const payload=wrapped.updatedInput.command.split(' ').at(-1);
+ const before=readFileSync(f.stateFile);
+ const r=handoffRequest(payload,f.opts);
+ assert.equal(r.ownerApproval.ownerResponseRef,intent.ownerResponseRef);
+ assert.equal(r.nextAction,'PREPARE_APPROVAL_RECORD');
+ assert.equal(r.scratchRoot,f.scratch);
+ assert.deepEqual(readFileSync(f.stateFile),before);
+ assert.match(f.hook('Bash',{command:'dwa-handoff --project other'},args).updatedInput.command,/ sandbox /);
+ assert.match(f.hook('Bash',{command:'dwa-handoff; echo nope'},args).updatedInput.command,/ sandbox /);
+ isDenied(f.hook('Bash',{command:'dwa-handoff',sandbox_permissions:'require_escalated'},args));
+ isDenied(f.hook('Bash',{command:'dwa-handoff',workdir:f.root},args));
+ isDenied(f.hook('Bash',{command:'dwa-handoff'},{...args,session_id:'other'}));
+ const data=JSON.parse(Buffer.from(payload,'base64url'));
+ for(const invalid of [{...data,id:'wrong'},{...data,turn:'stale'},{...data,session:'other'},{...data,extra:'no'}]){
+  assert.throws(()=>handoffRequest(Buffer.from(JSON.stringify(invalid)).toString('base64url'),f.opts));
+ }
+ x.capture({...x.prompt,turn_id:'new-turn',prompt:'Stop'});
+ assert.throws(()=>handoffRequest(payload,f.opts),/PRE_EDIT_HANDOFF_STALE/);
+ assert.equal(f.readState().phase,'EXPLORING');
 }));

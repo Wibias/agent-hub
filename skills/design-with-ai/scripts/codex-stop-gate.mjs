@@ -484,6 +484,11 @@ export async function handleStop(event, { onDiagnostic, turnRoot, gateIndexRoot,
     const phase = inspectPhaseForStop(event,preEditRoot?{root:preEditRoot}:{});
     if (phase) {
       const expected = phase.status;
+      if(expected==="PRE_EDIT_OWNER_TURN_PENDING"||expected==="PRE_EDIT_OWNER_TURN_APPROVED"){
+        const reason=expected==="PRE_EDIT_OWNER_TURN_PENDING"?"The trusted user prompt already approved the reviewed concept and requested implementation. Run dwa-handoff, prepare the exact owner record, run dwa-continue, then implement and verify in this turn. Do not ask the user to repeat the request.":"The exact user-approved concept is technically approved. Continue implementation and verification in this turn; do not ask for another prompt.";
+        result=event.stop_hook_active===true?{continue:true,status:expected,proofStatus:"NOT_CHECKED",systemMessage:reason+" If blocked, disclose the actual incomplete state."}:{decision:"block",status:expected,proofStatus:"NOT_CHECKED",reason};
+        return result;
+      }
       const explanation = "design-with-ai: " + expected +
         ". This is a pre-implementation phase, not a completed design. Do not write production source or invent a final receipt. " +
         (expected === "PRE_EDIT_SOURCE_CHANGED" || expected === "PRE_EDIT_STATE_UNVERIFIED"

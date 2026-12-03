@@ -10,6 +10,7 @@ import {
 import { homedir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { captureOwnerTurnApproval } from "./codex-preedit-guard.mjs";
 
 const PATH_RE = /(?:^|[\\/])design-with-ai[\\/]SKILL\.md/i;
 const MODIFY = /\b(?:improve-existing|restyle-existing|redesign-existing|build-product-surface|verbesser(?:e|n|ung|t)?|überarbeit(?:e|en|ung)|optimier(?:e|en|ung)|redesign|rework|restyle|polish|implement|make .{0,35}better|fix .{0,35}(?:ui|design)|update .{0,35}(?:ui|design)|improve .{0,35}(?:ui|design))\b/i;
@@ -128,6 +129,7 @@ function cleanup(dir, now) {
 export function recordTurnHook(event, {
   root = join(homedir(), ".codex", "design-with-ai", "turns"),
   now = Date.now(),
+  preEditRoot,
 } = {}) {
   if (!obj(event) || !["UserPromptSubmit", "PostToolUse"].includes(event.hook_event_name)) {
     return { recorded: false, cause: "IGNORED_EVENT" };
@@ -143,7 +145,9 @@ export function recordTurnHook(event, {
 
     let entry;
     if (event.hook_event_name === "UserPromptSubmit") {
-      entry = { kind: "prompt", at: new Date(now).toISOString(), ...classifyPrompt(event.prompt) };
+      let ownerIntent=null;
+      try{ownerIntent=captureOwnerTurnApproval(event,preEditRoot?{root:preEditRoot}:{});}catch{/* missing hook authority never grants access */}
+      entry = { kind: "prompt", at: new Date(now).toISOString(), ...classifyPrompt(event.prompt), ...(ownerIntent?{modifying:true,explicit:true,structuralRequired:true}:{}) };
       // Start the current turn fresh: never reuse a previous prompt or gate.
       writeFileSync(target, JSON.stringify(entry) + "\n", { mode: 0o600, flag: "w" });
       cleanup(dir, now);

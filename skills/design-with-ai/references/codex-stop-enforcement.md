@@ -337,7 +337,13 @@ node $guard approve --project $project
 Approval validates the complete record, image bytes, source scan and exact
 armed source. The first subsequent non-read-only call in that same session
 rechecks the source and concept identity, then releases the implementation
-turn. An exploration can pause and the same session can continue in a new
+turn. Newly armed Windows Codex phases default to host-prompt owner approval. An
+explicit actual UserPromptSubmit selection of the exact accepted packet,
+followed by `dwa-continue`, invokes the same external approval checks
+and continues the original implementation turn. See concept-resume.md
+for supported complete prompt forms, authority binding, and external-only
+mode. A finished turn cannot be retroactively resumed by a hook.
+An exploration can pause and the same session can continue in a new
 turn after approval. Release is restricted to that one implementation
 turn; a new task/session requires disarm/re-arm. Changed source or evidence
 blocks release. Local approval is explicitly LOCAL_OPERATOR_NOT_SIGNED:
@@ -351,7 +357,10 @@ implemented.
 
 For routine same-task continuation, load `concept-resume.md` rather than
 this entire setup/troubleshooting guide. The read-only handoff command
-reports the verified next action. The external advance command runs a
+reports the verified next action. The armed agent uses the exact shell
+command `dwa-handoff`: the trusted hook dispatches only the current
+phase/session/turn to a read-only host adapter. It does not expose a
+general external shell or change permissions. The external advance command runs a
 review only for a new packet; it does not approve or resume the builder.
 Explicit review remains the retry/policy-reassessment path. A trusted operator
 may also enroll one to three review requests for this phase with
