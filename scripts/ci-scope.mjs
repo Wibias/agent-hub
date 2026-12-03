@@ -11,7 +11,8 @@ export function classifyPaths(paths) {
   const add = (...keys) => keys.forEach(k => {result[k]=true;});
   for (const p of paths) {
     if (typeof p!=='string' || !p || p.startsWith('/') || p.includes('\\') || p.split('/').some(x=>!x||x==='.'||x==='..')) return full();
-    if (p === 'knowledge/index.json' || p === 'knowledge/INDEX.md') {add('skills');continue;}
+    if (p === 'knowledge/index.json' || p === 'knowledge/INDEX.md') {add('skills','reference');continue;}
+    if (p === 'skills/design-with-ai/references/reference-library.md') {add('skills','dwa','reference');continue;}
     if (p.startsWith('knowledge/design-references/')) {add('skills','dwa','reference');continue;}
     if (p.startsWith('skills/design-with-ai/') || p.startsWith('knowledge/design-guidance/')) {add('skills','dwa');continue;}
     if (p.startsWith('skills/formal-verification/')) {add('skills','formal');continue;}

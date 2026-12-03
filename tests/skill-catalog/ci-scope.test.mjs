@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {classifyPaths,eventScope,verifyRequired,domains} from '../../scripts/ci-scope.mjs';
 const selected=paths=>Object.entries(classifyPaths(paths)).filter(([,v])=>v).map(([k])=>k);
 test('domain changes select only their intended lanes; mixed changes are a union',()=>{
- assert.deepEqual(selected(['skills/design-with-ai/scripts/a.mjs','knowledge/index.json']),['skills','dwa']);
+ assert.deepEqual(selected(['skills/design-with-ai/scripts/a.mjs','knowledge/index.json']),['skills','dwa','reference']);
  assert.deepEqual(selected(['memory-engine/x.mjs','tests/reference-graph/a.test.mjs']),['dwa','memory','reference']);
  assert.deepEqual(selected(['knowledge/design-references/scripts/query.mjs']),['skills','dwa','reference']);
  assert.deepEqual(selected(['skills/formal-verification/statechart/a.mjs']),['skills','formal']);
@@ -41,4 +42,17 @@ test('all 32 scope combinations require the matching job set and reject unknown 
   assert.throws(()=>verifyRequired(scope,{...needs,unclassified:{result:'failure'}}),/Unclassified required job/);
   assert.throws(()=>verifyRequired({...scope,newScope:'true'},needs),/Unclassified scope output/);
  }
+});
+
+test('all documented P17 projection inputs select reference governance',()=>{
+ for(const path of ['skills/design-with-ai/references/reference-library.md','knowledge/build-index.mjs','knowledge/index.json','knowledge/INDEX.md']){
+  assert.ok(classifyPaths([path]).reference,path+' must select reference');
+ }
+});
+
+test('decision lineage retains both OSes and both supported Node runtimes',()=>{
+ const yaml=readFileSync('.github/workflows/verify-dwa-decision-lineage.yml','utf8').replace(/\r\n/g,'\n');
+ assert.match(yaml,/matrix:\n\s+node: \[22\.18\.0, 24\]\n\s+os:\n\s+- ubuntu-latest\n\s+- windows-latest/);
+ assert.match(yaml,/node-version: \$\{\{ matrix\.node \}\}/);
+ assert.match(yaml,/needs\.verify\.result/);
 });
