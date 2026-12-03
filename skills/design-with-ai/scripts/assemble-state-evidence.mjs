@@ -83,8 +83,8 @@ function cli(args){
  const receipt=load(relativeName(receiptPath)),manifest=load(relativeName(opts.get('--captures')));
  const record=opts.has('--record')?load(relativeName(opts.get('--record'))):{packet:load('direction-set.json'),decision:load('decision.json'),preEditCheckpoint:load('checkpoint.json')};
  if(!opts.has('--record'))for(const [key,name] of [['slice','slice.json'],['revisedSlice','revised-slice.json'],['refinement','refinement.json'],['designContract','design-contract.json'],['implementationBinding','implementation-binding.json']])if(existsSync(resolve(root,name)))record[key]=load(name);
- const project=realpathSync.native(resolve(opts.get('--project-root'))),git=gitRoot(project);
- demand(!git||realpathSync.native(git)===project,'Use the complete Git project root');
+ const project=resolve(opts.get('--project-root')),git=gitRoot(project);
+ demand(!git||realpathSync.native(git)===realpathSync.native(project),'Use the complete Git project root');
  demand(!git||gitRoot(process.cwd())===git,'Run in the actual project workspace');
  const snapshot=()=>git?snapshotProjectSource(project):snapshotRootedSource(project);
  const source=snapshot();

@@ -42,10 +42,15 @@ function png(width, height, seed) {
   for(let y=0;y<height;y++) for(let x=0;x<width*3;x++) scan[y*(width*3+1)+1+x]=(x+y+seed)%256;
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);
 }
-function fixture(fn,{consumer=false}={}) {
+function fixture(fn,{consumer=false,aliasedParent=false}={}) {
   const root=mkdtempSync(join(tmpdir(),'dwa-state-proof-'));
   try {
-    const source=join(root,'source'), evidence=consumer?join(source,'.design-with-ai'):join(root,'evidence');
+    let parent=root;
+    if(aliasedParent){
+      const actual=join(root,'actual'),alias=join(root,'alias');
+      mkdirSync(actual);symlinkSync(actual,alias,process.platform==='win32'?'junction':'dir');parent=alias;
+    }
+    const source=join(parent,'source'), evidence=consumer?join(source,'.design-with-ai'):join(root,'evidence');
     mkdirSync(source); mkdirSync(evidence);
     let trust=null;
     function git(...args){
@@ -669,7 +674,7 @@ test('assembler rejects scope errors and stale runtime records without publishin
  });
 });
 
-test('actual assembly CLI produces a new bundle from captured observations without changing the draft receipt',()=>fixture(f=>{
+for(const aliasedParent of [false,true])test('actual assembly CLI produces a new bundle from captured observations without changing the draft receipt'+(aliasedParent?' through a directory alias':''),()=>fixture(f=>{
  const manifest={schemaVersion:1,captures:f.bundle.captures.map(c=>({image:c.image.path,runtime:c.runtime.path,transitionFrames:[]}))};
  const draft=readFileSync(f.receipt);
  const captures=join(f.evidence,'capture-manifest.json'),record=join(f.evidence,'record.json');
@@ -680,4 +685,4 @@ test('actual assembly CLI produces a new bundle from captured observations witho
  const value=JSON.parse(result.stdout);
  assert.equal(value.status,'MATCHED');assert.deepEqual(readFileSync(f.receipt),draft);
  assert.equal(inspectStateEvidence(f.receipt,{...f.data,stateEvidence:value.stateEvidence},f.current).valid,true);
-}));
+},{aliasedParent}));
