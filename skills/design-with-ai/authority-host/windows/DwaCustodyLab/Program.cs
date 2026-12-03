@@ -13,6 +13,7 @@ internal static class Program
     {
         "collector" => Prefix + "Collector",
         "reviewer" => Prefix + "Reviewer",
+        "writer" => WriteBoundaryLab.Name,
         _ => throw new InvalidOperationException("unknown_lab_role")
     };
 
@@ -27,6 +28,11 @@ internal static class Program
         {
             Require(OperatingSystem.IsWindows() && RuntimeInformation.ProcessArchitecture == Architecture.X64,
                 "windows_x64_required");
+            if (args is ["--write-boundary-controller"])
+            {
+                WriteBoundaryLab.RunController();
+                return 0;
+            }
             if (args is ["--same-account-probe"])
             {
                 Require(Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true"
@@ -38,7 +44,7 @@ internal static class Program
             var role = args[0];
             var name = ServiceName(role);
             Require(IsServiceIdentity(name), "restricted_service_identity_required");
-            using var service = new CustodyService(role, name);
+            using ServiceBase service = role == "writer" ? new WriteBoundaryLab.Writer() : new CustodyService(role, name);
             ServiceBase.Run(service);
             return 0;
         }
@@ -160,6 +166,28 @@ internal static class Program
     {
         internal static void Run()
         {
+            AsSameAccountNonAdmin(() =>
+            {
+                foreach (var role in new[] { "collector", "reviewer" })
+                {
+                    var key = Path.Combine(Root, role, "custody-lab-private.pk8");
+                    Denied(() => File.Open(key, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
+                    Denied(() => File.Open(key, FileMode.Open, FileAccess.Write, FileShare.ReadWrite));
+                    DenyControl(key);
+                    DenyControl(Path.Combine(Root, role), directory: true);
+                    var challenge = Path.Combine(Root, "runtime", role + "-challenge.json");
+                    Denied(() => File.Open(challenge, FileMode.Open, FileAccess.Write, FileShare.ReadWrite));
+                    DenyControl(challenge);
+                }
+                Denied(() => File.Open(Path.Combine(Root, "runtime", "custody-lab.mjs"), FileMode.Open, FileAccess.Write, FileShare.ReadWrite));
+                DenyControl(Path.Combine(Root, "runtime", "custody-lab.mjs"));
+                DenyControl(Path.Combine(Root, "runtime"), directory: true);
+            });
+            Console.WriteLine("PASS same-account nonadmin custody read/write and runtime-write denial");
+        }
+
+        internal static void AsSameAccountNonAdmin(Action action)
+        {
             using var identity = WindowsIdentity.GetCurrent();
             var admin = new SecurityIdentifier(WellKnownSidType.BuiltinAdministratorsSid, null);
             Require(new WindowsPrincipal(identity).IsInRole(admin), "elevated_fixture_required");
@@ -181,25 +209,10 @@ internal static class Program
                     using var effective = WindowsIdentity.GetCurrent();
                     Require(effective.User?.Value == identity.User?.Value
                         && !new WindowsPrincipal(effective).IsInRole(admin), "same_account_nonadmin_required");
-                    foreach (var role in new[] { "collector", "reviewer" })
-                    {
-                        var key = Path.Combine(Root, role, "custody-lab-private.pk8");
-                        Denied(() => File.Open(key, FileMode.Open, FileAccess.Read, FileShare.ReadWrite));
-                        Denied(() => File.Open(key, FileMode.Open, FileAccess.Write, FileShare.ReadWrite));
-                        DenyControl(key);
-                        DenyControl(Path.Combine(Root, role), directory: true);
-                        var challenge = Path.Combine(Root, "runtime", role + "-challenge.json");
-                        Denied(() => File.Open(challenge, FileMode.Open, FileAccess.Write, FileShare.ReadWrite));
-                        DenyControl(challenge);
-                    }
-                    Denied(() => File.Open(Path.Combine(Root, "runtime", "custody-lab.mjs"),
-                        FileMode.Open, FileAccess.Write, FileShare.ReadWrite));
-                    DenyControl(Path.Combine(Root, "runtime", "custody-lab.mjs"));
-                    DenyControl(Path.Combine(Root, "runtime"), directory: true);
+                    action();
                 });
             }
             finally { Marshal.FreeHGlobal(ptr); }
-            Console.WriteLine("PASS same-account nonadmin custody read/write and runtime-write denial");
         }
 
         internal static void DenyControl(string path, bool directory = false, bool denyDelete = true)

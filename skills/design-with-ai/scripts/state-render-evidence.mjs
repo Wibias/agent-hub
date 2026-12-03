@@ -24,7 +24,16 @@ const MAX_FILE = 16*1024*1024, MAX_TOTAL = 256*1024*1024;
 const MAX_ROWS = 128, MAX_FILES = 1024;
 
 
-export function inspectStateEvidence(receiptPath, receipt, currentDigest, {findingsBaselineSha256}={}) {
+export function inspectStateEvidence(receiptPath, receipt, currentDigest, options={}) {
+  return inspectEvidence(receiptPath,receipt,currentDigest,options.findingsBaselineSha256,false);
+}
+
+// A separate pre-edit diagnostic never supplies a final MATCHED state.
+export function inspectPreEditStateEvidence(bundlePath, bundleRef, currentDigest, {scope,findingsBaselineSha256}={}) {
+  return inspectEvidence(bundlePath,{schemaVersion:2,scope:Array.isArray(scope)?scope.map(route=>({route})):[],stateEvidence:bundleRef},currentDigest,findingsBaselineSha256,true);
+}
+
+function inspectEvidence(receiptPath, receipt, currentDigest, findingsBaselineSha256, beforeOnly) {
   const files=[], problems=[];
   let total=0;
   try {
@@ -56,7 +65,7 @@ export function inspectStateEvidence(receiptPath, receipt, currentDigest, {findi
       return bytes;
     }
     const bundle=JSON.parse(read(receipt.stateEvidence,'BUNDLE').toString('utf8'));
-    demand(keys(bundle,['schemaVersion','decisionRecord','captures'],['experienceReview','productTestEvidence']) && bundle.schemaVersion===1,'invalid state evidence bundle');
+    demand(keys(bundle,['schemaVersion','decisionRecord','captures'],beforeOnly?[]:['experienceReview','productTestEvidence']) && bundle.schemaVersion===1,'invalid state evidence bundle');
     const record=bundle.decisionRecord;
     demand(keys(record,['packet','decision','preEditCheckpoint'],['slice','revisedSlice','refinement','designContract','implementationBinding','requireStructural']),'invalid decision record');
     const check=validateAll({...record,requireStructural:true});
@@ -67,6 +76,10 @@ export function inspectStateEvidence(receiptPath, receipt, currentDigest, {findi
     demand(scope.ok,'state matrix scope differs from receipt scope; '+scope.problems.join('; '));
     const frozenFindings=inspectFindingsScope(record.packet,read);
     if(frozenFindings&&findingsBaselineSha256!==undefined)demand(frozenFindings.sha256===findingsBaselineSha256,'STRUCTURAL_SCOPE_BASELINE_CHANGED: selected ledger baseline differs from approved packet');
+    if(beforeOnly){
+      demand(frozenFindings&&hex(findingsBaselineSha256),'PRE_EDIT_FROZEN_LEDGER_REQUIRED');
+      demand(s.baseline.sourceDigest===currentDigest,'PRE_EDIT_SOURCE_CHANGED before observation');
+    }
     read({path:s.baseline.evidenceRef,sha256:s.baseline.evidenceHash},'BASELINE_INSPECTION');
     inspectSceneScans(record.packet,read);
     const {conceptHashes,conceptPixels}=inspectConceptImages(record.packet,check.riskLevel,read);
@@ -75,7 +88,8 @@ export function inspectStateEvidence(receiptPath, receipt, currentDigest, {findi
       demand(validCaptureContext(row.captureContext) && typeof row.transition==='boolean','MISSING_STATE: frozen capture context/transition flag missing: '+row.id);
       rows.set(row.id,row);
     }
-    demand(Array.isArray(bundle.captures) && bundle.captures.length===rows.size*2,'MISSING_STATE: expected before and final capture for every row');
+    const phases=beforeOnly?['BEFORE']:['BEFORE','FINAL'];
+    demand(Array.isArray(bundle.captures) && bundle.captures.length===rows.size*phases.length,'MISSING_STATE: expected '+phases.join(' and ')+' capture for every row');
     const seen=new Set(), imageOwners=new Map();
     const absent=s.riskInput.baseline.status==='NOT_EXISTING';
     function image(ref, row, owner, kind) {
@@ -91,7 +105,7 @@ export function inspectStateEvidence(receiptPath, receipt, currentDigest, {findi
     for(const c of bundle.captures) {
       demand(keys(c,['stateId','phase','surfaceId','state','viewport','context','sourceDigest','command','environment','assertion','result','image','runtime','transitionFrames'],['baselineKind']), 'invalid capture record');
       const row=rows.get(c.stateId);
-      demand(row && ['BEFORE','FINAL'].includes(c.phase),'unexpected capture state or phase');
+      demand(row && phases.includes(c.phase),'unexpected capture state or phase');
       const key=c.stateId+':'+c.phase;
       demand(!seen.has(key),'duplicate state capture: '+key); seen.add(key);
       demand(c.surfaceId===row.surfaceId && c.state===row.state && c.viewport===row.viewport && same(c.context,row.captureContext),'capture context mismatch: '+key);
@@ -114,7 +128,8 @@ export function inspectStateEvidence(receiptPath, receipt, currentDigest, {findi
         image({path:frame.path,sha256:frame.sha256},row,key+':frame:'+i,'TRANSITION_FRAME');
       }
     }
-    for(const id of rows.keys()) for(const phase of ['BEFORE','FINAL']) demand(seen.has(id+':'+phase),'MISSING_STATE: '+id+':'+phase);
+    for(const id of rows.keys()) for(const phase of phases) demand(seen.has(id+':'+phase),'MISSING_STATE: '+id+':'+phase);
+    if(beforeOnly)return {valid:true,status:'PRE_EDIT_BYTES_MATCHED',files:files.sort((a,b)=>a.path.localeCompare(b.path,'en')),decisionHash:check.hashes.decisionHash,preEditCaptureHash:preEditCaptureIdentity(record,bundle.captures),sourceDigest:currentDigest,scope:scope.targets,selectedDirectionId:record.decision.selectedDirectionId,preEditAuthority:'UNVERIFIED',problems};
     const request=buildExperienceReviewRequest(bundle,currentDigest);
     let experienceReview={status:'MISSING',verdict:'NOT_VERIFIED',authority:'UNVERIFIED',findings:[]};
     if(Object.hasOwn(bundle,'experienceReview')) {

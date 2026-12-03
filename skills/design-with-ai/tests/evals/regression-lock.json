@@ -126,5 +126,17 @@
   {
     "id": "R32",
     "sha256": "fa08d8f6ac811a3b444c4834682e6f65be481c918ebfb573fb1489cf1c7400a7"
+  },
+  {
+    "id": "R33",
+    "sha256": "d4f9a3b47118995b109b8f3519e0e02a115b804d665154fb90617d78e535749d"
+  },
+  {
+    "id": "R34",
+    "sha256": "5f6fe78a76f820284d52fc586193be99ad05dde9f724ece56aed89f12402a2ae"
+  },
+  {
+    "id": "R35",
+    "sha256": "89156f7d29489de0f8c2865ff0b6dfd7980cd89482c4d72becffec71a3f2a80d"
   }
 ]

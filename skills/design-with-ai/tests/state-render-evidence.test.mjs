@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync, readdirSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +12,9 @@ import { syntheticConceptReview, syntheticSceneScans, syntheticSceneContexts } f
 import { verifyConceptFiles } from '../scripts/concept-exploration.mjs';
 import { structuralAuthoritySubjects, verifyStructuralAuthority, verifyPreEditAuthority } from '../scripts/structural-authority.mjs';
 import {draftRegistration,registeredPreEditSubject,verifyRegisteredPreEdit,registeredFinalSubjects,evaluateRegisteredConsumer} from '../scripts/dwa-authority-coordinator.mjs';
+import {inspectSigningStage,signObservedStage,verifyCurrentPreEdit} from '../authority-host/operator-signing.mjs';
+import {operatorApprovalBytes} from '../authority-host/operator-confirmation.mjs';
+import {reservePreEditRelease} from '../authority-host/pre-edit-reservation.mjs';
 import { evaluateConsumerGate } from '../scripts/protected-consumer-gate.mjs';
 import { snapshotRootedSource } from '../scripts/project-source-snapshot.mjs';
 import { inspectStateEvidence } from '../scripts/state-render-evidence.mjs';
@@ -44,8 +47,10 @@ function png(width, height, seed) {
   for(let y=0;y<height;y++) for(let x=0;x<width*3;x++) scan[y*(width*3+1)+1+x]=(x+y+seed)%256;
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);
 }
-function fixture(fn,{consumer=false,aliasedParent=false,registered=false}={}) {
-  const root=mkdtempSync(join(tmpdir(),'dwa-state-proof-'));
+function fixture(fn,{consumer=false,aliasedParent=false,registered=false,hostedLabRoot=null}={}) {
+  const root=hostedLabRoot??mkdtempSync(join(realpathSync.native(tmpdir()),'dwa-state-proof-'));
+  const cleanup=()=>{if(hostedLabRoot===null)rmSync(root,{recursive:true,force:true});};
+  let asyncCleanup=false;
   try {
     let parent=root;
     if(aliasedParent){
@@ -115,8 +120,10 @@ function fixture(fn,{consumer=false,aliasedParent=false,registered=false}={}) {
     const data={schemaVersion:2,iterationVerdict:'PARTIAL',verdictReason:'Independent review not available',gates:{render:'PASS',functional:'PASS',experience:'NOT_VERIFIED'},scope:[{route:'draw',task:'Review draw',coverage:'INSPECTED',semantics:{applicable:false,reason:'Synthetic fixture'}}],findings:[{id:'D1',route:'draw',symptom:'Existing draw controls',acceptance:'Clear controls',decision:'KEEP',disposition:'KEEP_JUSTIFIED',justification:'Retained in synthetic fixture',after:{ref:'ready-FINAL.png'}}],openCarryover:[]};
     function save(){const bytes=Buffer.from(JSON.stringify(bundle));writeFileSync(join(evidence,'bundle.json'),bytes);data.stateEvidence={path:'bundle.json',sha256:sha(bytes)};writeFileSync(receipt,JSON.stringify(data));}
     save();
-    return fn({root,source,evidence,receipt,proof,data,bundle,save,current,file,trust,git,options:{receipt,proof,sourceRoot:source,workspaceCwd:source}});
-  } finally {rmSync(root,{recursive:true,force:true});}
+    const result=fn({root,source,evidence,receipt,proof,data,bundle,save,current,file,trust,git,options:{receipt,proof,sourceRoot:source,workspaceCwd:source}});
+    if(result&&typeof result.then==='function'){asyncCleanup=true;return Promise.resolve(result).finally(cleanup);}
+    return result;
+  } finally {if(!asyncCleanup)cleanup();}
 }
 const inspect=f=>inspectStateEvidence(f.receipt,f.data,f.current);
 test('state matrix binds actual before and final PNG bytes and source identities',()=>fixture(f=>{
@@ -868,3 +875,174 @@ test('registered coordinator binds actual base policy, pre-edit signer and final
  writeFileSync(join(f.source,'app.js'),'stale');
  assert.equal(evaluateRegisteredConsumer(options,{proofOptions:a.proofOptions}).success,false);
 },{consumer:true,registered:true}));
+
+function prepareOperatorFixture(f){
+ const ledger=join(f.evidence,'findings-ledger.json'),baseline=join(f.evidence,'prior.json');
+ initializeLedger(ledger);
+ const frozen=makeLedgerBaseline(readLedger(ledger),{scope:['draw'],runId:'authority-fixture'});
+ const baselineBytes=Buffer.from(JSON.stringify(frozen));
+ writeFileSync(baseline,baselineBytes);
+ const record=f.bundle.decisionRecord,s=record.packet.structuralEvidence;
+ s.findingsBaseline={path:'prior.json',sha256:sha(baselineBytes)};
+ record.decision.checkpointHash=hashArtifact(record.packet);
+ record.preEditCheckpoint.checkpointHash=record.decision.checkpointHash;
+ record.preEditCheckpoint.decisionHash=hashArtifact(record.decision);
+ record.preEditCheckpoint.conceptReview=syntheticConceptReview(record.packet,record.decision,record.decision.checkpointHash);
+ const beforeBundle={schemaVersion:1,decisionRecord:record,captures:f.bundle.captures.filter(c=>c.phase==='BEFORE')};
+ const bundle=join(f.evidence,'before-bundle.json');
+ writeFileSync(bundle,JSON.stringify(beforeBundle));
+ f.git('checkout','--detach',f.trust.base);
+ const registry={schemaVersion:1,projects:[f.trust.registration]};
+ const authKeys=Object.fromEntries(['collector','reviewer'].map(role=>[role,generateKeyPairSync('ed25519')]));
+ const operatorCredentials={schemaVersion:1,operators:Object.entries(authKeys).map(([role,pair])=>({actorRef:role+'-operator',publicKey:pair.publicKey.export({type:'spki',format:'pem'})}))};
+ const options={registry,operatorCredentials,event:{repositoryId:'123',repository:'fixture/product',base:f.trust.base,head:f.trust.base},repo:f.source};
+ const paths={bundle,baseline,ledger};
+ const approve=(role,challenge)=>{const payload={challenge,decision:'APPROVE',channelRef:'synthetic-fixture:'+role};return {payload,signature:sign(null,operatorApprovalBytes(payload),authKeys[role].privateKey).toString('base64')};};
+ const operator=(role,confirmObservation=async({challenge})=>approve(role,challenge))=>({actorRef:role+'-operator',privateKey:f.trust[role].privateKey,confirmObservation});
+ function final(){
+  f.git('checkout','--detach',f.trust.head);
+  const review=attachReview(f);review.reviewer.kind='HUMAN';review.reviewer.mode='HUMAN_REVIEW';review.reviewer.context='HUMAN';
+  f.bundle.experienceReview=f.file('review.json',Buffer.from(JSON.stringify(review)));
+  f.bundle.productTestEvidence=f.file('product-tests.json',Buffer.from(JSON.stringify({sourceDigest:f.current,command:'synthetic fixture only',environment:'node fixture',exitCode:0,result:'PASS',checks:['FUNCTIONAL','ACCESSIBILITY','PERFORMANCE'].map(kind=>({kind,result:'PASS',evidence:'synthetic assertion; no real qualification'}))})));
+  Object.assign(f.data.findings[0],{kind:'VISUAL',priority:'LOW',evidenceRef:'ready-FINAL.png'});
+  f.data.changeSummary={kind:'NO_CHANGE',rationale:'Synthetic contract fixture',addressedFindingIds:[]};f.save();syncLedger(ledger,frozen,f.data);
+  f.data.iterationVerdict='COMPLETE';f.data.gates.experience='PASS';delete f.data.verdictReason;f.save();
+  return {options:{...options,event:{...options.event,head:f.trust.head}},paths:{receipt:f.receipt,baseline,ledger,renderEvidence:null}};
+ }
+ return {options,paths,operator,approve,authKeys,final,beforeBundle};
+}
+test('operator signing derives a fresh before-only subject and chains canonical signatures through the existing protected gate',async()=>fixture(async f=>{
+ const a=prepareOperatorFixture(f),request={stage:'PRE_EDIT_CAPTURE',paths:a.paths};
+ const before=inspectSigningStage(a.options,request);
+ assert.equal(before.state.status,'PRE_EDIT_BYTES_MATCHED');assert.equal(before.completionEligible,false);
+ const signed=await signObservedStage(a.options,request,a.operator('collector'));
+ assert.equal(signed.status,'SIGNED_OBSERVATION');assert.equal(signed.mutationAuthorized,false);
+ const preEdit=signed.envelope;
+ assert.equal(Date.parse(preEdit.payload.expiresAt)-Date.parse(preEdit.payload.issuedAt),7*86400000);
+ assert.equal(signed.operatorApprovalHash,hashArtifact(signed.operatorApproval));
+ await assert.rejects(signObservedStage(a.options,request,a.operator('collector',async()=>signed.operatorApproval)),/Exact independent observation/);
+ assert.equal(verifyCurrentPreEdit(a.options,a.paths,preEdit).status,'CURRENT_PRE_EDIT_MATCHED');
+ assert.equal(verifyCurrentPreEdit(a.options,a.paths,preEdit).mutationAuthorized,false);
+ const target=a.final();
+ assert.equal(verifyCurrentPreEdit(a.options,a.paths,preEdit).valid,false);
+ const runtimeRequest={stage:'FINAL_RUNTIME',paths:target.paths,prior:{preEdit}};
+ const runtime=(await signObservedStage(target.options,runtimeRequest,a.operator('collector'))).envelope;
+ const experienceRequest={stage:'FINAL_EXPERIENCE',paths:target.paths,prior:{preEdit,runtime}};
+ const experience=(await signObservedStage(target.options,experienceRequest,a.operator('reviewer'))).envelope;
+ const authority=join(f.evidence,'authority.json');
+ writeFileSync(authority,JSON.stringify({preEdit,runtime,experience}));
+ const result=evaluateRegisteredConsumer(target.options,{proofOptions:{...target.paths,authority,proof:f.proof},createProof:true});
+ assert.equal(result.status,'VERIFIED_COMPLETE',JSON.stringify(result));assert.equal(result.success,true);
+},{consumer:true,registered:true}));
+
+test('before-only observation fails closed for altered source, artifact bytes, ledger and operator confirmation',async()=>fixture(async f=>{
+ const a=prepareOperatorFixture(f),req={stage:'PRE_EDIT_CAPTURE',paths:a.paths};
+ await assert.rejects(signObservedStage(a.options,req,a.operator('reviewer')),/Wrong enrolled operator/);
+ await assert.rejects(signObservedStage(a.options,req,{...a.operator('collector'),privateKey:f.trust.reviewer.privateKey}),/Key does not match/);
+ await assert.rejects(signObservedStage(a.options,req,a.operator('collector',async()=>null)),/Signed operator approval/);
+ await assert.rejects(signObservedStage(a.options,req,a.operator('collector',async({challenge})=>a.approve('collector',{...challenge,assertions:{...challenge.assertions,scopeVerified:false}}))),/Exact independent observation/);
+ await assert.rejects(signObservedStage(a.options,req,a.operator('collector',async({challenge})=>a.approve('reviewer',challenge))),/Operator approval signature invalid/);
+ await assert.rejects(signObservedStage(a.options,req,a.operator('collector',async({reviewHash,summary,challengeId})=>({reviewHash,challengeId,assertions:summary.subject.assertions,channelRef:'forged JSON'}))),/Signed operator approval/);
+ const artifact=join(f.evidence,a.beforeBundle.captures[0].runtime.path),original=readFileSync(artifact);
+ await assert.rejects(signObservedStage(a.options,req,a.operator('collector',async({challenge})=>{
+  writeFileSync(artifact,'tampered');
+  return a.approve('collector',challenge);
+ })),/artifact bytes changed/);
+ writeFileSync(artifact,original);
+ const b=readFileSync(a.paths.bundle);writeFileSync(a.paths.bundle,JSON.stringify({...a.beforeBundle,captures:f.bundle.captures}));
+ assert.throws(()=>inspectSigningStage(a.options,req),/expected BEFORE capture/);
+ writeFileSync(a.paths.bundle,b);
+ const ledger=readFileSync(a.paths.ledger);
+ writeFileSync(a.paths.ledger,JSON.stringify({schemaVersion:1,events:[{type:'FOUND',id:'late',route:'draw',kind:'VISUAL',priority:'LOW',symptom:'new',acceptance:'fixed',evidenceRef:'ready-BEFORE.png'}]}));
+ assert.throws(()=>inspectSigningStage(a.options,req),/complete frozen ledger/);
+ writeFileSync(a.paths.ledger,ledger);
+ writeFileSync(join(f.source,'app.js'),'changed');
+ assert.throws(()=>inspectSigningStage(a.options,req),/not clean/);
+},{consumer:true,registered:true}));
+
+test('runtime and human experience signing refuse missing prior authority and stale or failing final evidence',async()=>fixture(async f=>{
+ const a=prepareOperatorFixture(f);
+ const preEdit=(await signObservedStage(a.options,{stage:'PRE_EDIT_CAPTURE',paths:a.paths},a.operator('collector'))).envelope;
+ const target=a.final(),request={stage:'FINAL_RUNTIME',paths:target.paths,prior:{preEdit}};
+ await assert.rejects(signObservedStage(target.options,{...request,prior:{}},a.operator('collector')),/preceding authority/);
+ await assert.rejects(signObservedStage(target.options,{...request,prior:{preEdit:{...preEdit,signature:'A'.repeat(86)+'=='}}},a.operator('collector')),/Pre-edit signature/);
+ f.data.gates.functional='NOT_VERIFIED';f.save();
+ await assert.rejects(signObservedStage(target.options,request,a.operator('collector')),/Final receipt is not signable/);
+ f.data.gates.functional='PASS';f.save();
+ const runtime=(await signObservedStage(target.options,request,a.operator('collector'))).envelope;
+ const experienceRequest={stage:'FINAL_EXPERIENCE',paths:target.paths,prior:{preEdit,runtime}};
+ await assert.rejects(signObservedStage(target.options,experienceRequest,a.operator('collector')),/Wrong enrolled operator/);
+ await assert.rejects(signObservedStage(target.options,{...experienceRequest,prior:{preEdit,runtime:preEdit}},a.operator('reviewer')),/Runtime chain/);
+ await assert.rejects(signObservedStage(target.options,experienceRequest,a.operator('reviewer',async({challenge})=>{
+  writeFileSync(target.paths.receipt,readFileSync(target.paths.receipt,'utf8')+'\n');
+  return a.approve('reviewer',challenge);
+ })),/Runtime chain|Evidence or event changed/);
+},{consumer:true,registered:true}));
+
+test('protected pre-edit reservation consumes the exact enrolled base once and never grants local mutation permission',async()=>fixture(async f=>{
+ const a=prepareOperatorFixture(f),request={stage:'PRE_EDIT_CAPTURE',paths:a.paths};
+ const signed=await signObservedStage(a.options,request,a.operator('collector'));
+ const journal=join(f.root,'protected-journal');mkdirSync(journal);
+ const reserve=(e=signed,runId='host-run-1',journalRoot=journal)=>reservePreEditRelease(a.options,a.paths,e,{journalRoot,runId});
+ assert.throws(()=>reserve(signed,'run',f.evidence),/separate from candidate/);
+ const aliasParent=join(f.root,'journal-alias');
+ symlinkSync(journal,aliasParent,process.platform==='win32'?'junction':'dir');
+ assert.throws(()=>reserve(signed,'run',aliasParent),/Invalid or aliased journal directory/);
+ const actualParent=join(f.root,'journal-parent');mkdirSync(actualParent);mkdirSync(join(actualParent,'child'));
+ const indirect=join(f.root,'journal-parent-alias');symlinkSync(actualParent,indirect,process.platform==='win32'?'junction':'dir');
+ assert.throws(()=>reserve(signed,'run',join(indirect,'child')),/Invalid or aliased journal directory/);
+ assert.throws(()=>reserve({...signed,operatorApproval:null}),/Invalid exact observation subject/);
+ const forged=structuredClone(signed);forged.operatorApproval.signature='A'.repeat(86)+'==';
+ assert.throws(()=>reserve(forged),/Operator approval signature invalid/);
+ const r=reserve();
+ assert.equal(r.status,'PRE_EDIT_RESERVED');assert.equal(r.mutationAuthorized,false);
+ assert.equal(r.reservation.preEditAttestationHash,hashArtifact(signed.envelope));
+ assert.equal(r.reservation.operatorApprovalHash,hashArtifact(signed.operatorApproval));
+ const marker=join(journal,r.reservation.id+'.json');
+ assert.deepEqual(JSON.parse(readFileSync(marker,'utf8')),r.reservation);
+ const input=join(f.root,'reservation-input.json');
+ writeFileSync(input,JSON.stringify({options:a.options,paths:a.paths,signed,journalRoot:journal}));
+ const moduleUrl=new URL('../authority-host/pre-edit-reservation.mjs',import.meta.url).href;
+ const script="import {readFileSync} from 'node:fs'; import {reservePreEditRelease} from "+JSON.stringify(moduleUrl)+"; const i=JSON.parse(readFileSync(process.argv[1],'utf8'));try{reservePreEditRelease(i.options,i.paths,i.signed,{journalRoot:i.journalRoot,runId:'new-process'});process.exitCode=2}catch(e){console.error(e.message);process.exitCode=1;}";
+ const child=spawnSync(process.execPath,['--input-type=module','-e',script,input],{encoding:'utf8',timeout:30000,windowsHide:true});
+ assert.equal(child.status,1,child.stderr);assert.match(child.stderr,/PRE_EDIT_RELEASE_ALREADY_RESERVED/);
+ const renewed=await signObservedStage(a.options,request,a.operator('collector'));
+ assert.throws(()=>reserve(renewed,'fresh-run'),/PRE_EDIT_RELEASE_ALREADY_RESERVED/);
+ assert.deepEqual(JSON.parse(readFileSync(marker,'utf8')),r.reservation);
+ writeFileSync(marker,'incomplete reservation');
+ assert.throws(()=>reserve(signed,'after-crash'),/PRE_EDIT_RELEASE_ALREADY_RESERVED/);
+},{consumer:true,registered:true}));
+
+if(process.env.DWA_WINDOWS_BOUNDARY_LAB!==undefined)test('native protected write boundary lab consumes a real reservation before granting a fixed restricted service write',async()=>{
+ assert.equal(process.platform,'win32');assert.equal(process.env.GITHUB_ACTIONS,'true');assert.equal(process.env.RUNNER_OS,'Windows');
+ const expected=join(process.env.ProgramData,'AgentHubDwaCustodyLab','write-boundary');
+ const root=realpathSync(expected);
+ assert.equal(root.toLowerCase(),process.env.DWA_WINDOWS_BOUNDARY_LAB.toLowerCase());
+ const controller=join(root,'..','runtime','DwaCustodyLab.exe');
+ await fixture(async f=>{
+  const a=prepareOperatorFixture(f);
+  const signed=await signObservedStage(a.options,{stage:'PRE_EDIT_CAPTURE',paths:a.paths},a.operator('collector'));
+  const journal=join(root,'journal'),input=join(journal,'reservation-input.json'),product=join(f.source,'app.js');
+  const reserveInput=s=>writeFileSync(input,JSON.stringify({options:a.options,paths:a.paths,signed:s}));
+  const run=()=>spawnSync(controller,['--write-boundary-controller'],{encoding:'utf8',timeout:120000,windowsHide:true});
+  const bad=structuredClone(signed);bad.operatorApproval.signature='A'.repeat(86)+'==';
+  reserveInput(bad);
+  let result=run();
+  assert.equal(result.status,1,result.stderr||String(result.error));assert.match(result.stderr,/reservation_denied: Operator approval signature invalid/);
+  assert.equal(readFileSync(product,'utf8'),'export const ui = 1;');
+  assert.equal(readdirSync(journal).filter(p=>/^[a-f0-9]{64}\.json$/.test(p)).length,0);
+  reserveInput(signed);result=run();
+  assert.equal(result.status,0,result.stderr||String(result.error));assert.match(result.stdout,/real reservation followed by restricted service write and ACL revocation/);
+  assert.equal(readFileSync(product,'utf8'),'export const ui = 2;');
+  const marker=readdirSync(journal).filter(p=>/^[a-f0-9]{64}\.json$/.test(p));
+  assert.equal(marker.length,1);
+  const original=readFileSync(join(journal,marker[0]),'utf8');
+  assert.equal(JSON.parse(original).preEditAttestationHash,hashArtifact(signed.envelope));
+  f.git('checkout','--','app.js');
+  result=run();
+  assert.equal(result.status,1,result.stderr||String(result.error));assert.match(result.stderr,/PRE_EDIT_RELEASE_ALREADY_RESERVED/);
+  assert.equal(readFileSync(product,'utf8'),'export const ui = 1;');
+  assert.equal(readFileSync(join(journal,marker[0]),'utf8'),original);
+  console.log('PASS native write boundary: invalid approval denied, reserved service write, revoked ACL, replay denied after reset');
+ },{consumer:true,registered:true,hostedLabRoot:root});
+});
