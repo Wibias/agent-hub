@@ -66,5 +66,37 @@
   {
     "id": "R17",
     "sha256": "6ef1334b6e4ab353776c05e7b6c6583511593731cc5c0b56a7eb24de6d0ea31e"
+  },
+  {
+    "id": "R18",
+    "sha256": "7680fd7e30c4d4876b7e9ae1d1fc26bc141b2bbfcc85715202ae1f17a9eebce8"
+  },
+  {
+    "id": "R19",
+    "sha256": "4a76f8a73d34826a959fce0af8db609aada778adafe5099ee613f6e32fadb8c9"
+  },
+  {
+    "id": "R20",
+    "sha256": "db98e1171a7210208f209349059d3ceb6d01a490f36db342b707a0bd9fa27b4f"
+  },
+  {
+    "id": "R21",
+    "sha256": "dc3f999c797e6fec16b39cd4cf4c9c04be97ec979eb10638fe426f001b3157d5"
+  },
+  {
+    "id": "R22",
+    "sha256": "2b6ea225d071e1a658d4474048f5e86ee7ad6c45cbe34677a72850765f57165a"
+  },
+  {
+    "id": "R23",
+    "sha256": "3158fb65040c16cd8ced8181dbb359f69affa7577cdfdfb71e30435464e5cf44"
+  },
+  {
+    "id": "R24",
+    "sha256": "8162e98c0778a1f72a767f0f0459dbc5d53ffabf7876c2b50705333cdf2ba0ef"
+  },
+  {
+    "id": "R25",
+    "sha256": "cb9a7b2c23c401a5c48f42478df8d4f675dbe44741977305240a5cc0a69f9792"
   }
 ]

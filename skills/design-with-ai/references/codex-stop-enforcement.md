@@ -71,7 +71,12 @@ creates no keys, grants no authority, and installs no signing service.
    frozen ledger baseline. Use `preEditCaptureIdentity(record,beforeCaptures)`
    and `preEditAuthoritySubject(context,baselineSha256,preEditCaptureHash)`
    from structural-authority.mjs to construct the pre-edit subject then,
-   not after implementation. Sign the canonical subject plus issuedAt and
+   not after implementation. The trusted mutation boundary can call
+   verifyPreEditAuthority(context,baselineSha256,preEditCaptureHash) before
+   allowing production edits, after independently inspecting the source and
+   concept files. This API checks the existing enrolled collector signature,
+   not local hook installation or reviewer authenticity by itself.
+   Sign the canonical subject plus issuedAt and
    expiresAt (exact UTC ISO milliseconds). The collector must attest actual
    capture chronology; a timestamp or signature alone is not historical
    proof of when an action occurred.
@@ -215,6 +220,256 @@ review/trust **all three commands**, not only the existing Stop hook. Codex
 will not execute newly added unmanaged hooks until you explicitly approve them. Never use the broad
 `--dangerously-bypass-hook-trust` option just to enable this integration.
 
+## Optional enforced local concept phase (Windows Git projects)
+
+The ordinary Stop hook is retrospective. The opt-in PreToolUse companion
+adds a real local phase boundary to an explicitly armed Git workspace.
+Do not enable it globally for all design requests or silently change the
+user's sandbox defaults. It is not a security boundary against arbitrary
+same-user processes, unsupported host tool paths, or disabled hooks.
+
+Install additively, after reviewing the dry-run plan:
+
+```powershell
+$skill = Join-Path $HOME ".agents/skills/design-with-ai"
+node (Join-Path $skill "scripts/install-codex-stop-gate.mjs") --pre-edit-guard
+node (Join-Path $skill "scripts/install-codex-stop-gate.mjs") --pre-edit-guard --apply
+```
+
+Restart Codex if necessary and review/trust the additional PreToolUse hook
+using /hooks. Do not bypass hook trust. Only a trusted external operator
+arms a project; do this before opening a fresh exploration session at its
+actual Git root, with no pre-existing writable shell sessions:
+
+```powershell
+$guard = Join-Path $skill "scripts/codex-preedit-guard.mjs"
+$project = "C:\path\to\actual\git-project"
+$parent = Join-Path $env:LOCALAPPDATA "DWA-PreEdit"
+New-Item -ItemType Directory -Force $parent | Out-Null
+$scratch = Join-Path $parent ([guid]::NewGuid().ToString("N"))
+node $guard arm --project $project --scratch $scratch --codex (Get-Command codex.exe).Source --shell (Get-Command pwsh.exe).Source
+```
+
+Arming freezes the full source digest, creates a new scratch directory
+outside the product/control root and tests the actual installed Windows
+sandbox: scratch writes must succeed, a real source file must be readable
+but not openable for writing, and the control file must not be writable.
+Do not proceed if this probe fails. The local adapter is Windows-only;
+other platforms need separately qualified permission adapters.
+
+The guard does not require a fixed Codex version. Resolve the current
+installed Codex with (Get-Command codex.exe).Source; the actual executable
+is resolved to a real path and tested at arm time. That resolved runtime
+remains fixed for the individual qualified phase; do not silently substitute
+an updated executable mid-turn. A version number alone is neither a pass
+nor a failure. Qualify new host releases using actual scratch writes,
+denied product/control writes, a real host hook smoke test and applicable
+renderer checks. The desktop app and standalone CLI are separate hosts
+and need separate evidence.
+
+For an armed but not yet bound EXPLORING phase, the external operator can
+requalify the current runtime without a disarm gap:
+
+```powershell
+$scratch = Join-Path $parent ([guid]::NewGuid().ToString("N"))
+node $guard requalify --project $project --scratch $scratch --codex (Get-Command codex.exe).Source --shell (Get-Command pwsh.exe).Source
+```
+
+The old source digest must still match. A failed probe leaves the old
+phase unchanged; success creates a new run identity and preserves the
+old scratch. Bound sessions and previously approved phases cannot be
+requalified through this command. Finish their normal lifecycle first.
+No prior approval is carried into a new runtime qualification.
+
+The phase state is written through a flushed temporary file, atomic
+replacement and read-back verification. A damaged state fails closed.
+After an unexpected shutdown, inspect the complete source against the
+previously recorded digest. The external operator may use recover with
+--expected-source and --corrupt-sha256, a new scratch and the current
+runtime only when the old state is invalid and both independent digests
+match. Corrupt bytes are preserved; recovery starts a new EXPLORING
+phase with no session or approval. Never edit a corrupt state to grant
+access, or infer a new baseline from damaged source. File flushing reduces
+but cannot eliminate the risks of storage or power failure.
+
+The guard binds the first supported tool call to the actual session.
+During EXPLORING:
+- Direct patches, opaque MCP/Code Mode calls and subagent creation are
+  denied; ordinary view_image and update_plan are allowed. Supported
+  Bash/exec_command shell commands are rewritten to a trusted wrapper.
+- The wrapper uses the installed Codex sandbox with a unique explicit
+  permission profile, resolved from the separate control directory, not
+  the candidate workspace. It grants root read access, scratch write
+  access only, and disables external network. Candidate-local config
+  cannot change the profile. It uses PowerShell and sets DWA_PROJECT_ROOT,
+  DWA_SCRATCH_ROOT, TEMP and TMP. This is write isolation, not a
+  confidentiality sandbox. Loopback browser testing is supported where
+  the qualified Windows sandbox permits it. Use existing read-only
+  dependencies and actual renderer tools; do not install dependencies
+  or write build products into the original project.
+- Read source from DWA_PROJECT_ROOT, create isolated prototypes in
+  DWA_SCRATCH_ROOT. For source-based candidates copy only necessary
+  source/dependencies into scratch (no writable links to the product).
+  Place direction-set.json, decision.json, checkpoint.json, optional
+  slice/refinement files, raw scans, full baseline and concept PNGs in
+  scratch/evidence. Use the armed source digest, not a digest of scratch.
+  Freeze the applicable canonical findings ledger baseline in scratch
+  before production edits. If no ledger exists, prepare the initial
+  ledger there; after release initialize/copy it without rewriting prior
+  history. Preserve original evidence bytes.
+- Obtain real independent concept criticism in a separately controlled
+  read-only reviewer session, not a fictional reviewer ID. The local
+  lock does not permit spawning arbitrary write-capable subagents.
+  The external reviewer/operator must inspect all actual concepts, raw
+  scene scope and constraints. Use PRE_EDIT_AWAITING_APPROVAL when
+  evidence is ready, or PRE_EDIT_BLOCKED with the concrete blocker.
+  Stop recognizes the unchanged pre-implementation phase and never
+  certifies it as COMPLETE.
+
+After actual independent review, a trusted external operator (not the
+locked agent) may execute:
+
+```powershell
+node $guard status --project $project
+node $guard approve --project $project
+```
+
+Approval validates the complete record, image bytes, source scan and exact
+armed source. The first subsequent non-read-only call in that same session
+rechecks the source and concept identity, then releases the implementation
+turn. An exploration can pause and the same session can continue in a new
+turn after approval. Release is restricted to that one implementation
+turn; a new task/session requires disarm/re-arm. Changed source or evidence
+blocks release. Local approval is explicitly LOCAL_OPERATOR_NOT_SIGNED:
+it does not authenticate reviewer claims or satisfy the signed protected
+consumer COMPLETE authority. Do not auto-authorize from agent-written
+JSON. A separately controlled operator can automate this approval only
+after actual independent review; automatic signer enrollment is not
+implemented.
+
+### Independent reviewer from the external control plane
+
+For routine same-task continuation, load `concept-resume.md` rather than
+this entire setup/troubleshooting guide. The read-only handoff command
+reports the verified next action. The external advance command runs a
+review only for a new packet; it does not approve or resume the builder.
+Explicit review remains the retry/policy-reassessment path. A trusted operator
+may also enroll one to three review requests for this phase with
+`delegate-review --project $project --max-reviews 2 --blender $blenderExe`.
+Only the exact shell command `dwa-review` is rewritten into the fixed
+request adapter. The protected budget and session/turn identity are
+checked at reservation, outside the long-running hook. Never forward
+agent-supplied executable, authority, arbitrary argument or path.
+The full opt-in lifecycle and limits are in concept-resume.md.
+
+
+When the designer stops with a concept set in scratch/evidence, run the
+review command as the external operator, not from the locked agent:
+
+```powershell
+node $guard review --project $project
+```
+
+This command validates the current packet and captures the actual verified
+PNG bytes into a fresh operator-owned directory. Invalid packets stop
+before model calls. The standalone runtime resolves as qualified when
+the phase was armed; no hardcoded Codex version. The first independent
+session receives only the before/candidate/context images and neutral
+capture labels, without the designer recommendation. A second fresh
+session receives the images, the blind visual observations and the
+bounded packet, source scan identities and renderer recipe data. Both
+sessions use read-only CLI mode, no user configuration/MCP servers, no
+approval escalation, and reject tool or failed-turn events. Actual
+session IDs are taken from the host events, not generated by the model.
+The two sessions need not use the same model as the designer; the
+review context is FRESH_SESSION when the exact model relationship is
+not independently known.
+
+The operator-owned operator-result.json contains REWORK_REQUIRED,
+REVIEW_UNVERIFIED or REVIEW_READY. REVIEW_READY is an advisory independent
+assessment, not approval. Retain the review output outside scratch; the
+guard binds its hash, exact packet, source identity, session and selection.
+Any earlier verdict is invalidated when a new review starts. Do not copy
+an old verdict onto a new packet. If the result is REWORK_REQUIRED or
+REVIEW_UNVERIFIED, continue exploration only; do not approve.
+
+When REVIEW_READY, the designer may read the recorded review and assemble
+decision.json and checkpoint.json with the exact returned conceptReview
+and actual owner/delegation reference. Do not invent authorization.
+If the reviewer selects a different viable candidate, use its actual ID,
+not a new packet or a stale recommendation. The trusted external operator
+corroborates source/scene observations and authority and explicitly runs
+approve. The guard checks the protected result against the checkpoint,
+and again before the first implementation write. A self-authored review
+or rejected external packet cannot release the guard. If no automated
+review has been recorded, a real independent human reviewer may instead
+be explicitly corroborated by the trusted operator using
+approve --project $project --manual-review <actual-channel-ref>;
+the exact review channel must match a HUMAN conceptReview. A manual
+declaration is not a cryptographic signature.
+
+This adapter does not invoke models automatically from Stop. External
+orchestration initiates review, and explicit operator approval is still
+required. It is not a signed reviewer authority, independent scene scanner,
+runtime execution of the recipe, or guarantee of visual quality. Model
+calls send the scoped concept images and evidence text to the configured
+default Codex service (the isolated invocation ignores user routing
+configuration); respect the project's data authorization. If host
+capabilities, image limits or the bounded source evidence budget prevent
+review, keep REVIEW_UNVERIFIED and obtain real independent review.
+The reviewer must not treat a hash-bound author scan or static screenshot
+as verified product interaction. Do not turn a rejected review into a
+manual override; revise the candidate packet and run another review.
+
+For a supported Blender source, the operator can supply the actual
+installed Blender executable:
+
+```powershell
+node $guard review --project $project --blender $blenderExe
+```
+
+The external observer reads the tracked original .blend from the
+frozen project, checks its byte hash and uses a trusted read-only
+observer script with factory startup and autoexec disabled. It checks
+the actual original node names referenced by the scan mappings.
+It does not run candidate Python/scripts or write the .blend.
+Other scene formats need their own adapter or real manual corroboration.
+This evidence confirms original source existence and node identity,
+not candidate execution, geometry equality, deployed-render lineage,
+or product behavior. Source format and engine coverage remain explicit.
+
+Already-bound exploration calls in the same turn use a read-only
+decision path and do not acquire the exclusive phase-transition lock.
+Shell calls still run through the sandbox wrapper, which re-reads
+phase, session and turn identity before execution; stale wrappers fail
+closed. Binding a session/new turn and releasing production access
+still require the exclusive lock. This reduces conflicts with parallel
+image reads and operator checks without loosening write isolation.
+Timeouts from other installed hooks must be diagnosed separately.
+Use bounded scratch scripts rather than repeatedly submitting oversized
+shell commands. Do not repeat full project snapshots or model reviews
+when the existing verified evidence still applies; source freshness is
+still checked at the external review/approval and first-write boundary.
+
+After release copy the original evidence into the canonical project-local
+.design-with-ai evidence directory; preserve the frozen packet and
+baseline. Implement only the approved direction and use the normal
+structural final receipt, findings ledger, test and render gates.
+Disarm explicitly from outside the agent after the task:
+
+```powershell
+node $guard disarm --project $project
+```
+
+Disarm removes only the phase record and preserves scratch/evidence.
+Unarmed workspaces and ordinary tasks are unaffected. This integration
+does not override other hooks, change config.toml, install Windows users,
+or enable unrestricted access. It cannot cover hosted/unsupported tools,
+pre-existing terminal sessions, unrelated workspaces or a compromised
+same-user operator. The Codex host must actually run trusted PreToolUse
+for every relevant local tool. Do not claim live enforcement from
+installation alone; perform a fresh isolated host smoke test after trust.
+
 ## Behavior
 
 The installed hooks use Codex's documented `turn_id` fields. On
@@ -284,7 +539,7 @@ configurations.
    no longer disable checks when the native turn hooks recorded scope.
    Explicit redesign-existing, build-product-surface, motion-build and
    motion-optimize routes require v2 structural proof in either turn-event
-   or transcript mode. Ordinary unclassified UI prompts still need task
+   or transcript mode. Broad modifying prompts requesting both visual design and functional or interaction improvement, or structural redesign, also require v2. The skill name alone does not count as a visual-design signal. Ordinary unclassified UI prompts still need task
    risk evaluation; the scope regex is not independent risk discovery.
 3. Check gate commands in the current turn for an explicit
    `run-iteration-gate.mjs --receipt ... [--baseline ...] --proof ...`
@@ -489,3 +744,20 @@ from a green test in the Hub repository.
 Official Codex reference: https://developers.openai.com/codex/hooks
 
 Do not combine this hook with an unbounded repeated custom Stop blocker.
+
+### Structural Git workspace discovery
+
+For structural web/Git projects run the gate at the actual repository root,
+without --source-root selecting only src. A subtree cannot bind assets,
+authoring sources, scripts, or configuration outside it. The full Git
+fingerprint hashes tracked and eligible untracked bytes; bounded binary
+assets up to 64 MiB use chunked hashing, with a 512 MiB total budget and
+the existing 16 MiB text-file cap. Exceeding a budget remains unverified.
+Place the receipt, ledger baseline, proof and referenced evidence within
+the canonical project-local .design-with-ai directory. A Git-mode structural
+gate records a bounded lookup hint in the existing per-project index
+(the native index also supports this mode). Stop independently verifies
+the actual Git root, canonical ledger, artifact locations, current source,
+current turn and proof; it never certifies a different worktree. If the
+actual Codex cwd is disjoint, the mismatch still blocks. Do not rewrite
+Git metadata or move/recreate old proofs to bypass a scope failure.

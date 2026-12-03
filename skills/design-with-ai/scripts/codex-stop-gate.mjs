@@ -11,8 +11,9 @@ import { checkProof } from "./run-iteration-gate.mjs";
 import { decideRepairLoop } from "./repair-loop-controller.mjs";
 import { appendStopDiagnostic } from "./stop-diagnostic-journal.mjs";
 import { isGitProject, discoverProjectLedger } from "./findings-ledger.mjs";
-import { discoverNativeSourceRoot } from "./project-source-snapshot.mjs";
+import { discoverNativeSourceRoot, gitRoot } from "./project-source-snapshot.mjs";
 import { readTurnContext, classifyPrompt } from "./codex-turn-context.mjs";
+import { inspectPhaseForStop } from "./codex-preedit-guard.mjs";
 import { defaultNativeGateIndexRoot, inspectRecentNativeGateProofs } from "./native-gate-proof-index.mjs";
 
 const SKILL_PATH = /(?:^|[\\/])design-with-ai[\\/]SKILL\.md/i;
@@ -27,8 +28,13 @@ const MAX_PATH_LENGTH = 2048;
 
 const obj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 const within = (path, parent) => {
-  const a = process.platform === "win32" ? resolve(path).toLowerCase() : resolve(path);
-  const b = process.platform === "win32" ? resolve(parent).toLowerCase() : resolve(parent);
+  let a=resolve(path),b=resolve(parent);
+  if(process.platform==="win32"){
+    // Existing artifacts and roots may use different long/short aliases.
+    // Keep lexical fallback for non-existent paths used by diagnostic hints.
+    try{a=realpathSync.native(a);b=realpathSync.native(b);}catch{a=resolve(path);b=resolve(parent);}
+    a=a.toLowerCase();b=b.toLowerCase();
+  }
   return a === b || a.startsWith(b + sep);
 };
 function commandValue(value) {
@@ -86,16 +92,17 @@ function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null) {
   } catch { return reject("INDEX_PROOF_UNREADABLE"); }
   if (!obj(proof) || proof.generator !== "design-with-ai/run-iteration-gate.mjs" ||
       !obj(proof.receipt) || !obj(proof.baseline) || !obj(proof.ledger) ||
-      typeof proof.sourceRoot !== "string" ||
+      !(typeof proof.sourceRoot === "string" || (proof.sourceRoot===null&&typeof proof.projectRoot==="string")) ||
       ![proof.receipt.path, proof.baseline.path, proof.ledger.path].every(x =>
         typeof x === "string" && x.length > 0 && isAbsolute(x)) ||
       (proof.renderEvidence && (typeof proof.renderEvidence.path !== "string" ||
         !isAbsolute(proof.renderEvidence.path)))) {
     return reject("INDEX_PROOF_METADATA_INVALID");
   }
-  const sourceRoot = resolve(proof.sourceRoot);
+  const gitMode=proof.sourceRoot===null;
+  const sourceRoot = resolve(gitMode?proof.projectRoot:proof.sourceRoot);
   if (!localAllowed(sourceRoot, cwd, home) ||
-      !(within(cwd, sourceRoot) || within(sourceRoot, cwd))) {
+      !(gitMode?within(cwd,sourceRoot):(within(cwd, sourceRoot) || within(sourceRoot, cwd)))) {
     return reject("INDEX_PROOF_ROOT_DISJOINT");
   }
   const artifacts = join(sourceRoot, ".design-with-ai");
@@ -120,7 +127,7 @@ function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null) {
         return reject("INDEX_PROOF_FILES_UNSAFE");
       }
     }
-    const discoveredRoot = discoverNativeSourceRoot({
+    const discoveredRoot = gitMode?gitRoot(cwd):discoverNativeSourceRoot({
       receipt: proof.receipt.path, ledger: proof.ledger.path,
     });
     if (!discoveredRoot ||
@@ -140,7 +147,7 @@ function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null) {
     baseline: proof.baseline.path,
     ledger: proof.ledger.path,
     ...(proof.renderEvidence ? { "render-evidence": proof.renderEvidence.path } : {}),
-    "source-root": sourceRoot, proof: resolve(proofPath),
+    ...(gitMode?{"project-root":sourceRoot}:{"source-root":sourceRoot}), proof: resolve(proofPath),
   };
 }
 function nativeProofFilesAt(root) {
@@ -202,7 +209,7 @@ function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot
   }
   const verifiedChildHints = childCandidates.map(x =>
     nativeArtifactOptions(x, cwd, home, promptAt)).filter(Boolean);
-  const distinctChildRoots = new Set(verifiedChildHints.map(x => x["source-root"]));
+  const distinctChildRoots = new Set(verifiedChildHints.map(x => x["source-root"]??x["project-root"]));
   const fallback = distinctChildRoots.size === 1 ? verifiedChildHints.map(x => x.proof) : [];
   // A real gate writes a private proof hint without waiting for PostToolUse.
   // Unlike folder scanning this works at arbitrary project depth. Never
@@ -213,7 +220,7 @@ function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot
   const indexTrace = {};
   const indexed = inspection.proofPaths.map(x =>
     nativeArtifactOptions(x, cwd, home, promptAt, indexTrace)).filter(Boolean);
-  const roots = new Set(indexed.map(x => x["source-root"]));
+  const roots = new Set(indexed.map(x => x["source-root"]??x["project-root"]));
   const registered = roots.size === 1 ? indexed.map(x => x.proof) : [];
   if (diagnostic) {
     diagnostic.indexStatus = roots.size > 1 ? "INDEX_AMBIGUOUS_PROJECTS" :
@@ -468,12 +475,27 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
   };
 }
 
-export async function handleStop(event, { onDiagnostic, turnRoot, gateIndexRoot } = {}) {
+export async function handleStop(event, { onDiagnostic, turnRoot, gateIndexRoot, preEditRoot } = {}) {
   let report = null;
   let result = { continue: true, status: "NOT_STOP" };
   let transcriptState = "NOT_CHECKED";
   try {
     if (!obj(event) || event.hook_event_name !== "Stop") return result;
+    const phase = inspectPhaseForStop(event,preEditRoot?{root:preEditRoot}:{});
+    if (phase) {
+      const expected = phase.status;
+      const explanation = "design-with-ai: " + expected +
+        ". This is a pre-implementation phase, not a completed design. Do not write production source or invent a final receipt. " +
+        (expected === "PRE_EDIT_SOURCE_CHANGED" || expected === "PRE_EDIT_STATE_UNVERIFIED"
+          ? "The external operator must inspect the source/phase blocker before continuing."
+          : "Report actual concept evidence or concrete exploration blockers; the external operator reviews and approves before the implementation turn.");
+      const message = event.last_assistant_message ?? "";
+      const disclosed = message.includes(expected) || (expected === "PRE_EDIT_AWAITING_APPROVAL" && message.includes("PRE_EDIT_BLOCKED"));
+      result = disclosed || event.stop_hook_active === true
+        ? {continue:true,status:expected,proofStatus:"NOT_CHECKED",systemMessage:explanation}
+        : {decision:"block",status:expected,proofStatus:"NOT_CHECKED",reason:explanation};
+      return result;
+    }
     // Prefer official UserPromptSubmit/PostToolUse turn records. The Codex
     // transcript_path is explicitly nullable and its format is not stable.
     report = readTurnContext(event, turnRoot === undefined ? {} : { root: turnRoot });

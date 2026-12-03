@@ -98,6 +98,22 @@ and negative/mixed examples with the actual context; retain explicit gaps
 rather than inventing reference coverage. This does not lower existing
 profile minima or substitute for actual local inspection.
 
+Before production edits, run the early rendered-concept check in
+design-decision-lineage.md for HIGH/spatial tasks. Do not turn a draft
+identity PASS into permission to edit. Require the actual fresh
+concept review before selection is frozen; verify current source and
+before images, and use an independently enforced host boundary where
+available. If that host is unavailable, state that authority is not verified.
+
+Bound exploration: two to three materially distinct isolated prototypes,
+one representative render set per candidate, and one focused correction
+pass if a probe fails mechanically. Compare identical task states on the
+necessary viewports, not every possible combination. If the required
+scene probe is still blocked, preserve the concrete blocker, retain the
+unresolved direction and stop production edits instead of spending hours
+polishing the incumbent. Escalate only for genuine task-critical uncertainty.
+Keep low-risk isolated repairs on the existing quick path.
+
 When the presentation is open, compare at least two viable concepts. For
 HIGH, normally compare three when a third is viable (retention/direct repair,
 structural alternative, reuse/reframing where applicable) and inspect

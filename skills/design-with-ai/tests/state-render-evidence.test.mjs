@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { hashArtifact, canonicalStringify } from '../scripts/validate-design-decision.mjs';
-import { structuralAuthoritySubjects, verifyStructuralAuthority } from '../scripts/structural-authority.mjs';
+import { syntheticConceptReview, syntheticSceneScans, syntheticSceneContexts } from './helpers/synthetic-concept-review.mjs';
+import { verifyConceptFiles } from '../scripts/concept-exploration.mjs';
+import { structuralAuthoritySubjects, verifyStructuralAuthority, verifyPreEditAuthority } from '../scripts/structural-authority.mjs';
 import { evaluateConsumerGate } from '../scripts/protected-consumer-gate.mjs';
 import { snapshotRootedSource } from '../scripts/project-source-snapshot.mjs';
 import { inspectStateEvidence } from '../scripts/state-render-evidence.mjs';
@@ -73,8 +76,10 @@ function fixture(fn,{consumer=false}={}) {
     s.riskInput.baseline.evidenceRef=baseline.path;
     s.inventory.sourceDigest=beforeDigest;
     for (const [i,d] of record.packet.directions.entries()) {
-      const artifact=file('concept-'+i+'.png',png(64,48,70+i));
-      d.comparison.evidence=[{ref:artifact.path,sha256:artifact.sha256}];
+      d.comparison.evidence=s.stateMatrix.map((row,j)=>{
+        const artifact=file('concept-'+i+'-'+row.id+'.png',png(64,48,70+i*10+j));
+        return {ref:artifact.path,sha256:artifact.sha256,stateId:row.id};
+      });
     }
     const captures=[];
     for(const [i,row] of s.stateMatrix.entries()) {
@@ -82,6 +87,7 @@ function fixture(fn,{consumer=false}={}) {
       row.transition=false;
       for(const [j,phase] of ['BEFORE','FINAL'].entries()) {
         const image=file(row.id+'-'+phase+'.png',png(64,48,i*10+j+1));
+        if(phase==='BEFORE')row.conceptBefore=image;
         const metadata={stateId:row.id,phase,surfaceId:row.surfaceId,state:row.state,viewport:row.viewport,
           context:row.captureContext,sourceDigest:phase==='BEFORE'?beforeDigest:current,
           command:'synthetic test fixture',environment:'node fixture',assertion:'declared state observed',result:'PASS'};
@@ -89,9 +95,12 @@ function fixture(fn,{consumer=false}={}) {
         captures.push({...metadata,image,runtime,transitionFrames:[]});
       }
     }
+    s.sceneScans=syntheticSceneScans(record.packet,file);
+    syntheticSceneContexts(record.packet,file,seed=>png(64,48,seed));
     record.decision.checkpointHash=hashArtifact(record.packet);
     record.decision.briefHash=hashArtifact(record.packet.brief);
     Object.assign(record.preEditCheckpoint,{checkpointHash:hashArtifact(record.packet),decisionHash:hashArtifact(record.decision),baselineHash:hashArtifact(s.baseline),sourceDigest:beforeDigest});
+    record.preEditCheckpoint.conceptReview=syntheticConceptReview(record.packet,record.decision,hashArtifact(record.packet));
     const bundle={schemaVersion:1,decisionRecord:record,captures};
     const receipt=join(evidence,'receipt.json'), proof=join(evidence,'proof.json');
     const data={schemaVersion:2,iterationVerdict:'PARTIAL',verdictReason:'Independent review not available',gates:{render:'PASS',functional:'PASS',experience:'NOT_VERIFIED'},scope:[{route:'draw',task:'Review draw',coverage:'INSPECTED',semantics:{applicable:false,reason:'Synthetic fixture'}}],findings:[{id:'D1',route:'draw',symptom:'Existing draw controls',acceptance:'Clear controls',decision:'KEEP',disposition:'KEEP_JUSTIFIED',justification:'Retained in synthetic fixture',after:{ref:'ready-FINAL.png'}}],openCarryover:[]};
@@ -127,6 +136,7 @@ test('transition cannot be accepted from endpoint only',()=>fixture(f=>{
   r.decision.checkpointHash=hashArtifact(r.packet);
   r.preEditCheckpoint.checkpointHash=hashArtifact(r.packet);
   r.preEditCheckpoint.decisionHash=hashArtifact(r.decision);
+  r.preEditCheckpoint.conceptReview=syntheticConceptReview(r.packet,r.decision,hashArtifact(r.packet));
   f.save();assert.match(inspect(f).problems.join('; '),/transition/i);
 }));
 test('v2 valid PARTIAL proof rechecks artifact bytes and rejects changed binary asset',()=>fixture(f=>{
@@ -161,6 +171,7 @@ function rebind(f) {
   r.decision.checkpointHash=hashArtifact(r.packet);
   r.decision.briefHash=hashArtifact(r.packet.brief);
   Object.assign(r.preEditCheckpoint,{checkpointHash:hashArtifact(r.packet),decisionHash:hashArtifact(r.decision),baselineHash:hashArtifact(r.packet.structuralEvidence.baseline)});
+  r.preEditCheckpoint.conceptReview=syntheticConceptReview(r.packet,r.decision,hashArtifact(r.packet));
   f.save();
 }
 test('distinct transition frames can meet matrix coverage without approving the motion',()=>fixture(f=>{
@@ -217,7 +228,9 @@ test('actual Chrome fixture captures are accepted by the same state and proof va
     "} finally { await page.close(); }",
     "} } finally { await browser.close(); }"
   ].join('\n'));
-  const input=join(f.root,'browser-rows.json');writeFileSync(input,JSON.stringify(f.bundle.captures));
+  const record=f.bundle.decisionRecord;
+  const concepts=record.packet.directions.flatMap(d=>d.comparison.evidence.map(e=>({state:e.stateId,phase:'CONCEPT '+d.id,artifact:e})));
+  const input=join(f.root,'browser-rows.json');writeFileSync(input,JSON.stringify([...f.bundle.captures,...concepts]));
   const ran=spawnSync(process.execPath,[program,input,f.evidence],{encoding:'utf8',timeout:45000,windowsHide:true});
   assert.equal(ran.status,0,ran.stderr||String(ran.error));
   for(const row of f.bundle.decisionRecord.packet.structuralEvidence.stateMatrix) {
@@ -229,6 +242,11 @@ test('actual Chrome fixture captures are accepted by the same state and proof va
     const name='browser-'+i+'.png';c.image={path:name,sha256:sha(readFileSync(join(f.evidence,name)))};
     const metadata={};for(const k of ['stateId','phase','surfaceId','state','viewport','context','sourceDigest','command','environment','assertion','result']) metadata[k]=c[k];
     c.runtime=f.file(c.runtime.path,Buffer.from(JSON.stringify(metadata)));
+    if(c.phase==='BEFORE')record.packet.structuralEvidence.stateMatrix.find(r=>r.id===c.stateId).conceptBefore=c.image;
+  }
+  for(const [i,c] of concepts.entries()){
+    const name='browser-'+(f.bundle.captures.length+i)+'.png';
+    c.artifact.ref=name;c.artifact.sha256=sha(readFileSync(join(f.evidence,name)));
   }
   rebind(f);
   assert.equal(inspect(f).valid,true,inspect(f).problems.join('; '));
@@ -241,7 +259,9 @@ test('re-encoded identical pixels cannot count as a second state',()=>fixture(f=
   const bytes=readFileSync(join(f.evidence,c.image.path));
   // Insert a harmless ancillary chunk; the file hash changes but pixels do not.
   const altered=Buffer.concat([bytes.subarray(0,bytes.length-12),chunk('tEXt',Buffer.from('Comment\0re-encoded')),bytes.subarray(bytes.length-12)]);
-  target.image=f.file('reencoded.png',altered);f.save();
+  target.image=f.file('reencoded.png',altered);
+  f.bundle.decisionRecord.packet.structuralEvidence.stateMatrix.find(r=>r.id===target.stateId).conceptBefore=target.image;
+  rebind(f);
   assert.match(inspect(f).problems.join('; '),/duplicate screenshot/);
 }));
 test('new surface requires explicit adjacent baseline rather than a fabricated incumbent',()=>fixture(f=>{
@@ -288,7 +308,7 @@ test('review proof binds exact current subject and actual review file but not in
 }));
 test('review cannot survive revised capture bytes or changed subject',()=>fixture(f=>{
   attachReview(f);
-  const c=f.bundle.captures[0];c.image=f.file(c.image.path,png(64,48,95));f.save();
+  const c=f.bundle.captures.find(c=>c.phase==='FINAL');c.image=f.file(c.image.path,png(64,48,95));f.save();
   assert.match(inspect(f).problems.join('; '),/REVIEW_STALE/);
 }));
 test('shadow finding cannot be omitted, closed, downgraded or hidden behind unverified verdict',()=>fixture(f=>{
@@ -419,3 +439,187 @@ test('a mechanically valid PARTIAL with exit zero cannot pass the protected chec
   const r=evaluateConsumerGate({repo:f.source,base:f.trust.base,head:f.trust.head,proofOptions});
   assert.equal(r.success,false);assert.equal(r.proofStatus.valid,true,JSON.stringify(r));assert.equal(r.proofStatus.verdict,'PARTIAL');
 },{consumer:true}));
+
+test('hashed text masquerading as PNG, mismatched viewport and duplicate pixels cannot pass the pre-edit image check',()=>fixture(f=>{
+  const record=f.bundle.decisionRecord,packet=record.packet;
+  const good=verifyConceptFiles(packet,'HIGH',f.evidence);
+  assert.equal(good.status,'BYTES_MATCHED');
+  assert.equal(good.images,4);assert.equal(good.baselineImages,2);
+  const a=packet.directions[0].comparison.evidence[0];
+  const original={...a};
+  const text=f.file('fake.png',Buffer.from('This is a concept, not a render.'));
+  Object.assign(a,{ref:text.path,sha256:text.sha256});
+  assert.throws(()=>verifyConceptFiles(packet,'HIGH',f.evidence),/PNG/);
+  const wrong=f.file('wrong-concept.png',png(65,48,18));
+  Object.assign(a,{ref:wrong.path,sha256:wrong.sha256});
+  assert.throws(()=>verifyConceptFiles(packet,'HIGH',f.evidence),/CONCEPT_VIEWPORT_MISMATCH/);
+  Object.assign(a,original);
+  const b=packet.directions[1].comparison.evidence[0];
+  const bytes=readFileSync(join(f.evidence,a.ref));
+  const altered=Buffer.concat([bytes.subarray(0,bytes.length-12),chunk('tEXt',Buffer.from('Comment\\0duplicate concept')),bytes.subarray(bytes.length-12)]);
+  const reencoded=f.file('reencoded-concept.png',altered);
+  Object.assign(b,{ref:reencoded.path,sha256:reencoded.sha256});
+  assert.throws(()=>verifyConceptFiles(packet,'HIGH',f.evidence),/duplicate decoded concept image/);
+}));
+
+test('pre-edit baseline must be the full viewport and stay bound to the final comparison',()=>fixture(f=>{
+  const packet=f.bundle.decisionRecord.packet;
+  const row=packet.structuralEvidence.stateMatrix[0];
+  row.conceptBefore=f.file('crop.png',png(32,48,20));
+  assert.throws(()=>verifyConceptFiles(packet,'HIGH',f.evidence),/CONCEPT_BASELINE_VIEWPORT_MISMATCH/);
+  rebind(f);
+  assert.match(inspect(f).problems.join('; '),/CONCEPT_BASELINE_CHANGED/);
+}));
+
+test('actual pre-edit CLI checks current whole project, image bytes, and source changes',()=>fixture(f=>{
+  const r=f.bundle.decisionRecord;
+  // Recreate the actual frozen source state, not just its hash string.
+  writeFileSync(join(f.source,'app.js'),'export const ui = 1;');
+  const packetFile=f.file('packet.json',Buffer.from(JSON.stringify(r.packet)));
+  const decisionFile=f.file('decision.json',Buffer.from(JSON.stringify(r.decision)));
+  const checkpointFile=f.file('checkpoint.json',Buffer.from(JSON.stringify(r.preEditCheckpoint)));
+  const cli=new URL('../scripts/validate-design-decision.mjs',import.meta.url);
+  const args=[fileURLToPath(cli),'--packet',join(f.evidence,packetFile.path),'--decision',join(f.evidence,decisionFile.path),'--pre-edit-checkpoint',join(f.evidence,checkpointFile.path),'--require-structural','--evidence-root',f.evidence,'--project-root',f.source,'--json'];
+  const good=spawnSync(process.execPath,args,{encoding:'utf8',windowsHide:true});
+  assert.equal(good.status,0,good.stdout+good.stderr);
+  assert.equal(JSON.parse(good.stdout).conceptEvidence.images,4);
+  writeFileSync(join(f.source,'app.js'),'export const ui = 3;');
+  const stale=spawnSync(process.execPath,args,{encoding:'utf8',windowsHide:true});
+  assert.equal(stale.status,1);assert.match(stale.stdout,/PRE_EDIT_SOURCE_CHANGED/);
+}));
+
+test('raw scene inventory cannot silently omit or exclude a known matching node',()=>fixture(f=>{
+  const packet=f.bundle.decisionRecord.packet,scan=packet.structuralEvidence.sceneScans[0];
+  const raw=JSON.parse(readFileSync(join(f.evidence,scan.ref),'utf8'));
+  const board=raw.items.find(i=>i.id==='board'&&i.kind==='SCENE_OBJECT');
+  assert.ok(board);
+  raw.items.push({id:'extra-camera',kind:'CAMERA',sourceRef:'scene.blend#Camera2',semanticRoles:[]});
+  const artifact=f.file('complete-scan.json',Buffer.from(JSON.stringify(raw)));
+  Object.assign(scan,{ref:artifact.path,sha256:artifact.sha256});
+  packet.structuralEvidence.sceneIntents[0].scanRefs=[artifact.path];
+  assert.throws(()=>verifyConceptFiles(packet,'HIGH',f.evidence),/SCENE_SCAN_ITEMS_UNACCOUNTED: extra-camera/);
+  scan.excluded.push({sourceIds:['extra-camera'],reason:'Synthetic irrelevant camera for this task'});
+  assert.equal(verifyConceptFiles(packet,'HIGH',f.evidence).sceneObservations,raw.items.length);
+  scan.included=scan.included.filter(g=>!g.sourceIds.includes(board.id));
+  scan.excluded.push({sourceIds:[board.id],reason:'Existing view is inconvenient'});
+  assert.throws(()=>verifyConceptFiles(packet,'HIGH',f.evidence),/SCENE_SCAN_MATCH_EXCLUDED/);
+}));
+
+test('catalog-only adapter output cannot be relabeled as an inspected scene source',()=>fixture(f=>{
+  const packet=f.bundle.decisionRecord.packet,scan=packet.structuralEvidence.sceneScans[0];
+  const raw=JSON.parse(readFileSync(join(f.evidence,scan.ref),'utf8'));
+  const a=f.file('catalog-only.json',Buffer.from(JSON.stringify({dwaInventoryItems:raw.items,inspections:[]})));
+  Object.assign(scan,{format:'DWA_CONTEXT',ref:a.path,sha256:a.sha256});
+  packet.structuralEvidence.sceneIntents[0].scanRefs=[a.path];
+  assert.throws(()=>verifyConceptFiles(packet,'HIGH',f.evidence),/SCENE_SCAN_SOURCE_UNINSPECTED/);
+}));
+
+test('a scene scan remains bound to its actual bytes and the final state bundle',()=>fixture(f=>{
+  const scan=f.bundle.decisionRecord.packet.structuralEvidence.sceneScans[0];
+  assert.equal(inspect(f).valid,true);
+  writeFileSync(join(f.evidence,scan.ref),'{}');
+  assert.throws(()=>verifyConceptFiles(f.bundle.decisionRecord.packet,'HIGH',f.evidence),/Concept bytes changed/);
+  assert.match(inspect(f).problems.join('; '),/artifact bytes changed/);
+}));
+
+test('pre-edit authority can be checked before production writes, but cannot be forged by a final receipt',()=>fixture(f=>{
+  const a=prepareAuthorityFixture(f);
+  assert.equal(verifyPreEditAuthority(a.context,a.inputs.baselineSha256,a.state.preEditCaptureHash).valid,true);
+  assert.equal(verifyPreEditAuthority(a.context,a.inputs.baselineSha256,'9'.repeat(64)).valid,false);
+  assert.equal(verifyPreEditAuthority(a.context,'8'.repeat(64),a.state.preEditCaptureHash).valid,false);
+  assert.equal(verifyPreEditAuthority({...a.context,attestations:{preEdit:a.context.attestations.runtime}},a.inputs.baselineSha256,a.state.preEditCaptureHash).valid,false);
+  assert.equal(verifyPreEditAuthority(a.context,a.inputs.baselineSha256,a.state.preEditCaptureHash,{now:Date.now()+86400000}).valid,false);
+},{consumer:true}));
+
+test('an isolated subject cannot be relabeled as the whole world when the raw scan has other geometry',()=>fixture(f=>{
+ const packet=f.bundle.decisionRecord.packet,scan=packet.structuralEvidence.sceneScans[0];
+ const raw=JSON.parse(readFileSync(join(f.evidence,scan.ref),'utf8'));
+ raw.items.push({id:'room-wall-source',kind:'SCENE_OBJECT',sourceRef:'src/scene/room#wall',semanticRoles:['room-wall']});
+ const a=f.file('scan-with-world.json',Buffer.from(JSON.stringify(raw)));
+ scan.ref=a.path;scan.sha256=a.sha256;scan.excluded.push({sourceIds:['room-wall-source'],reason:'Decoration'});
+ packet.structuralEvidence.sceneIntents[0].scanRefs=[a.path];
+ rebind(f);
+ assert.match(inspect(f).problems.join('; '),/SCENE_CONTEXT_WORLD_OMITTED/);
+}));
+
+test('context overview and render recipe are bound to actual bytes at early and final gates',()=>{
+ for(const field of ['overview','recipe'])fixture(f=>{
+  const proof=f.bundle.decisionRecord.packet.directions[1].comparison.contextProofs[0];
+  const artifact=proof[field];writeFileSync(join(f.evidence,artifact.path),'changed');
+  assert.throws(()=>verifyConceptFiles(f.bundle.decisionRecord.packet,'HIGH',f.evidence),/Concept bytes changed/);
+  assert.match(inspect(f).problems.join('; '),/artifact bytes changed/);
+ });
+});
+
+test('context overview cannot reuse candidate pixels as a fake independent scene view',()=>fixture(f=>{
+ const packet=f.bundle.decisionRecord.packet,proof=packet.directions[1].comparison.contextProofs[0];
+ const image=packet.directions[1].comparison.evidence[0];
+ proof.overview=f.file('duplicate-overview.png',readFileSync(join(f.evidence,image.ref)));
+ rebind(f);
+ assert.match(inspect(f).problems.join('; '),/SCENE_CONTEXT_OVERVIEW_DUPLICATE/);
+}));
+
+test('actual contextual scene witness qualifies while a task prop or camera does not substitute for it',()=>fixture(f=>{
+ const packet=f.bundle.decisionRecord.packet,s=packet.structuralEvidence,scan=s.sceneScans[0];
+ const wall={id:'wall',kind:'SCENE_OBJECT',sceneId:'room',sourceRef:'src/scene/room#wall',semanticRoles:['room-wall'],evidenceRef:'source:wall',affordances:[{purpose:'DISPLAY',status:'UNSUITABLE',reason:'Architecture, not a task display',evidenceRef:'source:wall'}]};
+ s.inventory.items.push(wall);
+ const raw=JSON.parse(readFileSync(join(f.evidence,scan.ref),'utf8'));raw.items.push(wall);
+ const a=f.file('scan-with-landmark.json',Buffer.from(JSON.stringify(raw)));
+ scan.ref=a.path;scan.sha256=a.sha256;scan.included.push({inventoryItemId:'wall',sourceIds:['wall'],reason:'Existing room landmark'});
+ s.sceneIntents[0].scanRefs=[a.path];
+ const proof=packet.directions[1].comparison.contextProofs[0];proof.contextKind='WORLD';proof.landmarkItemIds=['wall'];
+ rebind(f);assert.equal(inspect(f).valid,true,inspect(f).problems.join('; '));
+ proof.landmarkItemIds=['wide'];rebind(f);assert.match(inspect(f).problems.join('; '),/SCENE_CONTEXT_LANDMARK_INVALID/);
+}));
+
+test('recipe dependency files are verified at early and final gates, not just their manifest',()=>fixture(f=>{
+ const packet=f.bundle.decisionRecord.packet,proof=packet.directions[1].comparison.contextProofs[0];
+ const dep=f.file('projected-nodes.json',Buffer.from('{"synthetic":true}'));
+ const source=f.file('renderer.py',Buffer.from('# synthetic source fixture'));
+ const frame=f.file('raw-frame.png',png(64,48,230));
+ proof.recipe=f.file('context-manifest.json',Buffer.from(JSON.stringify({artifacts:[{...dep,kind:'OBSERVATION'},{...source,kind:'SOURCE'},{...frame,kind:'RAW_FRAME'}]})));
+ rebind(f);
+ assert.equal(verifyConceptFiles(packet,'HIGH',f.evidence).status,'BYTES_MATCHED');
+ assert.equal(inspect(f).valid,true,inspect(f).problems.join('; '));
+ writeFileSync(join(f.evidence,dep.path),'{"tampered":true}');
+ assert.throws(()=>verifyConceptFiles(packet,'HIGH',f.evidence),/Concept bytes changed/);
+ assert.match(inspect(f).problems.join('; '),/artifact bytes changed/);
+}));
+
+test('deferred production obligations need exact source-bound test evidence before completion',()=>fixture(f=>{
+ const obligation={id:'verify-authority',kind:'FUNCTIONAL',requirement:'Preserve host authority',verification:'Try the host and nonhost actions'};
+ const checkpoint=f.bundle.decisionRecord.preEditCheckpoint;
+ checkpoint.conceptReview.productionObligations=[obligation];
+ f.data.iterationVerdict='COMPLETE';
+ f.save();
+ assert.match(inspect(f).problems.join('; '),/PRODUCT_OBLIGATIONS_REQUIRE_FINAL_TESTS/);
+ const report={sourceDigest:f.current,command:'synthetic fixture only',environment:'node',exitCode:0,result:'PASS',checks:['FUNCTIONAL','ACCESSIBILITY','PERFORMANCE'].map(kind=>({kind,result:'PASS',evidence:'synthetic'}))};
+ f.bundle.productTestEvidence=f.file('product-obligations.json',Buffer.from(JSON.stringify(report)));f.save();
+ assert.match(inspect(f).problems.join('; '),/PRODUCT_OBLIGATIONS_INCOMPLETE/);
+ const obligationHash=hashArtifact(obligation);
+ const evidence=f.file('obligation-runtime.json',Buffer.from(JSON.stringify({id:obligation.id,obligationHash,sourceDigest:f.current,result:'PASS',exitCode:0,command:'synthetic',environment:'node fixture',assertion:'authority checked'})));
+ report.obligations=[{id:obligation.id,obligationHash,result:'PASS',evidence}];
+ f.bundle.productTestEvidence=f.file('product-obligations.json',Buffer.from(JSON.stringify(report)));f.save();
+ assert.equal(inspect(f).valid,true,inspect(f).problems.join('; '));
+ report.obligations[0].obligationHash='f'.repeat(64);
+ f.bundle.productTestEvidence=f.file('product-obligations.json',Buffer.from(JSON.stringify(report)));f.save();
+ assert.match(inspect(f).problems.join('; '),/PRODUCT_OBLIGATION_UNVERIFIED/);
+}));
+
+test('result consistency evidence binds actual captures including retained outcome after a second commit',()=>fixture(f=>{
+ const packet=f.bundle.decisionRecord.packet,chosen=packet.directions[1];
+ packet.structuralEvidence.riskInput.observations.push({kind:'RESULT_REVEAL',evidenceRef:packet.structuralEvidence.baseline.evidenceRef});
+ const a=chosen.comparison.evidence[0];
+ const b=f.file('distinct-result.png',png(64,48,211)),c=f.file('revisited-result.png',png(64,48,212));
+ const report={schemaVersion:1,directionId:chosen.id,mode:'DISTINCT_RESULTS',modeReason:'Two possible values',retention:'PER_ENTITY',retentionReason:'Stored by entity',command:'Synthetic fixture',representations:['indicator','caption'],steps:[
+ {action:'COMMIT',entityId:'one',expectedValue:'first',observed:{indicator:'first',caption:'first'},capture:{path:a.ref,sha256:a.sha256}},
+ {action:'COMMIT',entityId:'two',expectedValue:'second',observed:{indicator:'second',caption:'second'},capture:b},
+ {action:'REVISIT',entityId:'one',expectedValue:'first',observed:{indicator:'first',caption:'first'},capture:c}],limitations:'Synthetic only'};
+ chosen.comparison.consistencyEvidence=f.file('state-agreement.json',Buffer.from(JSON.stringify(report)));
+ rebind(f);
+ assert.equal(verifyConceptFiles(packet,'HIGH',f.evidence).status,'BYTES_MATCHED');
+ assert.equal(inspect(f).valid,true,inspect(f).problems.join('; '));
+ writeFileSync(join(f.evidence,b.path),png(64,48,213));
+ assert.throws(()=>verifyConceptFiles(packet,'HIGH',f.evidence),/Concept bytes changed/);
+ assert.match(inspect(f).problems.join('; '),/artifact bytes changed/);
+}));

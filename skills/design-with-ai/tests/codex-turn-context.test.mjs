@@ -546,3 +546,13 @@ test("unstructured functions.exec text is never treated as a gate command", () =
   assert.equal(ctx.gateCommands.length, 0);
   assert.deepEqual(ctx.proofHints, []);
 }));
+
+test("broad natural-language design and interaction assignments require structural proof", () => {
+  for (const prompt of [
+    "Nutze design-with-ai, um die Positionsauslosung der Bruchchallenge gestalterisch und funktional zu verbessern.",
+    "Use design-with-ai to improve the visual design and functionality of the draw UI.",
+    "Verbessere mit design-with-ai die Gestaltung und Bedienbarkeit des Spielfelds.",
+  ]) assert.equal(classifyPrompt(prompt).structuralRequired,true,prompt);
+  assert.equal(classifyPrompt("Fix the UI clipping with design-with-ai.").structuralRequired,undefined);
+  assert.equal(classifyPrompt("Bewerte die Gestaltung und Funktionalität mit design-with-ai.").structuralRequired,undefined);
+});

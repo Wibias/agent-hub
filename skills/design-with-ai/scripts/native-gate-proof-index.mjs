@@ -6,7 +6,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
   existsSync, lstatSync, mkdirSync, readFileSync, readdirSync,
-  renameSync, rmSync, statSync, writeFileSync,
+  renameSync, rmSync, statSync, writeFileSync, realpathSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
@@ -18,8 +18,14 @@ const INDEX_NAME = /^[0-9a-f]{64}\.json$/;
 const object = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const at = v => typeof v === "string" && Number.isFinite(Date.parse(v));
 const within = (file, root) => {
-  const f = process.platform === "win32" ? resolve(file).toLowerCase() : resolve(file);
-  const r = process.platform === "win32" ? resolve(root).toLowerCase() : resolve(root);
+  let f=resolve(file),r=resolve(root);
+  if(process.platform==="win32"){
+    // The index is only an untrusted hint, including for stale/missing proofs.
+    // Preserve lexical comparison for missing files; actual Stop validation
+    // still checks existence, links, containment and every bound input.
+    try{f=realpathSync.native(f);r=realpathSync.native(r);}catch{f=resolve(file);r=resolve(root);}
+    f=f.toLowerCase();r=r.toLowerCase();
+  }
   return f === r || f.startsWith(r + sep);
 };
 export const defaultNativeGateIndexRoot = () =>

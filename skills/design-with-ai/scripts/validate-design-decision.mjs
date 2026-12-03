@@ -7,6 +7,10 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { classifyDesignRisk } from './classify-design-risk.mjs';
 import { evaluateDesignInventory } from './design-inventory.mjs';
+import { needsRenderedConcepts, validateConceptCoverage, verifyConceptFiles, validateConceptReview, validateSceneScanCoverage } from './concept-exploration.mjs';
+import {validateConsistencyRef} from './concept-state-consistency.mjs';
+import { validateSceneContexts } from './scene-concept-contract.mjs';
+import { snapshotProjectSource, snapshotRootedSource } from './project-source-snapshot.mjs';
 
 export function canonicalStringify(value) {
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return JSON.stringify(value);
@@ -79,7 +83,7 @@ export function validCaptureContext(c) {
 
 function structuralEvidence(packet, errors) {
   const s = packet.structuralEvidence;
-  if (!keys(s, ['riskInput', 'baseline', 'challengedPremises', 'stateMatrix', 'inventory'], ['thirdDirectionReason'], 'structuralEvidence', errors)) return null;
+  if (!keys(s, ['riskInput', 'baseline', 'challengedPremises', 'stateMatrix', 'inventory'], ['thirdDirectionReason', 'sceneScans', 'sceneIntents'], 'structuralEvidence', errors)) return null;
   let risk = null;
   if (keys(s.riskInput, ['visualImpact', 'affectedScope', 'baseline', 'observations'], [], 'structuralEvidence.riskInput', errors)) {
     keys(s.riskInput.affectedScope, ['status', 'targets', 'evidenceRef'], [], 'riskInput.affectedScope', errors);
@@ -107,7 +111,7 @@ function structuralEvidence(packet, errors) {
   if (!Array.isArray(s.stateMatrix) || !s.stateMatrix.length) errors.push('structuralEvidence.stateMatrix: required nonempty array');
   if (Array.isArray(s.stateMatrix)) for (const [i, state] of s.stateMatrix.entries()) {
     const label = 'stateMatrix[' + i + ']';
-    if (!keys(state, ['id', 'surfaceId', 'state', 'viewport', 'outcome'], ['captureContext', 'transition'], label, errors)) continue;
+    if (!keys(state, ['id', 'surfaceId', 'state', 'viewport', 'outcome'], ['captureContext', 'transition', 'conceptBefore'], label, errors)) continue;
     for (const field of ['id', 'surfaceId', 'state', 'viewport', 'outcome']) str(state[field], label + '.' + field, errors);
     if (stateIds.has(state.id)) errors.push(label + ': duplicate state ID');
     stateIds.add(state.id);
@@ -139,12 +143,13 @@ function structuralEvidence(packet, errors) {
     if (signatures.has(signature)) errors.push(label + ': duplicate structural identity');
     signatures.add(signature);
     const c = d.comparison;
-    if (!keys(c, ['axes', 'evidence', 'referenceRefs', 'stateOutcomes', 'reuseDispositions', 'shots'], [], label, errors)) continue;
+    if (!keys(c, ['axes', 'evidence', 'referenceRefs', 'stateOutcomes', 'reuseDispositions', 'shots'], ['sceneCompositions','contextProofs','consistencyEvidence'], label, errors)) continue;
+    if(Object.hasOwn(c,'consistencyEvidence')&&!validateConsistencyRef(c.consistencyEvidence))errors.push(label+': CONSISTENCY_REF_INVALID');
     for (const axis of list(c.axes, label + '.axes', errors, false)) if (!axes.has(axis)) errors.push(label + ': unknown structural axis ' + axis);
     for (const ref of list(c.referenceRefs, label + '.referenceRefs', errors, false)) specificRef(ref, label + '.referenceRef', errors);
     if (!Array.isArray(c.evidence) || !c.evidence.length) errors.push(label + ': missing concept evidence');
     if (Array.isArray(c.evidence)) for (const artifact of c.evidence) {
-      if (!keys(artifact, ['ref', 'sha256'], [], label + '.evidence', errors)) continue;
+      if (!keys(artifact, ['ref', 'sha256'], ['stateId'], label + '.evidence', errors)) continue;
       specificRef(artifact.ref, label + '.evidence.ref', errors);
       validHash(artifact.sha256, label + '.evidence.sha256', errors);
       if (evidenceHashes.has(artifact.sha256) || evidenceRefs.has(artifact.ref)) errors.push(label + ': reused concept evidence');
@@ -175,12 +180,13 @@ function structuralEvidence(packet, errors) {
     } catch (error) { errors.push(label + ': invalid inventory: ' + error.message); }
   }
   for (const requestId of sceneOpportunities) if (!sceneReused.has(requestId)) errors.push('scene-native alternative required for ' + requestId);
+  if (needsRenderedConcepts(packet,risk?.level)) errors.push(...validateConceptCoverage(packet),...validateSceneScanCoverage(packet),...validateSceneContexts(packet));
   return risk;
 }
 
 function validatePreEditCheckpoint(checkpoint, packet, decision, packetCheck) {
   const errors = [];
-  if (!keys(checkpoint, ['schemaVersion', 'artifactType', 'checkpointHash', 'decisionHash', 'baselineHash', 'sourceDigest', 'authorityRef', 'captureRef'], [], 'preEditCheckpoint', errors)) return errors;
+  if (!keys(checkpoint, ['schemaVersion', 'artifactType', 'checkpointHash', 'decisionHash', 'baselineHash', 'sourceDigest', 'authorityRef', 'captureRef'], ['conceptReview'], 'preEditCheckpoint', errors)) return errors;
   if (checkpoint.schemaVersion !== 1 || checkpoint.artifactType !== 'DESIGN_PRE_EDIT_CHECKPOINT') errors.push('preEditCheckpoint: unsupported schema or type');
   for (const k of ['checkpointHash', 'decisionHash', 'baselineHash', 'sourceDigest']) validHash(checkpoint[k], 'preEditCheckpoint.' + k, errors);
   for (const k of ['authorityRef', 'captureRef']) specificRef(checkpoint[k], 'preEditCheckpoint.' + k, errors);
@@ -189,6 +195,7 @@ function validatePreEditCheckpoint(checkpoint, packet, decision, packetCheck) {
   const baseline = packet?.structuralEvidence?.baseline;
   if (!baseline || checkpoint.baselineHash !== hashArtifact(baseline) || checkpoint.sourceDigest !== baseline.sourceDigest) errors.push('preEditCheckpoint: stale baseline identity');
   if (!decision || checkpoint.authorityRef !== (decision.actorKind === 'HUMAN_OWNER' ? decision.ownerResponseRef : decision.delegationRef)) errors.push('preEditCheckpoint: authority reference mismatch');
+  if (needsRenderedConcepts(packet,packetCheck.riskLevel)) errors.push(...validateConceptReview(checkpoint.conceptReview,packet,decision,packetCheck.checkpointHash));
   return errors;
 }
 
@@ -447,19 +454,20 @@ export function validateAll({ packet, decision = null, slice = null, revisedSlic
     riskLevel: packetCheck.riskLevel ?? null,
     structuralIdentity: errors.length ? 'INVALID' : !structural ? 'LEGACY' : preEditCheckpoint !== null && decision !== null && decision.selectedDirectionId !== 'REJECT_BOTH' ? 'MATCHED' : 'DRAFT',
     preEditAuthority: structural ? 'UNVERIFIED' : 'NOT_APPLICABLE',
+    conceptEvidence: {status:needsRenderedConcepts(packet,packetCheck.riskLevel)?'NOT_CHECKED':'NOT_APPLICABLE'},
     reviewRequired: structural || refinement !== null || implementationBinding !== null,
     limitations: ['HUMAN_OWNER declarations must be corroborated from actual owner-channel evidence.', 'A changed design hash and claimed causal delta do not prove resolution; matched render/runtime proof remains mandatory.', 'Structural distinctness and design quality are not mechanically verified.', 'A matching pre-edit checkpoint does not authenticate chronology, evidence bytes, scope completeness or owner/delegation authority; a trusted external verifier is required.'],
   };
 }
 
 function usage() {
-  return 'Usage: node validate-design-decision.mjs --packet direction-set.json [--decision decision.json] [--slice representative-slice.json] [--revised-slice revised.json --refinement critique.json] [--contract grammar.json] [--implementation-binding binding.json] [--pre-edit-checkpoint checkpoint.json] [--require-structural] [--json]';
+  return 'Usage: node validate-design-decision.mjs --packet direction-set.json [--decision decision.json] [--slice representative-slice.json] [--revised-slice revised.json --refinement critique.json] [--contract grammar.json] [--implementation-binding binding.json] [--pre-edit-checkpoint checkpoint.json] [--require-structural --evidence-root <dir> --project-root <dir>] [--json]';
 }
 
 export function runCli(argv = process.argv.slice(2)) {
   if (argv.includes('--help')) { console.log(usage()); return 0; }
   const paths = {};
-  const allowed = new Set(['--packet', '--decision', '--slice', '--revised-slice', '--refinement', '--contract', '--implementation-binding', '--pre-edit-checkpoint']);
+  const allowed = new Set(['--packet', '--decision', '--slice', '--revised-slice', '--refinement', '--contract', '--implementation-binding', '--pre-edit-checkpoint', '--evidence-root', '--project-root']);
   let json = false, requireStructural = false;
   for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
@@ -484,6 +492,23 @@ export function runCli(argv = process.argv.slice(2)) {
       preEditCheckpoint: paths['--pre-edit-checkpoint'] ? read(paths['--pre-edit-checkpoint']) : null,
       requireStructural,
     });
+    // Structural packet identity is distinct from a pre-production byte check.
+    if (requireStructural && result.ok) {
+      const packet=read(paths['--packet']);
+      if (needsRenderedConcepts(packet,result.riskLevel)) {
+        const evidenceRoot=paths['--evidence-root'], projectRoot=paths['--project-root'];
+        try {
+          if (!evidenceRoot || !projectRoot) throw new Error('PRE_EDIT_CONCEPT_FILES_REQUIRED: supply --evidence-root and --project-root');
+          const source= snapshotProjectSource(resolve(projectRoot)) ?? snapshotRootedSource(resolve(projectRoot));
+          if(source.sha256!==packet.structuralEvidence.baseline.sourceDigest) throw new Error('PRE_EDIT_SOURCE_CHANGED: baseline must match the current project before production edits');
+          result.conceptEvidence=verifyConceptFiles(packet,result.riskLevel,resolve(evidenceRoot));
+          const after=snapshotProjectSource(resolve(projectRoot)) ?? snapshotRootedSource(resolve(projectRoot));
+          if(after.sha256!==source.sha256)throw new Error('PRE_EDIT_SOURCE_CHANGED during verification');
+        } catch(error) {
+          result.ok=false; result.structuralIdentity='INVALID'; result.errors.push(error.message);
+        }
+      }
+    }
     if (json) console.log(JSON.stringify(result, null, 2));
     else console.log((result.ok ? 'PASS' : 'FAIL') + ' design decision identity (not implementation authorization)\n' + JSON.stringify(result, null, 2));
     return result.ok ? 0 : 1;

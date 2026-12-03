@@ -15,6 +15,11 @@ const PATH_RE = /(?:^|[\\/])design-with-ai[\\/]SKILL\.md/i;
 const MODIFY = /\b(?:improve-existing|restyle-existing|redesign-existing|build-product-surface|verbesser(?:e|n|ung|t)?|überarbeit(?:e|en|ung)|optimier(?:e|en|ung)|redesign|rework|restyle|polish|implement|make .{0,35}better|fix .{0,35}(?:ui|design)|update .{0,35}(?:ui|design)|improve .{0,35}(?:ui|design))\b/i;
 const EXPLICIT = /design-with-ai|design with ai/i;
 const STRUCTURAL_ROUTE = /\b(?:redesign-existing|build-product-surface|motion-build|motion-optimize)\b/i;
+// A broad combined design/function assignment is structural even without a route name.
+// This is a conservative positive signal, not exhaustive risk discovery.
+const DESIGN_SCOPE = /\b(?:gestalterisch|gestaltung|visuell|visual(?:ly)?|design|aesthetic(?:s|ally)?)\b/i;
+const FUNCTION_SCOPE = /\b(?:funktional|funktionalit(?:ät|aet)|bedienbarkeit|interaktion|functional(?:ly|ity)?|usability|interaction|workflow)\b/i;
+const BROAD_REDESIGN = /\b(?:redesign|neu gestalten|neugestalt(?:e|en|ung)|strukturell(?:e|en)?|structural(?:ly)?|scene-native|scene-first)\b/i;
 const ARG = /(?:^|\s)--(receipt|baseline|ledger|render-evidence|source-root|proof|check-proof)\s+(?:"([^"]+)"|'([^']+)'|(\S+))/g;
 const MAX_FILE = 48 * 1024;
 const MAX_INPUT = 128 * 1024;
@@ -25,11 +30,13 @@ const sha = (v) => createHash("sha256").update(v).digest("hex");
 
 export function classifyPrompt(prompt) {
   const value = typeof prompt === "string" ? prompt : "";
-  return {
-    modifying: (MODIFY.test(value) || STRUCTURAL_ROUTE.test(value)) && !/^\s*(?:audit-surface|motion-audit|motion-review)\b/i.test(value),
-    explicit: EXPLICIT.test(value),
-    ...(STRUCTURAL_ROUTE.test(value) ? {structuralRequired:true} : {}),
-  };
+  const modifying = (MODIFY.test(value) || STRUCTURAL_ROUTE.test(value)) &&
+    !/^\s*(?:audit-surface|motion-audit|motion-review)\b/i.test(value);
+  // Exclude the skill name itself from the visual-design signal.
+  const scope = value.replace(/design[- ]with[- ]ai/gi, '');
+  const structural = modifying && (STRUCTURAL_ROUTE.test(value) ||
+    BROAD_REDESIGN.test(scope) || (DESIGN_SCOPE.test(scope) && FUNCTION_SCOPE.test(scope)));
+  return { modifying, explicit: EXPLICIT.test(value), ...(structural ? {structuralRequired:true} : {}) };
 }
 function commandText(payload) {
   let v = payload?.tool_input;

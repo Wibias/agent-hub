@@ -19,7 +19,7 @@
       "triggers": [],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "cac24c3089f51e8adf342807a9c5783a0217e8375cbfc8a52c413896f3f27895"
+      "contentHash": "85211229d89c77f5e4893d94dd795951ca1ee4e5571925ab48b153b9f976a76d"
     },
     {
       "id": "agents/ai-agent-security",
@@ -261,7 +261,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "76580b3042e5882acd73f8cf69a8e5967fcde1c46e986bbeca810ae030a72c01"
+      "contentHash": "58fc8c199d9275ea7d3a9767968fd59b19c2e0b90f899c519cffcd8da16977c4"
     },
     {
       "id": "agents/diagnose",

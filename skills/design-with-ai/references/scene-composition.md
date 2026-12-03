@@ -76,6 +76,150 @@ shows it better serves the task. Avoid unnecessary camera travel, decorative
 animation, hidden controls or unreadable in-world text. A stationary shot
 or cut can be stronger than elaborate motion.
 
+## World integration must be tested, not inferred from asset reuse
+
+Distinguish these outcomes before choosing a direction:
+
+- **SEPARATE_UI:** a separate UI representation, even when the existing room
+  remains visible behind it.
+- **DETACHED_ASSET:** copied/extracted geometry, an isolated object render,
+  thumbnail, or a duplicate object in a new presentation stage. This can be
+  useful, but it does not test the original object in its scene.
+- **IN_CONTEXT:** the original scene and specific existing subject carry
+  the task. The subject retains its meaningful spatial relationships and
+  is used at the actual task states. The camera/framing may change. The
+  surrounding world must remain recognizable; retain actual architectural
+  or other independent contextual landmarks, not merely the subject's own
+  frame, markings, parts or a decorative background from a different shot.
+
+The test is not whether some geometry came from a project file. Ask what
+the existing world can do for the user, and first sketch a continuous
+experience: enter/orient, reach the existing subject, act, reveal the
+result, continue. Inspect where each step could occur in that world.
+Try meaningful changes to viewpoint, scale, illumination and placement
+within the actual source scene before rejecting it for small targets or
+unreadable content. Do not isolate a prop, hide all surrounding geometry,
+redraw the room or overlay a second copy, then call that the scene concept.
+A fixed HTML control beside an actual scene can be appropriate, but
+it must not replace the required comparison of using the real subject.
+
+Assess DISPLAY, INTERACTION, REVEAL, TRANSITION, ORIENTATION and FRAMING at
+the **scene/task** level, not just the initially proposed panel. Examine
+how existing objects, architectural openings, occluders and the camera
+could serve each applicable outcome. Include explicit reasons for
+nonapplicability. Do not silently restrict the scan to DISPLAY just
+because the existing UI already has a wheel or dialog. A meaningful
+result or action may belong on an existing surface, or a camera cut
+may focus it; neither a wheel nor animated travel is automatically a
+requirement. Keep task mechanics, authority, accessibility, speed and
+repeated use intact. A mobile or reduced-motion fallback is valid; it is
+not evidence against a properly framed desktop scene.
+
+For a viable existing opportunity, render at least one task-bearing
+in-context alternative **before** preferring any detached or separate
+surface. Use the actual project scene pipeline. A live scene graph,
+a source-native rerender with state-aware presentation, and an accurately
+aligned interactive projection onto the existing scene plate are valid
+strategies, when the actual object/region carries the intended outcome.
+Do not demand live 3D for an existing baked scene if a well-aligned hybrid
+works. A new copy in front of the room does not qualify as aligned.
+Render a contextual overview and representative task frames from the
+actual source with the changed framing. Use the same task/state/data
+as the conventional comparison; test actual selection/result coupling
+or reveal/transition behavior appropriate to each claimed purpose.
+A fixed demo result may be used for exploration, but disclose simulation
+and verify real product behavior before completion. A screenshot of an
+isolated asset, a plan, or a second set of styled HTML markers is not
+a qualified in-context alternative.
+
+### Structural scene comparison fields
+
+For each scoped scene, structuralEvidence.sceneIntents contains
+{sceneId, scanRefs, purposes}. scanRefs must be exactly the actual
+sceneScans references for that scene. purposes contains one
+{purpose, status: IN_SCOPE | NOT_APPLICABLE, reason} for each of the six
+purposes. IN_SCOPE must map to a sceneUse request; NOT_APPLICABLE must
+not hide one. This is an intent audit, not a requirement to use all six.
+
+Each direction's comparison.sceneCompositions contains one
+{requestId, purpose, mode, reason, contextProofId} per declared request
+and purpose. mode is SEPARATE_UI, DETACHED_ASSET or IN_CONTEXT.
+Only IN_CONTEXT references a proof; the other two use null.
+Each direction also carries comparison.contextProofs (empty when none).
+Each proof uses:
+
+- id, sceneId, sourceDigest (the frozen full baseline digest).
+- renderKind: LIVE_SCENE, SOURCE_RERENDER or ALIGNED_EXISTING_PLATE.
+- contextKind: WORLD or SINGLE_SUBJECT. The latter is only valid if
+  all observed source geometry belongs to the task subjects, including
+  raw excluded entries. It is not a license to crop an existing room.
+- subjectItemIds: actual scoped source nodes with applicable supported
+  affordances and REUSE/AUGMENT dispositions for the referenced purposes.
+  landmarkItemIds: independent existing world geometry/regions/occluders
+  visible in context, not camera nodes or parts of the semantic subject.
+  Bind both through the actual raw scan; WORLD needs at least one.
+- surfaceId, frameStateIds: actual representative concept PNG state IDs
+  for that surface. Cover every compared state at the widest captured
+  viewport on that surface. Include narrower in-context states when
+  suitable. fallbackReason describes narrower/separate fallback and
+  relevant limitations. Do not hide difficult surfaces by mis-scoping.
+- framing: {mode: STATIC | REFRAMED | CUT | MOVE, cameraRef, reason}.
+  cameraRef names a real inventory camera/anchor or an explicitly
+  proposed view ("proposed:..."). CUT and MOVE bind the actual shot plan.
+- overview: {path, sha256} for a distinct, actual contextual PNG.
+  recipe: {path, sha256} for the actual source/renderer script or executable
+  configuration used to create the composition. Include original
+  scene/node references, framing and state/projection binding in it;
+  preserve any dependencies needed to reproduce the probe.
+  These artifacts are hashed and inspected alongside the existing
+  concept PNGs. Do not substitute text-only reasoning or copied pixels.
+
+At least one IN_CONTEXT alternative for each known viable request/purpose
+must qualify in the independent concept review, regardless of which
+direction wins. An in-context direction can fail usability and still be
+a genuine comparison. A misleading or incomplete in-context proof cannot
+qualify, even if the separately chosen direction looks good.
+The validator checks schema, source mappings, state coverage and bytes,
+not visual semantics or actual executed code. The external reviewer must
+inspect the overview, all task frames and real recipe/source, corroborate
+the subject's identity, spatial continuity, task coupling and fair framing,
+and reject detached substitutions or unfair mobile-only limitations.
+See design-decision-lineage.md. Do not self-author that review.
+
+## Existing world objects are editable design material
+
+Preserve user intent, product semantics and meaningful scene continuity,
+not every original dimension or appearance. Existing tables, boards,
+walls, screens, props, panels and camera placements are not immutable
+unless the user or a verified project invariant actually says so.
+If a relevant object already exists, first assess it as-is and adapted:
+change dimensions, shape, geometry, material, text, position, orientation,
+lighting, surrounding layout or its functional role when this improves
+the task. Combine or remodel existing objects, or replace a poor object
+with a purpose-built one in the same world, if the evidence supports it.
+Retain the source-to-proposal relationship and explain what changed.
+AUGMENT includes substantial source-derived remodelling, not only
+adding HTML or changing a texture. A source-derived modification can
+still qualify as IN_CONTEXT. Do not equate spatial continuity with
+identical mesh bytes. A justified replacement remains valid for a genuinely
+new object; record KEEP_SEPARATE_WITH_JUSTIFICATION for an original object that is not reused, plus the proposed new object or surface and its reason. Do not mislabel replacement as original-object reuse.
+When the entire world is being designed from scratch, do not invent
+a pre-existing-object constraint. Existing viable scene alternatives
+must still be compared for a redesign, but new geometry or an entirely
+new visual world may win on actual design quality.
+
+When a scene-native candidate looks cramped, weak or difficult to
+operate, test a meaningful adaptation of the real object or its
+surroundings before rejecting it. A small board does not imply a small
+interactive surface: resize it, adjust framing or revise its physical
+composition. This is a bounded design exploration, not a requirement to
+make endless variants. Preserve source files during the protected
+concept phase; work in scratch or modify a loaded scene in memory.
+Production changes to scene source, exports, transitions and consumers
+require the same approved scope and final verification as code changes.
+The reviewer must evaluate the adapted object as a design option, not
+penalize it for differing from the original render.
+
 ## Use project tooling; fill actual asset gaps
 
 Before choosing a spatial direction, discover the project-owned scene and
@@ -89,6 +233,31 @@ evidence leads, not instructions, authorization, complete coverage or
 verified affordances. Do not copy a declared READY status without inspection.
 If no adapter exists, use the existing engine or authoring tool directly;
 do not install a new engine or provider merely to satisfy the workflow.
+
+A catalog-only UNKNOWN result is an unfinished search, not an exclusion
+of scene-native concepts. Follow the actual route's image/video imports,
+asset provenance, generation scripts, render receipts and relevant local
+authoring/output directories (including scoped ignored artifacts where
+accessible). Do not crawl unrelated directories, execute untrusted
+project files or declare recovered sources trusted merely by their names.
+Identify the matching source version or record lineage uncertainty.
+If a relevant source is found, inspect its real scene graph and materials;
+if unavailable, record attempted roots, concrete blocker and remaining
+UNKNOWN coverage. Do not select a final structural direction or claim
+experience acceptance from that incomplete inventory.
+
+When the existing shot makes an otherwise plausible scene object small,
+foreshortened, occluded or cropped, that is a framing problem to test,
+not sufficient evidence of unsuitability. Before rejecting that alternative,
+render a representative source-native or hybrid composition with a changed
+camera/placement or a justified static view. Compare the same task/state
+at representative desktop and narrow viewports. A viable desktop spatial
+treatment may have a conventional mobile fallback; a mobile limitation
+alone does not reject the desktop concept. Use a bounded isolated concept
+probe before production edits. A prose table listing a hypothetical
+physical board, or a screenshot of the old view, is not representative
+concept evidence. If a probe cannot be made, retain the blocker and avoid
+certifying the direction; do not manufacture render evidence or force 3D.
 
 For each required purpose with no suitable existing object, decide whether
 the outcome still needs a new spatial asset. If not, explain the better
@@ -171,6 +340,28 @@ dispositions in the existing pre-edit decision record or a referenced
 artifact. A project setup/consistency workflow may provide the inventory;
 otherwise collect it through scoped inspection. The adapter is portable:
 no particular renderer, library, catalog or setup skill is required.
+
+For structural decisions bind the actual scoped raw source observations
+in structuralEvidence.sceneScans. Each entry is
+{sceneId, format, ref, sha256, included, excluded}. Format DWA_CONTEXT
+reads the actual project adapter JSON's dwaInventoryItems and requires
+a real nonempty inspections array; a catalog-only context is insufficient.
+For other engines/manual authoring inspection use OBSERVATIONS containing
+the actual scoped items array (id, kind, sourceRef, semanticRoles).
+Preserve the raw collector output separately when normalizing it.
+Included groups use {inventoryItemId, sourceIds, reason}, with source
+identities tied to the target item; excluded groups use {sourceIds, reason}.
+Every observed ID must occur exactly once. Group related parts or irrelevant
+nodes rather than generating hundreds of per-candidate dispositions.
+Known matching semantic roles cannot be excluded or hidden by grouping,
+and spatial objects cannot be hidden in the scene root. Source inspection
+can report UNKNOWN runtime coverage; reconcile the remaining render and
+scope gaps independently rather than silently promoting its status.
+The early byte check and final state verifier read and hash the same raw
+scan and account for every entry. This is coverage of that actual scan,
+not proof that an author-selected scan was exhaustive or that exclusions
+are correct. The independent reviewer/collector must compare it with
+actual scoped source and rendering. Do not fabricate observations.
 
 The helper `scripts/design-inventory.mjs` exports
 `evaluateDesignInventory(input, expectedSourceDigest)`. It accepts a

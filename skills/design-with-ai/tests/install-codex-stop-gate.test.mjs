@@ -176,3 +176,17 @@ test("opt-in Impeccable removal preserves unrelated Impeccable skill references 
   assert.ok(updated.hooks.Stop.some(group =>
     group.hooks.some(x => x.command.includes("other-project/scripts/hook.mjs"))));
 }));
+
+test("opt-in pre-edit guard is additive, off by default, and idempotent", () => fixture(f => {
+  writeFileSync(join(f.skillDir,"scripts","codex-preedit-guard.mjs"),"/* fixture */");
+  const original={hooks:{PreToolUse:[{matcher:"Bash",hooks:[{type:"command",command:"node other-guard.mjs"}]}]}};
+  mkdirSync(join(f.root,"codex"),{recursive:true});
+  writeFileSync(f.hooksPath,JSON.stringify(original));
+  assert.deepEqual(planInstall(f).config.hooks.PreToolUse,original.hooks.PreToolUse);
+  const installed=installCodexStopGate({...f,preEditGuard:true,apply:true});
+  assert.ok(installed.backupPath);
+  const updated=JSON.parse(readFileSync(f.hooksPath,"utf8"));
+  assert.deepEqual(updated.hooks.PreToolUse[0],original.hooks.PreToolUse[0]);
+  assert.match(updated.hooks.PreToolUse[1].hooks[0].command,/codex-preedit-guard\.mjs/);
+  assert.equal(planInstall({...f,preEditGuard:true}).changed,false);
+}));

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { hashArtifact, validateAll, validateDecisionPacket } from '../scripts/validate-design-decision.mjs';
+import { syntheticConceptReview, syntheticSceneScans, syntheticSceneContexts } from './helpers/synthetic-concept-review.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../presets/' + name, import.meta.url), 'utf8'));
 const h = char => char.repeat(64);
@@ -37,16 +38,23 @@ function fixture() {
     inventory,
     thirdDirectionReason: 'Only two materially viable approaches after scoped review'
   };
+  for(const row of packet.structuralEvidence.stateMatrix) {
+    row.captureContext={width:64,height:48,pixelRatio:1,platform:'web',theme:'dark',locale:'de-DE',role:'player',input:'keyboard',motion:'normal',dataKey:'fixture'};
+    row.transition=false;
+    row.conceptBefore={path:row.id+'-BEFORE.png',sha256:h(row.id==='ready'?'1':'2')};
+  }
   for (const [i, direction] of packet.directions.entries()) {
     direction.comparison = {
       axes: ['HIERARCHY', 'REPRESENTATION'],
-      evidence: [{ref: 'concept:' + direction.id, sha256: h(i ? 'd' : 'c')}],
+      evidence: packet.structuralEvidence.stateMatrix.map((row,j)=>({ref:'concept-'+direction.id+'-'+row.id+'.png',sha256:h(['c','d','e','f'][i*2+j]),stateId:row.id})),
       referenceRefs: ['ref:pattern-v1'],
       stateOutcomes: [{stateId: 'ready', treatment: 'Clear selection'}, {stateId: 'result', treatment: 'Focal result'}],
       reuseDispositions: [{...disposition, choice: i ? 'AUGMENT' : 'KEEP_SEPARATE_WITH_JUSTIFICATION'}],
       shots: i ? shots : shots.map(shot => ({...shot, mode: 'STATIC', toAnchor: shot.fromAnchor, selectionReason: 'Retain the overview and use precise accessible 2D selection'}))
     };
   }
+  packet.structuralEvidence.sceneScans=syntheticSceneScans(packet,path=>({path,sha256:h('9')}));
+  syntheticSceneContexts(packet,path=>({path,sha256:h('8')}));
   const decision = {
     schemaVersion: 2, artifactType: 'DIRECTION_DECISION', artifactId: 'decision-v2',
     checkpointHash: hashArtifact(packet), briefHash: hashArtifact(packet.brief),
@@ -61,6 +69,7 @@ function fixture() {
     sourceDigest: inventory.sourceDigest, authorityRef: decision.delegationRef,
     captureRef: 'runner-record:123'
   };
+  preEditCheckpoint.conceptReview=syntheticConceptReview(packet,decision,hashArtifact(packet));
   return {packet, decision, preEditCheckpoint, requireStructural: true};
 }
 function refresh(f) {
@@ -69,6 +78,7 @@ function refresh(f) {
   f.preEditCheckpoint.checkpointHash = hashArtifact(f.packet);
   f.preEditCheckpoint.decisionHash = hashArtifact(f.decision);
   f.preEditCheckpoint.baselineHash = hashArtifact(f.packet.structuralEvidence.baseline);
+  f.preEditCheckpoint.conceptReview=syntheticConceptReview(f.packet,f.decision,hashArtifact(f.packet));
   return f;
 }
 const errors = f => validateAll(f).errors.join('; ');
@@ -222,7 +232,8 @@ test('CLI separates legacy identity and required v2 identity; no authenticated a
     }
     const args = ['--packet', join(dir, 'packet.json'), '--decision', join(dir, 'decision.json'), '--pre-edit-checkpoint', join(dir, 'checkpoint.json'), '--require-structural', '--json'];
     const valid = spawnSync(process.execPath, [cli, ...args], {encoding: 'utf8'});
-    assert.equal(valid.status, 0, valid.stderr + valid.stdout);
+    assert.equal(valid.status, 1, valid.stderr + valid.stdout);
+    assert.match(valid.stdout,/PRE_EDIT_CONCEPT_FILES_REQUIRED/);
     assert.equal(JSON.parse(valid.stdout).preEditAuthority, 'UNVERIFIED');
     const invalid = spawnSync(process.execPath, [cli, '--packet', join(dir, 'legacy.json'), '--require-structural', '--json'], {encoding: 'utf8'});
     assert.equal(invalid.status, 1, invalid.stderr + invalid.stdout);
@@ -283,4 +294,65 @@ test('declared scene cannot be hidden behind UI-only overlay inventory',()=>{
  inventory.requests=[{id:'result',semanticRoles:['draw-result'],domains:['ui'],camera:false}];
  for(const d of f.packet.directions){d.comparison.reuseDispositions=[];d.comparison.shots=[];}
  assert.match(errors(refresh(f)),/scene affordance scan required for affected scene/);
+});
+
+test('observed text-only comparison cannot qualify a high-risk scene alternative',()=>{
+ const f=fixture();
+ for(const d of f.packet.directions)d.comparison.evidence=[{ref:d.id+'-concept.txt',sha256:h(d.id==='A'?'c':'d')}];
+ assert.match(errors(refresh(f)),/CONCEPT_RENDER_REQUIRED/);
+});
+
+test('all candidate images cover matching representative task states on each viewport',()=>{
+ const f=fixture();f.packet.directions[1].comparison.evidence.pop();
+ assert.match(errors(refresh(f)),/CONCEPT_VIEWPORT_MISSING/);
+ assert.match(errors(f),/CONCEPT_STATES_UNMATCHED/);
+});
+
+test('concept review cannot be missing, self-authored, stale, or reject the selected direction',()=>{
+ for(const [mutate,expected] of [
+  [f=>delete f.preEditCheckpoint.conceptReview,/PRE_EDIT_REVIEW_REQUIRED/],
+  [f=>{const r=f.preEditCheckpoint.conceptReview;r.reviewer.runId=r.reviewer.implementerRunId;},/PRE_EDIT_REVIEW_IDENTITY/],
+  [f=>{f.preEditCheckpoint.conceptReview.packetHash=h('9');},/PRE_EDIT_REVIEW_STALE/],
+  [f=>{f.preEditCheckpoint.conceptReview.checks.opportunities.verdict='REVISE';},/PRE_EDIT_REVIEW_OPEN/],
+  [f=>{f.preEditCheckpoint.conceptReview.directions.find(d=>d.directionId===f.decision.selectedDirectionId).verdict='REJECT';},/PRE_EDIT_REVIEW_SELECTION_REJECTED/]
+ ]){const f=fixture();mutate(f);assert.match(errors(f),expected);}
+});
+
+test('detached extracted geometry is not an in-context alternative even with AUGMENT and valid PNG refs',()=>{
+ const f=fixture(),c=f.packet.directions[1].comparison;
+ c.sceneCompositions[0].mode='DETACHED_ASSET';c.sceneCompositions[0].contextProofId=null;c.contextProofs=[];
+ assert.match(errors(refresh(f)),/SCENE_IN_CONTEXT_ALTERNATIVE_REQUIRED/);
+});
+
+test('each scoped scene purpose needs explicit assessment and an actual request when applicable',()=>{
+ const f=fixture();delete f.packet.structuralEvidence.sceneIntents;
+ assert.match(errors(refresh(f)),/SCENE_INTENT_REQUIRED/);
+ const g=fixture();g.packet.structuralEvidence.sceneIntents[0].purposes.find(x=>x.purpose==='REVEAL').status='IN_SCOPE';
+ assert.match(errors(refresh(g)),/SCENE_INTENT_REQUEST_MISMATCH/);
+});
+
+test('scene context must bind reused subjects, contextual task frames, source and camera',()=>{
+ for(const [mutate,pattern] of [
+  [p=>p.subjectItemIds=['close'],/SCENE_CONTEXT_REUSE_UNBOUND/],
+  [p=>p.frameStateIds=['ready'],/SCENE_CONTEXT_TASK_STATES_REQUIRED/],
+  [p=>p.landmarkItemIds=['board'],/SCENE_CONTEXT_LANDMARK_INVALID/],
+  [p=>{p.contextKind='WORLD';},/SCENE_CONTEXT_LANDMARK_REQUIRED/],
+  [p=>p.sourceDigest=h('f'),/SCENE_CONTEXT_PROOF_INVALID/],
+  [p=>p.framing.cameraRef='imaginary-camera',/SCENE_CONTEXT_CAMERA_UNBOUND/],
+  [p=>p.recipe.path='reasoning.txt',/SCENE_CONTEXT_ARTIFACTS_REQUIRED/],
+ ]){const f=fixture();mutate(f.packet.directions[1].comparison.contextProofs[0]);assert.match(errors(refresh(f)),pattern);}
+});
+
+test('independent scene review must address world integration and inspect the context evidence',()=>{
+ const f=fixture();delete f.preEditCheckpoint.conceptReview.checks.sceneComposition;
+ assert.match(errors(f),/PRE_EDIT_REVIEW_SCOPE/);
+ const g=fixture();g.preEditCheckpoint.conceptReview.directions[1].artifactRefs.pop();
+ assert.match(errors(g),/PRE_EDIT_REVIEW_ARTIFACTS/);
+});
+
+test('a separately selected design still needs an independently qualified in-context alternative',()=>{
+ const f=fixture();f.decision.selectedDirectionId='A';f.decision.rejectedDirections=[{directionId:'B',reason:'Prefer precise controls'}];refresh(f);
+ const a=f.preEditCheckpoint.conceptReview.contextAssessments[0];a.verdict='NOT_QUALIFIED';a.checks.worldContinuity={verdict:'FAIL',reason:'Only detached asset visible'};
+ assert.match(errors(f),/PRE_EDIT_CONTEXT_ALTERNATIVE_NOT_QUALIFIED/);
+ a.verdict='QUALIFIED';assert.match(errors(f),/PRE_EDIT_CONTEXT_REVIEW_CONTRADICTION/);
 });
