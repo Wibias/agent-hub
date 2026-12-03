@@ -78,7 +78,10 @@ jobs:
           $artifacts = Join-Path $env:RUNNER_TEMP 'dwa-custody-lab-build'
           dotnet publish $project -c Release --runtime win-x64 --self-contained true --artifacts-path $artifacts --output $output
           if ($LASTEXITCODE -ne 0) { throw 'native custody lab publish failed' }
-          $node = (Get-Command node.exe -CommandType Application).Source
+          $node = node -p 'process.execPath'
+          if ($LASTEXITCODE -ne 0 -or $node -isnot [string] -or -not (Test-Path -LiteralPath $node -PathType Leaf)) {
+            throw 'active Node executable could not be resolved'
+          }
           ./skills/design-with-ai/authority-host/windows/test-custody-lab.ps1 -PublishedDirectory $output -NodeExe $node
       - name: Validate DWA skill structure and retained regressions
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/design-with-ai --json
