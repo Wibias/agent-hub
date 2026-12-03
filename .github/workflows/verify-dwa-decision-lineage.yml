@@ -41,6 +41,8 @@ jobs:
           node --check skills/design-with-ai/scripts/experience-review.mjs
           node --check skills/design-with-ai/scripts/structural-authority.mjs
           node --check skills/design-with-ai/scripts/protected-consumer-gate.mjs
+          node --check skills/design-with-ai/scripts/reconcile-design-scope.mjs
+          node --check skills/design-with-ai/scripts/consumer-authority-setup.mjs
           node --check skills/design-with-ai/scripts/run-iteration-gate.mjs
           node --check skills/design-with-ai/scripts/codex-turn-context.mjs
           node --check skills/design-with-ai/scripts/repair-loop-controller.mjs
@@ -48,7 +50,7 @@ jobs:
       - name: Test design risk classification and semantic inventory
         run: node --test skills/design-with-ai/tests/classify-design-risk.test.mjs skills/design-with-ai/tests/design-inventory.test.mjs skills/design-with-ai/tests/structural-design-decision.test.mjs
       - name: Test decision lineage and durable findings ledger
-        run: node --test skills/design-with-ai/tests/validate-design-decision.test.mjs skills/design-with-ai/tests/findings-ledger.test.mjs skills/design-with-ai/tests/desktop-monitoring-surfaces.test.mjs skills/design-with-ai/tests/desktop-render-evidence.test.mjs skills/design-with-ai/tests/project-source-snapshot.test.mjs skills/design-with-ai/tests/codex-turn-context.test.mjs skills/design-with-ai/tests/install-codex-stop-gate.test.mjs skills/design-with-ai/tests/run-iteration-gate.test.mjs skills/design-with-ai/tests/verify-iteration-receipt.test.mjs skills/design-with-ai/tests/state-render-evidence.test.mjs skills/design-with-ai/tests/web-evidence.test.mjs skills/design-with-ai/tests/experience-review.test.mjs
+        run: node --test skills/design-with-ai/tests/validate-design-decision.test.mjs skills/design-with-ai/tests/findings-ledger.test.mjs skills/design-with-ai/tests/desktop-monitoring-surfaces.test.mjs skills/design-with-ai/tests/desktop-render-evidence.test.mjs skills/design-with-ai/tests/project-source-snapshot.test.mjs skills/design-with-ai/tests/codex-turn-context.test.mjs skills/design-with-ai/tests/install-codex-stop-gate.test.mjs skills/design-with-ai/tests/run-iteration-gate.test.mjs skills/design-with-ai/tests/verify-iteration-receipt.test.mjs skills/design-with-ai/tests/state-render-evidence.test.mjs skills/design-with-ai/tests/web-evidence.test.mjs skills/design-with-ai/tests/experience-review.test.mjs skills/design-with-ai/tests/resume-context-routing.test.mjs
       - name: Test DWA autonomous repair and Stop continuation
         run: node --test skills/design-with-ai/tests/repair-loop-controller.test.mjs skills/design-with-ai/tests/codex-stop-gate.test.mjs
       - name: Test protected consumer applicability and independent authority

@@ -90,7 +90,10 @@ The final gate checks the exact baseline bytes as well as receipt scope.
 No fuzzy aliasing, dropped findings, post-approval ID rewrite, or silent
 relabeling of captures. Preserve older approved packet bytes; a genuine
 legacy mismatch remains explicitly unverified rather than being repaired
-by editing its historical identity.
+by editing its historical identity. For an already implemented ID-only
+mismatch, the separate post-edit reconciliation in
+`references/post-edit-acceptance.md` may document the corrected scope and
+fresh owner decision, but cannot create or replace pre-edit authority.
 For HIGH risk or any structural spatial request, each candidate must have
 actual representative full-viewport PNG renders, not only sketches or prose.
 Use comparison.evidence entries {ref, sha256, stateId}, where stateId is a

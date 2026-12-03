@@ -64,6 +64,9 @@ The owner must explicitly enroll real separate actors/services under
 existing repository governance. Never share private keys with an
 implementer, candidate build, CI artifact or agent. This implementation
 creates no keys, grants no authority, and installs no signing service.
+Use `references/post-edit-acceptance.md` for the public-key-only policy draft
+and immutable base enrollment check; do not use either as proof of deployment,
+independence, chronology or protected acceptance.
 
 1. Before production edits, the trusted collector observes the actual
    baseline, concept alternatives, independent concept review and genuine

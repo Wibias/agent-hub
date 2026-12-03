@@ -1,0 +1,6 @@
+{"id":"D1","prompt":"Update vite.config.ts to add a Vite plugin","expected_skill":"vite"}
+{"id":"D2","prompt":"Fix this failing Vitest test and its mocks","expected_skill":"vitest"}
+{"id":"D8","prompt":"Catch me up on where I left off on the OpenCodex routing work","expected_skill":"work-recall"}
+{"id":"D13","prompt":"Security review this codebase before launch; there is no pull request involved","expected_skill":"security-review"}
+{"id":"D19","prompt":"Remember this non-obvious debugging lesson and write a learning from it","expected_skill":"extract-approach"}
+{"id":"D22","prompt":"Research the current provider pricing and quota claims, compare current sources, and verify what is actually supported","expected_skill":"vault-research"}

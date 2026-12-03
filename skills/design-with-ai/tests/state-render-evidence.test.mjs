@@ -14,6 +14,7 @@ import { structuralAuthoritySubjects, verifyStructuralAuthority, verifyPreEditAu
 import { evaluateConsumerGate } from '../scripts/protected-consumer-gate.mjs';
 import { snapshotRootedSource } from '../scripts/project-source-snapshot.mjs';
 import { inspectStateEvidence } from '../scripts/state-render-evidence.mjs';
+import {draftScopeReconciliation,inspectScopeReconciliation,inspectPostEditStatus} from '../scripts/reconcile-design-scope.mjs';
 import { assembleStateEvidence, preflightStateEvidence } from '../scripts/assemble-state-evidence.mjs';
 import { LENSES, RUBRIC_VERSION, buildExperienceReviewRequest } from '../scripts/experience-review.mjs';
 import { initializeLedger, readLedger, makeLedgerBaseline, syncLedger } from '../scripts/findings-ledger.mjs';
@@ -751,4 +752,93 @@ test('web capture manifest integrates with the existing state assembler without 
  const assembled=assembleStateEvidence({receiptPath:f.receipt,receipt:f.data,decisionRecord:f.bundle.decisionRecord,manifest,sourceDigest:f.current,bundleName:'web-assembled.json'});
  assert.equal(assembled.status,'MATCHED');assert.equal(assembled.captureCount,manifest.captures.length);assert.equal(assembled.experienceReviewStatus,'MISSING');
  assert.equal(inspectStateEvidence(f.receipt,{...f.data,stateEvidence:assembled.stateEvidence},f.current).valid,true);
+}));
+
+function scopeReconciliationFixture(f){
+ const record=structuredClone(f.bundle.decisionRecord);
+ const receipt=structuredClone(f.data);
+ delete receipt.stateEvidence;
+ receipt.gates.render='NOT_VERIFIED';
+ receipt.scope[0].route='/draw';
+ Object.assign(receipt.findings[0],{route:'/draw',kind:'VISUAL',priority:'LOW',evidenceRef:'ready-FINAL.png'});
+ const found={type:'FOUND',id:'D1',route:'/draw',kind:'VISUAL',priority:'LOW',symptom:receipt.findings[0].symptom,acceptance:receipt.findings[0].acceptance,evidenceRef:'ready-FINAL.png'};
+ const ledger={schemaVersion:1,events:[found]};
+ const baseline=makeLedgerBaseline(ledger,{scope:['/draw'],runId:'post-edit-fixture'});
+ ledger.events.push({type:'REVIEWED',runId:'post-edit-fixture',id:'D1',disposition:'KEEP_JUSTIFIED',reason:receipt.findings[0].justification,evidenceRef:'ready-FINAL.png'});
+ const baselineBytes=Buffer.from(JSON.stringify(baseline));
+ const scopeMap=[{from:'draw',to:'/draw'}],artifactId='canonical-draw';
+ const args={record,artifactId,scopeMap,baselineBytes,baselinePath:'frozen-findings.json',ledger,receipt};
+ const candidate=draftScopeReconciliation(args).packet;
+ writeFileSync(join(f.evidence,'frozen-findings.json'),baselineBytes);
+ return {...args,candidate,evidenceRoot:f.evidence};
+}
+
+test('post-edit scope reconciliation preserves original decision and artifact identity without granting acceptance',()=>fixture(f=>{
+ const args=scopeReconciliationFixture(f);
+ const old=hashArtifact(args.record),candidate=hashArtifact(args.candidate);
+ const prepared=inspectScopeReconciliation(args);
+ assert.equal(prepared.status,'REVIEW_REQUIRED');assert.equal(prepared.selectedDirectionId,f.bundle.decisionRecord.decision.selectedDirectionId);
+ assert.equal(prepared.packetHash,candidate);assert.equal(prepared.conceptEvidence,'BYTES_MATCHED');
+ assert.ok(prepared.requiredImages.includes('ready-BEFORE.png'));
+ assert.ok(prepared.artifacts.length>prepared.requiredImages.length);
+ assert.equal(hashArtifact(args.record),old);assert.equal(prepared.protectedAcceptance,'NOT_VERIFIED');assert.equal(prepared.completionEligible,false);
+ const review={schemaVersion:1,kind:'POST_EDIT_SCOPE_REVIEW',subjectHash:prepared.subjectHash,reviewerRunId:'synthetic-reviewer',implementerRunId:'synthetic-builder',channelRef:'fixture-review',inspectedImages:prepared.requiredImages,verdict:'PASS',reason:'Synthetic identity fixture; no visual acceptance'};
+ assert.equal(inspectScopeReconciliation({...args,review}).status,'OWNER_CONFIRMATION_REQUIRED');
+ const owner={schemaVersion:1,kind:'POST_EDIT_SCOPE_CONFIRMATION',subjectHash:prepared.subjectHash,reviewHash:hashArtifact(review),selectedDirectionId:prepared.selectedDirectionId,ownerResponseRef:'fixture-owner-response'};
+ const reconciled=inspectScopeReconciliation({...args,review,owner});
+ assert.equal(reconciled.status,'POST_EDIT_SCOPE_RECONCILED');assert.equal(reconciled.owner,'RECORDED_UNAUTHENTICATED');assert.equal(reconciled.preEditAuthority,'UNVERIFIED');assert.equal(reconciled.completionEligible,false);
+ assert.throws(()=>inspectScopeReconciliation({...args,review:{...review,reviewerRunId:review.implementerRunId}}),/Review identity/);
+ assert.throws(()=>inspectScopeReconciliation({...args,review:{...review,inspectedImages:[]}}),/required actual image/);
+ assert.throws(()=>inspectScopeReconciliation({...args,review,owner:{...owner,subjectHash:'0'.repeat(64)}}),/fresh owner/);
+ assert.throws(()=>inspectScopeReconciliation({...args,review:{...review,verdict:'REVISE'},owner}),/rejected scope/);
+ assert.equal(inspectScopeReconciliation({...args,review:{...review,verdict:'REVISE'}}).status,'REVIEW_REVISE');
+ assert.equal(hashArtifact(args.record),old);
+}));
+test('post-edit scope reconciliation rejects semantic changes, dropped findings, rewritten ledger and tampered images',()=>fixture(f=>{
+ const args=scopeReconciliationFixture(f);
+ for(const mutate of [
+  a=>a.candidate.directions[0].tradeoffs.push('new choice'),
+  a=>a.candidate.structuralEvidence.baseline.sourceDigest='0'.repeat(64),
+  a=>a.candidate.structuralEvidence.stateMatrix[0].captureContext.width++,
+  a=>a.candidate.structuralEvidence.stateMatrix.pop(),
+  a=>a.candidate.directions[0].comparison.evidence[0].sha256='0'.repeat(64),
+  a=>a.scopeMap[0].to='/unrelated',
+  a=>a.ledger.events[0].symptom='rewritten',
+  a=>a.receipt.findings=[],
+  a=>a.baselineBytes=Buffer.from(JSON.stringify({...JSON.parse(a.baselineBytes),findings:[]})),
+ ]){const a=structuredClone(args);a.baselineBytes=Buffer.from(a.baselineBytes);mutate(a);assert.throws(()=>inspectScopeReconciliation(a));}
+ const ref=args.candidate.directions[0].comparison.evidence[0].ref;
+ writeFileSync(join(f.evidence,ref),'tampered');
+ assert.throws(()=>inspectScopeReconciliation(args),/Concept bytes changed/);
+}));
+test('scope prepare CLI copies only verified historical artifacts to a fresh directory; brief hides rationale',()=>fixture(f=>{
+ const a=scopeReconciliationFixture(f);
+ const original=join(f.evidence,'original-record.json'),mapping=join(f.evidence,'scope-map.json'),baseline=join(f.evidence,'frozen-findings.json'),ledger=join(f.evidence,'scope-ledger.json'),receipt=join(f.evidence,'post-edit-receipt.json'),output=join(f.root,'scope-reconciliation');
+ for(const [p,v] of [[original,a.record],[mapping,a.scopeMap],[ledger,a.ledger],[receipt,a.receipt]])writeFileSync(p,JSON.stringify(v));
+ const old=readFileSync(original);
+ const script=fileURLToPath(new URL('../scripts/reconcile-design-scope.mjs',import.meta.url));
+ const common=['--original',original,'--mapping',mapping,'--baseline',baseline,'--ledger',ledger,'--receipt',receipt];
+ const run=(mode,extra)=>spawnSync(process.execPath,[script,mode,...common,...extra],{cwd:f.source,encoding:'utf8',timeout:20000,windowsHide:true});
+ const opts=['--artifact-id',a.artifactId,'--historical-root',f.evidence,'--output-dir',output];
+ const r=run('prepare',opts);assert.equal(r.status,0,r.stderr);const report=JSON.parse(r.stdout);
+ assert.equal(report.status,'REVIEW_REQUIRED');assert.deepEqual(readFileSync(original),old);
+ for(const ref of report.artifacts){assert.equal(sha(readFileSync(join(output,ref.path))),ref.sha256);}
+ assert.equal(run('prepare',opts).status,2);
+ const brief=run('brief',['--candidate',join(output,'direction-set.json')]);assert.equal(brief.status,0,brief.stderr);
+ const b=JSON.parse(brief.stdout);assert.equal(b.subjectHash,report.subjectHash);assert.equal(b.artifactCount,report.artifacts.length);assert.equal(b.candidateSummaries,undefined);assert.deepEqual(b.requiredImages,report.requiredImages);
+ assert.equal(run('prepare',[...opts.slice(0,-1),join(f.evidence,'nested')]).status,2);
+}));
+test('post-edit status rechecks source-bound PARTIAL proof and never upgrades the render gate',()=>fixture(f=>{
+ const ledger=join(f.evidence,'ledger.json'),baseline=join(f.evidence,'prior.json');
+ initializeLedger(ledger);const prior=makeLedgerBaseline(readLedger(ledger),{scope:['draw'],runId:'status-fixture'});
+ writeFileSync(baseline,JSON.stringify(prior));
+ delete f.data.stateEvidence;f.data.gates.render='NOT_VERIFIED';f.data.gates.experience='NOT_VERIFIED';
+ Object.assign(f.data.findings[0],{kind:'VISUAL',priority:'LOW',evidenceRef:'ready-FINAL.png'});
+ f.data.changeSummary={kind:'NO_CHANGE',rationale:'Verify local status only',addressedFindingIds:[]};
+ writeFileSync(f.receipt,JSON.stringify(f.data));syncLedger(ledger,prior,f.data);
+ const opts={...f.options,ledger,baseline};assert.equal(runGate(opts).exitCode,0);
+ const input={receipt:f.receipt,baseline,ledger,proof:f.proof,projectRoot:f.source,sourceRoot:f.source};
+ const report=inspectPostEditStatus(input);assert.equal(report.status,'LOCAL_FINDINGS_CLOSED',JSON.stringify(report));assert.equal(report.localGates.render,'NOT_VERIFIED');assert.equal(report.completionEligible,false);
+ writeFileSync(join(f.source,'app.js'),'stale');
+ assert.equal(inspectPostEditStatus(input).status,'EVIDENCE_INVALID_OR_STALE');
 }));

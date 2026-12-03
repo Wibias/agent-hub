@@ -372,6 +372,19 @@ node scripts/verify-skill-routing.mjs
 node knowledge/build-index.mjs
 ```
 
+The Hub's deterministic skill-catalog audit uses the live `skills/` tree
+(including bundled redirects) and the local `catalog-routing.jsonl` cases.
+Generate its advisory overlap report separately from the design verifier:
+
+```text
+node scripts/audit-skill-catalog.mjs --overlap-report > knowledge/routing-overlap-report.md
+```
+
+Non-Hub expectations are kept in `tests/skill-catalog/non-hub-routing.jsonl`.
+Pass that file via `--cases` with `--skills-root <catalog-containing-those-owners>`
+only when auditing a catalog that supplies those skills. A lexical mismatch is
+a review signal, not proof of actual model routing.
+
 After rebuilding the index, a clean canonical checkout should have no generated
 drift:
 

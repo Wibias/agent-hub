@@ -261,7 +261,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "3f4eb87d6f987a4b217f1f3acc6457b5da34de5960a06300849e9cde9c822052"
+      "contentHash": "49f70ca0e264a6da233739c2143ca67a6e770f0e9e88b8182e849d4ee485ae23"
     },
     {
       "id": "agents/diagnose",
@@ -1030,7 +1030,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "12bcc8a99dfff41546d8760581c9c479f0afe1cdefa1e66fd102a644c01a6db5"
+      "contentHash": "a5efa355e17e27131887b2073a600c766204e0987e9b163af2b593b9fbc73a4d"
     },
     {
       "id": "agents/youtube-transcript",
