@@ -9,12 +9,13 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    name: decision-lineage (node-${{ matrix.os }})
+    name: decision-lineage (node-${{ matrix.node }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
+        node: [22.18.0, 24]
         os:
           - ubuntu-latest
           - windows-latest
@@ -25,7 +26,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: 24
+          node-version: ${{ matrix.node }}
       - name: Validate decision and findings code
         run: |
           node --check skills/design-with-ai/scripts/classify-design-risk.mjs
@@ -63,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Require both platform jobs to pass
+      - name: Require every platform and runtime job to pass
         env:
           VERIFY_RESULT: ${{ needs.verify.result }}
         run: test "$VERIFY_RESULT" = success
