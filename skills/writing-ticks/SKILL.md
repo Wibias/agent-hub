@@ -25,8 +25,8 @@ failed audit.
 
 ## When not to use
 
-- **UI / marketing landing copy** → `design-with-ai` (+ `references/copy-authenticity.md`)
-- **Product microcopy** (errors, CTAs, empty states) → `intent` plus `references/content-strategy.md` (`articulate` is not installed)
+- **UI / marketing landing copy** → `design-with-ai` (+ [copy authenticity](../design-with-ai/references/copy-authenticity.md))
+- **Product microcopy** (errors, CTAs, empty states) → `intent` plus [content strategy](../intent/references/content-strategy.md) (`articulate` is not installed)
 - **Code style** → domain skills, not this
 - Claiming "human-written" as a legal/forensic fact — this is a style audit only
 
@@ -107,8 +107,8 @@ and Med findings are intentional or rare.
 
 ## Sibling skills
 
-- `design-with-ai` / `references/copy-authenticity.md` — UI strings, hero copy, component labels
-- `intent` plus `references/content-strategy.md` — product voice, errors, CTAs, empty states (`articulate` is not installed)
+- `design-with-ai` / [copy authenticity](../design-with-ai/references/copy-authenticity.md) — UI strings, hero copy, component labels
+- `intent` plus [content strategy](../intent/references/content-strategy.md) — product voice, errors, CTAs, empty states (`articulate` is not installed)
 
 ## Source hygiene
 

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generateKeyPairSync } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import {draftConsumerAuthority,inspectConsumerEnrollment} from '../scripts/consumer-authority-setup.mjs';
 import { inspectConsumerImpact, evaluateConsumerGate, sameRepositoryRoot } from '../scripts/protected-consumer-gate.mjs';
 
 function fixture(fn,{policy=true}={}) {
@@ -108,4 +109,26 @@ test('preflight exposes absent base authority even before edits, and ignores can
  assert.equal(unapproved.success,false);assert.equal(unapproved.structuralAuthorityConfigured,false);assert.match(unapproved.reason,/Missing independently enrolled/);
  const enrolled=evaluateConsumerGate({repo:f.repo,base:candidate,head:candidate});
  assert.equal(enrolled.structuralAuthorityConfigured,true);
+}));
+
+test('authority draft accepts only distinct canonical public keys and zero exemptions',()=>{
+ const collector=generateKeyPairSync('ed25519'),reviewer=generateKeyPairSync('ed25519');
+ const publicPem=key=>key.publicKey.export({type:'spki',format:'pem'});
+ const opts={projectId:'test',collectorPublicKey:publicPem(collector),reviewerPublicKey:publicPem(reviewer)};
+ const draft=draftConsumerAuthority(opts);
+ assert.equal(draft.status,'DRAFT_NOT_ENROLLED');assert.deepEqual(draft.policy.nonvisualPaths,[]);
+ assert.notEqual(draft.fingerprints.collector,draft.fingerprints.reviewer);
+ assert.equal(draft.completionEligible,false);
+ assert.throws(()=>draftConsumerAuthority({...opts,reviewerPublicKey:opts.collectorPublicKey}),/independently enrolled/);
+ assert.throws(()=>draftConsumerAuthority({...opts,collectorPublicKey:collector.privateKey.export({type:'pkcs8',format:'pem'})}),/public key/);
+});
+test('enrollment inspection uses exact immutable base bytes, never candidate-only authority',()=>fixture(f=>{
+ const publicPem=()=>generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'pem'});
+ const draft=draftConsumerAuthority({projectId:'test',collectorPublicKey:publicPem(),reviewerPublicKey:publicPem()});
+ f.put('.design-with-ai/consumer-policy.json',draft.policyText);
+ const head=f.commit();
+ const opts={repo:f.repo,base:f.base,head,expectedPolicySha256:draft.policySha256};
+ assert.equal(inspectConsumerEnrollment(opts).status,'ENROLLMENT_NOT_VERIFIED');
+ const r=inspectConsumerEnrollment({...opts,base:head});assert.equal(r.status,'BASE_POLICY_MATCHED');assert.equal(r.protectedAcceptance,'NOT_VERIFIED');assert.equal(r.completionEligible,false);
+ assert.equal(inspectConsumerEnrollment({...opts,base:head,expectedPolicySha256:'0'.repeat(64)}).status,'ENROLLMENT_NOT_VERIFIED');
 }));

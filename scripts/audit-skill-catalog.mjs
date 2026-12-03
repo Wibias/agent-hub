@@ -25,6 +25,7 @@ function parseArgs(argv) {
     else if (arg === '--json') options.json = true;
     else if (arg === '--strict') options.strict = true;
     else if (arg === '--review-prompt') options.reviewPrompt = true;
+    else if (arg === '--overlap-report') options.overlapReport = true;
     else if (arg === '--threshold') options.threshold = Number(argv[++i]);
     else if (arg === '--help' || arg === '-h') options.help = true;
     else throw new Error(`Unknown argument: ${arg}`);
@@ -158,11 +159,7 @@ function findingsFor(catalog) {
 }
 
 async function loadCases(casesPath) {
-  let text;
-  try { text = await readFile(casesPath, 'utf8'); } catch (error) {
-    if (error.code === 'ENOENT') return [];
-    throw error;
-  }
+  const text = await readFile(casesPath, 'utf8');
   return text.split(/\r?\n/).filter((line) => line.trim()).map((line, index) => {
     try {
       const row = JSON.parse(line);
@@ -245,8 +242,38 @@ export async function auditCatalog(options) {
   };
 }
 
+function overlapReport(result) {
+  const code = (value) => '`' + value + '`';
+  const { summary, findings, cases } = result;
+  const overlaps = findings.filter((row) => row.code === 'DISCOVERY_OVERLAP');
+  const metadata = findings.filter((row) => row.code !== 'DISCOVERY_OVERLAP');
+  const mismatches = cases.filter((row) => !row.pass);
+  const section = (rows, format) => rows.length ? rows.map(format) : ['None.'];
+  return [
+    '# Skill catalog overlap report',
+    '',
+    'Generated from live SKILL.md frontmatter by `node scripts/audit-skill-catalog.mjs --overlap-report`.',
+    'This is a lexical screen, not proof of actual model routing or absence of semantic overlap.',
+    '',
+    `Catalog: ${summary.skills} entries (${summary.active} active, ${summary.redirects} redirects, ${summary.vendored} vendored, ${summary.inactive} inactive).`,
+    '',
+    '## Active description overlaps',
+    '',
+    ...section(overlaps, (row) => `- ${row.skills.map(code).join(' ↔ ')} (${row.score.toFixed(4)})`),
+    '',
+    '## Other discovery findings',
+    '',
+    ...section(metadata, (row) => `- ${code(row.skill)}: ${row.code}. ${row.message}`),
+    '',
+    `## Routing-case mismatches (${mismatches.length}/${cases.length})`,
+    '',
+    ...section(mismatches, (row) => `- ${code(row.id)}: expected ${code(row.expected_skill ?? 'no route')}; got ${code(row.actual_skill ?? 'no route')}${row.ambiguous ? ' (ambiguous)' : ''}.`),
+    '',
+  ].join('\n');
+}
+
 function help() {
-  return `Usage: node scripts/audit-skill-catalog.mjs [options]\n\nOptions:\n  --skills-root <path>  Skill tree to inspect (default: skills/)\n  --cases <path>        JSONL routing cases\n  --threshold <0..1>    Minimum deterministic route score (default: 0.4)\n  --json                Emit machine-readable result\n  --review-prompt       Print bounded model-review prompt\n  --strict              Exit non-zero on routing-case failures\n`;
+  return `Usage: node scripts/audit-skill-catalog.mjs [options]\n\nOptions:\n  --skills-root <path>  Skill tree to inspect (default: skills/)\n  --cases <path>        JSONL routing cases\n  --threshold <0..1>    Minimum deterministic route score (default: 0.4)\n  --json                Emit machine-readable result\n  --review-prompt       Print bounded model-review prompt\n  --overlap-report      Print the live Markdown overlap report\n  --strict              Exit non-zero on routing-case failures\n`;
 }
 
 const options = parseArgs(process.argv.slice(2));
@@ -255,7 +282,8 @@ if (options.help) {
   process.exit(0);
 }
 const result = await auditCatalog(options);
-if (options.reviewPrompt) process.stdout.write(reviewPrompt(result));
+if (options.overlapReport) process.stdout.write(overlapReport(result));
+else if (options.reviewPrompt) process.stdout.write(reviewPrompt(result));
 else if (options.json) process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
 else {
   process.stdout.write(`Skill catalog audit: ${result.summary.skills} skills, ${result.summary.findings} finding(s), ${result.summary.case_failures} routing-case failure(s).\n`);

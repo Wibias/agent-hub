@@ -58,22 +58,35 @@ Do not start a new exploration merely to repair an existing finding.
 
 ## Already implemented, unarmed PARTIAL
 
-For the same approved target, open the last receipt, proof, ledger and actual
-resume record first. Do not recreate alternatives or restart the armed
-handoff workflow solely because the implementation is PARTIAL. Load the
-applicable verification contract; use its reusable browser evidence helpers
-for new captures. Check the original approved record and canonical frozen
-scope with the assembler's read-only --preflight before new final captures.
-When authenticated structural acceptance is requested, inspect the actual
-base policy and enrolled authority using protected-consumer-gate before
-costly tests/review. A missing policy or protected pre-edit checkpoint is an
-authority blocker, not a local design defect. Do not attempt to reconstruct
-or sign historical pre-edit approval retrospectively. Continue authorized
-local repair, preserving existing valid evidence, but report local evidence
-and formal acceptance separately. A genuinely changed scope or decision
-returns to the proper owner/independent review route. Do not rehash old
-captures with a new source digest, or repeat unrelated tests merely to try
-to change an authority-blocked verdict.
+1. **Checkpoint-first triage (read-only).** Open the current resume record, last
+   receipt/proof, and the relevant ledger entries. Establish the exact same
+   target, approved direction, source/evidence identity, and remaining finding
+   or formal blocker. For structural work, use the existing assembler's
+   read-only `--preflight` against the original decision and frozen scope before
+   any new final captures. When authenticated acceptance is requested, inspect
+   the actual base policy and enrolled authority via `protected-consumer-gate`
+   before costly tests or review. Use the previously recorded, still applicable
+   read-only command inputs; if those inputs or their meaning are unclear, load
+   the owning contract before executing. A missing policy or protected pre-edit
+   checkpoint is an authority blocker, not a local design defect. Do not try to
+   reconstruct or sign historical approval. If the next action is only to
+   report read-only status or an authority blocker, do not load the full
+   `references/verification-contract.md` just to restate it. Do not claim completion.
+2. **Applicable action.** If authorized local repair remains, keep going even
+   when formal acceptance is blocked. Before editing or acquiring new completion
+   evidence, load the applicable implementation and verification contracts.
+   Load extra references only for this action (e.g. web runtime evidence for a
+   needed browser capture); preserve valid byte-identical artifacts and use the
+   affected-state checks. A genuinely changed scope or decision returns to the
+   proper owner/independent review route. For a canonical ID-only correction
+   or consumer authority setup, use `references/post-edit-acceptance.md`.
+   Reuse the mechanical reconciliation and compact review instead of bespoke
+   hash, artifact or ledger probes. Do not restart concept exploration for
+   an unchanged decision, rehash old captures under new source, or repeat
+   unrelated tests merely to change an authority-blocked verdict.
+3. **Closure.** The complete applicable verification contract and existing gates
+   are mandatory. Reuse an unchanged complete read only under hard invariants;
+   keep local repair evidence and formal acceptance separate.
 
 ## One owner message, one implementation turn (Windows Codex)
 

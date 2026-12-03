@@ -56,9 +56,12 @@ verification solely to transcribe already-reviewed metadata; use the compact
 record route, then load applicable implementation/verification rules at their
 actual gates. New scope or structural choices return to the ordinary route.
 This never grants authority or waives final verification.
-For an already implemented same-target PARTIAL, use the unarmed post-edit
-continuation section of references/concept-resume.md rather than restarting
-concept exploration.
+For an already implemented same-target PARTIAL, begin with checkpoint-first triage
+in the unarmed post-edit continuation section of `references/concept-resume.md`.
+Do not restart concept exploration or load the full verification contract for a
+read-only status check; load it before applicable edits or completion checks.
+For an actual post-edit canonical scope correction or consumer enrollment, use
+`references/post-edit-acceptance.md` and the existing read-only evidence tools.
 
 ## Route
 
@@ -282,7 +285,8 @@ not a mandatory reading list. The complete reference inventory follows.
 - `references/scene-composition.md`: spatial and source-backed representation decisions.
 
 <!-- eval:references -->
-- references/concept-resume.md -- when to read: same-task continuation of an existing armed concept phase; protected review handoff, focused repair or approval record; no new brief or direction
+- references/concept-resume.md -- when to read: same-task continuation of an existing armed concept phase or already implemented PARTIAL; protected review handoff, focused repair or approval record; no new brief or direction
+- references/post-edit-acceptance.md -- when to read: actual post-edit canonical scope correction, formal acceptance reconciliation or consumer-authority enrollment
 - references/hard-invariants.md -- when to read: after target resolution and before acting on any design-with-ai workflow
 - references/design-methods.md -- when to read: no command or vague look-better request
 - references/existing-ui-workflows.md -- when to read: audit-surface; improve-existing; restyle-existing; redesign-existing
