@@ -67,7 +67,7 @@ creates no keys, grants no authority, and installs no signing service.
 Use `references/post-edit-acceptance.md` for the public-key-only policy draft
 and immutable base enrollment check; do not use either as proof of deployment,
 independence, chronology or protected acceptance. For the opt-in central
-GitHub consumer registry and host integration API, use
+GitHub consumer registry and host integration API and separate operator signing core, use
 `references/authority-coordinator.md`; the local Codex guard remains unsigned.
 
 1. Before production edits, the trusted collector observes the actual

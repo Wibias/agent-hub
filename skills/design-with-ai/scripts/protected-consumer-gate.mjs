@@ -96,7 +96,7 @@ export function inspectConsumerImpact({repo,base,head}){
  const requiredPaths=changedPaths.filter(x=>!x.nonvisual).map(x=>x.path);
  return {status:requiredPaths.length?'STRUCTURAL_EVIDENCE_REQUIRED':'NOT_APPLICABLE',base,head,mergeBase:mergeBases[0],policySha256,structuralAuthorityConfigured:structuralAuthority!==null,changedPaths,requiredPaths};
 }
-function artifactPath(root,path,{newFile=false}={}){
+export function consumerArtifactPath(root,path,{newFile=false}={}){
  demand(text(path)&&isAbsolute(path),'Expected absolute proof input path from trusted caller');
  const base=realpathSync(root), candidate=resolve(path), rel=relative(base,candidate);
  demand(rel&&!rel.startsWith('..'+sep)&&rel!=='..'&&!isAbsolute(rel),'Proof input outside evidence root');
@@ -121,6 +121,17 @@ export function sameRepositoryRoot(expected,reported){
   return process.platform==='win32'?a.toLowerCase()===b.toLowerCase():a===b;
  }catch{return false;}
 }
+// The protected caller uses this exact repository check before collecting
+// or signing evidence. It does not authenticate the supplied event.
+export function assertConsumerCheckout(repo,head){
+ const sourceRoot=realpathSync(resolve(repo));
+ demand(fullSha(head),'Expected immutable head commit');
+ demand(sameRepositoryRoot(sourceRoot,decode(git(sourceRoot,['rev-parse','--show-toplevel'],4096)).trim()),'Candidate must be the full repository root');
+ demand(decode(git(sourceRoot,['rev-parse','HEAD'],4096)).trim()===head,'Candidate checkout differs from PR head');
+ demand(decode(git(sourceRoot,['status','--porcelain=v1','-z','--untracked-files=all','--ignore-submodules=none']))==='','Candidate checkout is not clean');
+ return sourceRoot;
+}
+
 export function evaluateConsumerGate({repo,base,head,projectId=null,proofOptions=null,createProof=false}){
  try{
   const impact=inspectConsumerImpact({repo,base,head});
@@ -129,22 +140,19 @@ export function evaluateConsumerGate({repo,base,head,projectId=null,proofOptions
   // Optional diagnostics on a trusted isolated runner holding the exact
   // candidate checkout and product evidence. Never execute candidate code
   // or use an artifact's declared source root as authority.
-  const sourceRoot=realpathSync(resolve(repo));
-  demand(sameRepositoryRoot(sourceRoot,decode(git(sourceRoot,['rev-parse','--show-toplevel'],4096)).trim()),'Candidate must be the full repository root');
-  demand(decode(git(sourceRoot,['rev-parse','HEAD'],4096)).trim()===head,'Candidate checkout differs from PR head');
-  demand(decode(git(sourceRoot,['status','--porcelain=v1','-z','--untracked-files=all','--ignore-submodules=none']))==='','Candidate checkout is not clean');
+  const sourceRoot=assertConsumerCheckout(repo,head);
   const evidenceRoot=join(sourceRoot,'.design-with-ai');
   demand(lstatSync(evidenceRoot).isDirectory()&&!lstatSync(evidenceRoot).isSymbolicLink(),'Invalid evidence root');
   demand(keys(proofOptions,['receipt','baseline','ledger','proof','renderEvidence'])||keys(proofOptions,['receipt','baseline','ledger','proof','renderEvidence','authority']),'Invalid trusted proof inputs');
-  const receipt=artifactPath(evidenceRoot,proofOptions.receipt),baseline=artifactPath(evidenceRoot,proofOptions.baseline),ledger=artifactPath(evidenceRoot,proofOptions.ledger),proof=artifactPath(evidenceRoot,proofOptions.proof,{newFile:createProof===true});
+  const receipt=consumerArtifactPath(evidenceRoot,proofOptions.receipt),baseline=consumerArtifactPath(evidenceRoot,proofOptions.baseline),ledger=consumerArtifactPath(evidenceRoot,proofOptions.ledger),proof=consumerArtifactPath(evidenceRoot,proofOptions.proof,{newFile:createProof===true});
   demand(ledger===join(evidenceRoot,'findings-ledger.json'),'Expected canonical ledger');
-  const renderEvidence=proofOptions.renderEvidence===null?null:artifactPath(evidenceRoot,proofOptions.renderEvidence);
+  const renderEvidence=proofOptions.renderEvidence===null?null:consumerArtifactPath(evidenceRoot,proofOptions.renderEvidence);
   const approved=readPolicy(sourceRoot,base);
   demand(approved.policySha256===impact.policySha256,'Base policy changed');
   let authorityContext=null, authorityPath=null, authorityBytes=null;
   if(Object.hasOwn(proofOptions,'authority')){
     demand(approved.structuralAuthority && projectId===approved.structuralAuthority.projectId,'No matching independently enrolled base authority');
-    authorityPath=artifactPath(evidenceRoot,proofOptions.authority);
+    authorityPath=consumerArtifactPath(evidenceRoot,proofOptions.authority);
     const st=lstatSync(authorityPath);
     demand(st.size>0&&st.size<=MAX_AUTHORITY,'Authority evidence exceeds bound');
     authorityBytes=readFileSync(authorityPath);

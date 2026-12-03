@@ -81,6 +81,30 @@ export function verifyPreEditAuthority(context,baselineSha256,preEditCaptureHash
  }catch(error){return {valid:false,problems:[error.message]};}
 }
 
+export function runtimeAuthoritySubject(final,preEditAttestationHash){
+ demand(digest(preEditAttestationHash),'Expected verified pre-edit attestation hash');
+ return {...final,kind:'FINAL_RUNTIME',preEditAttestationHash,
+   assertions:{actualProductTests:true,sourceAndRenderOrigin:true,completeScope:true,functionalQuality:true,accessibility:true,performance:true}};
+}
+export function experienceAuthoritySubject(final,runtimeAttestationHash){
+ demand(digest(runtimeAttestationHash),'Expected verified runtime attestation hash');
+ return {...final,kind:'FINAL_EXPERIENCE',runtimeAttestationHash,
+   assertions:{independentHumanReviewer:true,actualImages:true,readOnlyReview:true,functionalQuality:true,visualDirectionFit:true,selectedConcept:true}};
+}
+
+// Verify the existing chain through runtime before an independent reviewer signs.
+export function verifyRuntimeAuthority(context,inputs,state,{now=Date.now()}={}){
+ try{
+  demand(obj(context)&&Number.isFinite(now),'Trusted authority context missing');
+  const {collector}=validateAuthorityPolicy(context.policy);
+  const {preEdit,final}=structuralAuthoritySubjects(context,inputs,state);
+  const p=verifyEnvelope(context.attestations?.preEdit,preEdit,collector,30*DAY,now);
+  const r=verifyEnvelope(context.attestations?.runtime,runtimeAuthoritySubject(final,p.hash),collector,7*DAY,now);
+  demand(p.issued<=r.issued,'Authority attestation chronology mismatch');
+  return {valid:true,attestationHash:r.hash,expiresAt:new Date(Math.min(p.expires,r.expires)).toISOString(),problems:[]};
+ }catch(error){return {valid:false,problems:[error.message]};}
+}
+
 export function verifyStructuralAuthority(context,inputs,state,{now=Date.now()}={}){
  try{
   demand(obj(context)&&Number.isFinite(now),'Trusted authority context missing');
@@ -89,10 +113,8 @@ export function verifyStructuralAuthority(context,inputs,state,{now=Date.now()}=
   demand(keys(a,['preEdit','runtime','experience']),'Missing independent authority attestations');
   const {preEdit,final}=structuralAuthoritySubjects(context,inputs,state);
   const p=verifyEnvelope(a.preEdit,preEdit,collector,30*DAY,now);
-  const r=verifyEnvelope(a.runtime,{...final,kind:'FINAL_RUNTIME',preEditAttestationHash:p.hash,
-   assertions:{actualProductTests:true,sourceAndRenderOrigin:true,completeScope:true,functionalQuality:true,accessibility:true,performance:true}},collector,7*DAY,now);
-  const e=verifyEnvelope(a.experience,{...final,kind:'FINAL_EXPERIENCE',runtimeAttestationHash:r.hash,
-   assertions:{independentHumanReviewer:true,actualImages:true,readOnlyReview:true,functionalQuality:true,visualDirectionFit:true,selectedConcept:true}},reviewer,7*DAY,now);
+  const r=verifyEnvelope(a.runtime,runtimeAuthoritySubject(final,p.hash),collector,7*DAY,now);
+  const e=verifyEnvelope(a.experience,experienceAuthoritySubject(final,r.hash),reviewer,7*DAY,now);
   demand(p.issued<=r.issued&&r.issued<=e.issued,'Authority attestation chronology mismatch');
   return {valid:true,base:context.base,head:context.head,policySha256:context.policySha256,attestationsSha256:hashArtifact(a),
    expiresAt:new Date(Math.min(p.expires,r.expires,e.expires)).toISOString(),problems:[]};

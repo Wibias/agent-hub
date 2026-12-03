@@ -20,8 +20,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $published 'DwaCustodyLab.exe') -Pat
     throw 'published lab executable missing'
 }
 if (Test-Path -LiteralPath $root) { throw 'preexisting lab directory; refusing to touch it' }
-foreach ($role in $roles) {
-    if (Get-Service -Name $names[$role] -ErrorAction SilentlyContinue) { throw 'preexisting lab service' }
+foreach ($name in @($names.collector,$names.reviewer,'AgentHubDwaCustodyLabWriter')) {
+    if (Get-Service -Name $name -ErrorAction SilentlyContinue) { throw 'preexisting lab service' }
 }
 function Invoke-Sc {
     param([string[]]$Arguments)
@@ -145,6 +145,55 @@ try {
     & $exe --same-account-probe
     if ($LASTEXITCODE -ne 0) { throw 'same-account probe after restart failed' }
     Write-Host 'PASS: actual restricted LocalService roles, distinct Ed25519 custody, peer and same-account denial, restart key continuity; NO PRODUCTION AUTHORITY'
+    foreach ($role in $roles) {
+        Stop-Service -Name $names[$role]
+        (Get-Service -Name $names[$role]).WaitForStatus('Stopped',[TimeSpan]::FromSeconds(30))
+    }
+    $writer = 'AgentHubDwaCustodyLabWriter'
+    Invoke-Sc -Arguments @('create',$writer,'binPath=',('"' + $exe + '" writer'),'start=','demand','obj=','NT AUTHORITY\LocalService')
+    $created += $writer
+    Invoke-Sc -Arguments @('sidtype',$writer,'restricted')
+    Invoke-Sc -Arguments @('sdset',$writer,'D:P(A;;GA;;;SY)(A;;GA;;;BA)')
+    $writerSid = [Security.Principal.NTAccount]::new('NT SERVICE',$writer).Translate([Security.Principal.SecurityIdentifier]).Value
+    if ($writerSid -in @($sids.collector,$sids.reviewer)) { throw 'writer SID collision' }
+    Set-LabAcl -Path $root -Readers @($sids.collector,$sids.reviewer,$writerSid)
+    Set-LabAcl -Path $runtime -Readers @($sids.collector,$sids.reviewer,$writerSid)
+    $boundary = Join-Path $root 'write-boundary'
+    New-Item -ItemType Directory -Path $boundary | Out-Null
+    Set-LabAcl -Path $boundary -Readers @($writerSid)
+    $journal = Join-Path $boundary 'journal'
+    New-Item -ItemType Directory -Path $journal | Out-Null
+    Set-LabAcl -Path $journal
+    [IO.File]::WriteAllText((Join-Path $runtime 'writer-phase.txt'),'locked')
+    $skill = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
+    $staged = Join-Path $runtime 'dwa'
+    New-Item -ItemType Directory -Path $staged | Out-Null
+    Copy-Item -LiteralPath (Join-Path $skill 'scripts') -Destination $staged -Recurse
+    $hostDir = Join-Path $staged 'authority-host'
+    New-Item -ItemType Directory -Path $hostDir | Out-Null
+    foreach ($file in @('operator-confirmation.mjs','operator-signing.mjs','pre-edit-reservation.mjs')) {
+        Copy-Item -LiteralPath (Join-Path (Join-Path $skill 'authority-host') $file) -Destination $hostDir
+    }
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'reserve-boundary-lab.mjs') -Destination $runtime
+    $stagedItems = @(Get-Item -LiteralPath $staged) + @(Get-ChildItem -LiteralPath $staged -Recurse -Force) + @(Get-Item -LiteralPath (Join-Path $runtime 'reserve-boundary-lab.mjs'),(Join-Path $runtime 'writer-phase.txt'))
+    foreach ($item in $stagedItems) {
+        if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'aliased staged authority input' }
+        $acl = Get-Acl -LiteralPath $item.FullName
+        if ($acl.AreAccessRulesProtected) { throw 'staged authority input does not inherit trusted ACL' }
+        $acl.SetOwner([Security.Principal.SecurityIdentifier]::new('S-1-5-32-544'))
+        Set-Acl -LiteralPath $item.FullName -AclObject $acl
+        $acl = Get-Acl -LiteralPath $item.FullName
+        foreach ($ace in $acl.Access) {
+            $sid = $ace.IdentityReference.Translate([Security.Principal.SecurityIdentifier]).Value
+            if ($sid -notin @('S-1-5-18','S-1-5-32-544','S-1-3-4',$sids.collector,$sids.reviewer,$writerSid) -or $ace.AccessControlType -ne 'Allow') { throw 'untrusted staged authority ACE' }
+            if ($sid -notin @('S-1-5-18','S-1-5-32-544') -and ($ace.FileSystemRights -band [Security.AccessControl.FileSystemRights]'WriteData,AppendData,Delete,ChangePermissions,TakeOwnership')) { throw 'staged authority can be modified by a nonadministrator' }
+        }
+    }
+    $env:DWA_WINDOWS_BOUNDARY_LAB = $boundary
+    try {
+        & $node --test --test-name-pattern='native protected write boundary lab' (Join-Path $skill 'tests\state-render-evidence.test.mjs')
+        if ($LASTEXITCODE -ne 0) { throw 'native protected write boundary lab failed' }
+    } finally { Remove-Item Env:DWA_WINDOWS_BOUNDARY_LAB -ErrorAction SilentlyContinue }
 } finally {
     $cleanupErrors = @()
     foreach ($name in $created) {

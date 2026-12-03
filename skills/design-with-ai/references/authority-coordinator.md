@@ -143,6 +143,8 @@ establish those properties.
 
 The coordinator has no private-key generation/import, arbitrary sign
 endpoint, registry writer, live service installer or permission changes.
+The separately hosted operator signing core below provides only the
+role-bound observation/signature protocol, not the protected runtime.
 The real signer custody, protected registry/event intake, before-first-write
 host integration, independently observed runtime tests, human review and
 required-check publishing must be implemented and verified in a disposable
@@ -152,3 +154,179 @@ Missing dependencies leave the original structural iteration PARTIAL.
 Do not use a newly enrolled policy or signature to repair an old pre-edit
 chronology gap; the first eligible iteration starts from the actual current
 baseline with authority enrolled before new production edits.
+
+## Operator signing core (separate trusted host)
+
+The operator-side module authority-host/operator-signing.mjs is not an
+agent tool or a service endpoint. It implements the existing three-stage
+Ed25519 envelope protocol. A separately administered role host imports the
+approved module and supplies its own trusted registry, authenticated event,
+immutable source/evidence access, role-local key and independently verified
+observation channel. Never load a private key into Codex, a product process,
+a candidate CI job, or the ordinary user account's agent-accessible runtime.
+There is no signing CLI, automatic approval or production installer.
+
+The initial supported pre-edit signing path is a clean checkout of the exact
+enrolled base in the same physical source root that the collector will
+observe through final verification. Do not enroll an already edited legacy
+workspace to obtain a retrospective PRE_EDIT_CAPTURE. Freeze the complete
+current canonical findings ledger and bind its exact baseline bytes in the
+decision packet. Construct a before-only bundle
+{schemaVersion:1,decisionRecord,captures} with exactly one real BEFORE capture
+per frozen state (including applicable transition frames), approved concept
+evidence and the genuine owner and independent review records. Store the
+bundle and referenced evidence beneath the consumer evidence directory.
+
+Use inspectSigningStage(options,{stage,paths,prior}) for the exact mechanical
+observation brief. options are the same trusted registry, event and repo as
+the coordinator. For PRE_EDIT_CAPTURE, event.head must equal event.base,
+paths contains absolute bundle, baseline and canonical ledger paths, and
+prior is empty. The before-only inspector reuses the actual state/image/
+runtime checks, requires the current source digest and current complete
+frozen ledger, and returns PRE_EDIT_BYTES_MATCHED, never final MATCHED.
+For FINAL_RUNTIME and FINAL_EXPERIENCE, use absolute receipt, baseline,
+ledger and renderEvidence (null where absent) paths from the exact clean
+candidate checkout. Supply prior={preEdit} or prior={preEdit,runtime}
+respectively. The source, native freshness, state matrix, ledger, proposed
+COMPLETE receipt, product evidence and human review contract must match.
+This is pre-signing eligibility only; not a new acceptance gate.
+
+Call signObservedStage(options,request,{actorRef,privateKey,confirmObservation})
+inside the independently controlled role host. The enrolled collector signs
+only PRE_EDIT_CAPTURE and FINAL_RUNTIME; the enrolled reviewer signs only
+FINAL_EXPERIENCE. The role-local private KeyObject must match the pinned
+public key. confirmObservation is an actual trusted host integration, not
+an agent-supplied JSON reply. It receives the exact mechanical brief, hash,
+fresh random challengeId and required assertion names. The collector must
+have independently observed the real facts; the reviewer must have
+personally conducted the read-only review of the actual images and
+functionality. A rejection or missing observation must not sign.
+Use the independently signed operator confirmation protocol described
+below. Unsigned callback results are not accepted. A reused response,
+changed evidence, changed event, wrong role/key, missing/invalid
+predecessor or unconfirmed assertion is rejected.
+The challenge is limited to 30 minutes. The host clock issues pre-edit
+envelopes valid for at most 7 days, final envelopes at most 24 hours and no
+longer than their predecessors. Never refresh a pre-edit signature after
+production edits to extend its life. The operator host retains the genuine
+observation/approval transcript and exact challenge and envelope hashes in
+its protected audit state. The transport callback cannot authenticate a person by itself; the
+separate pinned operator credential and genuine review remain required.
+
+Before the first actual production write, the external protected controller
+calls verifyCurrentPreEdit(options,paths,attestation) while the workspace is
+still locked to the exact base. It independently rechecks source, complete
+before evidence, ledger and enrolled signature. CURRENT_PRE_EDIT_MATCHED
+does not release any write: mutationAuthorized is always false. Only the
+external controller can enforce a race-free mutation boundary and a
+single authorized write session, with protected journal and replay handling.
+The existing local Codex guard must not convert this result or a local JSON
+file into protected authority. A later clean/reset checkout is not proof
+that no prior write occurred.
+
+At final acceptance retain the three envelopes, pass them to the existing
+registered consumer gate and require its current VERIFIED_COMPLETE result.
+SIGNED_OBSERVATION has completionEligible:false, including the final human
+signature. It cannot replace that gate. Never sign a receipt simply because
+its declared tests or images passed mechanical checks.
+
+The core is exercised end-to-end in temporary Git repositories with
+synthetic keys, captures and observation callbacks. This qualifies the
+protocol and its negative paths, not real operator identity, protected
+service execution, actual capture chronology or product quality. Do not
+deploy until the native protected process/IPC, registry and event intake,
+operator approval channel, write controller, isolated test execution and
+trusted check publisher are independently verified. Real role enrollment and
+the host's protected key lifecycle remain separate owner-controlled work.
+
+## Authenticated operator confirmation and single-use pre-edit reservation
+
+The operator signing core requires options.operatorCredentials, a separate
+protected enrollment {schemaVersion:1,operators:[{actorRef,publicKey},...]}.
+Its actor set must exactly cover the trusted coordinator registry. Operator
+credentials are canonical Ed25519 SPKI public keys, distinct from all
+service keys and from every other operator's credentials. Provision these
+public pins from independently identified actors out of band. Do not
+generate real operator private keys in the collector, reviewer service, agent
+runtime or candidate CI. A key pin cannot by itself establish the real
+person's independence.
+
+The role host calls signObservedStage with its own service key as before.
+The observation callback transports the exact brief and challenge to the
+separately controlled operator application, which reviews the real evidence
+and returns {payload:{challenge,decision:"APPROVE",channelRef},signature}.
+The challenge binds the canonical review hash, fresh nonce, registry
+credential digest, project/event commits, policy, actor, role, stage,
+assertions and exact 30-minute UTC validity window. Sign the domain-separated
+bytes from operator-confirmation.mjs operatorApprovalBytes(payload) using
+the separately held operator key. A plain JSON assertion, unrelated service
+key, other actor's credential, different subject, rejection, expired
+challenge or previous approval cannot authorize signing. The service
+rechecks the evidence and operator pins after receiving the response.
+It retains the signed operator approval and hash with the resulting
+authority envelope in protected audit state. This is cryptographic
+credential authentication, not an installed interactive operator client
+or proof that an authenticated actor actually performed a human review.
+
+For the initial one-session-per-base protected controller policy, call
+authority-host/pre-edit-reservation.mjs reservePreEditRelease(options,paths,
+{envelope,operatorApproval},{journalRoot,runId}) at the actual write
+boundary. journalRoot is the one persistent, preprovisioned, protected
+journal directory shared by all controller instances, outside the
+candidate workspace; never choose it from agent arguments. Hold the
+exclusive OS-enforced workspace lock throughout. The reservation rechecks
+the complete current before-only bundle, canonical ledger, enrolled
+pre-edit signature and matching independently signed operator approval
+at its original signing time. It publishes an exclusive, flushed record
+keyed by immutable repository ID and base commit, and rechecks the
+current evidence. Any existing marker, including a corrupt/incomplete
+one, blocks a second reservation even after process restart, re-signing
+or checkout reset. Do not remove markers or retry against a fresh journal.
+A failure after publishing is consumed and requires explicit trusted
+recovery. The initial policy intentionally disallows parallel or
+subsequent write sessions from the same project/base.
+
+PRE_EDIT_RESERVED still returns mutationAuthorized:false. The host must
+actually keep the product and journal inaccessible to agent writes before
+authorization, control the transition and entire write session, and
+validate the protected launch and recovery protocol before deployment.
+File flush/restart tests do not establish power-loss rollback resistance
+or protection against an administrator; do not claim those properties.
+The local Codex hook must never interpret this record as an authorization
+to bypass the OS boundary.
+
+## Native write-boundary pilot (hosted Windows CI only)
+
+The disposable SCM harness also qualifies the connection between the
+canonical pre-edit reservation and a narrowly scoped operating-system
+write. It creates a third restricted LocalService service SID with an
+administrator/SYSTEM-only service control DACL. The writer is a fixed
+native test operation, not a Codex process or general command executor.
+The controller, staged verifier, journal and synthetic source root are
+under administrator-controlled ACLs. The controller consumes the real
+reservePreEditRelease result while holding a file lock in the protected
+journal. It then temporarily grants only the writer SID content-write
+rights to the fixed app.js fixture, invokes the service, and restores the
+original file DACL in a finally block.
+
+The test exercises an invalid signed approval, the successful one-shot
+reservation, actual writer access before/during/after release, ordinary
+same-account nonadministrator denial (including SCM control), denial of
+writes outside the single file and denial of access to the private key
+files/journal. After restoring the synthetic source to its base bytes,
+a new controller process must reject the already consumed reservation.
+The hosted harness removes all temporary SCM services and files.
+
+This is synthetic qualification only: the fixture is not a real product
+iteration; neither its signatures nor its chronology can be enrolled.
+Native builds and local denial of direct controller activation do not
+prove the positive SCM path. A passing hosted test would establish the
+specific fixed-file ACL transition, not arbitrary Codex execution,
+descendant process isolation, protected production signer execution,
+an authenticated interactive operator client, real human independence,
+or crash-safe revocation. A controller failure after granting the ACL
+can leave that fixture grant present; the fixed demand-start writer
+has no ordinary-user SCM control, and subsequent controllers refuse
+preexisting write access. Production recovery, process-lifetime control
+and fail-closed revocation after crashes remain required. Do not run
+this CI harness on an operator's workstation or deploy it as a service.
