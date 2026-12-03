@@ -206,13 +206,19 @@ function readRecord(state){
 // A review is an external control-plane action, not an approval. Freeze
 // inputs in an operator-owned directory; never trust a candidate-authored
 // reviewer identity or carry a verdict across a changed packet.
+// Resolve both sides of the control-plane boundary before comparing paths.
+// A Windows short name or aliased ancestor must not change file identity;
+// the final directory and file still have to be real, non-linked objects.
+function externalReviewLocation(review,root){
+ const control=directory(root),folder=directory(review.reviewRoot),file=regular(review.resultPath);
+ demand(inside(folder,control)&&!equal(folder,control)&&equal(dirname(file),folder),'Invalid external review location');
+ return {folder,file};
+}
 function previousReview(state,root){
  for(const r of [state.review,state.lastIndependentReview]){
  if(!r||!['REWORK_REQUIRED','REVIEW_READY'].includes(r.status))continue;
  try{
-  const folder=directory(r.reviewRoot);
-  demand(inside(folder,root)&&!equal(folder,root)&&equal(dirname(r.resultPath),folder),'Invalid prior review location');
-  const file=regular(r.resultPath),bytes=readFileSync(file);
+  const {folder,file}=externalReviewLocation(r,root),bytes=readFileSync(file);
   demand(bytes.length<=MAX_JSON&&digest(bytes)===r.resultSha256,'Prior review bytes changed');
   const receipt=JSON.parse(bytes.toString('utf8'));
   demand(receipt.packetHash===r.packetHash&&receipt.sourceDigest===state.sourceDigest&&receipt.status===r.status,'Prior review identity mismatch');
@@ -301,9 +307,8 @@ export function conceptHandoff({project,root=defaultRoot()}){
  verifyConceptFiles(packet,check.riskLevel,evidenceRoot);
  const r=state.review;
  if(!r||r.packetHash!==packetHash)return {...result,nextAction:'REVIEW_NEW_PACKET'};
- const folder=directory(r.reviewRoot);
- demand(inside(folder,root)&&!equal(folder,root)&&equal(dirname(r.resultPath),folder),'Invalid external review location');
- const bytes=readFileSync(regular(r.resultPath));
+ const {file:resultFile}=externalReviewLocation(r,root);
+ const bytes=readFileSync(resultFile);
  demand(bytes.length<=MAX_JSON&&digest(bytes)===r.resultSha256,'PRE_EDIT_EXTERNAL_REVIEW_CHANGED');
  const receipt=JSON.parse(bytes.toString('utf8'));
  demand(receipt.packetHash===packetHash&&receipt.sourceDigest===state.sourceDigest&&receipt.status===r.status,'External review identity mismatch');
@@ -381,8 +386,7 @@ function requireExternalReview(state,record,manualReview,root){
  if(state.review){
   const review=state.review;
   demand(review.status==='REVIEW_READY'&&review.packetHash===record.packetHash,'PRE_EDIT_EXTERNAL_REVIEW_REQUIRED: current packet needs a qualified independent review');
-  demand(inside(directory(review.reviewRoot),root)&&equal(dirname(review.resultPath),review.reviewRoot),'Invalid external review location');
-  const path=regular(review.resultPath),bytes=readFileSync(path);
+  const {file:path}=externalReviewLocation(review,root),bytes=readFileSync(path);
   demand(bytes.length<=MAX_JSON&&digest(bytes)===review.resultSha256,'PRE_EDIT_EXTERNAL_REVIEW_CHANGED');
   const receipt=JSON.parse(bytes.toString('utf8'));
   demand(receipt.status==='REVIEW_READY'&&receipt.packetHash===record.packetHash&&receipt.sourceDigest===state.sourceDigest&&receipt.review?.reviewer?.implementerRunId===state.session&&hashArtifact(receipt.review)===review.reviewHash&&record.conceptReviewHash===review.reviewHash&&record.selectedDirectionId===review.selectedDirectionId,'PRE_EDIT_EXTERNAL_REVIEW_MISMATCH');

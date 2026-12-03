@@ -38,7 +38,7 @@ function validateChecks(value,names){
  for(const check of Object.values(value))demand(keys(check,['verdict','reason'])&&['PASS','FAIL'].includes(check.verdict)&&text(check.reason),'REVIEW_CHECK_INVALID');
 }
 function writeNew(path,bytes){writeFileSync(path,bytes,{flag:'wx',flush:true,mode:0o600});}
-function validDir(path){const s=lstatSync(path);demand(s.isDirectory()&&!s.isSymbolicLink(),'Invalid review directory');return realpathSync(path);}
+function validDir(path){const s=lstatSync(path);demand(s.isDirectory()&&!s.isSymbolicLink(),'Invalid review directory');return realpathSync.native(path);}
 
 // Bind the exact bytes that passed validation, without re-reading an
 // author-controlled path after hashing. The reviewer cwd is a new,
