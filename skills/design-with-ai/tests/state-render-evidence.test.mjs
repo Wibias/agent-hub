@@ -14,7 +14,7 @@ import { structuralAuthoritySubjects, verifyStructuralAuthority, verifyPreEditAu
 import { evaluateConsumerGate } from '../scripts/protected-consumer-gate.mjs';
 import { snapshotRootedSource } from '../scripts/project-source-snapshot.mjs';
 import { inspectStateEvidence } from '../scripts/state-render-evidence.mjs';
-import { assembleStateEvidence } from '../scripts/assemble-state-evidence.mjs';
+import { assembleStateEvidence, preflightStateEvidence } from '../scripts/assemble-state-evidence.mjs';
 import { LENSES, RUBRIC_VERSION, buildExperienceReviewRequest } from '../scripts/experience-review.mjs';
 import { initializeLedger, readLedger, makeLedgerBaseline, syncLedger } from '../scripts/findings-ledger.mjs';
 import { decideRepairLoop } from '../scripts/repair-loop-controller.mjs';
@@ -686,3 +686,69 @@ for(const aliasedParent of [false,true])test('actual assembly CLI produces a new
  assert.equal(value.status,'MATCHED');assert.deepEqual(readFileSync(f.receipt),draft);
  assert.equal(inspectStateEvidence(f.receipt,{...f.data,stateEvidence:value.stateEvidence},f.current).valid,true);
 },{aliasedParent}));
+
+test('capture preflight checks frozen identity before collecting new runtime evidence',()=>fixture(f=>{
+ const opts={receiptPath:f.receipt,receipt:f.data,decisionRecord:f.bundle.decisionRecord};
+ const r=preflightStateEvidence(opts);
+ assert.equal(r.status,'READY_FOR_CAPTURE',r.problems.join('; '));assert.equal(r.conceptEvidence,'BYTES_MATCHED');assert.equal(r.completionEligible,false);
+ const wrong=structuredClone(f.data);wrong.scope[0].route='/other';
+ assert.match(preflightStateEvidence({...opts,receipt:wrong}).problems.join(' '),/STRUCTURAL_SCOPE_MISMATCH/);
+ const draft=structuredClone(opts.decisionRecord);delete draft.preEditCheckpoint;
+ assert.match(preflightStateEvidence({...opts,decisionRecord:draft}).problems.join(' '),/MISSING_PRE_EDIT/);
+ const baseline=Buffer.from(JSON.stringify({scope:['/different']}));
+ assert.match(preflightStateEvidence({...opts,findingsBaseline:baseline}).problems.join(' '),/STRUCTURAL_SCOPE_MISMATCH/);
+ const ref=opts.decisionRecord.packet.structuralEvidence.baseline.evidenceRef;
+ writeFileSync(join(f.evidence,ref),'changed historical inspection');
+ assert.equal(preflightStateEvidence(opts).status,'BLOCKED');
+}));
+
+test('preflight CLI is read-only and requires neither a current capture manifest nor bundle output',()=>fixture(f=>{
+ const record=join(f.evidence,'record.json');writeFileSync(record,JSON.stringify(f.bundle.decisionRecord));
+ const script=fileURLToPath(new URL('../scripts/assemble-state-evidence.mjs',import.meta.url));
+ const draft=readFileSync(f.receipt);
+ const args=[script,'--preflight','--receipt',f.receipt,'--record',record];
+ const r=spawnSync(process.execPath,args,{cwd:f.source,encoding:'utf8',timeout:15000,windowsHide:true});
+ assert.equal(r.status,0,r.stderr||r.stdout);assert.equal(JSON.parse(r.stdout).status,'READY_FOR_CAPTURE');
+ assert.deepEqual(readFileSync(f.receipt),draft);
+ const changed=structuredClone(f.data);changed.scope[0].route='/mismatch';writeFileSync(f.receipt,JSON.stringify(changed));
+ const bad=spawnSync(process.execPath,args,{cwd:f.source,encoding:'utf8',timeout:15000,windowsHide:true});
+ assert.equal(bad.status,1);assert.match(JSON.parse(bad.stdout).problems.join(' '),/STRUCTURAL_SCOPE_MISMATCH/);
+}));
+
+test('web capture manifest integrates with the existing state assembler without a second gate',()=>fixture(f=>{
+ // Synthetic transport fixture, not a real browser or independent review.
+ const program=join(f.root,'web-capture-fixture.mjs');
+ const helper=fileURLToPath(new URL('../scripts/web-evidence.mjs',import.meta.url));
+ const spec={helper,source:f.source,evidence:f.evidence,rows:f.bundle.decisionRecord.packet.structuralEvidence.stateMatrix,before:f.bundle.decisionRecord.packet.structuralEvidence.baseline.sourceDigest,current:f.current,images:f.bundle.captures.map(c=>({id:c.stateId,phase:c.phase,path:c.image.path}))};
+ const input=join(f.root,'web-spec.json');writeFileSync(input,JSON.stringify(spec));
+ writeFileSync(program, [
+  "import {readFileSync,writeFileSync} from 'node:fs';",
+  "import {join} from 'node:path';",
+  "import {pathToFileURL} from 'node:url';",
+  "const spec=JSON.parse(readFileSync(process.argv[2],'utf8'));",
+  "const {createWebCaptureRun}=await import(pathToFileURL(spec.helper).href);",
+  "const manifests=[];",
+  "for(const phase of ['BEFORE','FINAL']){",
+  "writeFileSync(join(spec.source,'app.js'),'export const ui = '+(phase==='BEFORE'?1:2)+';');",
+  "const run=createWebCaptureRun({projectRoot:spec.source,evidenceRoot:spec.evidence,runId:phase.toLowerCase(),phase,rows:spec.rows,expectedSourceDigest:phase==='BEFORE'?spec.before:spec.current,command:'synthetic fixture',environment:'synthetic transport'});",
+  "for(const row of spec.rows){const c=row.captureContext,labels=Object.fromEntries(['platform','theme','role','input','dataKey'].map(k=>[k,c[k]]));",
+  "const image=spec.images.find(i=>i.id===row.id&&i.phase===phase);",
+  "const page={evaluate:async()=>({cssWidth:c.width,cssHeight:c.height,pixelRatio:c.pixelRatio,locale:c.locale,maxTouchPoints:0,reducedMotion:false}),screenshot:async()=>readFileSync(join(spec.evidence,image.path))};",
+  "await run.capture({stateId:row.id,page,inspect:async()=>({context:labels,assertion:'Synthetic test assertion'})});}",
+  "manifests.push(...run.finish().captures);}",
+  "console.log(JSON.stringify({schemaVersion:1,captures:manifests}));"
+ ].join('\n'));
+ const r=spawnSync(process.execPath,[program,input],{cwd:f.source,encoding:'utf8',timeout:20000,windowsHide:true});
+ assert.equal(r.status,0,r.stderr||String(r.error));
+ const manifest=JSON.parse(r.stdout);
+ // Only a test fixture: bind the new synthetic BEFORE artifact to the packet.
+ for(const row of spec.rows){
+  const entry=manifest.captures.find(c=>c.image==='before/'+row.id+'.png');
+  const target=f.bundle.decisionRecord.packet.structuralEvidence.stateMatrix.find(x=>x.id===row.id);
+  target.conceptBefore={path:entry.image,sha256:sha(readFileSync(join(f.evidence,entry.image)))};
+ }
+ rebind(f);
+ const assembled=assembleStateEvidence({receiptPath:f.receipt,receipt:f.data,decisionRecord:f.bundle.decisionRecord,manifest,sourceDigest:f.current,bundleName:'web-assembled.json'});
+ assert.equal(assembled.status,'MATCHED');assert.equal(assembled.captureCount,manifest.captures.length);assert.equal(assembled.experienceReviewStatus,'MISSING');
+ assert.equal(inspectStateEvidence(f.receipt,{...f.data,stateEvidence:assembled.stateEvidence},f.current).valid,true);
+}));

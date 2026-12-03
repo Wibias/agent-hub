@@ -4,7 +4,8 @@ import {existsSync,lstatSync,readFileSync,realpathSync,writeFileSync,rmSync} fro
 import {dirname,relative,resolve,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {inspectStateEvidence} from './state-render-evidence.mjs';
-import {checkStructuralScope} from './concept-exploration.mjs';
+import {checkStructuralScope,verifyConceptFiles} from './concept-exploration.mjs';
+import {validateAll} from './validate-design-decision.mjs';
 import {gitRoot,snapshotProjectSource,snapshotRootedSource} from './project-source-snapshot.mjs';
 
 const demand=(v,m)=>{if(!v)throw Error(m);};
@@ -35,6 +36,36 @@ function evidenceReader(root){
   demand(bytes.length===st.size,'Artifact changed while reading: '+path);
   return {bytes,ref:{path,sha256:sha(bytes)}};
  };
+}
+
+// Check frozen identity and bytes before final capture on an already changed
+// product. This is not a fresh pre-edit source or authority verification.
+export function preflightStateEvidence({receiptPath,receipt,decisionRecord,findingsBaseline}){
+ const problems=[];
+ if(receipt?.schemaVersion!==2)problems.push('A v2 draft iteration receipt is required');
+ const record=decisionRecord;
+ const scope=checkStructuralScope(record?.packet,(Array.isArray(receipt?.scope)?receipt.scope:[]).map(x=>x?.route),'receipt');
+ problems.push(...scope.problems);
+ const ref=record?.packet?.structuralEvidence?.findingsBaseline;
+ if(ref&&!Buffer.isBuffer(findingsBaseline))problems.push('STRUCTURAL_SCOPE_BASELINE_REQUIRED: supply the exact frozen findings baseline');
+ if(Buffer.isBuffer(findingsBaseline)){
+  try{
+   demand(findingsBaseline.length>0&&findingsBaseline.length<=MAX_FILE,'Invalid frozen findings baseline size');
+   const baseline=JSON.parse(findingsBaseline.toString('utf8'));
+   problems.push(...checkStructuralScope(record?.packet,baseline.scope).problems);
+   if(ref&&sha(findingsBaseline)!==ref.sha256)problems.push('STRUCTURAL_SCOPE_BASELINE_CHANGED');
+  }catch(error){problems.push('Invalid frozen findings baseline: '+error.message);}
+ }
+ let identity='INVALID',conceptEvidence='NOT_CHECKED';
+ try{
+  demand(keys(record,['packet'],['decision','preEditCheckpoint','slice','revisedSlice','refinement','designContract','implementationBinding','requireStructural']),'Invalid decision record');
+  const check=validateAll({...record,requireStructural:true});
+  identity=check.structuralIdentity;
+  if(!check.ok||identity!=='MATCHED')problems.push('MISSING_PRE_EDIT: '+check.errors.join('; '));
+  if(!problems.length)conceptEvidence=verifyConceptFiles(record.packet,check.riskLevel,dirname(resolve(receiptPath))).status;
+ }catch(error){problems.push(error.message);}
+ return {status:problems.length?'BLOCKED':'READY_FOR_CAPTURE',problems,structuralIdentity:identity,conceptEvidence,
+  completionEligible:false,limitation:'Mechanical scope, decision identity and concept bytes only. No current-source proof, capture, authenticated authority or final acceptance.'};
 }
 
 export function assembleStateEvidence({receiptPath,receipt,decisionRecord,manifest,sourceDigest,bundleName,findingsBaselineSha256}){
@@ -71,18 +102,27 @@ export function assembleStateEvidence({receiptPath,receipt,decisionRecord,manife
 
 function cli(args){
  if(args.length===1&&args[0]==='--help'){
-  console.log('Usage: node assemble-state-evidence.mjs --receipt <draft.json> --captures <manifest.json> --bundle <fresh-filename.json> --project-root <root> [--record <decision-record.json>] [--baseline <frozen-findings.json>]');
+  console.log('Usage: node assemble-state-evidence.mjs --receipt <draft.json> --captures <manifest.json> --bundle <fresh-filename.json> --project-root <root> [--record <decision-record.json>] [--baseline <frozen-findings.json>]\nPreflight: node assemble-state-evidence.mjs --preflight --receipt <draft.json> [--record <decision-record.json>] [--baseline <frozen-findings.json>]');
   return 0;
  }
+ const preflight=args[0]==='--preflight';if(preflight)args=args.slice(1);
  const opts=new Map();
- for(let i=0;i<args.length;i+=2){demand(['--receipt','--captures','--bundle','--project-root','--record','--baseline'].includes(args[i])&&text(args[i+1])&&!opts.has(args[i]),'Expected unique options; use --help');opts.set(args[i],args[i+1]);}
- for(const k of ['--receipt','--captures','--bundle','--project-root'])demand(opts.has(k),'Missing '+k);
+ const allowed=preflight?['--receipt','--record','--baseline']:['--receipt','--captures','--bundle','--project-root','--record','--baseline'];
+ for(let i=0;i<args.length;i+=2){demand(allowed.includes(args[i])&&text(args[i+1])&&!opts.has(args[i]),'Expected unique options; use --help');opts.set(args[i],args[i+1]);}
+ for(const k of preflight?['--receipt']:['--receipt','--captures','--bundle','--project-root'])demand(opts.has(k),'Missing '+k);
  const receiptPath=resolve(opts.get('--receipt')),root=dirname(receiptPath),read=evidenceReader(root);
  const load=name=>JSON.parse(read(name).bytes.toString('utf8'));
  const relativeName=path=>relative(root,resolve(path)).split(sep).join('/');
- const receipt=load(relativeName(receiptPath)),manifest=load(relativeName(opts.get('--captures')));
- const record=opts.has('--record')?load(relativeName(opts.get('--record'))):{packet:load('direction-set.json'),decision:load('decision.json'),preEditCheckpoint:load('checkpoint.json')};
+ const receipt=load(relativeName(receiptPath));
+ const loadDecision=name=>preflight&&!existsSync(resolve(root,name))?null:load(name);
+ const record=opts.has('--record')?load(relativeName(opts.get('--record'))):{packet:load('direction-set.json'),decision:loadDecision('decision.json'),preEditCheckpoint:loadDecision('checkpoint.json')};
  if(!opts.has('--record'))for(const [key,name] of [['slice','slice.json'],['revisedSlice','revised-slice.json'],['refinement','refinement.json'],['designContract','design-contract.json'],['implementationBinding','implementation-binding.json']])if(existsSync(resolve(root,name)))record[key]=load(name);
+ if(preflight){
+  const findingsBaseline=opts.has('--baseline')?read(relativeName(opts.get('--baseline'))).bytes:undefined;
+  const result=preflightStateEvidence({receiptPath,receipt,decisionRecord:record,findingsBaseline});
+  console.log(JSON.stringify(result,null,2));return result.status==='READY_FOR_CAPTURE'?0:1;
+ }
+ const manifest=load(relativeName(opts.get('--captures')));
  const project=resolve(opts.get('--project-root')),git=gitRoot(project);
  demand(!git||realpathSync.native(git)===realpathSync.native(project),'Use the complete Git project root');
  demand(!git||gitRoot(process.cwd())===git,'Run in the actual project workspace');

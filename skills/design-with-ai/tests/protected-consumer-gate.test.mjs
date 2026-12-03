@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync,mkdirSync,writeFileSync,rmSync,renameSync,symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { generateKeyPairSync } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { inspectConsumerImpact, evaluateConsumerGate, sameRepositoryRoot } from '../scripts/protected-consumer-gate.mjs';
 
@@ -95,4 +96,16 @@ test('Git root identity resolves equivalent filesystem aliases, not different ro
   assert.equal(sameRepositoryRoot(f.repo,'src'),false);
   assert.equal(sameRepositoryRoot(f.repo,join(f.repo,'missing')),false);
  }finally{rmSync(alias,{force:true,recursive:true});}
+}));
+
+test('preflight exposes absent base authority even before edits, and ignores candidate enrollment',()=>fixture(f=>{
+ const initial=evaluateConsumerGate({repo:f.repo,base:f.base,head:f.base});
+ assert.equal(initial.structuralAuthorityConfigured,false);
+ const collector=generateKeyPairSync('ed25519'),reviewer=generateKeyPairSync('ed25519');
+ f.put('.design-with-ai/consumer-policy.json',JSON.stringify({schemaVersion:1,nonvisualPaths:[],structuralAuthority:{projectId:'test',collectorPublicKey:collector.publicKey.export({type:'spki',format:'pem'}),reviewerPublicKey:reviewer.publicKey.export({type:'spki',format:'pem'})}}));
+ const candidate=f.commit();
+ const unapproved=evaluateConsumerGate({repo:f.repo,base:f.base,head:candidate});
+ assert.equal(unapproved.success,false);assert.equal(unapproved.structuralAuthorityConfigured,false);assert.match(unapproved.reason,/Missing independently enrolled/);
+ const enrolled=evaluateConsumerGate({repo:f.repo,base:candidate,head:candidate});
+ assert.equal(enrolled.structuralAuthorityConfigured,true);
 }));
