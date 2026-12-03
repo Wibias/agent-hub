@@ -29,9 +29,14 @@ their independent triggers and actual runtime checks. They are not
 substituted by Node unit tests. Do not equate aggregate green with an
 unobserved independent runtime lane.
 
-The upstream authoring schedule monitors source drift. Local structural
-and adaptation checks are owned by release core/DWA. GitHub Delivery
-release sync retains its scoped synchronization credentials and PR flow.
+The upstream authoring schedule monitors source drift and fails on outstanding
+review or adoption work. Online integration validates every live monitor row
+and its exit status. PRs changing the registry or upstream review records
+and manual dispatches additionally reject unreviewed drift. Other monitor
+maintenance PRs report drift as warnings without claiming adoption approval.
+Local structural and adaptation checks are owned by release core/DWA.
+GitHub Delivery release sync retains its scoped synchronization credentials
+and PR flow.
 Historical C9 is manual only. The obsolete candidate echo, superseded
 Impeccable candidate smoke and direct-push generated-index job are retired.
 Regenerate the index locally with `node knowledge/build-index.mjs` and

@@ -25,10 +25,10 @@ const digest=s=>createHash('sha256').update(s).digest('hex');
 const statePath=(root,project)=>join(root,digest(canonical(project))+'.json');
 const string=v=>typeof v==='string'&&v.length>0&&v.length<=4096;
 function directory(p){
- const s=lstatSync(p);demand(s.isDirectory()&&!s.isSymbolicLink(),'Expected real directory: '+p);return realpathSync(p);
+ const s=lstatSync(p);demand(s.isDirectory()&&!s.isSymbolicLink(),'Expected real directory: '+p);return realpathSync.native(p);
 }
 function regular(p){
- const s=lstatSync(p);demand(s.isFile()&&!s.isSymbolicLink()&&s.nlink===1,'Expected regular file: '+p);return realpathSync(p);
+ const s=lstatSync(p);demand(s.isFile()&&!s.isSymbolicLink()&&s.nlink===1,'Expected regular file: '+p);return realpathSync.native(p);
 }
 function readJson(p){
  regular(p);demand(lstatSync(p).size<=MAX_JSON,'JSON size limit: '+p);
@@ -67,9 +67,13 @@ function stateFor(project,root){
  const file=statePath(root,project);
  return {file,state:readState(file)};
 }
+function completeGitRoot(project){
+ const root=gitRoot(project);
+ return root!==null&&equal(root,realpathSync.native(project));
+}
 function sourceDigest(project){
  const result=snapshotProjectSource(project);
- demand(result&&equal(gitRoot(project),project),'Expected complete Git project');
+ demand(result&&completeGitRoot(project),'Expected complete Git project');
  return result.sha256;
 }
 function executable(p){demand(isAbsolute(p)&&!/[\"\r\n]/.test(p),'Use absolute executable path');return regular(p);}
@@ -126,7 +130,7 @@ function prepareState({project,scratch,codex,shell,root,probe}){
 export function arm({project,scratch,codex,shell,root=defaultRoot(),probe=probeSandbox}){
  demand(process.platform==='win32','This local sandbox adapter is qualified for Windows only');
  project=directory(project);
- demand(equal(gitRoot(project),project),'Arm the complete Git project root');
+ demand(completeGitRoot(project),'Arm the complete Git project root');
  mkdirSync(root,{recursive:true,mode:0o700});root=directory(root);
  demand(!inside(root,project)&&!inside(project,root),'Control root must be separate from project');
  const file=statePath(root,project);
@@ -144,7 +148,7 @@ export function arm({project,scratch,codex,shell,root=defaultRoot(),probe=probeS
 export function requalify({project,scratch,codex,shell,root=defaultRoot(),probe=probeSandbox}){
  demand(process.platform==='win32','This local sandbox adapter is qualified for Windows only');
  project=directory(project);root=directory(root);
- demand(equal(gitRoot(project),project)&&!inside(root,project)&&!inside(project,root),'Invalid qualification roots');
+ demand(completeGitRoot(project)&&!inside(root,project)&&!inside(project,root),'Invalid qualification roots');
  const file=statePath(root,project);
  return withPhaseLock(file,()=>{
   const previous=readState(file);
@@ -164,7 +168,7 @@ export function requalify({project,scratch,codex,shell,root=defaultRoot(),probe=
 // IMPLEMENTING from backups or infer the prior session from damaged bytes.
 export function recover({project,scratch,codex,shell,expectedSource,corruptSha256,root=defaultRoot(),probe=probeSandbox}){
  project=directory(project);root=directory(root);
- demand(equal(gitRoot(project),project)&&!inside(root,project)&&!inside(project,root),'Invalid recovery roots');
+ demand(completeGitRoot(project)&&!inside(root,project)&&!inside(project,root),'Invalid recovery roots');
  demand(/^[a-f0-9]{64}$/.test(expectedSource??'')&&/^[a-f0-9]{64}$/.test(corruptSha256??''),'Recovery requires independently recorded source digest and corrupt file SHA-256');
  const file=statePath(root,project);
  return withPhaseLock(file,()=>{

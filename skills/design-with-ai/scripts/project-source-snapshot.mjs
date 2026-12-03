@@ -53,7 +53,7 @@ export function gitRoot(cwd) {
     return null;
   }
   if (result.error) throw new Error("Git executable is unavailable");
-  return realpathSync(resolve(result.stdout.trim()));
+  return realpathSync.native(resolve(result.stdout.trim()));
 }
 
 function eligible(path) {

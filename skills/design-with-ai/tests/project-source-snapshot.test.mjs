@@ -348,7 +348,7 @@ test("structural web proof is indexed at the whole Git project and not accepted 
 test("Git root and source fingerprint use the canonical directory identity", () => fixture(f => {
   const alias = join(f.root, "product-alias");
   symlinkSync(f.repo, alias, process.platform === "win32" ? "junction" : "dir");
-  assert.equal(gitRoot(alias), realpathSync(f.repo));
-  assert.equal(gitRoot(join(alias, "ui")), realpathSync(f.repo));
+  assert.equal(gitRoot(alias), realpathSync.native(f.repo));
+  assert.equal(gitRoot(join(alias, "ui")), realpathSync.native(f.repo));
   assert.equal(snapshotProjectSource(alias).sha256, snapshotProjectSource(f.repo).sha256);
 }));
