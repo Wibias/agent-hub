@@ -48,7 +48,7 @@ function png(width, height, seed) {
   return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',deflateSync(scan)),chunk('IEND',Buffer.alloc(0))]);
 }
 function fixture(fn,{consumer=false,aliasedParent=false,registered=false,hostedLabRoot=null}={}) {
-  const root=hostedLabRoot??mkdtempSync(join(tmpdir(),'dwa-state-proof-'));
+  const root=hostedLabRoot??mkdtempSync(join(realpathSync.native(tmpdir()),'dwa-state-proof-'));
   const cleanup=()=>{if(hostedLabRoot===null)rmSync(root,{recursive:true,force:true});};
   let asyncCleanup=false;
   try {
@@ -985,6 +985,12 @@ test('protected pre-edit reservation consumes the exact enrolled base once and n
  const journal=join(f.root,'protected-journal');mkdirSync(journal);
  const reserve=(e=signed,runId='host-run-1',journalRoot=journal)=>reservePreEditRelease(a.options,a.paths,e,{journalRoot,runId});
  assert.throws(()=>reserve(signed,'run',f.evidence),/separate from candidate/);
+ const aliasParent=join(f.root,'journal-alias');
+ symlinkSync(journal,aliasParent,process.platform==='win32'?'junction':'dir');
+ assert.throws(()=>reserve(signed,'run',aliasParent),/Invalid or aliased journal directory/);
+ const actualParent=join(f.root,'journal-parent');mkdirSync(actualParent);mkdirSync(join(actualParent,'child'));
+ const indirect=join(f.root,'journal-parent-alias');symlinkSync(actualParent,indirect,process.platform==='win32'?'junction':'dir');
+ assert.throws(()=>reserve(signed,'run',join(indirect,'child')),/Invalid or aliased journal directory/);
  assert.throws(()=>reserve({...signed,operatorApproval:null}),/Invalid exact observation subject/);
  const forged=structuredClone(signed);forged.operatorApproval.signature='A'.repeat(86)+'==';
  assert.throws(()=>reserve(forged),/Operator approval signature invalid/);
