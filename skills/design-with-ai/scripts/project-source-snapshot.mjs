@@ -3,14 +3,16 @@
 // design iteration gate. Records only a digest and count, not file contents.
 // This is a freshness check, not a cryptographic proof of honest tool use.
 import { createHash } from "node:crypto";
-import { lstatSync, readFileSync, readlinkSync, readdirSync, statSync } from "node:fs";
+import { lstatSync, openSync, readSync, closeSync, fstatSync, readlinkSync, readdirSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MAX_FILES = 12000;
 const MAX_FILE_BYTES = 16 * 1024 * 1024;
-const MAX_TOTAL_BYTES = 256 * 1024 * 1024;
+const MAX_BINARY_BYTES = 64 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 512 * 1024 * 1024;
+const BINARY = /\.(?:png|jpe?g|webp|gif|ico|avif|bmp|tiff?|woff2?|ttf|otf|glb|bin|fbx|stl|usdz|blend|ktx2?|dds|hdr|exr|mp4|webm|mov|mp3|wav|ogg)$/i;
 const MAX_GIT_OUTPUT = 8 * 1024 * 1024;
 const SOURCE = /\.(?:ts|tsx|js|jsx|mjs|cjs|html|css|scss|sass|less|json|jsonl|md|mdx|yaml|yml|toml|xml|svg|py|sh|ps1|psm1|sql|svelte|vue|astro|php|go|rs|java|kt|swift|rb|cs|csproj|sln|slnx|resx|xaml|axaml|razor|fs|fsproj|vb|props|targets|txt|ini|graphql|gql|png|jpe?g|webp|gif|ico|avif|bmp|tiff?|woff2?|ttf|otf|glb|gltf|bin|obj|fbx|stl|usd[azc]?|blend|ktx2?|dds|hdr|exr|mp4|webm|mov|mp3|wav|ogg)$/i;
 const SPECIAL = /^(?:Dockerfile|Makefile|Containerfile|\.gitignore|\.prettierignore|\.editorconfig|\.npmrc)$/i;
@@ -26,7 +28,7 @@ function git(cwd, ...args) {
   return result.stdout;
 }
 
-function gitRoot(cwd) {
+export function gitRoot(cwd) {
   const result = spawnSync("git", ["-C", cwd, "rev-parse", "--show-toplevel"], {
     encoding: "utf8", shell: false, windowsHide: true, maxBuffer: 4096,
   });
@@ -60,6 +62,31 @@ function eligible(path) {
   const name = basename(unix);
   if (/^\.env(?:\.|$)/i.test(name) && name !== ".env.example") return false;
   return SOURCE.test(name) || SPECIAL.test(name);
+}
+
+function fileBudget(path) {
+  return BINARY.test(path) ? MAX_BINARY_BYTES : MAX_FILE_BYTES;
+}
+
+// Keep the digest format unchanged: hash every byte, in chunks. Large
+// authored scene sources are not excluded or replaced with file metadata.
+function hashFile(digest, path, expected) {
+  const fd=openSync(path,'r');
+  try {
+    const initial=fstatSync(fd);
+    if(!initial.isFile()||initial.size!==expected.size||initial.mtimeMs!==expected.mtimeMs||initial.ino!==expected.ino||initial.dev!==expected.dev)
+      throw new Error('Source changed before snapshot: '+path);
+    const buffer=Buffer.allocUnsafe(Math.min(1024*1024,Math.max(1,initial.size)));
+    let count=0;
+    while(count<initial.size){
+      const size=readSync(fd,buffer,0,Math.min(buffer.length,initial.size-count),null);
+      if(!size)throw new Error('Source truncated during snapshot: '+path);
+      digest.update(buffer.subarray(0,size)); count+=size;
+    }
+    const final=fstatSync(fd), named=lstatSync(path);
+    if(final.size!==initial.size||final.mtimeMs!==initial.mtimeMs||final.ctimeMs!==initial.ctimeMs||named.isSymbolicLink()||named.ino!==initial.ino||named.dev!==initial.dev||named.size!==initial.size||named.mtimeMs!==initial.mtimeMs)
+      throw new Error('Source changed during snapshot: '+path);
+  } finally { closeSync(fd); }
 }
 
 function excluded(path, ignored) {
@@ -108,11 +135,11 @@ export function snapshotProjectSource(cwd = process.cwd(), { ignorePaths = [] } 
       continue;
     }
     if (!st.isFile()) { digest.update("NON_FILE\0"); continue; }
-    if (st.size > MAX_FILE_BYTES || bytes + st.size > MAX_TOTAL_BYTES) {
+    if (st.size > fileBudget(path) || bytes + st.size > MAX_TOTAL_BYTES) {
       throw new Error("Source snapshot exceeds bounded size; cannot certify post-gate freshness");
     }
     bytes += st.size;
-    digest.update(readFileSync(path));
+    hashFile(digest,path,st);
     digest.update("\0");
   }
   return { schemaVersion: 1, sha256: digest.digest("hex"), fileCount: count };
@@ -161,12 +188,12 @@ export function snapshotRootedSource(sourceRoot, { ignorePaths = [] } = {}) {
         queue.push({ dir: full, rel: relPath });
       } else if (st.isFile() && eligible(relPath)) {
         count++;
-        if (st.size > MAX_FILE_BYTES || totalBytes + st.size > MAX_TOTAL_BYTES) {
+        if (st.size > fileBudget(full) || totalBytes + st.size > MAX_TOTAL_BYTES) {
           throw new Error("Source snapshot exceeds bounded size");
         }
         totalBytes += st.size;
         digest.update(relPath + "\0");
-        digest.update(readFileSync(full));
+        hashFile(digest,full,st);
         digest.update("\0");
       }
       if (count > MAX_FILES) throw new Error("Too many source files for bounded check");

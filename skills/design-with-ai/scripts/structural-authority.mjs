@@ -67,6 +67,20 @@ function verifyEnvelope(envelope,expected,key,maxAge,now){
  demand(bytes.length===64&&bytes.toString('base64')===sig&&verify(null,Buffer.from(canonicalStringify(envelope.payload),'utf8'),key,bytes),'Authority signature invalid');
  return {issued,expires,hash:hashArtifact(envelope)};
 }
+// Call at the actual mutation boundary with independently supplied policy,
+// source/capture identity and frozen ledger hash. This checks only authority;
+// the host must already have inspected the current source, actual PNGs,
+// complete scan, reviewer channel and captured-before-edit chronology.
+export function verifyPreEditAuthority(context,baselineSha256,preEditCaptureHash,{now=Date.now()}={}){
+ try{
+  demand(obj(context)&&Number.isFinite(now),'Trusted pre-edit context missing');
+  const {collector}=validateAuthorityPolicy(context.policy);
+  const subject=preEditAuthoritySubject(context,baselineSha256,preEditCaptureHash);
+  const result=verifyEnvelope(context.attestations?.preEdit,subject,collector,30*DAY,now);
+  return {valid:true,attestationHash:result.hash,expiresAt:new Date(result.expires).toISOString(),problems:[]};
+ }catch(error){return {valid:false,problems:[error.message]};}
+}
+
 export function verifyStructuralAuthority(context,inputs,state,{now=Date.now()}={}){
  try{
   demand(obj(context)&&Number.isFinite(now),'Trusted authority context missing');

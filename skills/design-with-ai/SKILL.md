@@ -48,6 +48,12 @@ separately authorized editing integration.
 After target resolution, load `references/hard-invariants.md` before acting.
 Then load only the selected workflow bundle.
 
+For a continuation of an already armed, independently reviewed concept
+with unchanged task and target, use `references/concept-resume.md` before
+reloading any full workflow. The protected handoff determines the next
+action; new scope or structural choices return to the ordinary route.
+This never grants authority or waives final verification.
+
 ## Route
 
 | Request / command | Default | Primary workflow |
@@ -66,6 +72,13 @@ Then load only the selected workflow bundle.
 | `motion-name <description>` | quick | `references/motion-vocabulary.md` |
 | `learn-design-taste <project-or-surface>` | quick | `references/taste-correction-retention.md` |
 | `impeccable <verb> [target]` (explicit only) | command-specific | `references/impeccable-routes.md` |
+
+An explicit bounded defect repair without a requested profile may use
+quick only after actual baseline and affected-consumer inspection
+qualify it as LOW (or NONE for no visible impact). Preserve the frozen
+findings and targeted rendered verification. Unknown, shared structural,
+reveal, or scene changes cannot use this shortcut. Explicit standard/deep
+requests retain their profile.
 
 Without a command, a vague look-better/polish request loads
 `references/design-methods.md` and routes to `improve-existing standard`.
@@ -112,6 +125,20 @@ For `audit-surface`, `improve-existing`, `restyle-existing`,
    authorized observable repairs remain;
 8. for modifying work, load `references/verification-contract.md` before
    completion.
+
+For HIGH-risk or spatial structural work, stop at the concept checkpoint
+BEFORE production edits: actual matched full-frame concept PNGs, before
+images, scoped raw scene accounting, independent concept review and the
+pre-edit CLI byte check are mandatory. The bounded exploration process is
+in premise-challenge.md and design-decision-lineage.md. Do not treat a
+text-only concept table, identity PASS or later code tests as direction
+qualification. An unavailable trusted mutation boundary remains unverified.
+If the operator armed the optional Codex PreToolUse concept phase, follow
+references/concept-resume.md for routine continuation; the initial host setup
+and authority limits remain in references/codex-stop-enforcement.md. Inspect source read-only, build actual
+prototypes in DWA_SCRATCH_ROOT, freeze evidence and request independent
+review/approval. Never disarm or release the phase yourself; a deliberate
+PRE_EDIT_AWAITING_APPROVAL pause is not a completed design.
 
 For an inspected operational surface, including dashboards, queues, setup flows,
 or dense settings, apply the task-first acceptance in `references/baseline-ui.md`.
@@ -163,7 +190,7 @@ concrete target evidence or explicit user intent:
 - observed UI labels, error/empty/loading messages, permission/recovery copy or supplied user-research findings that materially affect the resolved interface -> `references/ux-copy-research-evidence.md`; this is not a general copywriting or standalone research skill;
 - long-token/chip/focus/drag/interruption edge case not already resolved by project primitives -> `references/design-guidance.md`;
 - concrete hierarchy, grouping, figure/ground, or visual-salience defect that remains unresolved after inspecting the target -> `references/perceptual-hierarchy.md`; it is a diagnostic, not evidence of usability;
-- meaningful new/replacement representation, existing component/asset reuse, spatial composition or camera/scene change -> `references/scene-composition.md` before the direction is chosen; for an existing scene, consider its actual display, reveal, transition and framing affordances before adding a competing surface;
+- meaningful new/replacement representation, existing component/asset reuse, spatial composition or camera/scene change -> `references/scene-composition.md` before the direction is chosen; for an existing scene, assess all six task purposes and compare an actual source-bound in-context composition before preferring a competing surface; extracted geometry or isolated PNGs do not qualify as world integration; existing objects are editable design material, not locked templates; assess meaningful adaptation or replacement before dismissing a viable world composition; for an existing reviewed concept use `references/concept-resume.md`; for data-driven reveals follow the state-consistency contract in `references/design-decision-lineage.md`;
 - explicit reusable multi-surface design-system/design-contract request -> `references/durable-design-contract.md`.
 
 Do not load `mobile-web.md` and `native-mobile.md` merely because a target is
@@ -237,52 +264,13 @@ cannot install or force its own hook. Installation/trust and limits are
 documented in `references/codex-stop-enforcement.md`; do not load that
 host-specific guide for ordinary cross-host design work.
 
-## Reference map
+## Reference index
 
-- `references/hard-invariants.md`: always-on routing and authority invariants
-- `references/design-methods.md`: method selection and vague-request routing
-- `references/impeccable-routes.md`: explicit-only command compatibility within canonical DWA
-- `references/taste-correction-retention.md`: opt-in, evidence-grounded design correction retention; explicit approval before durable edits
-- `references/existing-ui-workflows.md`: audit/improve/restyle/redesign contracts
-- `references/audit-surface-evidence.md`: route relevance, state matrix, non-text contrast, widget/keyboard and claim calibration
-- `references/new-product-surface.md`: new visible product surfaces
-- `references/core-design-workflow.md`: common non-motion design artifacts
-- `references/design-decision-lineage.md`: structural pre-edit checkpoint, versioned selections and representative-slice continuity
-- `references/source-evidence.md`: evidence discipline
-- `references/reference-library.md`: curated reference reuse
-- `references/penpot-integration.md`: Penpot MCP target/session, read/write, authority, capability, and secret-handling adapter
-- `references/design-guidance.md`: bounded deterministic heuristic retrieval
-- `references/ux-copy-research-evidence.md`: conditional, source-linked UX microcopy and user-feedback synthesis for product UI
-- `references/perceptual-hierarchy.md`: grouping, figure/ground, salience, and blur/thumbnail hierarchy diagnostics
-- `references/data-visualization.md`: chart and analytical visualization decisions inside product UI
-- `references/mobile-web.md`: browser/PWA-on-phone platform behavior
-- `references/utility-surfaces.md`: compact browser-extension popups and embedded utility controls
-- `references/desktop-monitoring-surfaces.md`: conditional dense desktop telemetry, table, inspector, control and action-state acceptance
-- `references/native-mobile.md`: platform-aware native/mobile UI contract
-- `references/react-native-motion.md`: conditional React Native/Expo motion engineering
-- `references/direct-manipulation.md`: drag/swipe/gesture continuity and velocity mechanics
-- `references/durable-design-contract.md`: optional persistent multi-surface design truth
-- `references/premise-challenge.md`: risk, affected-surface closure and pre-edit structural decisions for modifying visual work.
-- `references/scene-composition.md`: scoped semantic inventory, reuse decisions, camera/scene composition and spatial verification.
-- `references/quality-stack.md`: Direction -> Baseline -> Craft -> Gate
-- `references/taste-workflow.md`: art direction, genre, macrostructure, anti-slop
-- `references/anti-slop-gates.md`: contextual anti-default gates, evidence clusters, and hard blockers
-- `references/rendered-slop-review.md`: optional browser DOM/geometry evidence for structural anti-slop review
-- `references/cross-surface-slop-review.md`: optional multi-route macro-reuse evidence for G02
-- `references/baseline-ui.md`: baseline interaction/layout/typography floor plus task-first operator acceptance
-- `references/micro-craft.md`: optical and component-level finish
-- `references/design-first-prompting.md`: locked UI generation/spec prompt
-- `references/developer-handoff.md`: evidence-graded, implementation-ready UI spec when handoff is requested
-- `references/motion-build.md`: motion construction gate and implementation sequence
-- `references/motion-workflows.md`: motion opportunities/audit/review routing
-- `references/motion-performance.md`: live animation profiling/repair
-- `references/motion-vocabulary.md`: effect-name reverse lookup
-- `references/verification-contract.md`: completion evidence
-- `references/durable-findings-ledger.md`: persistent project UX findings history across iterations
-- `references/autonomous-repair-loop.md`: bounded self-directed improve-existing repair, rerender and gate orchestration
-- `references/codex-stop-enforcement.md`: optional Codex runtime Stop enforcement and installer
+Use the route and activation conditions above. This index is navigation,
+not a mandatory reading list.
 
 <!-- eval:references -->
+- references/concept-resume.md -- when to read: same-task continuation of an existing armed concept phase; protected review handoff, focused repair or approval record; no new brief or direction
 - references/hard-invariants.md -- when to read: after target resolution and before acting on any design-with-ai workflow
 - references/design-methods.md -- when to read: no command or vague look-better request
 - references/existing-ui-workflows.md -- when to read: audit-surface; improve-existing; restyle-existing; redesign-existing
@@ -327,4 +315,6 @@ host-specific guide for ordinary cross-host design work.
 - tests/evals/penpot-cases.jsonl -- when to read: Penpot adapter acceptance and ownership boundaries
 - tests/evals/regression-cases.jsonl -- when to read: retained regressions
 - tests/evals/regression-lock.json -- when to read: regression integrity
+- references/impeccable-routes.md -- when to read: explicit-only command compatibility within canonical DWA
+- references/utility-surfaces.md -- when to read: compact browser-extension popups and embedded utility controls
 <!-- /eval:references -->

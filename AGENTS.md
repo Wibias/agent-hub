@@ -21,13 +21,14 @@ Use:
 
 * `AGENTS.md` for always-applicable behavior, authority boundaries, and cross-task defaults;
 * skills for conditionally activated workflows and domain procedures;
+* `policy/` for task-triggered elaboration of canonical cross-harness rules;
 * more-specific project or subtree `AGENTS.md` files for local rules;
 * `agent-runtime/` for portable runtime policy and semantic host preferences;
 * host-local instructions for host-specific mechanics;
 * `knowledge/` for stable domain facts;
 * `memory/` for reusable episodic lessons and approaches.
 
-Reference or specialize the canonical owner instead of copying normative instructions across surfaces.
+Reference or specialize the canonical owner instead of copying normative instructions across surfaces. Keep this always-loaded file concise; load only matching `policy/` sections and selected skills. Aim below 16 KiB; do not remove critical directives to meet a budget. For instruction maintenance use the `context-engineering` skill and `node scripts/check-instruction-context.mjs --root .` from the Hub (or point --root at another repository). Do not run this as a session-start hook.
 
 ---
 
@@ -69,17 +70,7 @@ Push back on avoidable scope growth when a smaller solution satisfies the reques
 
 ### Testing discipline
 
-Run verification appropriate to the changed behavior and required project checks. Broaden or repeat testing only when a failure, a new change, unresolved risk, or a project requirement justifies it.
-
-Prefer focused verification over test accumulation.
-
-For a behavior change with a credible, runnable test boundary, prefer observing the intended regression or missing behavior fail before implementing the fix, then pass afterward. The `tdd` skill owns the red-green-refactor workflow when test-first development is requested or materially useful. Do not force a contrived test for configuration, generated content, purely mechanical edits, or behavior that cannot be driven reliably; record the alternative evidence. Never represent a regression test added after a fix as witnessed test-first RED.
-
-Tests should protect meaningful behavior, contracts, invariants, or reproduced defects. Avoid low-value smoke tests, implementation-detail tests, and regression tests that exist only because code was moved, renamed, or deleted.
-
-Prefer tests that call the subject as a real consumer does and assert an observable result against an expected value that is independent of the implementation under test.
-
-A useful test fails when the protected behavior or contract breaks and stays green when only the implementation changes. If a test can stay green while the behavior it claims to protect is broken, or fails merely because internals were rearranged, rewrite or delete it unless it intentionally protects a compile-time contract, invariant, relation across data, or another real non-runtime contract.
+Run risk-appropriate verification and required project checks. Broaden or repeat only for a concrete failure, change, unresolved risk or project requirement. Prefer focused verification over test accumulation. For behavior changes prefer a real failing regression then a passing fix where practical; never misreport test-first evidence. A useful test fails when the protected behavior or contract breaks and stays green when only the implementation changes. Use `tdd` or `test-quality` when applicable; load `policy/testing.md` for test design, review or changes.
 
 ---
 
@@ -130,69 +121,13 @@ When blocked, complete any useful safe work that does not depend on the blocker 
 
 ## Research and evidence escalation
 
-Use `vault-research` automatically when:
-
-* the user asks to research, investigate, verify, compare current sources, or check what people currently say;
-* the answer materially depends on external facts that may have changed;
-* repository inspection, local documentation, tests, logs, history, configuration, or another cheap local check leaves material uncertainty that current external evidence can reasonably resolve;
-* a hard, novel, or high-consequence problem would materially benefit from broader external evidence instead of more internal speculation.
-
-The user does not need to name the skill or type `/research`.
-
-Do not research merely because a task is large or difficult. Prefer local evidence and cheap safe experiments when they can settle the question.
-
-Domain ownership still applies:
-
-* `source-driven-development` owns implementation decisions that only require current official framework or library documentation;
-* `diagnose` owns local bug reproduction and root-cause loops;
-* other domain skills remain primary when external research is only one bounded step inside their workflow;
-* `vault-research` owns broad cross-source verification, current external evidence, practitioner/community research, contradiction hunting, and durable research sweeps.
-
-Search results, snippets, generated research summaries, and another agent's synthesis are leads, not proof for material claims. Fetch the underlying source before promoting a material claim to verified evidence.
-
-Ambient research is task-local by default. Persist to the vault only for an explicit research sweep, scheduled research maintenance, or a genuinely reusable finding that satisfies the reusable-knowledge rules.
+Use `vault-research` automatically for requested external research, material current facts, or unresolved uncertainty best settled by external evidence, including hard/high-consequence problems where research materially helps. Prefer local evidence for local problems; `source-driven-development` owns official framework/library lookups and `diagnose` local reproduction. Before research, load `policy/research.md` for exact triggers, ownership and evidence rules.
 
 ---
 
 ## Delegation
 
-Work directly when the task is simple, tightly coupled, or mainly sequential.
-
-Use subagents when the user requests them or when they materially improve the work through:
-
-* independent parallel work;
-* context isolation for noisy exploration, logs, or tests;
-* a genuinely separate specialist role;
-* independent review or adversarial validation.
-
-Prefer parallelism for read-heavy work.
-
-For concurrent write-heavy work, use disjoint ownership or isolated worktrees. Do not let concurrent writers modify the same files.
-
-A delegated brief should contain the information the child actually needs:
-
-* objective;
-* relevant task-specific context and established facts;
-* scope or owned files when writing is allowed;
-* material constraints;
-* acceptance criteria.
-
-Do not copy the entire global policy into every brief. Repeat a global rule only when the active host does not propagate it or the task specifically depends on restating it.
-
-Do not assume a child inherits the parent's discoveries, hypotheses, conversation history, or unstated assumptions.
-
-Do not recursively delegate unless it materially helps and the parent task permits it.
-
-Review delegated results before relying on them.
-
-For delegated implementation work, reconcile each worker's actual diff against its
-assigned acceptance criteria, changed behavior, and test evidence before integration.
-For independent packets with material spec or correctness risk, obtain a separate
-spec-compliance and code-quality assessment when an independent reviewer is
-available. Do not assume a worker's self-report is a review, and do not require
-new reviewers for trivial edits. When the user explicitly requests artifact-backed
-multi-agent orchestration, `codex-dynamic-workflows` owns the detailed packet
-review and integration gates.
+Delegate selectively for user-requested delegation, material parallel work, context isolation, specialist or independent review. Use disjoint write ownership, give task-specific context and reconcile results before integration; do not mechanically delegate. Before delegating, read `policy/delegation.md`; `codex-dynamic-workflows` owns artifact-backed orchestration.
 
 ---
 
@@ -264,57 +199,19 @@ When adding or changing shared skill frontmatter or `agent-runtime/` preferences
 
 ## Reusable knowledge
 
-Before nontrivial work in an unfamiliar domain, consult `knowledge/INDEX.md` when a relevant stored entry could avoid rediscovery. Load only relevant hits.
-
-After nontrivial debugging or tooling work, capture a reusable lesson only when it is novel, stable, and likely to help future work. Use `extract-approach` when that condition is met.
-
-Do not create memory entries for routine work or duplicate existing guidance.
-
-Use:
-
-* `memory/` for episodic lessons and reusable approaches;
-* `knowledge/` for stable domain facts.
+For unfamiliar nontrivial domains consult relevant `knowledge/INDEX.md` hits; after debugging, preserve only novel, stable reusable lessons. When retrieving or persisting knowledge/memory, load `policy/knowledge.md`.
 
 ---
 
 ## Runtime verification
 
-When a project-local `.agents/skills/verify-*` skill exists and a task changes
-observable runtime behavior, use that verifier before claiming completion when it
-covers the affected surface.
-
-- Unit tests, type checks, builds, and CI remain separate evidence and still run as applicable.
-- A positive runtime receipt must name the exact current full Git HEAD. Any later HEAD change makes that positive receipt stale.
-- `fail` means the driven behavior is wrong. `blocked` means required runtime coverage is incomplete. Neither is a pass.
-- Do not require runtime driving for docs-only, type-only, or clearly internal behavior-preserving changes unless the change has material runtime risk.
-- If no project verifier exists, do not silently invent one during unrelated work. Route creation or repair to `verification-harness` when the task needs that lifecycle.
+For observable behavior changes use an applicable project-local `.agents/skills/verify-*` verifier before claiming completion, in addition to appropriate tests. Require current full HEAD-bound receipts; fail/blocked are not passes. Load `policy/runtime-verification.md` before runtime verification; `verification-harness` owns creating or repairing the lifecycle.
 
 ---
 
 ## Documentation
 
-Honor any source of truth defined by the project.
-
-Otherwise:
-
-* code, types, tests, and runtime behavior establish what the system currently does;
-* requirements, contracts, specifications, and ADRs can define what it is supposed to do;
-* ADRs should own durable architectural rationale;
-* comments should explain non-obvious constraints or intent;
-* navigation documentation should stay concise;
-* do not duplicate information across multiple documentation surfaces without a reason.
-
-Do not delete documentation merely because the implementation is self-explanatory. Preserve documentation that serves users, APIs, contracts, operations, onboarding, or architectural decisions.
-
-When a change affects a public API, CLI, configuration, user-facing behavior,
-or runbook, check its documentation against the current implementation and
-actual validation evidence. Update only the impacted canonical pages, examples
-and links; classify old, unchanged, superseded, and not-yet-verified claims.
-Do not infer source/doc parity from a passing test that never executed the
-documented command. For a major, expensive-to-reverse architecture choice,
-use the project's existing ADR convention and record the rationale,
-alternatives and consequences. Mark superseded ADRs instead of silently
-rewriting history; trivial changes do not need new ADRs.
+Honor the project's source of truth. When changing documentation, public API, CLI, configuration, user-facing behavior, runbook or architecture, load `policy/documentation.md` for ownership, source parity, and ADR rules. Do not delete useful docs or duplicate canonical guidance.
 
 ---
 

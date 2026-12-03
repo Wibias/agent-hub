@@ -9,18 +9,26 @@ import { fileURLToPath } from "node:url";
 import { discoverProjectLedger, readLedger, verifyLedgerCoverage } from "./findings-ledger.mjs";
 import { validateIterationReceipt } from './verify-iteration-receipt.mjs';
 import { verifyStructuralAuthority } from './structural-authority.mjs';
-import { snapshotProjectSource, snapshotRootedSource, discoverNativeSourceRoot, nativeReceiptFreshness } from "./project-source-snapshot.mjs";
+import { snapshotProjectSource, snapshotRootedSource, discoverNativeSourceRoot, nativeReceiptFreshness, gitRoot } from "./project-source-snapshot.mjs";
 import { snapshotDesktopCaptureFiles } from "./desktop-render-evidence.mjs";
 import { recordNativeGateProof } from "./native-gate-proof-index.mjs";
 import { inspectStateEvidence } from './state-render-evidence.mjs';
 
-const structuralValidators = ['state-render-evidence.mjs', 'validate-design-decision.mjs', 'classify-design-risk.mjs', 'design-inventory.mjs', 'experience-review.mjs', 'structural-authority.mjs', 'run-iteration-gate.mjs'];
+const structuralValidators = ['concept-png.mjs', 'concept-exploration.mjs', 'state-render-evidence.mjs', 'validate-design-decision.mjs', 'classify-design-risk.mjs', 'design-inventory.mjs', 'experience-review.mjs', 'structural-authority.mjs', 'run-iteration-gate.mjs'];
 
 const here = dirname(fileURLToPath(import.meta.url));
 const validator = resolve(here, "verify-iteration-receipt.mjs");
 const ledgerValidator = resolve(here, "findings-ledger.mjs");
 const hash = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
 const populated = (v) => typeof v === "string" && v.trim().length > 0;
+const samePath=(a,b)=>a!==null&&b!==null&&(process.platform==='win32'?resolve(a).toLowerCase()===resolve(b).toLowerCase():resolve(a)===resolve(b));
+function structuralGitRoot(receipt, effectiveRoot, cwd) {
+  if(receipt?.schemaVersion!==2||receipt.surfaceKind==='DENSE_DESKTOP_MONITOR')return null;
+  const root=gitRoot(effectiveRoot??cwd);
+  if(root&&effectiveRoot&&!samePath(root,effectiveRoot))throw new Error('STRUCTURAL_SOURCE_SCOPE_INCOMPLETE: use the whole Git project, not a source subtree');
+  if(root&&!samePath(gitRoot(cwd),root))throw new Error('WORKSPACE_SCOPE_MISMATCH: structural Git proof must run in its actual workspace');
+  return root;
+}
 const object = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 function argsOf(argv) {
@@ -78,6 +86,7 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
   const autoRoot = sourceRoot === null && receiptData?.surfaceKind === "DENSE_DESKTOP_MONITOR"
     ? discoverNativeSourceRoot({ receipt, ledger }) : null;
   const effectiveRoot = sourceRoot !== null ? resolve(sourceRoot) : autoRoot;
+  const projectRoot=structuralGitRoot(receiptData,effectiveRoot,workspaceCwd);
   const discovered = discoverProjectLedger(effectiveRoot ?? workspaceCwd);
   if (discovered && ledger === null) throw new Error("Project findings ledger exists; pass --ledger for durable coverage");
   if (discovered && ledger !== null && resolve(discovered) !== resolve(ledger)) {
@@ -199,6 +208,7 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
     ledgerValidator: ledgerScriptInput,
     projectSource,
     sourceRoot: effectiveRoot,
+    ...(projectRoot?{projectRoot}:{}),
     sourceRootMode: autoRoot !== null ? "AUTO_NATIVE" : effectiveRoot !== null ? "EXPLICIT" : "GIT_OR_UNBOUND",
     sourceSnapshotValidator: snapshotScriptInput,
     processExitCode: exitCode,
@@ -217,9 +227,9 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
   // A private, bounded discovery hint is emitted by the actual gate process.
   // This works even when Code Mode does not forward its nested invocation to
   // Codex PostToolUse. It is NOT trusted as proof; Stop calls checkProof().
-  if (receiptData?.surfaceKind === "DENSE_DESKTOP_MONITOR" &&
-      effectiveRoot !== null) {
-    recordNativeGateProof({ proofPath: outputPath, sourceRoot: effectiveRoot,
+  const indexRoot=receiptData?.surfaceKind==="DENSE_DESKTOP_MONITOR"?effectiveRoot:effectiveRoot===null?projectRoot:null;
+  if (indexRoot !== null && ledgerInput && baselineInput) {
+    recordNativeGateProof({ proofPath: outputPath, sourceRoot: indexRoot,
       executedAt: proofData.executedAt }, nativeGateIndexRoot === undefined ? {} : { indexRoot: nativeGateIndexRoot });
   }
   return { proofPath: outputPath, exitCode, proof: proofData };
@@ -235,6 +245,8 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
   const autoRoot = sourceRoot === null && receiptData?.surfaceKind === "DENSE_DESKTOP_MONITOR"
     ? discoverNativeSourceRoot({ receipt, ledger }) : null;
   const effectiveRoot = sourceRoot !== null ? resolve(sourceRoot) : autoRoot;
+  let projectRoot=null;
+  try { projectRoot=structuralGitRoot(receiptData,effectiveRoot,workspaceCwd); } catch(error) { fail(error.message); }
   const discovered = discoverProjectLedger(effectiveRoot ?? workspaceCwd);
   if (receiptData?.surfaceKind === "DENSE_DESKTOP_MONITOR" && effectiveRoot !== null) {
     try {
@@ -272,6 +284,7 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
   }
   if (!structural && (receiptData?.stateEvidence !== undefined || receiptData?.gates?.experience !== undefined)) fail('Structural claims require receipt schemaVersion 2');
   if (receiptData?.iterationVerdict !== evidence?.result?.verdict) fail('Recorded verdict differs from receipt');
+  if(projectRoot!==null&&!samePath(evidence?.projectRoot??null,projectRoot)) fail("STRUCTURAL_SOURCE_SCOPE_INCOMPLETE: project root differs from proof");
   if (effectiveRoot !== (evidence?.sourceRoot ?? null)) {
     fail("Source root differs from the recorded execution");
   }

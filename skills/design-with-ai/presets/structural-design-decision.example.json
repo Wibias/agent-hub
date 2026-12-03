@@ -44,8 +44,14 @@
           ],
           "evidence": [
             {
-              "ref": "concept:A",
-              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+              "ref": "concept-A-ready.png",
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "stateId": "ready"
+            },
+            {
+              "ref": "concept-A-result.png",
+              "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              "stateId": "result"
             }
           ],
           "referenceRefs": [
@@ -96,6 +102,16 @@
               "performanceBudget": "Product-defined measured frame/loading budget",
               "evidenceRef": "example/concept-comparison.json"
             }
+          ],
+          "contextProofs": [],
+          "sceneCompositions": [
+            {
+              "requestId": "pitch",
+              "purpose": "DISPLAY",
+              "mode": "SEPARATE_UI",
+              "reason": "Synthetic representation decision",
+              "contextProofId": null
+            }
           ]
         }
       },
@@ -120,8 +136,14 @@
           ],
           "evidence": [
             {
-              "ref": "concept:B",
-              "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+              "ref": "concept-B-ready.png",
+              "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "stateId": "ready"
+            },
+            {
+              "ref": "concept-B-result.png",
+              "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "stateId": "result"
             }
           ],
           "referenceRefs": [
@@ -172,6 +194,47 @@
               "performanceBudget": "Product-defined measured frame/loading budget",
               "evidenceRef": "example/concept-comparison.json"
             }
+          ],
+          "contextProofs": [
+            {
+              "id": "pitch-DISPLAY",
+              "sceneId": "room",
+              "sourceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "renderKind": "SOURCE_RERENDER",
+              "contextKind": "SINGLE_SUBJECT",
+              "subjectItemIds": [
+                "board"
+              ],
+              "landmarkItemIds": [],
+              "surfaceId": "draw",
+              "frameStateIds": [
+                "ready",
+                "result"
+              ],
+              "framing": {
+                "mode": "CUT",
+                "cameraRef": "close",
+                "reason": "Synthetic framing assessment"
+              },
+              "fallbackReason": "Synthetic fallback description",
+              "overview": {
+                "path": "overview-B-pitch-DISPLAY.png",
+                "sha256": "f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d"
+              },
+              "recipe": {
+                "path": "recipe-B-pitch-DISPLAY.mjs",
+                "sha256": "123784075e2ee1654a3251c577d42c135925ee6bba7c5695148f7bb99df8db5e"
+              }
+            }
+          ],
+          "sceneCompositions": [
+            {
+              "requestId": "pitch",
+              "purpose": "DISPLAY",
+              "mode": "IN_CONTEXT",
+              "reason": "Synthetic representation decision",
+              "contextProofId": "pitch-DISPLAY"
+            }
           ]
         }
       }
@@ -213,14 +276,48 @@
           "surfaceId": "draw",
           "state": "ready",
           "viewport": "desktop",
-          "outcome": "Selection is clear"
+          "outcome": "Selection is clear",
+          "captureContext": {
+            "width": 64,
+            "height": 48,
+            "pixelRatio": 1,
+            "platform": "web",
+            "theme": "dark",
+            "locale": "de-DE",
+            "role": "player",
+            "input": "keyboard",
+            "motion": "normal",
+            "dataKey": "synthetic-example"
+          },
+          "transition": false,
+          "conceptBefore": {
+            "path": "ready-BEFORE.png",
+            "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+          }
         },
         {
           "id": "result",
           "surfaceId": "draw",
           "state": "result",
           "viewport": "compact",
-          "outcome": "Result is focal"
+          "outcome": "Result is focal",
+          "captureContext": {
+            "width": 64,
+            "height": 48,
+            "pixelRatio": 1,
+            "platform": "web",
+            "theme": "dark",
+            "locale": "de-DE",
+            "role": "player",
+            "input": "keyboard",
+            "motion": "normal",
+            "dataKey": "synthetic-example"
+          },
+          "transition": false,
+          "conceptBefore": {
+            "path": "result-BEFORE.png",
+            "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
         }
       ],
       "inventory": {
@@ -347,14 +444,93 @@
         "dispositions": [],
         "shots": []
       },
-      "thirdDirectionReason": "Only two materially viable approaches after scoped review"
+      "thirdDirectionReason": "Only two materially viable approaches after scoped review",
+      "sceneScans": [
+        {
+          "sceneId": "room",
+          "format": "OBSERVATIONS",
+          "ref": "scan-room.json",
+          "sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "included": [
+            {
+              "inventoryItemId": "room",
+              "sourceIds": [
+                "room"
+              ],
+              "reason": "Synthetic identity mapping"
+            },
+            {
+              "inventoryItemId": "board",
+              "sourceIds": [
+                "board"
+              ],
+              "reason": "Synthetic identity mapping"
+            },
+            {
+              "inventoryItemId": "wide",
+              "sourceIds": [
+                "wide"
+              ],
+              "reason": "Synthetic identity mapping"
+            },
+            {
+              "inventoryItemId": "close",
+              "sourceIds": [
+                "close"
+              ],
+              "reason": "Synthetic identity mapping"
+            }
+          ],
+          "excluded": []
+        }
+      ],
+      "sceneIntents": [
+        {
+          "sceneId": "room",
+          "purposes": [
+            {
+              "purpose": "DISPLAY",
+              "status": "IN_SCOPE",
+              "reason": "Synthetic purpose assessment for schema fixture only"
+            },
+            {
+              "purpose": "REVEAL",
+              "status": "NOT_APPLICABLE",
+              "reason": "Synthetic purpose assessment for schema fixture only"
+            },
+            {
+              "purpose": "TRANSITION",
+              "status": "NOT_APPLICABLE",
+              "reason": "Synthetic purpose assessment for schema fixture only"
+            },
+            {
+              "purpose": "INTERACTION",
+              "status": "NOT_APPLICABLE",
+              "reason": "Synthetic purpose assessment for schema fixture only"
+            },
+            {
+              "purpose": "ORIENTATION",
+              "status": "NOT_APPLICABLE",
+              "reason": "Synthetic purpose assessment for schema fixture only"
+            },
+            {
+              "purpose": "FRAMING",
+              "status": "NOT_APPLICABLE",
+              "reason": "Synthetic purpose assessment for schema fixture only"
+            }
+          ],
+          "scanRefs": [
+            "scan-room.json"
+          ]
+        }
+      ]
     }
   },
   "decision": {
     "schemaVersion": 2,
     "artifactType": "DIRECTION_DECISION",
     "artifactId": "decision-v2",
-    "checkpointHash": "02087bc5853f3f8d8d7d8f55d349f5ce3ff28a819241e4e5e03414ebd0dbda0d",
+    "checkpointHash": "1e3ebd3e3a3ca7a889ae07e020a114025c93560e83bc051184b92bd76cb78d52",
     "briefHash": "beb63e14ebcd8e4dc41f9332921d81dab28d0fd0c1890ff5da4b689a94e1ad2a",
     "selectedDirectionId": "B",
     "actorKind": "AGENT_DELEGATE",
@@ -370,12 +546,97 @@
   "preEditCheckpoint": {
     "schemaVersion": 1,
     "artifactType": "DESIGN_PRE_EDIT_CHECKPOINT",
-    "checkpointHash": "02087bc5853f3f8d8d7d8f55d349f5ce3ff28a819241e4e5e03414ebd0dbda0d",
-    "decisionHash": "c8f098b607ff46e6bb19d3dd11239be877187b35eb4f279a601ed5a7196e43fb",
+    "checkpointHash": "1e3ebd3e3a3ca7a889ae07e020a114025c93560e83bc051184b92bd76cb78d52",
+    "decisionHash": "7de26aceadeef7c87dd891d413c39b89bd56b5ae994342f13573e4d47b1e05db",
     "baselineHash": "9a8871e58fdd8691032f64f88c68b6b842d973290e4e29c3b7df8238d669b8f5",
     "sourceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "authorityRef": "user-message:42",
-    "captureRef": "runner-record:123"
+    "captureRef": "runner-record:123",
+    "conceptReview": {
+      "schemaVersion": 1,
+      "packetHash": "1e3ebd3e3a3ca7a889ae07e020a114025c93560e83bc051184b92bd76cb78d52",
+      "selectedDirectionId": "B",
+      "reviewer": {
+        "runId": "synthetic-reviewer",
+        "implementerRunId": "synthetic-builder",
+        "channelRef": "fixture-only",
+        "context": "HUMAN"
+      },
+      "inspection": {
+        "visualInput": "ACTUAL_IMAGES",
+        "order": "RENDERS_THEN_RATIONALE",
+        "readOnly": true
+      },
+      "checks": {
+        "inventory": {
+          "verdict": "PASS",
+          "reason": "Synthetic assertion for schema fixture only"
+        },
+        "constraints": {
+          "verdict": "PASS",
+          "reason": "Synthetic assertion for schema fixture only"
+        },
+        "comparability": {
+          "verdict": "PASS",
+          "reason": "Synthetic assertion for schema fixture only"
+        },
+        "opportunities": {
+          "verdict": "PASS",
+          "reason": "Synthetic assertion for schema fixture only"
+        },
+        "sceneComposition": {
+          "verdict": "PASS",
+          "reason": "Synthetic assertion for schema fixture only"
+        }
+      },
+      "contextAssessments": [
+        {
+          "directionId": "B",
+          "proofId": "pitch-DISPLAY",
+          "verdict": "QUALIFIED",
+          "checks": {
+            "sourceIdentity": {
+              "verdict": "PASS",
+              "reason": "Synthetic assertion for schema fixture only"
+            },
+            "worldContinuity": {
+              "verdict": "PASS",
+              "reason": "Synthetic assertion for schema fixture only"
+            },
+            "taskCoupling": {
+              "verdict": "PASS",
+              "reason": "Synthetic assertion for schema fixture only"
+            },
+            "comparisonFairness": {
+              "verdict": "PASS",
+              "reason": "Synthetic assertion for schema fixture only"
+            }
+          }
+        }
+      ],
+      "directions": [
+        {
+          "directionId": "A",
+          "artifactRefs": [
+            "concept-A-ready.png",
+            "concept-A-result.png"
+          ],
+          "verdict": "VIABLE",
+          "reason": "Synthetic fixture only"
+        },
+        {
+          "directionId": "B",
+          "artifactRefs": [
+            "concept-B-ready.png",
+            "concept-B-result.png",
+            "overview-B-pitch-DISPLAY.png",
+            "recipe-B-pitch-DISPLAY.mjs"
+          ],
+          "verdict": "VIABLE",
+          "reason": "Synthetic fixture only"
+        }
+      ]
+    }
   },
   "requireStructural": true
 }

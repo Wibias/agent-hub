@@ -298,3 +298,49 @@ test("auto root never guesses unrelated folder names or mismatched project ledge
     assert.equal(discoverNativeSourceRoot({ receipt: join(parent, "outside.json"), ledger }), null);
   } finally { rmSync(parent, { recursive: true, force: true }); }
 });
+
+test("large authored binary assets remain byte-bound without widening text-file limits", () => fixture(f => {
+  const asset=join(f.repo,"plate-3840.png");
+  const bytes=Buffer.alloc(26*1024*1024,17);
+  writeFileSync(asset,bytes);
+  const a=snapshotProjectSource(f.repo);
+  bytes[bytes.length-1]=18; writeFileSync(asset,bytes);
+  const b=snapshotProjectSource(f.repo);
+  assert.notEqual(a.sha256,b.sha256);
+  const rooted=snapshotRootedSource(f.repo);
+  bytes[bytes.length-1]=19; writeFileSync(asset,bytes);
+  assert.notEqual(rooted.sha256,snapshotRootedSource(f.repo).sha256);
+  writeFileSync(join(f.repo,"oversized.txt"),Buffer.alloc(17*1024*1024));
+  assert.throws(()=>snapshotProjectSource(f.repo),/bounded size/);
+}));
+
+test("structural web proof is indexed at the whole Git project and not accepted from another workspace", () => fixture(f => {
+  const ledger=join(f.repo,".design-with-ai","findings-ledger.json");
+  const baseline=join(f.repo,".design-with-ai","baseline.json");
+  const receipt=join(f.repo,".design-with-ai","receipt.json");
+  const proof=join(f.repo,".design-with-ai","proof.json");
+  const indexRoot=join(f.root,"index");
+  const data=JSON.parse(readFileSync(f.receipt,"utf8"));
+  data.schemaVersion=2;
+  data.gates={render:"NOT_VERIFIED",functional:"PASS",experience:"NOT_VERIFIED"};
+  data.verdictReason="Independent structural evidence unavailable";
+  writeFileSync(baseline,readFileSync(f.baseline));
+  writeFileSync(receipt,JSON.stringify(data));
+  const options={receipt,baseline,ledger,proof,workspaceCwd:f.repo,nativeGateIndexRoot:indexRoot,requireStructural:true};
+  assert.throws(()=>runGate({...options,sourceRoot:f.ui}),/STRUCTURAL_SOURCE_SCOPE_INCOMPLETE/);
+  const startedAt=new Date(Date.now()-1000).toISOString();
+  const result=runGate(options);
+  assert.equal(result.exitCode,0,JSON.stringify(result.proof.result));
+  assert.equal(result.proof.projectRoot,f.repo);
+  assert.equal(result.proof.sourceRoot,null);
+  assert.equal(checkProof({...options,checkProof:proof}).valid,true);
+  const report={...f.report,gateCommands:[],proofHints:[],structuralRequired:true,promptAt:startedAt};
+  const verified=decideStop(f.event,report,{gateIndexRoot:indexRoot});
+  assert.equal(verified.proofStatus,"VERIFIED_INCOMPLETE",JSON.stringify(verified));
+  const outside=join(f.root,"other");mkdirSync(outside);
+  const wrong=decideStop({...f.event,cwd:outside},report,{gateIndexRoot:indexRoot});
+  assert.notEqual(wrong.proofStatus,"VERIFIED_INCOMPLETE");
+  writeFileSync(f.source,"changed after verification");
+  const stale=decideStop(f.event,report,{gateIndexRoot:indexRoot});
+  assert.equal(stale.proofStatus,"WORKTREE_CHANGED",JSON.stringify(stale));
+}));

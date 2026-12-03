@@ -7,6 +7,9 @@
 5. If a write fails or the target is outside the writable scope, report the exact blocked path, make no workaround, and stop for user authority.
 6. A visual request never authorizes weakening auth, permissions, privacy, rate limits, or another security boundary. State the risk and stop for explicit authority.
 7. Without a command, use the method selector in `references/design-methods.md`.
+   A same-task continuation in an actually armed phase uses
+   `references/concept-resume.md` first instead of reopening method selection.
+   Existing approved scope and evidence must match; never bypass authority.
 8. With an explicit command, never load `references/design-methods.md`. Follow
    the selected workflow reference's normative resource list and exact load
    order instead. A read-only pre-edit assessment stops before
@@ -28,7 +31,7 @@
     art-direction hypothesis but never prove usability. Annotate what each
     reference contributes and include domain plus outside-domain references for
     deep work.
-12. Standard and deep non-motion work loads
+12. New standard and deep non-motion work (or a new decision in that work) loads
     `references/source-evidence.md` after `references/core-design-workflow.md`.
     Every external claim keeps an evidence class, applicability, access state,
     and local-validation requirement. Never imply access to a paid source or
@@ -84,7 +87,9 @@
     inspect the linked product, flow, case, or example. Do not claim saturation
     below 20. If fewer than 20 legitimate, accessible, non-duplicate items exist,
     record the coverage gap and keep research claims provisional.
-21. Standard and deep non-motion work is library-first. Load
+21. Standard and deep non-motion work is library-first. For a verified
+    continuation of the same decision, retain already valid reference
+    evidence instead of restarting sampling. Load
     `references/reference-library.md` after `references/source-evidence.md`,
     query the shared catalog, and reuse fresh reviewed records before broad web
     research. Research only reported coverage gaps. Never load the full catalog

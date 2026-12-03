@@ -16,6 +16,7 @@ const markers = {
   Stop: /(?:^|[\\/])codex-stop-gate\.mjs(?:"|\s|$)/i,
   UserPromptSubmit: /(?:^|[\\/])codex-turn-context\.mjs(?:"|\s|$)/i,
   PostToolUse: /(?:^|[\\/])codex-turn-context\.mjs(?:"|\s|$)/i,
+  PreToolUse: /(?:^|[\\/])codex-preedit-guard\.mjs(?:"|\s|$)/i,
 };
 
 // Exact historical standalone Impeccable lifecycle scripts. A path in
@@ -78,12 +79,14 @@ export function planInstall({
   hooksPath = join(homedir(), ".codex", "hooks.json"),
   skillDir = defaultSkill,
   removeImpeccableHooks = false,
+  preEditGuard = false,
 } = {}) {
   const destination = resolve(hooksPath);
   const root = resolve(skillDir);
   const stopFile = join(root, "scripts", "codex-stop-gate.mjs");
   const contextFile = join(root, "scripts", "codex-turn-context.mjs");
-  for (const source of [stopFile, contextFile]) {
+  const preEditFile = join(root, "scripts", "codex-preedit-guard.mjs");
+  for (const source of [stopFile, contextFile, ...(preEditGuard ? [preEditFile] : [])]) {
     if (!existsSync(source)) throw new Error("Codex hook script is missing: " + source);
     if (/["\r\n]/.test(source)) throw new Error("Unsafe hook script path");
   }
@@ -103,6 +106,11 @@ export function planInstall({
     markers.UserPromptSubmit, entry(contextCommand, "Recording design turn scope"));
   config.hooks.PostToolUse = updateEvent(config.hooks.PostToolUse ?? [],
     markers.PostToolUse, entry(contextCommand, "Recording design gate calls", "Bash|exec_command|functions\\.exec"));
+  if (preEditGuard) {
+    const guard = entry('node "' + preEditFile + '"', 'Checking armed design phase');
+    guard.hooks[0].timeout = 90;
+    config.hooks.PreToolUse = updateEvent(config.hooks.PreToolUse ?? [], markers.PreToolUse, guard);
+  }
   return {
     hooksPath: destination, skillDir: root,
     changed: JSON.stringify(config) !== original,
@@ -128,8 +136,8 @@ export function installCodexStopGate(options = {}) {
     wouldChange: plan.changed, applied: apply && plan.changed, backupPath,
     removedImpeccableHooks: apply ? plan.removedImpeccableHooks : 0,
     plannedImpeccableHookRemoval: plan.removedImpeccableHooks,
-    hooks: ["UserPromptSubmit", "PostToolUse", "Stop"],
-    nextAction: "Restart Codex if needed; run /hooks and review/trust all three design-with-ai commands.",
+    hooks: ["UserPromptSubmit", "PostToolUse", "Stop", ...(options.preEditGuard ? ["PreToolUse"] : [])],
+    nextAction: "Restart Codex if needed; run /hooks and review/trust all installed design-with-ai commands.",
     warning: "Hooks are opt-in, may be disabled, and cannot certify actual UI correctness.",
   };
 }
@@ -141,13 +149,14 @@ function main() {
     for (let i = 0; i < args.length; i++) {
       const arg = args[i];
       if (arg === "--apply") parsed.apply = true;
+      else if (arg === "--pre-edit-guard") parsed.preEditGuard = true;
       else if (arg === "--remove-impeccable-hooks") parsed.removeImpeccableHooks = true;
       else if (arg === "--hooks" || arg === "--skill-dir") {
         const v = args[++i];
         if (!v || v.startsWith("--")) throw new Error(arg + " requires a path");
         parsed[arg === "--hooks" ? "hooksPath" : "skillDir"] = v;
       } else if (arg === "--help") {
-        process.stdout.write("Usage: node install-codex-stop-gate.mjs [--apply] [--remove-impeccable-hooks] [--hooks <file>] [--skill-dir <skill-root>]\nDry-run by default.\n"); return;
+        process.stdout.write("Usage: node install-codex-stop-gate.mjs [--apply] [--pre-edit-guard] [--remove-impeccable-hooks] [--hooks <file>] [--skill-dir <skill-root>]\nDry-run by default.\n"); return;
       } else throw new Error("Unexpected argument: " + arg);
     }
     process.stdout.write(JSON.stringify(installCodexStopGate(parsed), null, 2) + "\n");
