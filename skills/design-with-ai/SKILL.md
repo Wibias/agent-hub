@@ -98,6 +98,10 @@ requirement or alter its policy.
 | `learn-design-taste <project-or-surface>` | quick | `references/taste-correction-retention.md` |
 | `impeccable <verb> [target]` (explicit only) | command-specific | `references/impeccable-routes.md` |
 
+For modifying UI, prefer existing project components, variants and tokens
+before creating replacements. Follow the reuse decision order in
+`references/premise-challenge.md`; preserve distinct approved visual worlds.
+
 A module-wide or flow-wide design improvement retains that user scope;
 selecting one repair does not narrow the assignment. Apply the requested-scope
 and design-opportunity contract in `references/existing-ui-workflows.md`

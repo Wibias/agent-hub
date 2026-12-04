@@ -49,7 +49,6 @@ Keep the review proportional: inspect representative states rather than every
 permutation; reuse valid evidence, existing references, tests and receipts.
 Do not create a new planning artifact, gate or approval step for this contract.
 
-
 ### Auditable provider Gate
 
 For every resolved local web UI source scope, execute the additive profile-aware
@@ -70,7 +69,8 @@ Before editing:
 3. Classify the surface and state its first-screen job.
 4. Build the applicable contract ledger from `core-design-workflow.md`.
 5. Read project design rules, tokens, primitives, and representative incumbent
-   visual evidence.
+   visual evidence. Prefer actual existing components and supported variants
+   using the reuse decision order in `premise-challenge.md`.
 6. Apply `premise-challenge.md` to the inspected baseline and affected scope
    before production edits, including quick work and shared component changes.
    A sound isolated mechanical repair remains targeted.

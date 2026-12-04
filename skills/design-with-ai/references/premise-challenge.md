@@ -20,6 +20,44 @@ For a genuinely new surface, record that it did not exist and use inspected
 adjacent/incumbent product context. Missing actual render access is a blocker
 to claiming verified composition; record the reason instead of inventing it.
 
+## Reuse before inventing UI
+
+For every modifying profile, start from the project's implemented design
+system and approved product patterns, not a generic UI template. For the
+actual job, inspect relevant existing shared and module-local components,
+variants, tokens, assets and representative consumers. Search by behavior
+and visual role, not just component names. Read the actual implementation
+and a real use site before deciding that a candidate does not fit.
+
+Prefer, in order:
+
+1. Reuse an existing suitable component, layout or interaction directly.
+2. Compose existing primitives or use their supported configuration,
+   styling, tokens and variants to fit the task.
+3. Extend the existing owner when a meaningful gap remains and the change
+   is safe for its affected consumers and within authorized scope.
+4. Create a new local component, representation or style only when the
+   existing options cannot meet the task, accessibility, responsive,
+   performance or approved visual requirements without an unsuitable
+   compromise. State the concrete reason in the existing design decision.
+
+Do not implement parallel dialog, navigation, form, toolbar, lobby,
+feedback or other familiar UI systems just because writing a fresh version
+is easier. Reuse the established interaction behavior even if a deliberate
+module-specific visual treatment requires a different presentation.
+Respect frozen layouts and shared contracts; a broad improvement request
+does not by itself reopen explicit project decisions. Do not force reuse
+of a semantically wrong or inaccessible component, flatten distinctive
+art direction, or turn a local change into an unauthorized shared refactor.
+
+Keep this proportional: inspect the few relevant candidates and actual
+uses, not the entire component library. Ordinary primitive reuse needs
+no separate inventory, approval, or evidence artifact. Meaningful new
+representations and structural/scene choices still use the applicable
+existing risk and comparison rules. Identify substantive reuse or
+justified new UI in the existing change report; check affected renders and
+behavior rather than assuming a shared component guarantees quality.
+
 ## Risk is independent of profile
 
 - NONE: evidence establishes no visible impact.
