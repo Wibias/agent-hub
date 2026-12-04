@@ -29,3 +29,29 @@ test('context check catches oversize, missing, ignored and traversing references
     for (const pattern of ['INSTRUCTION_BUDGET_EXCEEDED', 'REFERENCE_IGNORED', 'REFERENCE_INVALID: policy/missing.md', 'REFERENCE_INVALID: policy/../AGENTS.md']) assert.ok(result.problems.some(x => x.startsWith(pattern)), pattern);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test('release mode requires every imported policy file in the Git index', () => {
+  const root = mkdtempSync(join(tmpdir(), 'instruction-tracking-'));
+  const git = (...args) => spawnSync('git', ['-C', root, ...args], { windowsHide: true });
+  const strict = { requireTracked: true };
+  try {
+    assert.equal(git('init', '-q', '--template=').status, 0);
+    mkdirSync(join(root, 'policy'));
+    writeFileSync(join(root, 'policy', 'live.md'), 'policy');
+    writeFileSync(join(root, 'AGENTS.md'), 'See `policy/live.md`.');
+    assert.equal(checkInstructionContext(root, 1024).ok, true, 'authoring mode allows drafts');
+    assert.deepEqual(checkInstructionContext(root, 1024, strict).problems, ['REFERENCE_UNTRACKED: policy/live.md']);
+    assert.equal(git('add', '--', 'policy/live.md').status, 0);
+    assert.deepEqual(checkInstructionContext(root, 1024, strict).problems, []);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('release mode fails closed when there is no Git index to verify', () => {
+  const root = mkdtempSync(join(tmpdir(), 'instruction-without-git-'));
+  try {
+    writeFileSync(join(root, 'AGENTS.md'), 'Minimal policy.');
+    assert.equal(checkInstructionContext(root, 1024).ok, true);
+    assert.deepEqual(checkInstructionContext(root, 1024, { requireTracked: true }).problems,
+      ['REFERENCE_TRACKING_UNAVAILABLE']);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

@@ -65,7 +65,11 @@ composition follows the targeted repair path.
 
 Load `baseline-ui.md`. Correct hierarchy, spacing, typography, primitives,
 interaction fundamentals, responsive layout, accessibility, loading/error
-behaviour, and obvious performance footguns.
+behaviour, and obvious performance footguns. For broad module or flow work,
+include the rendered relationship between task UI, assets, backgrounds and
+scenes. In the existing candidate review, compare affected renders for
+legibility and continuity with adjacent states; keep intentional variation
+and do not treat cleaner UI alone as proof that the visual world is coherent.
 
 Do not add decorative motion in this phase.
 

@@ -186,7 +186,15 @@ the subject's identity, spatial continuity, task coupling and fair framing,
 and reject detached substitutions or unfair mobile-only limitations.
 See design-decision-lineage.md. Do not self-author that review.
 
-## Existing world objects are editable design material
+## Existing worlds and assets are editable design material
+
+This includes 2D backgrounds, illustrations and scene layers, not just 3D
+objects. Judge them where they render across the affected module: retain what
+supports the task and world; crop, reframe, recolor, calm, remove or replace
+what competes with the content or carries an obsolete visual language. Consider
+new assets or a new direction when they serve the task better than viable
+reuse or adaptation, not because a module-wide improvement requires them.
+Preserve intentional scene differences rather than making every view uniform.
 
 Preserve user intent, product semantics and meaningful scene continuity,
 not every original dimension or appearance. Existing tables, boards,

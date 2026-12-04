@@ -28,7 +28,7 @@ Use:
 * `knowledge/` for stable domain facts;
 * `memory/` for reusable episodic lessons and approaches.
 
-Reference or specialize the canonical owner instead of copying normative instructions across surfaces. Keep this always-loaded file concise; load only matching `policy/` sections and selected skills. Aim below 16 KiB; do not remove critical directives to meet a budget. For instruction maintenance use the `context-engineering` skill and `node scripts/check-instruction-context.mjs --root .` from the Hub (or point --root at another repository). Do not run this as a session-start hook.
+Reference or specialize the canonical owner instead of copying normative instructions across surfaces. Keep this always-loaded file concise; load only matching `policy/` sections and selected skills. Do not remove critical directives to meet a budget. Use `context-engineering` for instruction maintenance. Keep instruction validation out of session-start hooks.
 
 ---
 

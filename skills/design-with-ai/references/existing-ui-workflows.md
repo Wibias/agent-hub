@@ -34,6 +34,14 @@ change or a passing test is not a decision to narrow the assignment.
 Evaluate design quality even when the product works and the findings ledger
 is empty: task clarity, information priority, composition, typography,
 spacing, responsive fit, interaction feedback and distinctive project identity.
+In a module- or flow-wide pass, compare assets, backgrounds, scenes and visual
+worlds across representative renders in that scope. Check whether they support
+the task, compete with legibility or focus, feel dated against the chosen
+direction, or leave old and new design generations visibly mixed. Distinguish
+intentional variation from accidental drift. Consider keep, adapt, remove or
+replace alongside UI work; use `scene-composition.md` for substantive asset or
+scene choices. This is part of the existing assessment, not an asset-creation
+requirement or a separate inventory.
 Identify the most consequential visible opportunities and compare plausible
 improvements against the incumbent where the risk contract calls for it.
 Do not require a reproducible functional bug to justify better design.
