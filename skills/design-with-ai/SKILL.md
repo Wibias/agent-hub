@@ -64,9 +64,9 @@ For an actual post-edit canonical scope correction, use
 `references/post-edit-acceptance.md` and the existing read-only evidence tools.
 
 **Default acceptance is local, evidence-based design completion.** Obtain the
-actual applicable owner decision, independent read-only visual review, current
-product tests, matched renders and closed findings. A separate fresh reviewer
-agent or human can perform the final review; do not make up review records.
+applicable owner decision and risk-required independent read-only visual review,
+current product tests, matched renders and closed findings. Follow
+`critique-protocol.md` for review depth; never invent review records.
 No signature service, project enrollment, extra owner approval or Windows
 permission change is required. Finish resolvable evidence administration
 and actual repairs in the same authorized task. Do not treat PARTIAL or a
@@ -157,8 +157,8 @@ For `audit-surface`, `improve-existing`, `restyle-existing`,
    before the first code edit. Use its bounded next-action loop inside this
    task; a structurally valid PARTIAL gate is not a reason to stop while
    authorized observable repairs remain;
-8. for modifying work, load `references/verification-contract.md` before
-   completion.
+8. for modifying work, follow the applicable section routing in
+   `references/verification-contract.md` before the relevant checks and completion.
 
 For HIGH-risk or spatial structural work, stop at the concept checkpoint
 BEFORE production edits: actual matched full-frame concept PNGs, before

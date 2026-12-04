@@ -149,27 +149,13 @@ not create a new motion language by default.
 
 ### Post-render iteration reconciliation
 
-Before final polish claims, reconcile the durable history with the receipt:
-run findings-ledger.mjs sync so every in-scope old and new finding receives
-a persisted verdict. Include --ledger when running the gate; failure to
-account for an old issue blocks a claimed valid gate.
-
-Before final polish claims, review the ledger after implementation:
-which issues are `RESOLVED`, `IMPROVED_BUT_OPEN`, `PERSISTS`, `REGRESSED`,
-`KEEP_JUSTIFIED`, `DEFERRED`, or `UNVERIFIED`? Call out uncovered routes
-and newly introduced regressions. Prefer the smallest next iteration that
-addresses the highest-impact open issue rather than repainting the surface.
-Do not add a numerical improvement score from subjective taste alone.
-For standard/deep modifying work, compile the iteration receipt and run
-`scripts/verify-iteration-receipt.mjs` through proof-generating
-`scripts/run-iteration-gate.mjs`, then check the proof as specified in
-`verification-contract.md`. For known-issue iterations, supply the
-independent `--baseline` source and require comparison against those
-prior IDs. A missing, invalid, or contradictory
-receipt or absent/stale execution proof blocks `COMPLETE`, even if the taste
-gate and code tests pass.
-The validator supplements real render and runtime evaluation; it does
-not independently prove the cited evidence.
+After each completed candidate, reconcile the durable ledger with the
+receipt (findings-ledger.mjs sync). Retain every old and new finding,
+disposition, uncovered route and observed regression. Prefer the highest-impact
+remaining improvement; do not score subjective taste numerically.
+For standard/deep work use the executed gate and independent proof check
+in `verification-contract.md` with its frozen baseline and project ledger.
+A stale or invalid proof blocks COMPLETE; it cannot establish real UI quality.
 
 For authorized `improve-existing` modifications, the Gate is an **iteration
 checkpoint**, not automatically the end of work. After each reconciliation,
@@ -186,17 +172,14 @@ result; do not ask for another prompt just because the receipt says PARTIAL.
 
 ### Provider evidence supplement (profile-aware)
 
-For a resolved local web UI source target, invoke `scripts/providers/quality-audit.mjs` with the selected profile as a required additive evidence step. If this CLI is not available in the active installation, report `NOT_RUN` and do not claim provider coverage. The `quick` profile runs only the native source detector; `standard`/`deep` may add the locally vendored Impeccable JS detector by default (`--no-impeccable` opts out). Taste Skill browser inspection must be explicitly enabled with `--with-taste`, a trusted installed skill root and a local built HTML target; without selection it must not start. Consult `provider-quality-rollout.md` for flags and coverage semantics. Treat `INCOMPLETE`/`BLOCKED` as missing or failed supplemental evidence, never a clean quality claim. A native source `HOLD` remains blocking. No external provider may replace the remaining required rendered inspection, receipt, durable ledger or proof.
-
-Run `scripts/taste-gate.ps1` on touched UI files when applicable, then inspect
-the rendered result. `HOLD` is a mechanically decisive blocker.
-`REVIEW` and `REVIEW_CLUSTER` are contextual leads that must be adjudicated
-against project truth, the selected direction, and the render; they are not
-authorship claims and do not fail solely from their mechanical score.
-
-When the project has a documented design-intent exception file, pass it with
-`-IntentPath "<json>"`. Exceptions require a concrete reason and scope and may
-suppress only contextual rules or families, never hard gates.
+Use `verification-contract.md`'s Mechanical checks and Profile-aware
+provider execution for the current affected scope. The required provider
+check for local web UI already runs the native taste gate. Do not repeat
+identical scans, and do not skip uncovered checks. Native HOLD remains
+blocking; REVIEW/REVIEW_CLUSTER require rendered adjudication. Pass the
+applicable design-intent exceptions through the selected command; never
+suppress a hard gate. Optional providers and missing evidence retain their
+existing policy and verdicts.
 
 Check representative desktop and mobile sizes, interaction states, focus,
 contrast, reduced motion, clipping/overflow, and incumbent design contracts.
@@ -207,25 +190,14 @@ and whether the next action stays apparent. Use the same review to catch
 visible issues beyond the example the user marked. Repair remaining in-scope
 defects and rerender before handoff. Record the visual verdict with the
 existing before/after evidence, independently of mechanical gate results.
-For web surfaces with read-only browser evaluation available, use
-`rendered-slop-review.md` to add DOM/geometry evidence for structural leads
-that source grep cannot establish. When both source and rendered JSON reports
-exist for the same candidate, fuse them with `scripts/taste-evidence-fusion.mjs`
-so semantic families are counted once across channels. Prefer
-`scripts/taste-evidence-receipt.mjs` for the final machine-readable evidence
-receipt. A rendered single-candidate receipt requires `--route` so
-`snapshot.url` is bound before fusion. Multi-route work uses the receipt
-manifest described in `verification-contract.md`; every source target, route,
-and snapshot stays paired as one candidate. The receipt records
-source/render/fusion coverage and explicitly marks render `not_measured` or
-`partial` when coverage is incomplete. When a task spans multiple distinct
-routes, use `cross-surface-slop-review.md` after the per-route snapshots to
-review G02 macro reuse without treating a shared shell as an automatic failure;
-attach that comparator report only when it covers exactly the manifest's
-route-bound rendered candidate set, rather than folding G02 into the
-source/render score. Do not promote contextual render/fused/cross-surface
-verdicts to `HOLD`; only an existing mechanically decisive source P0 can remain
-blocking. Load `verification-contract.md` before claiming completion.
+For web surfaces with browser evaluation, use the Rendered verification
+section of `verification-contract.md` for snapshots and the existing
+`scripts/taste-evidence-receipt.mjs` (or its manual diagnostic path).
+Let the receipt run its own source/render/fusion steps; semantic families are counted once across channels.
+Use `--route` or the multi-route manifest described in that contract.
+Keep render `not_measured` or `partial` when measurement is incomplete.
+Cross-surface comparison applies only to actual multiple routes and its
+exact route-bound rendered candidate set; G02 stays contextual.
 
 ## Canonical rules
 

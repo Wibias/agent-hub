@@ -52,11 +52,15 @@ author a detailed verification plan.
 4. Build/test, run the affected route or native app, and render exactly the
    same viewport and state. Compare before/after and check for clipping,
    interaction regressions, inaccessible focus and introduced defects.
-5. After **every source edit**, regenerate the final receipt from the
-   current candidate and reconcile the ledger before issuing a new proof.
-   For structural work, obtain a fresh independent review after changes to
-   the source, decision or capture artifacts. An unchanged prior reviewer
-   receipt cannot certify the new subject. If state evidence is matched but
+5. After each completed candidate that changes source or evidence,
+   reconcile the receipt and ledger before the next gate/stop decision.
+   Batch coherent edits within that candidate; do not produce proofs for
+   intermediate edits or repeat unchanged checks. Follow Mechanical checks
+   in `verification-contract.md` for affected tests and evidence reuse.
+   For structural work, obtain fresh independent acceptance of the changed
+   subject; reuse exact unchanged observations where the existing review
+   contract permits it. An unchanged prior reviewer receipt cannot certify
+   a different subject. If state evidence is matched but
    acceptance is missing, VERIFY_ACCEPTANCE requests actual independent review
    and missing current evidence, not service enrollment for ordinary work;
    a documented unavailable reviewer can end only as honest PARTIAL, not
