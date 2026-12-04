@@ -5,7 +5,7 @@ import { resolve, relative, isAbsolute, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-export function checkInstructionContext(root, maxBytes = 16384) {
+export function checkInstructionContext(root, maxBytes = 16384, { requireTracked = false } = {}) {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1024) throw Error('Invalid byte budget');
   root = realpathSync(root);
   const source = resolve(root, 'AGENTS.md');
@@ -18,6 +18,7 @@ export function checkInstructionContext(root, maxBytes = 16384) {
   if (bytes.length > maxBytes) problems.push('INSTRUCTION_BUDGET_EXCEEDED');
   const git = spawnSync('git', ['-C', root, 'rev-parse', '--is-inside-work-tree'], { encoding: 'utf8', windowsHide: true });
   const inGit = git.status === 0 && git.stdout.trim() === 'true';
+  if (requireTracked && !inGit) problems.push('REFERENCE_TRACKING_UNAVAILABLE');
   for (const ref of references) {
     try {
       if (ref.split('/').some(p => !p || p === '.' || p === '..')) throw Error('Unsafe path');
@@ -32,6 +33,11 @@ export function checkInstructionContext(root, maxBytes = 16384) {
         const ignored = spawnSync('git', ['-C', root, 'check-ignore', '--quiet', '--', ref], { windowsHide: true });
         if (ignored.status === 0) problems.push('REFERENCE_IGNORED: ' + ref);
         else if (ignored.status !== 1) problems.push('REFERENCE_TRACKING_UNVERIFIED: ' + ref);
+        else if (requireTracked) {
+          const tracked = spawnSync('git', ['--literal-pathspecs', '-C', root, 'ls-files', '--error-unmatch', '--', ref], { windowsHide: true });
+          if (tracked.status === 1) problems.push('REFERENCE_UNTRACKED: ' + ref);
+          else if (tracked.status !== 0) problems.push('REFERENCE_TRACKING_UNVERIFIED: ' + ref);
+        }
       }
     } catch (error) {
       problems.push('REFERENCE_INVALID: ' + ref + ' (' + error.message + ')');
@@ -41,15 +47,22 @@ export function checkInstructionContext(root, maxBytes = 16384) {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    let root = process.cwd(), maxBytes = 16384;
+    let root = process.cwd(), maxBytes = 16384, requireTracked = false;
     const args = process.argv.slice(2);
-    for (let i = 0; i < args.length; i += 2) {
-      if (!args[i+1]) throw Error('Expected --root or --max-bytes value');
-      if (args[i] === '--root') root = args[i+1];
-      else if (args[i] === '--max-bytes') maxBytes = Number(args[i+1]);
-      else throw Error('Unknown option: ' + args[i]);
+    for (let i = 0; i < args.length; i++) {
+      const arg = args[i];
+      if (arg === '--require-tracked') {
+        requireTracked = true;
+      } else if (arg === '--root' || arg === '--max-bytes') {
+        const value = args[++i];
+        if (!value || value.startsWith('--')) throw Error('Expected value for ' + arg);
+        if (arg === '--root') root = value;
+        else maxBytes = Number(value);
+      } else {
+        throw Error('Unknown option: ' + arg);
+      }
     }
-    const result = checkInstructionContext(root, maxBytes);
+    const result = checkInstructionContext(root, maxBytes, { requireTracked });
     console.log(JSON.stringify(result, null, 2));
     if (!result.ok) process.exitCode = 1;
   } catch (error) { console.error(error.message); process.exitCode = 2; }

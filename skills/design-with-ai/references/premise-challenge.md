@@ -20,6 +20,12 @@ For a genuinely new surface, record that it did not exist and use inspected
 adjacent/incumbent product context. Missing actual render access is a blocker
 to claiming verified composition; record the reason instead of inventing it.
 
+In a broad visual improvement, treat the existing assets, backgrounds and scenes
+as editable design material, not fixed inputs unless actually locked. Compare
+keeping and adapting relevant incumbents before assuming the UI alone is at
+fault or that new assets are needed. See `scene-composition.md` for scene and
+asset choices; the reuse order and approval boundaries below still apply.
+
 ## Reuse before inventing UI
 
 For every modifying profile, start from the project's implemented design

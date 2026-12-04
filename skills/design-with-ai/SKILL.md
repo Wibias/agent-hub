@@ -105,7 +105,9 @@ before creating replacements. Follow the reuse decision order in
 A module-wide or flow-wide design improvement retains that user scope;
 selecting one repair does not narrow the assignment. Apply the requested-scope
 and design-opportunity contract in `references/existing-ui-workflows.md`
-before choosing a bounded first change or declaring the task finished.
+before choosing a bounded first change or declaring the task finished. Include
+relevant assets, backgrounds, scenes and visual-world consistency in that review,
+not just UI and interaction repairs.
 
 An explicit bounded defect repair without a requested profile may use
 quick only after actual baseline and affected-consumer inspection
