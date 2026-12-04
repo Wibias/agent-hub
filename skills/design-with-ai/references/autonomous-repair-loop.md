@@ -43,10 +43,12 @@ author a detailed verification plan.
    ledger. An unconfirmed shadow finding is UNVERIFIED and calls for actual
    inspection, not speculative repair. Once observed, repair it at its real
    priority; never replace older HIGH/MEDIUM issues with cosmetic work.
-   Prioritize confirmed faults by severity and risk, then repair the relevant
-   source **within the user's authorized scope**. Prefer the smallest source
-   change that fixes underlying layout/interaction; do not implement new
-   features, styles, or app-side evidence exporters as detours.
+   Prioritize confirmed faults by severity and risk, then implement the
+   relevant authorized repairs and visual improvements within the original
+   requested scope using the design-opportunity contract in
+   `existing-ui-workflows.md`. Prefer the smallest change that achieves the
+   intended experience; do not add unrelated features, styling, or app-side
+   evidence exporters as detours.
 4. Build/test, run the affected route or native app, and render exactly the
    same viewport and state. Compare before/after and check for clipping,
    interaction regressions, inaccessible focus and introduced defects.
@@ -167,6 +169,11 @@ instrumentation/export mode as a verification shortcut.
 - **COMPLETE** only with a matching, current, independently checked
   COMPLETE proof, actual applicable functional and rendered acceptance, no
   unresolved in-scope findings and necessary final candidate verification.
+  This is the verified iteration verdict, not a substitute for assessing
+  the user's full requested scope. Before finishing a broad design task,
+  revisit the existing coverage/assessment; continue remaining material
+  authorized work within the same bounded budget, or report its exact
+  unresolved scope as PARTIAL. No extra gate or approval is required.
 - **STOP_BLOCKED** if remaining findings each have a specific real access,
   capability or evidence blocker with a referenced observation and next step.
   The user need not repeat the entire improve request; report the concrete
