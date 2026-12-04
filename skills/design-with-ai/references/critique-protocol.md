@@ -156,6 +156,13 @@ existing human locks. A fresh same-model context reduces anchoring but is not
 equivalent to a different model or a human. No model or reviewer is assumed
 available merely because the workflow requests one.
 
+Once a candidate and its required visual inputs are stable, start the
+read-only final reviewer while independent functional checks run where safe.
+Do not share mutable test state or change the reviewed candidate during
+those checks. Provide the actual applicable test results before final
+acceptance, and rebind/review changed subjects. Reuse eligible exact
+unchanged observations; do not repeat already completed independent reads.
+
 Provide the goal, locked constraints, representative baseline/current images,
 transition samples and frozen state matrix first. Do not provide the
 implementer's preferred option or claimed PASS at that stage. Only then

@@ -2,7 +2,7 @@
 
 ## Integrated DWA Gate supplement
 
-Design-with-AI remains the only default design owner. For a resolved local web source target, the regular Gate phase can run the following provider evidence supplement before final contextual review. This **does not replace** the required native source gate, DWA rendered inspection, source/render fusion, findings-ledger sync, evidence receipt or iteration proof.
+Design-with-AI remains the only default design owner. For a resolved local web source target, run the profile-aware provider check in Gate. It executes the native DWA taste gate itself; do not rerun its wrapper for identical current scope and intent. The normalized provider report does not replace required raw source/render fusion, actual render inspection, ledger sync, evidence receipt or iteration proof.
 
 ```sh
 node skills/design-with-ai/scripts/providers/quality-audit.mjs --profile standard --path src --project-root . --route /settings

@@ -51,16 +51,11 @@ Do not create a new planning artifact, gate or approval step for this contract.
 
 ### Auditable provider Gate
 
-For every resolved local web UI source scope, execute the additive profile-aware
-provider check through `scripts/providers/quality-audit.mjs` in the normal Gate
-phase. The selected profile determines whether native DWA runs alone or with
-the optional Impeccable static provider. Taste Skill stays explicit opt-in.
-Read `provider-quality-rollout.md` for the command and trustworthy build-path
-requirements. The active agent must verify the report; an installed skill does
-not execute the command automatically. When the CLI is missing or cannot run,
-record `NOT_RUN` or `INCOMPLETE`, not a passing scan. Do not write journals
-unless explicitly opted in. Preserve the existing rendered review, durable
-ledger, receipt, and completion-proof gates.
+For resolved local web UI, follow the profile-aware provider and mechanical
+checks in `verification-contract.md` during Gate; use
+`provider-quality-rollout.md` for the actual command. Do not assume execution,
+auto-enable optional Taste Skill, or write a journal without opt-in.
+Missing provider evidence is NOT_RUN/INCOMPLETE, not a pass.
 
 Before editing:
 

@@ -2,6 +2,34 @@
 
 Use before claiming a modifying `design-with-ai` workflow complete.
 
+## Read by applicable section
+
+Read this index first. Read the selected sections in full, including their
+subsections, before the applicable phase. Common sections: Mechanical checks,
+Rendered verification, Before/after iteration evidence, and Completion.
+
+Read additional sections for their actual triggers:
+
+- Execution provenance: repeated ineffective or missing fixes.
+- Semantic reuse and spatial evidence: applicable meaningful representation,
+  asset/scene or structural reuse decisions.
+- Profile-aware provider execution: resolved local web UI.
+- Quality-stack evidence: look-better or final redesign/new-surface polish.
+- Dense desktop monitor quality evidence: native/desktop monitoring surfaces.
+- Structural state evidence and current proof, and Conditional approved-design
+  identity gate: MEDIUM/HIGH structural choices or applicable approved/v2 work;
+  load before the affected pre-edit decision or final evidence.
+- Autonomous repair-before-handoff: modifying improve-existing work.
+- Task-first, Navigation and detail-role, Workflow semantics, and Style
+  allocation receipts: applicable operator, navigation/detail, stateful
+  workflow or material visual-direction/style questions, respectively.
+- Motion verification: actual motion changes or performance claims.
+- Release governance: maintenance/release of the canonical skill repository.
+
+If applicability is uncertain, read the potentially applicable section.
+Reassess when scope or risk changes. Do not omit any required section or
+replace it with a summary. Reuse complete unchanged reads under hard invariants.
+
 ## Execution provenance when a repeated fix has not landed
 
 When prior design issues recur despite a claimed successful iteration,
@@ -31,9 +59,26 @@ render coverage or accessible-equivalent evidence remains unverified.
 
 ## Mechanical checks
 
-Run repository-native format/lint/type/build/test gates that cover the changed
-surface. Run PowerShell scripts with `pwsh`, never through Node. For the visual
-quality gate, use:
+Run required repository-native format/lint/type/build/test gates. Choose
+affected tests from changed behavior, shared consumers and project rules;
+use the project's affected-test runner when suitable. During repairs, run the
+smallest reproducer and batch coherent edits before rerendering. Run required
+broader regressions on the stable candidate, not on every intermediate edit.
+Repeat only checks invalidated by a new change, missing coverage or actual
+failure; if impact is uncertain, broaden. Combine viewport/state assertions
+in one valid setup when practical, retaining individual failures and coverage.
+
+For pre-existing unrelated failures, reuse a recorded baseline comparison
+only when the failed test identities, failure signatures, relevant inputs,
+dependencies, runtime and command remain comparable. Recheck if they change
+or the affected scope is uncertain. Report existing red checks as red;
+do not treat them as new defects or as passed. Required relevant failures
+still block completion; project-wide red is never project-wide PASS.
+Never weaken assertions, change fixtures to hide failures, or reuse tests
+as proof of changed behavior.
+
+Run PowerShell scripts with `pwsh`, never through Node. For native source
+coverage not already measured by the profile-aware provider or receipt below, use:
 
 ```powershell
 pwsh -File "$env:USERPROFILE\.agents\skills\design-with-ai\scripts\taste-gate.ps1" -Path "<files or dir>"
@@ -50,9 +95,18 @@ exit code zero because they require contextual and rendered adjudication.
 Neither is a mechanical pass: inspect the named families against
 `anti-slop-gates.md` and the rendered result before making a quality claim.
 
-## Optional profile-aware provider execution
+## Profile-aware provider execution
 
-The regular non-motion Gate can use `scripts/providers/quality-audit.mjs --profile standard --path <source> --project-root <project> --route <route>` to supplement native source evidence with the local Impeccable static detector. `quick` remains native-only. Rendered Taste Skill is an explicitly selected, preinstalled external capability with `--with-taste --html <local-html> --taste-root <trusted-skill-dir>`. Details are in `provider-quality-rollout.md`. Preserve every provider status and artifact reference, including `UNAVAILABLE` and errors. A scoped clear result is not a valid `COMPLETE`, and the original DWA verification contract remains mandatory.
+For a resolved local web UI, run the existing profile-aware provider check
+on the stable candidate; see `provider-quality-rollout.md`. It runs the
+native taste gate itself (quick: native only; standard/deep: optional
+Impeccable as configured; browser Taste Skill: explicit opt-in only).
+Use its native result for the same unchanged source scope and intent;
+do not run the standalone PowerShell wrapper again for identical coverage.
+Use `--intent` for the same applicable exception contract. Run any uncovered
+required source checks separately. Preserve all provider statuses and artifacts,
+including unavailable/failed evidence. Native HOLD remains blocking; scoped
+clear is not COMPLETE.
 
 ## Quality-stack evidence
 
@@ -73,24 +127,21 @@ Check hierarchy, overflow/clipping, interactive states, focus, contrast,
 responsive transposition, and any affected loading/error/empty state. Screenshots
 must correspond to the current candidate, not a stale earlier build.
 
-For rendered web targets, when the active browser can execute read-only
-JavaScript in page context, load `rendered-slop-review.md`, capture
-`scripts/render-snapshot.js`, and run `scripts/render-taste-gate.mjs` against
-the returned JSON for the representative viewport. This is structural evidence,
-not a second source of truth: `REVIEW_RENDER` and
-`REVIEW_RENDER_CLUSTER` require contextual adjudication against the actual
-render, surface role, and project intent.
-
-When both source and rendered reports exist for the same candidate, save their
-JSON outputs and run `scripts/taste-evidence-fusion.mjs`. The fusion layer
+For rendered web targets with read-only browser evaluation, load
+`rendered-slop-review.md` and capture `scripts/render-snapshot.js` for
+representative viewports. Prefer the existing `scripts/taste-evidence-receipt.mjs`
+for the final mechanical handoff when a source target is available: it runs
+the native source gate, `render-taste-gate.mjs` and
+`taste-evidence-fusion.mjs` itself. Do not run these again as separate steps
+for the same final inputs. The provider report is normalized, not a raw
+fusion input; the receipt's own native scan remains necessary when using it.
+If taking the manual diagnostic path instead, save the actual source and
+render JSON for the same candidate and run the fusion. The fusion layer
 deduplicates by semantic family and keeps the maximum family score across
-channels; the same G31/G64/etc. family must never count twice merely because
-source and render both observed it. A source `HOLD` remains blocking. Fused
-`REVIEW_FUSED` / `REVIEW_FUSED_CLUSTER` remain contextual and still require
-the actual render plus project intent.
-
-For the final mechanical handoff, prefer `scripts/taste-evidence-receipt.mjs`
-when a source target is available.
+channels; the same G31/G64/etc. family must never count twice.
+A source `HOLD` remains blocking. `REVIEW_RENDER`, `REVIEW_RENDER_CLUSTER`,
+`REVIEW_FUSED` and `REVIEW_FUSED_CLUSTER` are contextual leads; adjudicate
+against the actual render, surface role and project intent.
 
 A single rendered candidate must declare the expected route explicitly, and the
 receipt verifies that route against `snapshot.url` before fusion:
@@ -350,17 +401,9 @@ is not authenticated observation or a substitute for an actual independent revie
 and ledger checks; do not strip a rejected bundle just to make the gate
 green. Keep unresolved obligations explicit.
 
-For iterative browser repair, first run the smallest affected state/route
-test that reproduces the defect. Collect independent viewport/formation
-assertions in one sweep where setup is valid; retain failure status for
-every soft assertion and stop if prerequisites are invalid. Preserve
-unchanged qualified evidence. Do not repeatedly run unrelated layout suites
-while still adjusting the same target. Run the required broader regression
-suite after the repair is stable. If later changes invalidate prior results,
-rerun all affected checks (the broader suite again if impact is uncertain).
-Do not weaken assertions, change fixtures to hide real failures, or claim
-previous tests validate changed source. Preflight scope and required artifact
-shape before costly final capture or independent review.
+Apply Mechanical checks' affected-test and evidence-reuse policy to
+structural browser repairs. Stop a sweep if its prerequisites are invalid.
+Preflight scope and artifact shape before costly capture or independent review.
 
 A bundle has schemaVersion 1,
 the exact `decisionRecord` (packet, decision, separate preEditCheckpoint,
@@ -477,28 +520,13 @@ repair does not acquire this additional structural gate; quick is not a risk wai
 
 ## Autonomous repair-before-handoff for improve-existing
 
-For authorized modifying `improve-existing` work, load
-`autonomous-repair-loop.md`. A native candidate's final receipt must be
-written **after** its last C#/WinForms/XAML source edit; a later proof
-over an earlier receipt is rejected as NATIVE_RECEIPT_STALE. Reconcile
-the current code, current screenshot and actual test outcomes before each
-fresh proof. An invalid or incomplete `--render-evidence` check and a local
-export/test race are actionable verification defects, not evidence of
-COMPLETION. The controller's RUN_GATES action is not a terminal verdict;
-execute the missing test or diagnose its failure before stopping.
-`run-iteration-gate.mjs` verifies the current
-candidate and may legitimately return a valid PARTIAL. That does **not**
-end the task when source repairs or runtime verification remain possible.
-Execute `scripts/repair-loop-controller.mjs` on the frozen baseline and
-latest receipt (plus current manifest, attempt history and proof when
-available). Act on CONTINUE by inspecting the precise issue, repairing the
-source if observed, building/testing, rerendering the same state, and issuing
-a fresh proof after edits. Repeat within the agreed bounded budget.
-Only an actual verified COMPLETE, evidence-grounded blocker, demonstrated
-stalled attempt, or iteration limit is a terminal handoff. This is agent
-execution guidance, not a claim that a mechanical gate can edit application
-code or verify pixels by itself. The optional Stop hook adds at most one
-premature-termination correction, not unbounded host automation.
+For authorized modifying `improve-existing` work, follow
+`autonomous-repair-loop.md` as the owner of iteration control, evidence
+freshness, controller actions, and bounded stopping conditions. In particular,
+a valid PARTIAL is not terminal while actionable authorized work remains.
+A native final receipt must follow the last source edit (NATIVE_RECEIPT_STALE
+otherwise); render/export/test failures remain actionable, not completion.
+Reconcile the current candidate before each new proof.
 
 ## Before/after iteration evidence
 
@@ -605,13 +633,10 @@ findings list is valid only when an actual pre-edit inspection found no
 known defects; it is not a way to discard earlier findings.
 
 For iterative `improve-existing` and other multi-screen modification requests
-that include known issues, write `requiresPriorBaseline: true` in the
-iteration receipt, include a `changeSummary`, and run the independent
-comparison:
-
-```shell
-node <skill-base-dir>/scripts/verify-iteration-receipt.mjs --receipt "<iteration-receipt.json>" --baseline "<prior-findings.json>"
-```
+with known issues, write `requiresPriorBaseline: true` and a `changeSummary`.
+Use the baseline and ledger with the executed gate above; it already invokes
+`verify-iteration-receipt.mjs`. Run the standalone validator only to diagnose
+a concrete error, not as a second routine validation.
 
 The baseline is independently matched by ID, route, and acceptance condition.
 Missing known findings or routes, unsupported `KEEP_JUSTIFIED` downgrades, and
@@ -632,14 +657,9 @@ If the pre-edit review is unavailable, do not invent a baseline or assert
 product-wide completion: report that verification is missing and preserve
 known concerns in the handoff.
 
-The narrative ledger above is still necessary, but prose alone is not a
-closure gate. After the final render and relevant functional checks, write
-a temporary JSON iteration receipt and run:
-
-```shell
-node <skill-base-dir>/scripts/verify-iteration-receipt.mjs --receipt "<iteration-receipt.json>"
-# For iterative work with known prior issues, use the --baseline variant above.
-```
+The narrative ledger alone is not a closure gate. After the final render
+and relevant functional checks, write the temporary JSON iteration receipt
+and use the executed gate above.
 
 The minimal structure is:
 
@@ -688,11 +708,11 @@ semantics. `PASS` workflow semantics requires a product contract, evidence
 for phase/filter/count/readiness/action checks, and representative states.
 Screen captures alone do not prove filter or action behavior.
 
-An invalid receipt, missing receipt, missing executed-gate proof for applicable
-standard/deep work, or failing command **blocks a complete claim**. A valid `PARTIAL` receipt remains partial; it is not a pass for
-unresolved functional defects. For quick, read-only, or narrowly cosmetic
-work, the narrative ledger and truthful evidence labels may suffice unless
-the request includes a consequential stateful action.
+An invalid or missing receipt, missing required executed-gate proof, or
+failing required command **blocks a complete claim**. A valid `PARTIAL`
+receipt is not a pass for unresolved defects. Quick, read-only or narrowly
+cosmetic work may use the narrative ledger and truthful evidence labels
+unless the request includes a consequential stateful action.
 
 The validator checks structural consistency and contradictory completion
 claims. It cannot authenticate screenshot links or test results, replay UI
