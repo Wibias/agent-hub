@@ -17,7 +17,9 @@ naturally legible just as the task can take a different visual form in the
 scene. The inherited shot, geometry and layout are not locks unless
 explicitly protected. Keep a familiar control or a separate layer where it
 is clearer, faster or more accessible. Choose by the experience, not by
-how much original art survived or how many controls became objects.
+how much original art survived or how many controls became objects. If a
+reference helps, borrow what makes its focal moment work (for example,
+two edges revealing a gap), not a copy of its props or palette.
 
 On phones, preserve the task, state, accessible controls and result. Use a
 different composition, static viewpoint or native UI when it works better.
@@ -150,9 +152,9 @@ useful comparison, different roles or accessible fallback.
 
 Before production edits, for a camera/scene transition, compare a direct
 cut or static view with purposeful travel and other feasible compositions.
-A camera move must serve the task: e.g. orientation, reveal, continuity,
-or a meaningful relationship between the overview and a physical object.
-Do not add motion by default; the best shot can be a stable view or a cut.
+Use a cut or move for orientation or reveal, not by default. It can follow
+a visible cue: keep the object someone inspects recognizable as the detail
+comes into focus. If a state change already reads in the wide shot, stay there.
 Explore existing physical affordances and occluded/reachable regions only
 when actual scene geometry and product intent support them.
 

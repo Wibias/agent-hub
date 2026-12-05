@@ -5,10 +5,10 @@ contracts for existing-surface work.
 
 `references/hard-invariants.md` is loaded first by the router. For every
 non-motion command in this file, load `core-design-workflow.md` before quality
-or specialist references. For standard/deep work, then load
-`source-evidence.md` and `reference-library.md` in that order. A read-only
-pre-edit assessment may defer `verification-contract.md`; modifying work loads
-it before completion.
+or specialist references. The evidence trigger in `hard-invariants.md` selects
+when to load `source-evidence.md` and `reference-library.md`. A read-only pre-edit
+assessment may defer `verification-contract.md`; modifying work loads it
+before completion.
 
 ## Diagnosing repeated ineffective iterations
 

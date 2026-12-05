@@ -48,6 +48,11 @@ Before a Penpot write operation:
 4. prefer the smallest reversible write set that satisfies the task;
 5. avoid broad "clean up everything" mutations when a narrower edit is sufficient.
 
+Preserve the Penpot page root (`page.root`): `page.findShapes()` includes it,
+so never bulk-remove that search result or remove/ungroup the root. When
+clearing the whole page is explicitly authorized, target the root’s children,
+not the root itself. For partial cleanup, target only the approved objects.
+
 Typical safe progression:
 
 `inspect -> describe delta -> bounded write -> read back -> compare`
@@ -173,3 +178,10 @@ adaptation source. See upstream issue #447 for the `mcp/packages` subtree
 comparison; current connection capabilities still require live verification.
 
 Relevant upstream evidence at that revision includes `docs/mcp/index.md` for MCP design workflows/session behavior and the remote MCP OAuth implementation added in the same revision. Penpot source is not vendored by Agent Hub.
+
+The [page-root fix](https://github.com/penpot/penpot/commit/bb338eef77977738dc04d95fd30b596506e45c3e)
+adds a Plugin API rejection and documents it in the MCP tool guidance. Preserve
+the root even on older connected versions that do not reject removal. The
+[hashed plugin UI entry](https://github.com/penpot/penpot/commit/71a35e5d06450cddba0acd8aa9c7eb54c80ad0fd)
+is upstream build packaging, not an Agent Hub runtime change. Neither source
+review verifies an actual connected deployment.

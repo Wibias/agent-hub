@@ -19,7 +19,7 @@
       "triggers": [],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "038cebca17822447aba09adf2668fea562d0c29004adfed67489af0b8d357a43"
+      "contentHash": "434c19c6d98b73a6c9d9c09230473257e89db8cd2c811aa615c21879ec58445f"
     },
     {
       "id": "agents/ai-agent-security",
@@ -243,25 +243,25 @@
       "harness": "agents",
       "scope": "global",
       "name": "design-with-ai",
-      "description": "Canonical default owner for visible product-UI design, audit, polish, restyling, redesign, new surfaces, design-to-code handoff specs, product-UI data visualization, native/mobile UI, motion review/build, product asset and scene design, interactive spatial product UI and camera transitions, and Penpot MCP product-design work including design-system audits, visual-token cleanup, screen design, components, variants, palette, component style, spacing, and typography. Use for ordinary \"make this look better\" work. Not for backend/server infrastructure, authentication or protocol deployment, general code review, non-UI chart/report generation, module/API interface design (route those to codebase-design), or copy-only edits. Explicit Impeccable requests use the integrated DWA command route.",
+      "description": "Use for visible product-UI design: polish dashboards/screens, redesign or build product surfaces, write design handoffs, or improve motion, assets and interactive scenes. Penpot MCP product-design work includes design-system audits, visual-token cleanup, screen design, components, variants, palette, component style, spacing, and typography. Explicit Impeccable requests use the integrated DWA command route. Not for backend, module interfaces (codebase-design), general code review, non-UI charts/reports, linear video or copy-only edits.",
       "tags": [
         "design",
         "with",
         "ai"
       ],
       "triggers": [
-        "Canonical default owner for visible product-UI design",
-        "audit",
-        "polish",
-        "restyling",
-        "redesign",
-        "new surfaces",
-        "design-to-code handoff specs",
-        "product-UI data visualization"
+        "visible product-UI design: polish dashboards/screens",
+        "redesign or build product surfaces",
+        "write design handoffs",
+        "or improve motion",
+        "assets and interactive scenes. Penpot MCP product-design work includes design-system audits",
+        "visual-token cleanup",
+        "screen design",
+        "components"
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "b6630df73fb29fb25f4fa96c7a0bf58d4b45fa3671c2c04cd340a327cd8ae469"
+      "contentHash": "f38ab43516164ad6ade5579fe4411b1a1f88f25b61b4936cc2bd6c46819a1e7d"
     },
     {
       "id": "agents/diagnose",
@@ -311,7 +311,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "94d5f276cd7f3bc65db1416c227b2101a7bd74aab9de58706be01a78d8004f45"
+      "contentHash": "456f402fe69da19ce9c0a1d1ad98d06f6dffbf419ff9020d0dbb11fbc9ddfa4c"
     },
     {
       "id": "agents/firecrawl",
@@ -536,7 +536,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "d0e1f3d99b840bc597f1185a3bab58ccb10345bc8cb83a0e425ecd8fa1fcc8ba"
+      "contentHash": "215bf4a92258a8fdf8fb035c10e46760089b62126985618581f7dcd0f086ceb8"
     },
     {
       "id": "agents/performance",
@@ -545,7 +545,7 @@
       "harness": "agents",
       "scope": "global",
       "name": "performance",
-      "description": "Measure and improve cross-stack application performance across browser/network, backend/runtime, APIs, databases, queries, memory, CPU, and throughput. Use when users report slowness, a performance requirement or budget exists, profiling shows a bottleneck, or you need to investigate and guard a performance issue. Route hard regressions that first need a reproducible diagnosis loop to diagnose; React-specific audits to improve-react or project-local React Doctor; UI animation runtime work to design-with-ai; and SEO audits to seo-audit.",
+      "description": "Measure and improve cross-stack application performance across browser/network, backend/runtime, APIs, databases, queries, memory, CPU, and throughput. Use when users report slowness, a performance requirement or budget exists, profiling shows a bottleneck, or you need to investigate and guard a performance issue. Route hard regressions that first need a reproducible diagnosis loop to diagnose; UI animation runtime work to design-with-ai; and SEO audits to seo-audit. Not for an explicitly requested React Doctor-only audit.",
       "tags": [
         "performance"
       ],
@@ -561,7 +561,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "546944e09f8861fe33dfae640d6340fcc4cbc293a4d17048100197738828f989"
+      "contentHash": "d0b97e39947f0020aa2e274dd8cc1a8d80b5e4bcde03340840a96c419dffc543"
     },
     {
       "id": "agents/playwright",
@@ -587,7 +587,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "49d6dd16ff8f1c2492f8134b3af0a379ac5b513016d429d4468e5c0c66bee144"
+      "contentHash": "3ce092671b7e8caad8f9441246a62ae918879e6caf0d0fcc5b3bb2be76a7ef5c"
     },
     {
       "id": "agents/ponytail-review",
@@ -635,7 +635,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "afab442a8c9e1e836a601035c4dafe2d9c74029e771539d2fce2a5d41b1b216f"
+      "contentHash": "4f5c7d17e32334d9ad2b446b5fec4151920485b664812ee2875d189291134e89"
     },
     {
       "id": "agents/read-github",

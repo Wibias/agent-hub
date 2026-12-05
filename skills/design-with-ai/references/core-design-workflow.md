@@ -229,8 +229,8 @@ rendered candidate as the initial baseline rather than fabricating an old UI.
 
 ### 9. Generation brief
 
-For standard and deep work, load `source-evidence.md` and translate the selected
-purpose, IA, visual world, real content, states, references, responsive model,
+Apply the evidence trigger in `hard-invariants.md`. Translate the selected
+purpose, IA, visual world, real content, states, applicable references, responsive model,
 accessibility requirements, signature artifact, and contextual refusals into
 one execution contract before the representative slice or implementation.
 Target only dimensions that are open in the contract ledger. A generic

@@ -174,6 +174,14 @@ test("README documents every top-level skill exactly once and links its SKILL.md
   }
 });
 
+test("README Skill entrypoint links resolve in the published tree", () => {
+  const readme = readFileSync(readmePath, "utf8");
+  const targets = [...readme.matchAll(/\]\((skills\/(?:[\w.-]+\/)+SKILL\.md)\)/g)]
+    .map((match) => match[1]);
+  const missing = [...new Set(targets)].filter((target) => !existsSync(join(repoRoot, target)));
+  assert.deepEqual(missing, [], "README links to missing Skill entrypoints");
+});
+
 test("README keeps the human skill map structure stable", () => {
   const readme = readFileSync(readmePath, "utf8").replace(/\r\n/g, "\n");
   for (const heading of requiredSections) {

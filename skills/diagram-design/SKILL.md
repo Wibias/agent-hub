@@ -93,6 +93,7 @@ Choose one dominant visual grammar. Common routes:
 | states, guards, transitions | `references/type-state.md` |
 | entities + relationships | `references/type-er.md` |
 | events in time | `references/type-timeline.md` |
+| branches, merges, and release flows | `references/type-git-graph.md` |
 | cross-functional handoffs | `references/type-swimlane.md` |
 | user experience stages | `references/type-journey.md` |
 | frontstage/backstage service delivery | `references/type-service-blueprint.md` |

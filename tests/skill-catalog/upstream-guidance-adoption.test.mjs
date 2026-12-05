@@ -21,17 +21,19 @@ async function git(cwd, ...args) {
 
 test('PStack principle refresh stays semantic instead of mechanism-specific', async () => {
   const agents = await text('AGENTS.md');
+  const testing = await text('policy/testing.md');
   const diagnose = await text('skills/diagnose/SKILL.md');
 
+  assert.match(agents, /policy\/testing\.md/i, 'global guidance should route to the testing policy');
   assert.match(
-    agents,
+    testing,
     /test fails when the protected behavior or contract breaks/i,
-    'global test guidance should define observable behavior rather than one synthetic mutation',
+    'testing policy should define observable behavior rather than one synthetic mutation',
   );
   assert.doesNotMatch(
-    agents,
+    `${agents}\n${testing}`,
     /every imported collaborator returned `undefined`|every imported collaborator returned undefined/i,
-    'global test guidance should not prescribe one collaborator mutation heuristic',
+    'testing guidance should not prescribe one collaborator mutation heuristic',
   );
   assert.match(
     diagnose,
@@ -186,9 +188,9 @@ test('Impeccable legacy release remains pinned as an internal DWA implementation
 
   assert.match(upstream, /Skill version: `4[.]9[.]1`/);
   assert.match(upstream, /Engine version: `0[.]1[.]24`/);
-  assert.equal(engineVersion, '0.1.33');
-  assert.match(upstream, /Active engine version: `0[.]1[.]33`/);
-  assert.match(checksums, /0[.]1[.]33 impeccable-windows-x64[.]exe [0-9a-f]{64}/);
+  assert.equal(engineVersion, '0.1.36');
+  assert.match(upstream, /Active engine version: `0[.]1[.]36`/);
+  assert.match(checksums, /0[.]1[.]36 impeccable-windows-x64[.]exe [0-9a-f]{64}/);
   assert.match(skill, /^name: design-with-ai$/m);
   assert.match(skill, /impeccable <verb>/);
   assert.match(routes, /explicitly selects/);

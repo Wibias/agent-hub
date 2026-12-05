@@ -47,6 +47,10 @@ Vendor-specific setup skills may implement Sentry, OpenTelemetry, Prometheus, Gr
 
 ## References
 
-- `references/signals-and-alerts.md` - logs, metrics, traces, cardinality, RED/USE, alerts.
-- `references/verification.md` - live proof contract for telemetry.
-- `tests/evals/cases.jsonl` - discovery and adversarial qualification cases.
+<!-- eval:references -->
+- references/signals-and-alerts.md -- when to read: designing signals and alerts for an operational question
+- references/verification.md -- when to read: verifying emitted telemetry and reporting coverage gaps
+- tests/evals/cases.jsonl -- when to read: reviewing the canonical acceptance cases
+- tests/evals/regression-cases.jsonl -- when to read: reviewing retained regressions
+- tests/evals/regression-lock.json -- when to read: checking retained regression identity
+<!-- /eval:references -->

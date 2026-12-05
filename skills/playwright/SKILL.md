@@ -90,7 +90,7 @@ npx --yes --package @playwright/cli playwright-cli snapshot
 Full command detail: [references/cli.md](references/cli.md) and specialized refs:
 
 - [element-attributes.md](references/element-attributes.md)
-- [running-code.md](references/running-code.md)
+- [running-code.md](references/running-code.md) for advanced browser diagnostics, including unexpected layout movement
 - [request-mocking.md](references/request-mocking.md)
 - [session-management.md](references/session-management.md)
 - [storage-state.md](references/storage-state.md)

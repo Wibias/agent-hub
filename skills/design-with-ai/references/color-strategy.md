@@ -5,9 +5,11 @@ is undecided. Identity-preservation wins when tokens already exist.
 
 ## Physical scene (before light/dark)
 
-Write one sentence: who uses this, where, under what ambient light, in what mood.
-If the sentence does not force light or dark, add detail until it does.
-Never pick dark "because tools look cool" or light "to be safe."
+Honor an explicit light or dark mode and accepted project locks. A dark
+reference, product category, or ambient mood does not override them. When
+mode is undecided, describe who uses the surface, where, and in what light
+and mood. Tie the choice to those conditions rather than defaulting to dark
+because tools look cool or light to be safe.
 
 An explicit OLED/AMOLED dark-theme request is a user constraint, not a
 reason to infer that every product needs dark mode or to generate a competing
@@ -74,5 +76,5 @@ If the brief does not *require* these, do not land here by anti-reference:
 
 ## Both modes
 
-For consumer-facing pages: design light and dark from the start unless user locks one.
-Test both before ship. Hierarchy and contrast must hold in both.
+For consumer-facing pages, design light and dark from the start unless the brief
+or project locks one. Verify hierarchy and contrast in each supported mode.

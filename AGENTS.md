@@ -42,13 +42,13 @@ Separate substance from presentation. Establish the correct outcome, facts, evid
 * For an authorized implementation task, continue through implementation, relevant verification, and repair of failures caused by the change until the requested outcome is complete or a material blocker remains. Do not stop at the first plausible implementation or ask about routine technical choices that repository evidence or a cheap safe experiment can resolve. Do not expand scope merely to gain broader confidence.
 * Ask only when missing information would materially change the implementation or when an action crosses an authority boundary.
 * Before asking the user to choose between technical approaches during authorized work, classify the unknown. If a cheap, safe, reversible experiment can settle it through observable behavior, output, timing, rendering, performance, or an eval, run that experiment. Ask the user when the remaining choice is product intent, preference, authority, compatibility policy, or another judgment evidence cannot settle.
-* Use the smallest change that satisfies the request. For visible design, satisfy the experience outcome, not merely the measured symptom or smallest source diff; use `design-with-ai` to evaluate structural alternatives when applicable.
+* Keep implementation scope tight; for design, judge success by the requested experience, not the size of the diff.
 * Do not add adjacent cleanup, speculative abstractions, unnecessary dependencies, public APIs, or unrelated improvements.
 * Match existing repository conventions unless the task explicitly changes them.
 * Where the project uses static types, preserve and exploit them instead of bypassing them.
 * Propose materially better alternatives when they simplify the system or improve the outcome, but do not implement a larger alternative without authority.
 * For UI changes, inspect the rendered result when suitable tooling is available.
-* For non-trivial visible UI, motion, or spatial product-design changes, use `design-with-ai` to compare distinct directions before production edits; direct implementation delegates the selection only where that workflow permits it, not the comparison or verification. Present alternatives to the user unless direct selection is authorized and no approval lock applies.
+* Route visible product design, motion, and spatial UI work to `design-with-ai`. It owns when to compare directions and when a design choice needs approval.
 
 Do not narrate routine reasoning or create process ceremony that does not improve the result.
 
@@ -70,7 +70,7 @@ Push back on avoidable scope growth when a smaller solution satisfies the reques
 
 ### Testing discipline
 
-Run risk-appropriate verification and required project checks. Broaden or repeat only for a concrete failure, change, unresolved risk or project requirement. Prefer focused verification over test accumulation. For behavior changes prefer a real failing regression then a passing fix where practical; never misreport test-first evidence. A useful test fails when the protected behavior or contract breaks and stays green when only the implementation changes. Use `tdd` or `test-quality` when applicable; load `policy/testing.md` for test design, review or changes.
+For test design, review, or changes, load `policy/testing.md`. Use `tdd` or `test-quality` when applicable.
 
 ---
 
@@ -80,13 +80,11 @@ Read-only inspection, local search, tool discovery, and non-destructive validati
 
 When the user asks to change, build, implement, or fix something, in-scope local edits and relevant non-destructive tests are authorized.
 
-### Questions are read-only
+### Distinguish requests from questions
 
-A question is read-only unless it also contains an explicit instruction to act.
+Read intent, not punctuation. "Can you fix this?" is an implementation request when context makes that intent clear. "How would you fix this?" and "Should we do this?" ask for analysis.
 
-Questions such as "how hard would this be?", "what are your thoughts?", "why does this happen?", "should we do this?", "is this possible?", or "can X do Y?" authorize investigation and analysis, not implementation.
-
-For these questions, inspect files, search the workspace, run non-mutating diagnostics, and answer. Do not edit files, install dependencies, or mutate state. Even when the change is trivial, answer first and wait for an instruction to implement it.
+For analysis-only requests, inspect, run non-mutating diagnostics, and answer without editing files, installing dependencies, or otherwise changing state. An implementation request does not override the authority limits below.
 
 Require explicit user authority before:
 
@@ -205,7 +203,7 @@ For unfamiliar nontrivial domains consult relevant `knowledge/INDEX.md` hits; af
 
 ## Runtime verification
 
-For observable behavior changes use an applicable project-local `.agents/skills/verify-*` verifier before claiming completion, in addition to appropriate tests. Require current full HEAD-bound receipts; fail/blocked are not passes. Load `policy/runtime-verification.md` before runtime verification; `verification-harness` owns creating or repairing the lifecycle.
+For observable runtime behavior changes, load `policy/runtime-verification.md` and use an existing project-local `.agents/skills/verify-*` verifier when it covers the affected behavior. `verification-harness` owns creating or repairing the verification workflow.
 
 ---
 
@@ -217,8 +215,6 @@ Honor the project's source of truth. When changing documentation, public API, CL
 
 ## Completion standard
 
-Completion requires the requested outcome, project-required and risk-appropriate verification, and repair of failures caused by the change unless a material blocker remains.
+Before claiming completion, deliver the requested outcome, run required and risk-appropriate checks, and fix failures caused by the change unless materially blocked. Broaden or repeat checks only for a failure, a new change, an unresolved risk, or a project requirement.
 
-Do not claim completion from a plausible implementation alone. Do not broaden or repeat verification without a concrete reason.
-
-Report material verification performed and any remaining uncertainty or blocker. If relevant verification cannot run, state the gap.
+Report what was verified and any material gaps or blockers.
