@@ -110,7 +110,7 @@ substring or style matching. Review ambiguous/unlabelled items, assigning
 their supported roles or documenting why they do not apply. If the inventory
 is incomplete, no-match is UNKNOWN. A role match is a design lead, not proof
 that the object is capable of the intended interaction. A scene-purpose
-match creates an additional candidate even without a shared semantic role.
+match can suggest an opportunity even without a shared semantic role.
 
 For every known match choose one disposition with evidence and tradeoffs:
 
@@ -235,7 +235,6 @@ For scene-native concepts, inspect the whole room, not just an isolated
 asset or close-up. Verify actual use of the identified object or region in
 context, including before/reveal/settled states where applicable, and that
 any synchronized UI or fallback does not compete with the intended focus.
-Compare the chosen implementation against the rejected foreground approach.
 A green asset import or screenshot of a separate model is not scene reuse.
 Use measured performance evidence for GPU/frame or loading claims. A plan
 and a green inventory check cannot certify the experience. Reassess
