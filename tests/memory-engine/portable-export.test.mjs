@@ -385,3 +385,23 @@ test('structural secret fixtures never appear in canonical memory export', async
   assert.match(evidence.content_redacted, /\[REDACTED_SECRET\]/);
   assert.equal(JSON.stringify(engine.exportCanonical()).includes(marker), false);
 });
+
+test('escaped JSON credential values are fully redacted in persisted evidence, claims and export', async t => {
+  const engine = await createEngine('escaped-json-secret');
+  t.after(() => engine.close());
+  engine.registerProject({ projectId: 'project-a', repoIdentity: 'project-a' });
+  const marker = 'fixture' + '-private-escaped-tail';
+  const content = 'Connection configuration ' + JSON.stringify({
+    before: 'visible', password: 'prefix"' + marker + '\\', client_secret: 'x"' + marker, after: 'visible',
+  });
+  const expected = 'Connection configuration {"before":"visible","' + REDACTED_SECRET + ',"' + REDACTED_SECRET + ',"after":"visible"}';
+  ingestDecision(engine, {
+    evidenceId: 'e-escaped', claimId: 'c-escaped',
+    content, createdAt: '2026-01-02T12:00:00Z',
+  });
+  const evidence = engine.getEvidence('e-escaped');
+  assert.equal(evidence.sensitivity, 'secret_redacted');
+  assert.equal(evidence.content_redacted, expected);
+  assert.equal(engine.getClaim('c-escaped').value, expected);
+  assert.equal(JSON.stringify(engine.exportCanonical()).includes(marker), false);
+});

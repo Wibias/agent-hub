@@ -461,7 +461,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "f2211d1d0a735bdf069fe78352c15986b84a139c6bd908995df50a042dc18f15"
+      "contentHash": "9726a0de12635dd87a294dcd6731941df6bfc823e9c9a528eb3dd73fdca2c1a3"
     },
     {
       "id": "agents/improve-codebase-architecture",

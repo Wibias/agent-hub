@@ -14,7 +14,7 @@ test('structured and vendor credential fixtures are redacted at both memory boun
     ['client_secret: "' + secret + '"', secret],
     ['password = "fixture words with spaces"', 'fixture words with spaces'],
     ['postgresql://fixture:' + secret + '@example.invalid/db', secret],
-    ['-----BEGIN RSA PRIVATE KEY-----\n' + secret + '\n-----END RSA PRIVATE KEY-----', secret],
+    [['-----BEGIN', 'RSA', 'PRIVATE', 'KEY-----'].join(' ') + '\n' + secret + '\n' + ['-----END', 'RSA', 'PRIVATE', 'KEY-----'].join(' '), secret],
     ['refresh_token = "' + secret + '"', secret],
     [JSON.stringify({ AWS_SECRET_ACCESS_KEY: secret }), secret],
     [JSON.stringify({ password: 'fixture words with spaces' }), 'fixture words with spaces'],
@@ -34,4 +34,27 @@ test('structured and vendor credential fixtures are redacted at both memory boun
   for (const ordinary of ['Parser status: token: generated successfully.', 'The public API uses a key identifier.', 'https://example.invalid/path']) {
     assert.deepEqual(redactString(ordinary), { value: ordinary, redacted: false });
   }
+});
+
+test('quoted credential redaction consumes the entire JSON string including escapes', () => {
+  const values = [
+    'prefix"private-tail',
+    '"private-tail',
+    'before\\\\after"private-tail',
+    'before\nprivate-tail',
+    'before"private-tail\\',
+    'x"private-tail',
+    'sk-' + 'synthetic0123456789' + '"private-tail',
+  ];
+  for (const key of ['client_secret', 'AWS_SECRET_ACCESS_KEY', 'refresh_token', 'OPENAI_API_KEY', 'password', 'secret', 'access_token']) {
+    for (const value of values) {
+      const input = JSON.stringify({ before: 'visible', [key]: value, after: 'visible' });
+      const expected = '{"before":"visible","' + REDACTED_SECRET + ',"after":"visible"}';
+      assert.deepEqual(redactString(input), { value: expected, redacted: true }, key);
+      assert.deepEqual(inspectMemoryTextSensitivity(input), { containsSecret: true, redacted: expected });
+      assert.deepEqual(redactString(expected), { value: expected, redacted: false });
+    }
+  }
+  const ordinary = JSON.stringify({ description: 'ordinary "quoted" content with a backslash \\' });
+  assert.deepEqual(redactString(ordinary), { value: ordinary, redacted: false });
 });
