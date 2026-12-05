@@ -8,6 +8,21 @@ within it, or use it directly when that makes a better experience. A plain
 control, a new visual world, composition alone, or in-world interaction
 can each win. Scope relevant work to the requested product and its consumers.
 
+When desktop is the primary experience, start from that view's task and
+reading path, not a responsive card layout. Think through what someone sees,
+acts on, and sees change. Compose the art, placement, perspective, controls
+and feedback as one experience. Ask what the scene can perform or communicate
+better than a box in front of it. A shot, prop, light change, cut, or movement
+can direct attention or reveal real state; it need not become a control.
+Do not treat the current shot or inherited asset arrangement as a constraint
+unless it is actually locked. A separate layer may still be best for precise,
+dense or frequently repeated work; decide by the resulting experience.
+
+On phones, preserve the task, state, accessible controls and result. Use a
+different composition, static viewpoint or native UI when it works better.
+Do not let that adaptation determine desktop framing or limit a valid desktop
+idea. Judge both at the scale, pace and input they are actually used at.
+
 For a spatial proposal, understand the actual places, views, geometry,
 readability and available behavior. Use documented project tools and look
 past asset names where a real affordance matters. Do not infer a live scene,
@@ -31,8 +46,6 @@ does not require making it an interface. If proposing IN_CONTEXT, verify
 meaningful continuity, readability and real state or control coupling with
 the actual source and representative product states. A frame pasted over a
 panel, a duplicate object or an isolated preview cannot prove that claim.
-Use representative wide and narrow contexts where relevant; a well-designed
-accessible alternative on phones can be distinct without being inferior.
 Rough or simulated concepts are useful for choosing a direction, not for
 certifying actual product behavior.
 

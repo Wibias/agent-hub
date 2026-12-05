@@ -223,6 +223,7 @@ exact route-bound rendered candidate set; G02 stays contextual.
 
 ## Motion opt-in
 
-A selected motion workflow may introduce motion only when it serves orientation,
-feedback, continuity, explanation, or deliberately budgeted delight. Ordinary
-baseline polish does not add decorative motion just because the page feels flat.
+Consider framing and motion in an open scene design alongside composition and
+controls. If selected within scope, use the existing motion workflow for
+orientation, feedback, continuity, explanation or deliberately budgeted delight.
+An ordinary polish or a successful static direction does not need new motion.

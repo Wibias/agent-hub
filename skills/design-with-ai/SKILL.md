@@ -111,6 +111,12 @@ actual product against the original brief, craft and behavior.
 Release checks and approval locks constrain what can ship, not how to
 explore. See `references/core-design-workflow.md`.
 
+Start with the requested primary experience. For desktop-capable scene
+modules, default to the desktop unless the brief or actual usage says
+otherwise. Design the world and interaction together there; preserve the
+same jobs on mobile, not necessarily the same composition.
+See `references/scene-composition.md`.
+
 An explicit bounded defect repair without a requested profile may use
 quick only after actual baseline and affected-consumer inspection
 qualify it as LOW (or NONE for no visible impact). Preserve the frozen
