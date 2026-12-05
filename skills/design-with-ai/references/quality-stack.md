@@ -181,8 +181,8 @@ expressive; make action labels and status plain enough to use without
 interpreting the theme. Remove a heading, number or instruction that repeats
 the same job without helping orientation. Let expressive type establish
 voice where it can be read; working labels and feedback should stay easy to
-scan. For the actual wording and edge states use `ux-copy-research-evidence.md`
-when relevant.
+scan. Use `typography.md` when family or hierarchy shapes the direction,
+and `ux-copy-research-evidence.md` for actual wording and edge states.
 
 ### Post-render iteration reconciliation
 

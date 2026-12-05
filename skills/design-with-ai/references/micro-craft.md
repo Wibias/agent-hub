@@ -28,7 +28,7 @@ or perform; adding a texture to an unchanged form is not enough on its own.
 
 ## Load only what is needed
 
-- `typography.md`: wrapping, smoothing, dynamic numerals
+- `typography.md`: type direction, wrapping, smoothing, dynamic numerals
 - `surfaces.md`: radius, optical alignment, shadows, outlines, hit areas
 - `animations.md`: interruptibility, enter/exit, icon morph, press feedback
 - `performance.md`: transition properties and `will-change`

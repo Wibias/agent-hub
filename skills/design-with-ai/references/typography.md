@@ -1,6 +1,6 @@
 # Typography
 
-Typography rendering details that make interfaces feel better.
+Type direction and rendering details for working interfaces.
 
 ## Text Wrapping
 
@@ -98,27 +98,29 @@ html {
 
 **Note:** This only affects macOS rendering. Other platforms ignore these properties, so it's safe to apply universally.
 
-## Font Family Scope
+## Choose type for the actual product
 
-This skill does not require a specific font family. Do not introduce a paid or proprietary typeface just to satisfy the polish checklist.
+Keep a locked project type system. For open type decisions, inspect project
+tokens and shipped faces first; distinguish the face and weights actually
+rendered from names declared in CSS. Start with the product's identity,
+the setting and what people read or operate. Use a licensed available face
+or the platform stack when it fits. Check glyphs, weights and fallback; do
+not buy, fetch or bundle a new font just to make a variation.
 
-Use the product's existing type system unless the task explicitly asks for a type change. If the design calls for a system-native macOS feel, use the system font stack. If the design calls for a commercial face such as Helvetica Now, treat it as an optional brand decision and keep a practical fallback stack.
+Design expressive text, working labels and changing data as roles, not
+three obligatory families. Compare family, weight, size ratios, spacing and
+line height together. A font change needs a job that weight or spacing
+couldn't do better. Display serif, tracked mono metadata and sans controls
+may each fit; the combination becomes an editorial reflex if it repeats
+across unrelated products, dilutes the primary task or gives decorative
+metadata more voice than working text. A familiar project face can win.
 
-```css
-/* System-native macOS/iOS feel */
-html {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-```
-
-```css
-/* Commercial brand face with safe fallbacks */
-html {
-  font-family: "Helvetica Now", "Helvetica Neue", Arial, sans-serif;
-}
-```
-
-**Rule:** font smoothing, text wrapping, and tabular numbers are rendering details. They do not override the project's chosen font family.
+When family or hierarchy is in doubt, render alternatives with the same
+content, states, framing and viewport. Compare at desktop working size
+after fonts load: what is read first, where does the eye go next, do labels
+wrap, and can you tell a real typographic choice from a missing-font
+fallback? Keep expressiveness where the product earns it. Do not silently
+restyle user-authored text to match the surrounding controls.
 
 ## Tabular Numbers
 
