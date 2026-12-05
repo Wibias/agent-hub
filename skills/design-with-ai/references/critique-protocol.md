@@ -167,10 +167,13 @@ Provide the original user request, locked constraints, representative
 baseline/current images, transition samples and frozen state matrix first.
 Do not provide the implementer's preferred option or claimed PASS at that stage.
 Judge coverage against that request before reading the implementer's findings.
-For explicit asset/scene development, inspect the substantive alternative in
-matched product context and judge its actual visual contribution; a UI-only
-repair or asset swap is REVISE, and missing comparison evidence is NOT_VERIFIED.
-Use the existing PURPOSE, ASSET_CRAFT and VISUAL_DIRECTION_FIT assessment. Only then
+For explicit asset/scene development, separate three judgments in the
+existing assessment: **asset craft** (what was authored), **exploration**
+(what distinct composition or object role was actually tried when the brief
+calls for it), and **direction fit** (which option, if any, visibly serves the
+experience better). A better material in the same composition can satisfy a
+bounded asset task; it is not evidence that a broad redesign was explored.
+Mark an unmet brief REVISE and missing matched evidence NOT_VERIFIED. Then
 provide the concepts, selected direction, trade-offs, inventory dispositions
 and actual references for independent rationale challenge. The reviewer
 must inspect pixels and applicable actual interaction/performance evidence,

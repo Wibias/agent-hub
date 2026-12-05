@@ -192,16 +192,23 @@ This includes 2D backgrounds, illustrations and scene layers, not just 3D
 objects. Judge them across representative rendered states; preserve deliberate
 variation and compare retention, adaptation and replacement on visual merit.
 
-For **explicit asset/scene development**, make at least one substantive
-alternative in a reversible working area with suitable project tools. Author
-or materially rework the asset or composition itself (e.g. geometry, layered
-illustration, art-directed materials/lighting or scene structure). Render it
-alongside the incumbent in the actual product, matching task, state and
-viewport. An unchanged asset swap, UI recolor, extra panel, isolated asset
-preview or text concept does not count. Use existing direction and review
-artifacts; do not add an approval step. Compare task focus, legibility, world
-continuity and craft. Keep the better treatment, preserving locked decisions;
-when the intended improvement is not achieved, report it as open.
+For **explicit asset/scene development**, author or materially rework an
+asset or scene in a reversible working area with suitable project tools.
+Render it beside the incumbent in the actual product at a matched task, state
+and viewport. A stock swap, UI recolor, isolated preview or text idea is not
+that prototype. A bounded asset commission need not redesign its surrounding UI.
+
+For a **broad creative direction**, include a materially different composition
+in the existing bounded direction set. Change what leads the eye, how a real
+task is organized in space, or what the camera/point of view reveals. When a
+source object can carry a real task, prototype that use with the actual data or
+interaction; a painted board hidden behind the same panels is not integration.
+A new perspective or visual world must change the experience, not merely
+exchange scenery. Keep a direct/material-only option available as a control.
+Compare matched product states, including the relevant narrow layout, using
+the same review artifacts. Choose by task focus, legibility, continuity and
+craft, not novelty or effort. Retain the incumbent when it wins on evidence;
+a lock or an unmet brief remains open rather than becoming a false completion.
 
 Preserve user intent, product semantics and meaningful scene continuity,
 not every original dimension or appearance. Existing tables, boards,

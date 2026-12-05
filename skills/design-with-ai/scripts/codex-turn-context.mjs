@@ -21,8 +21,29 @@ const STRUCTURAL_ROUTE = /\b(?:redesign-existing|build-product-surface|motion-bu
 const DESIGN_SCOPE = /\b(?:gestalterisch|gestaltung|visuell|visual(?:ly)?|design|aesthetic(?:s|ally)?)\b/i;
 const FUNCTION_SCOPE = /\b(?:funktional|funktionalit(?:ät|aet)|bedienbarkeit|interaktion|functional(?:ly|ity)?|usability|interaction|workflow)\b/i;
 const BROAD_REDESIGN = /\b(?:redesign|neu gestalten|neugestalt(?:e|en|ung)|strukturell(?:e|en)?|structural(?:ly)?|scene-native|scene-first)\b/i;
-const ART_SUBJECT = /(?<![\p{L}\p{N}_])(?:assets?|artwork|backdrops?|backgrounds?|scenes?|illustrations?|hintergrund|hintergr(?:ü|ue)nden?|szenen?|illustrationen|bildwelt(?:en)?)(?![\p{L}\p{N}_])/iu;
-const ART_AUTHORING = /(?<![\p{L}\p{N}_])(?:rework|remodel|redesign|develop|weiter(?:zu)?entwickeln?|(?:zu)?überarbeit(?:e|en)|neu (?:entwerfen|gestalten))(?![\p{L}\p{N}_])/iu;
+const ART_TARGET = String.raw`(?:assets?|artwork|backdrops?|backgrounds?|scenes?|illustrations?|hintergr(?:und|ünde[n]?|uende[n]?)|szenen?|illustrationen|bildwelt(?:en)?|visual (?:identity|world)|visuelle identität)`;
+const ART_CHANGE = String.raw`(?:improv(?:e|ing)|creat(?:e|ing)|rework(?:ing)?|redesign(?:ing)?|remodel(?:ing)?|develop(?:ing)?|updat(?:e|ing)|refresh(?:ing)?|verbesser(?:e|n)|erstell(?:e|en)|überarbeit(?:e|en)|(?:weiter(?:zu)?)?entwick(?:le|ele|eln)|gestalt(?:e|en)|entwirf|entwerf(?:e|en))`;
+const ART_DEPENDENCY_HEAD = String.raw`(?:url|path|loader|loading|pipeline|file\s+path)`;
+const ART_NP_BOUNDARY = String.raw`(?:and|or|but|for|from|of|using|over|with|on|to|without|in|not|und|oder|aber|sondern|für|von|vom|aus|mit|über|auf|zu|ohne|im|nicht|${ART_DEPENDENCY_HEAD})`;
+const ART_MODIFIER = String.raw`(?!(?:${ART_NP_BOUNDARY})(?![\p{L}\p{N}_-]))[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*`;
+const ART_HEAD = String.raw`(?:${ART_MODIFIER}\s+){0,4}${ART_TARGET}(?![\p{L}\p{N}_-])`;
+const ART_HEAD_END = /^(?:\s*(?:$|[,()])|\s+(?:and|or|but|for|from|of|using|over|with|on|to|without|in|und|oder|aber|sondern|für|von|vom|des|der|aus|mit|über|auf|zu|ohne|im|weiter|neu|gestalterisch|visuell|substanziell|[\p{L}]+ly)\b)/iu;
+const ART_DIRECT = new RegExp(
+  String.raw`^(?:(?:please|bitte|then|dann|also|zusätzlich|neu|[\p{L}]+ly)\s+|(?:can|could|would) you\s+|kannst du\s+|(?:we need to|i want you to)\s+){0,3}` +
+  String.raw`${ART_CHANGE}(?![\p{L}])\s+${ART_HEAD}`, "iu");
+const ART_TARGET_FIRST = new RegExp(
+  String.raw`^(?:(?:bitte|please)\s+)?${ART_HEAD}(?:(?:,\s*|\s+(?:und|and|oder|or)\s+)${ART_HEAD})*\s+` +
+  String.raw`(?:(?:(?:shall|should|must) be|soll(?:en)?|muss|müssen)\s+(?:(?:gestalterisch|visuell|substanziell|visually|substantially|neu)\s+){0,3}` +
+  String.raw`(?:verbessert|erstellt|überarbeitet|weiterentwickelt|gestaltet|entworfen|improved|created|reworked|redesigned)|(?:neu\s+)?(?:zu\s+)?${ART_CHANGE})\b`, "iu");
+const ART_FOCUS = new RegExp(
+  String.raw`^(?:focus\s+(?:(?:especially|primarily|this time)\s+){0,3}on|konzentrier(?:e)? (?:dich|euch)\s+(?:(?:diesmal|insbesondere|besonders|vor allem)\s+){0,3}auf)\s+` +
+  ART_HEAD, "iu");
+const ART_CLAUSE_BOUNDARY = /[.!?;\n]|,\s*(?=(?:but|sondern|aber)\s)/iu;
+const MUTATION_COORDINATION = new RegExp(String.raw`\s+(?=(?:and|und)\s+(?:${ART_CHANGE}\b|${MODIFY.source}))`, "iu");
+const READ_ONLY_START = /^(?:(?:please|bitte)\s+)?(?:audit|assess|check|compare|evaluate|inspect|review|analyse|analyze|bewerte|prüfe|vergleiche|analysiere)\b/iu;
+const REVIEW_CONDITION = /\b(?:whether|ob)\b/iu;
+const NEGATED_START = /^(?:(?:please|bitte)\s+)?(?:without|do not|don't|never|ohne|nicht|kein(?:e|en)?)\b/iu;
+const READ_ONLY_ROUTE = /^(?:(?:use|nutze)\s+)?\s*(?:audit-surface|motion-audit|motion-review)\b/i;
 const ARG = /(?:^|\s)--(receipt|baseline|ledger|render-evidence|source-root|proof|check-proof)\s+(?:"([^"]+)"|'([^']+)'|(\S+))/g;
 const MAX_FILE = 48 * 1024;
 const MAX_INPUT = 128 * 1024;
@@ -31,23 +52,30 @@ const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const token = (v) => typeof v === "string" && v.length > 0 && v.length <= 512;
 const sha = (v) => createHash("sha256").update(v).digest("hex");
 
-function explicitlyAuthorsArt(scope) {
-  return scope.split(/[.!?;\n]/).some(clause => {
-    const requested = clause.split(/\b(?:without|do not|don't|ohne|nicht|kein(?:e|en)?)\b/i, 1)[0];
-    const action = ART_AUTHORING.exec(requested);
-    const subject = ART_SUBJECT.exec(requested);
-    return action !== null && subject !== null && Math.abs(action.index - subject.index) <= 120;
+function authoredArtScope(clauses, hasMutationRequest) {
+  return clauses.some(clause => {
+    if (ART_TARGET_FIRST.test(clause)) return true;
+    const match = ART_DIRECT.exec(clause) ?? (hasMutationRequest ? ART_FOCUS.exec(clause) : null);
+    return match !== null && ART_HEAD_END.test(clause.slice(match[0].length));
   });
 }
 
 export function classifyPrompt(prompt) {
   const value = typeof prompt === "string" ? prompt : "";
-  const scopeWithoutSkillName = value.replace(/design[- ]with[- ]ai/gi, '');
-  const explicitArt = explicitlyAuthorsArt(scopeWithoutSkillName);
-  const modifying = (MODIFY.test(value) || STRUCTURAL_ROUTE.test(value) || explicitArt) &&
-    !/^\s*(?:audit-surface|motion-audit|motion-review)\b/i.test(value);
-  const structural = modifying && (STRUCTURAL_ROUTE.test(value) || explicitArt ||
-    BROAD_REDESIGN.test(scopeWithoutSkillName) ||
+  const scopeWithoutSkillName = value
+    .replace(/^\s*(?:(?:use|nutze|with|mit)\s+)?design[- ]with[- ]ai(?:-skill)?\b\s*[:,—-]?\s*(?:(?:to|um)\s+)?/iu, "")
+    .replace(/design[- ]with[- ]ai/giu, "");
+  const clauses = scopeWithoutSkillName.split(ART_CLAUSE_BOUNDARY)
+    .map(part => part.trim().replace(/^(?:but|sondern|aber|and|und)\s+|^[-*]\s+/iu, ""))
+    .filter(clause => !NEGATED_START.test(clause))
+    .flatMap(clause => READ_ONLY_START.test(clause) && REVIEW_CONDITION.test(clause) ? [] :
+      clause.split(MUTATION_COORDINATION).map(part => part.replace(/^(?:and|und)\s+/iu, "")))
+    .filter(clause => !READ_ONLY_START.test(clause));
+  const namedMutation = clauses.some(clause => MODIFY.test(clause) || STRUCTURAL_ROUTE.test(clause));
+  const explicitArt = authoredArtScope(clauses, namedMutation);
+  const modifying = (namedMutation || explicitArt) && !READ_ONLY_ROUTE.test(scopeWithoutSkillName);
+  const structural = modifying && (explicitArt ||
+    clauses.some(clause => STRUCTURAL_ROUTE.test(clause) || BROAD_REDESIGN.test(clause)) ||
     (DESIGN_SCOPE.test(scopeWithoutSkillName) && FUNCTION_SCOPE.test(scopeWithoutSkillName)));
   return { modifying, explicit: EXPLICIT.test(value), ...(structural ? {structuralRequired:true} : {}) };
 }

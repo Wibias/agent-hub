@@ -582,6 +582,75 @@ test("broad natural-language design and interaction assignments require structur
   assert.equal(classifyPrompt("Bewerte die Gestaltung und Funktionalität mit design-with-ai.").structuralRequired,undefined);
 });
 
+test("verbatim briefs and art authorship paraphrases select the existing structural route", () => fixture(f => {
+  const compositionRegression = readFileSync(new URL("./evals/regression-cases.jsonl", import.meta.url), "utf8")
+    .trim().split("\n").map(line => JSON.parse(line)).find(entry => entry.id === "R43");
+  for (const prompt of [
+    compositionRegression.prompt,
+    "Nutze den aktualisierten design-with-ai-Skill und führe die Designverbesserung von Sub Schulden fort. Die bisherigen funktionalen Verbesserungen bleiben erhalten. Konzentriere dich diesmal insbesondere auf Assets, Hintergründe, visuelle Identität und die Konsistenz sämtlicher Modulansichten. Arbeite eigenständig und schließe die gestalterische Verbesserung ab.",
+    "Verbessere die vorhandenen Assets",
+    "Erstelle neue Assets",
+    "Bitte den Hintergrund überarbeiten.",
+    "Use design-with-ai. Rework both existing scenes.",
+    "Mit design-with-ai den vorhandenen Hintergrund weiterentwickeln.",
+    "Nutze design-with-ai: Verbessere die vorhandenen Assets.",
+    "Nutze design-with-ai. Erstelle zwei visuell unterschiedliche Szenen.",
+    "Erstelle bitte neue Assets.",
+    "Entwickle die Szenen für Lobby, Spiel und Ergebnis weiter.",
+    "Die vorhandenen Szenen sollen gestalterisch weiterentwickelt werden.",
+    "Improve the existing background illustrations.",
+    "Improve the existing background illustration substantially.",
+    "Entwickle die Bildwelt des Moduls weiter.",
+    "Create a new scene for the lobby.",
+    "Use design-with-ai to rework the existing scene.",
+    "Nutze design-with-ai, um die Szenen neu zu gestalten.",
+    "Nutze design-with-ai. Nicht nur das CSS verbessern, sondern die Szenen neu gestalten.",
+  ]) {
+    assert.equal(classifyPrompt(prompt).structuralRequired, true, prompt);
+    assert.equal(recordTurnHook(f.prompt(prompt), { root: f.stateRoot }).recorded, true);
+    const context = readTurnContext(f.event, { root: f.stateRoot });
+    assert.equal(context.modifying, true, prompt);
+    assert.equal(context.structuralRequired, true, prompt);
+    assert.equal(context.userPrompt, "");
+  }
+}));
+
+test("original general module improvement does not create an asset mandate", () => {
+  assert.deepEqual(classifyPrompt("Nutze den aktualisierten design-with-ai-Skill und verbessere das nächste Modul eigenständig."),
+    { modifying: true, explicit: true });
+});
+
+test("independent implementation co-task is distinct from reviewing whether to implement", () => {
+  assert.deepEqual(classifyPrompt("Review and implement the existing UI fixes with design-with-ai."),
+    { modifying: true, explicit: true });
+  assert.deepEqual(classifyPrompt("Review whether to implement the UI fixes and create new assets with design-with-ai."),
+    { modifying: false, explicit: true });
+});
+
+test("read-only and bounded repairs do not request structural art work", () => {
+  for (const prompt of [
+    "Bewerte und vergleiche die vorhandenen Assets.",
+    "Bewerte das Modul. Konzentriere dich besonders auf Assets und Hintergründe.",
+    "Prüfe, ob wir die vorhandenen Assets verbessern sollten.",
+    "Do not create new assets; fix the missing title.",
+    "Do not redesign the existing scene.",
+    "Do not improve the UI and rework the existing scene.",
+    "Use design-with-ai audit-surface. Assess whether we should rework the existing scene.",
+    "Prüfe, ob wir die vorhandenen Assets verbessern sollten. Konzentriere dich auf die Assets.",
+    "Die vorhandenen Assets nicht überarbeiten.",
+    "Fix the cropped background on mobile.",
+    "Improve UI readability over existing assets.",
+    "Verbessere den Kontrast der UI über dem vorhandenen Hintergrund.",
+    "Update the asset URL to fix a 404.",
+    "Use design-with-ai. Please update the existing asset manifest.",
+    "Use design-with-ai. Please update existing asset attribution.",
+    "Use design-with-ai: Improve the UI with clearer overlays over the existing assets.",
+    "Gestalte einen neuen Dialog für die vorhandenen Assets.",
+    "Improve the loader for the existing scenes.",
+    "Rework the asset pipeline, not the artwork.",
+  ]) assert.equal(classifyPrompt(prompt).structuralRequired, undefined, prompt);
+});
+
 async function gitScratchGateFixture(root) {
   const { spawnSync } = await import("node:child_process");
   mkdirSync(root, { recursive: true });

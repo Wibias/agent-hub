@@ -33,7 +33,10 @@ Resolve the deliverable from the user's request before choosing a profile:
   backgrounds, scenes or a visual identity expressed through them, use the
   in-context alternative in `scene-composition.md`. This is a deliverable even
   when bundled with bug fixes or no asset defect is logged. A passing repair,
-  stock asset swap or recommendation does not fulfill it.
+  stock asset swap or recommendation does not fulfill it. A bounded asset
+  edit and a request to rethink the module's visual world are different:
+  the latter must test a different composition, not just better artwork
+  inside the existing arrangement. Use the same bounded direction comparison.
 
 Choose depth and existing approval requirements from actual scope and risk.
 Retain the requested scope throughout the task. Before
