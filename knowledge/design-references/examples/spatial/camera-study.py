@@ -47,6 +47,14 @@ def main():
     detail.rotation_euler = (center - detail.location).to_track_quat("-Z", "Y").to_euler()
     snapshot("working-insert", detail)
 
+    distant = detail.copy()
+    distant.data = detail.data.copy()
+    distant.name = "Distant working insert"
+    scene.collection.objects.link(distant)
+    distant.location = center + (detail.location - center) * 1.6
+    distant.data.lens = detail.data.lens * 1.6
+    snapshot("working-distant", distant)
+
 
 if __name__ == "__main__":
     main()

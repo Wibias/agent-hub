@@ -139,12 +139,22 @@ or separate native control can be right when it serves the task; don't
 make the whole room a row of face-on screens just to remove skew. Compare
 the actual rendered working scale and the farthest interactive corner.
 
-Make objects read as constructed and placed, not pasted: inspect silhouette,
-thickness, attachment, contact shadows and sightlines. Repeat where function
-or construction explains repetition; vary spacing, wear, finish or form only
-where use or setting would produce that difference. Put real focal content,
-names and feedback ahead of scenery at normal viewing distance. Keep
-recurring management directly discoverable.
+Read the whole working frame before isolating a defect. Compare architecture,
+furniture and props against a shared scale cue meaningful in this world (a
+threshold, seat, hand or avatar). In editable scenes, use a top or side Solid
+view when a lens or shadow hides depth: trace the object to its support, check
+clearances and see whether the camera leaves those relationships visible.
+Repeat objects where function or construction explains it; use light and
+overlap to guide the eye from the room to the task, not to disguise the joins.
+
+For an uncertain work view, compare different camera heights, positions and
+lenses with the same task and comparable on-screen working area. Compare tilt
+and height of real text lines, the farthest controls, and focus/reading order
+in the actual desktop view. Clean corner mapping proves geometry, not
+ergonomics. A readable local object angle or unwarped utility alongside the
+scene can keep the rest of the room spatial. Use the
+[camera study](../../../knowledge/design-references/examples/spatial/README.md#camera-and-control-legibility-study)
+when a reframing choice is unclear.
 
 When a rendered relationship looks wrong, isolate it at the **same camera,
 crop and exposure**. Follow the apparent key, practicals and bounce into the
