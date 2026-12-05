@@ -25,9 +25,19 @@
     "platforms": ["web-responsive", "interactive-3d"],
     "surfaces": ["realtime-multiplayer", "editorial-experimental"],
     "tags": ["fishing", "water", "weather", "ripple", "particles", "depth", "seeded"],
-    "use": "Try local event-driven effects and different scales of near/far movement, for example ripples for a line touching water.",
+    "use": "Try the runnable near/far water crest component: attach short, bounded feedback to one real event without making motion the state.",
     "avoid": "Do not hide actionable state in ambience or transfer a pixel-art style merely to reuse an effect.",
-    "resource": "https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/src/fx/water/ripples.js"
+    "resource": "examples/spatial/README.md#water-cue"
+  },
+  {
+    "id": "readable-working-insert",
+    "topics": ["spatial-camera", "controls", "accessibility"],
+    "platforms": ["web-responsive", "interactive-3d", "native-desktop"],
+    "surfaces": ["operator-control", "creation-setup"],
+    "tags": ["foreshortening", "line tilt", "readability", "clipped", "camera framing", "surface projection"],
+    "use": "Render and compare a wide context view and a readable working insert of the same chamber; sample control size and line tilt using its real exported corners.",
+    "avoid": "Geometry measurements are not proof of contrast, clip safety, hierarchy, or usability; inspect the actual rendered state at desktop scale.",
+    "resource": "examples/spatial/README.md#camera-and-control-legibility-study"
   },
   {
     "id": "one-frame-art-direction",

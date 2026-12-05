@@ -129,6 +129,24 @@ or no motion can beat a flythrough. Rejoin, repeat and reduced-motion paths
 should land on the actual current state without replaying a mandatory intro.
 Do not invent phases or partition concurrent work to justify shots.
 
+### Refine the shot and the set together
+
+If the composition works but the controls don't, try a less oblique angle,
+more screen space for the task, a differently angled physical surface, or a
+native plane with no skew. Push extra depth into foreground edges, overlaps
+and light where it helps orientation; don't spend most of the view on inert
+scenery while compressing labels and primary actions. Keep project authority,
+the winning idea and domain behavior. Compare real rendered scale and the
+farthest interactive corner before keeping that perspective.
+
+Make objects read as constructed and placed, not pasted: inspect silhouette,
+thickness, attachment, sightlines and occlusion. Let a wall object respect
+openings and the foreground interface touch a surface or clearly be separate.
+Use the normal viewing distance and the highest-pressure state to refine
+focal size, per-person cues, names and feedback. Keep recurring management
+directly discoverable. New framing, closeups or scenic details should make an
+existing task or real state more legible, not compete with it.
+
 ## Pick the lightest medium that can express the idea
 
 Find project-owned renderers and editing sources before assuming the current

@@ -123,3 +123,19 @@ test('spatial authoring leads are opt-in, bounded and do not change evidence cov
   assert.equal(authoringResources.length,2);
   assert.throws(() => execFileSync(process.execPath,[p,...args,'--resources','true'],{stdio:'pipe'}));
 });
+
+test('specific camera and water problems retrieve the runnable study before general leads', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  for (const [topic,surface,constraints,id,anchor] of [
+    ['spatial-camera','operator-control','foreshortening line tilt readability clipped camera framing','readable-working-insert','camera-and-control-legibility-study'],
+    ['motion','realtime-multiplayer','fishing water ripple near far depth','environmental-feedback','water-cue'],
+  ]) {
+    const run = spawnSync(process.execPath,[script,'--topic',topic,'--state','any',
+      '--surface',surface,'--platform','web-responsive','--constraints',constraints,
+      '--limit','2','--resources'],{encoding:'utf8'});
+    assert.ok([0,2].includes(run.status),run.stderr);
+    const [lead] = JSON.parse(run.stdout).authoringResources;
+    assert.equal(lead.id,id);
+    assert.equal(lead.resource,'examples/spatial/README.md#'+anchor);
+  }
+});

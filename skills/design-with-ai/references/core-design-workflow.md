@@ -63,7 +63,9 @@ control inside a newly illustrated frame is still the old idea if the
 experience is unchanged. Reuse trusted behavior without inheriting the
 old visual arrangement. Apply the established risk, decision and authority
 checks before production edits. Judge the implemented result in context
-and run the existing quality checks after it is stable.
+and refine its execution before treating the chosen concept as complete.
+Use the existing Craft review for the rendered result; a sound concept and
+green functional checks do not substitute for it.
 
 The following are design inputs and outputs, not nine universal artifacts
 or prerequisites for ideation. Apply the ones that resolve a real decision;

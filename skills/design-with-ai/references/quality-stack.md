@@ -151,6 +151,26 @@ hit areas, dynamic numerals, text wrapping, press feedback, and other small
 interaction details. Motion details here refine already-approved motion; they do
 not create a new motion language by default.
 
+### Work the chosen direction in the actual frame
+
+At normal desktop scale, look at the whole first-use and principal working
+states before zooming into details. Start with the one thing the user came to
+see or do: does your eye find it, and can you act without hunting, scrolling
+inside a prop, or reading distorted text? Follow through selection, feedback
+and the busiest relevant state. Inspect far edges, long real labels and open
+controls with actual capture or interaction; layout metrics can miss a masked
+or projected control. Use matching frames to name a specific defect, change
+its cause, and look again. A visible defect is not closed by a passing probe.
+
+Preserve what makes the chosen direction work, including useful incumbent
+interactions and visual ideas. Improve the weak parts before proposing
+another direction. Assess styling across the experience: ask what the
+subject, setting and mechanics contribute, and remove visual cues that could
+be pasted onto unrelated concepts without changing their meaning. A typeface,
+palette or motif can be excellent when it earns its role; don't apply a ban.
+For scenes, develop the projected experience with `scene-composition.md`.
+Fold any outstanding issue into the existing review and repair loop.
+
 ### Post-render iteration reconciliation
 
 After each completed candidate, reconcile the durable ledger with the
@@ -187,13 +207,9 @@ existing policy and verdicts.
 
 Check representative desktop and mobile sizes, interaction states, focus,
 contrast, reduced motion, clipping/overflow, and incumbent design contracts.
-For a composition change, inspect the whole rendered surface at matching
-viewports and in every materially different affected state. Check what
-draws attention first, how the focal content relates to surrounding chrome,
-and whether the next action stays apparent. Use the same review to catch
-visible issues beyond the example the user marked. Repair remaining in-scope
-defects and rerender before handoff. Record the visual verdict with the
-existing before/after evidence, independently of mechanical gate results.
+For a composition change, finish the rendered Craft review above at the
+representative matched viewports and affected states. Record the visual
+verdict separately from mechanical results in the existing evidence.
 For web surfaces with browser evaluation, use the Rendered verification
 section of `verification-contract.md` for snapshots and the existing
 `scripts/taste-evidence-receipt.mjs` (or its manual diagnostic path).

@@ -66,3 +66,53 @@ rejects invalid corners and supports uncropped, square-pixel perspective and ort
 renders. The demo binds the coordinates to an uncropped responsive image at its native
 aspect. If you have different camera views, export a plate/anchor pair per view
 and preserve the same product state across changes. The example uses no upstream art.
+
+## Camera and control legibility study
+
+The same geometry, material, and lighting can make a good reveal and a poor
+working view. Render both optics from the generated Signal Chamber blend, in
+a **new** scratch output directory:
+
+```sh
+blender -b --disable-autoexec /tmp/chamber-output/chamber.blend --python-exit-code 1 \
+  --python camera-study.py -- /tmp/chamber-optics
+node surface-study.mjs 1440 900 520 200 130 44 \
+  /tmp/chamber-optics/context.json /tmp/chamber-optics/working-insert.json
+```
+
+Open the matching `.webp` files side by side. The six sample boxes are the
+same 130 × 44 authored control at the top, middle and bottom on both sides
+of the 520 × 200 panel, measured in the displayed frame after contain fit.
+Read the line tilt and perpendicular line separation, not the bounding-box
+height of diagonal text. Change lens, position, tilt, mounting geometry or
+layout together if the actual controls look too oblique. Neither sample
+sizes nor camera positions are prescriptions. Coordinates can help locate a
+bad region, but cannot prove visibility through props, readable contrast,
+keyboard reachability, whole-word wrapping, or a convincing composition.
+Use the shorter or flatter view where the real task needs it. The original
+camera remains useful for orientation.
+
+The renderer works with the bundled procedural steel, bronze bezel and
+scene lights, without external assets. The two shots are an original study
+of motivated shot changes; for related editorial vocabulary see the pinned
+[Shotcraft shot notes](https://github.com/Vincentwei1021/video-shotcraft/blob/c358f0c84e17d731fd4b16a96b4389675c8dc4bd/references/shots/camera/depth-layer-moves.md).
+No Shotcraft source or assets are included.
+
+## Water cue
+
+Open `water-cue.html` on the same local server. Cast at the far bank and
+near the reeds, then repeat with reduced motion. The world point stays put;
+crest scale changes with depth. A persistent marker and text carry the
+result even when the transient effect ends. Call the reusable
+`waterCrests(x,y,elapsed,{reducedMotion})` from your own SVG or Canvas view,
+after the application accepts an event; never use the crest as the event
+source or feedback for an uncommitted action.
+
+The geometry and SVG are original and use no dependencies. The pinned
+[PixelFX ripple example](https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/src/fx/water/ripples.js)
+was a technique reference for layering near/far waves, not a source of
+copied code, fonts, or art. Neither example requires a game engine.
+
+```sh
+node --test projection.test.mjs creative-examples.test.mjs
+```

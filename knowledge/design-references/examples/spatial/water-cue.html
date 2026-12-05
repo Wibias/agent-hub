@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water cue at working scale</title>
+<style>
+  :root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#10292d;color:#eef6e9}
+  body{margin:0 auto;max-width:70rem;padding:clamp(1rem,4vw,3rem)}
+  h1{font-size:clamp(1.7rem,5vw,3rem);margin:.12em 0;letter-spacing:-.03em}
+  p{max-width:64ch}.place{color:#a7e2ce}.panel{margin-top:1.75rem;background:#1f494d}
+  svg{display:block;width:100%;height:auto}.controls{display:flex;flex-wrap:wrap;gap:.55rem}[hidden]{display:none}
+  button{font:inherit;color:inherit;background:#173c42;border:1px solid #68a798;padding:.65rem 1rem;border-radius:.2rem}
+  button:focus-visible{outline:2px solid #ffd28b;outline-offset:3px}output{display:block;min-height:1.5em;margin-top:1rem}
+</style>
+<body>
+  <div class="place">Interaction study / water surface</div>
+  <h1>Read the water</h1>
+  <p>The float is tethered to one event at a known point. Try it at different depths.
+  Motion is short and cosmetic; the text is the event.</p>
+  <div class="panel">
+    <svg viewBox="0 0 760 340" aria-hidden="true">
+      <defs><linearGradient id="depth" x2="0" y2="100%"><stop stop-color="#659c8e"/><stop offset="1" stop-color="#143a45"/></linearGradient></defs>
+      <rect width="760" height="340" fill="url(#depth)"/>
+      <path d="M0 94 86 76 171 84 232 66 302 76 350 59 391 79 503 67 597 79 666 58 760 86V0H0Z" fill="#204344"/>
+      <path d="M0 126Q99 103 165 118T331 102T520 113T760 99 M0 204Q131 193 233 207T568 191T760 198 M0 285Q86 271 154 288T404 267T760 282" fill="none" stroke="#abd3b6" opacity=".17" stroke-width="2"/>
+      <path d="M0 340v-48l18 1 11-27 4 25 15-37 6 36 22-53 4 62 45-22-17 63ZM760 340v-52l-17-1-8-44-11 60-13-41-7 32-19-34 7 52-32-14 3 42Z" fill="#18393b"/>
+      <g id="crests" fill="none" stroke="#e0fff3" stroke-width="1.8"></g>
+      <g id="float" visibility="hidden">
+        <ellipse rx="12" ry="3" cy="3" fill="#10292d" opacity=".45"/>
+        <path d="M-5 0Q-5-10 0-13Q5-10 5 0Z" fill="#ffb479" stroke="#342e2a"/>
+        <path d="M0-12v-8" stroke="#ffdda5" stroke-width="2"/>
+      </g>
+    </svg>
+  </div>
+  <p class="controls" hidden><button data-point=".28,.38">Cast near the far bank</button><button data-point=".67,.75">Cast by the reeds</button></p>
+  <output role="status" hidden>No cast yet.</output>
+  <noscript>The static water illustration is available; casting requires JavaScript.</noscript>
+  <script type="module">
+    import { waterCrests } from './water-cue.mjs';
+    const NS = 'http://www.w3.org/2000/svg';
+    const crests = document.querySelector('#crests');
+    const marker = document.querySelector('#float');
+    let frame;
+    let clearStill;
+    function draw(rings) {
+      crests.replaceChildren(...rings.map(({x,y,rx,ry,opacity}) => {
+        const e = document.createElementNS(NS, 'ellipse');
+        for (const [k,v] of Object.entries({cx: x * 760, cy: y * 340, rx, ry, opacity})) e.setAttribute(k, v);
+        return e;
+      }));
+    }
+    function cast(button) {
+      cancelAnimationFrame(frame);
+      clearTimeout(clearStill);
+      const [x,y] = button.dataset.point.split(',').map(Number);
+      marker.setAttribute('transform', 'translate(' + x * 760 + ' ' + y * 340 + ')');
+      marker.setAttribute('visibility', 'visible');
+      document.querySelector('output').value = 'Float landed' + (y < .5 ? ' near the far bank.' : ' by the reeds.');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        draw(waterCrests(x, y, 0, { reducedMotion: true }));
+        clearStill = setTimeout(() => draw([]), 650);
+        return;
+      }
+      const start = performance.now();
+      function paint(now) {
+        const t = Math.max(0, now - start);
+        draw(waterCrests(x, y, t));
+        if (t < 910) frame = requestAnimationFrame(paint);
+      }
+      paint(start);
+    }
+    for (const button of document.querySelectorAll('button')) button.addEventListener('click', () => cast(button));
+    document.querySelector('.controls').hidden = false;
+    document.querySelector('output').hidden = false;
+  </script>
+</body>
+</html>

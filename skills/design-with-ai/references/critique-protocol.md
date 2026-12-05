@@ -194,7 +194,11 @@ When desktop is primary, judge desktop on its own merits: do framing,
 objects, UI and any movement express the same idea from anticipation through
 action and feedback, or were familiar controls only dressed as props? Judge
 what becomes easier to see, understand or do, and whether the whole
-composition works as design. Then judge the mobile adaptation separately.
+composition works as design. Compare against what already worked. Name the
+first visible failure in the actual frame and the state where it matters:
+for example an obstructed subject, a floating prop, cropped control, broken
+word or a generic recurring motif that distracts from this world. A strong
+premise is not a pass for its execution. Then judge mobile separately.
 The versioned DWA-EXPERIENCE-1 rubric covers PURPOSE, HIERARCHY,
 COMPOSITION, CONTAINMENT, REUSE, DENSITY, TYPOGRAPHY, RHYTHM, ASSET_CRAFT,
 INTERACTION, STATE_COMPLETENESS, SPECIFICITY, MOTION_SPATIAL, ACCESSIBILITY,
