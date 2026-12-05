@@ -78,7 +78,7 @@ test('CLI reports honest coverage gaps instead of inserting candidate records',(
  const value=JSON.parse(result.stdout);assert.equal(value.decisions.length,0);assert.ok(value.coverageGaps.length);
 });
 
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -158,4 +158,43 @@ test('early authoring lookup provides a runnable lead without evidence coverage'
   assert.deepEqual(JSON.parse(empty.stdout).authoringResources,[]);
   assert.equal(run('controls',['--resources']).status,1);
   assert.equal(run('controls',['--limit','0']).status,1);
+});
+
+test('asset craft questions retrieve construction and source-adaptation leads before generic studies', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  for (const [constraints,id,anchor] of [
+    ['asset geometry modeling profile lathe sweep furniture hardware','profile-built-prop','build-an-object-from-its-construction'],
+    ['source reuse import blend gltf pbr materials wood cc0 license','source-adapt-materials','source-and-adapt-an-asset'],
+  ]) {
+    const run = spawnSync(process.execPath,[script,'--topic','asset-identity',
+      '--surface','operator-control','--platform','web-responsive','--constraints',constraints,
+      '--limit','2','--resources-only'],{encoding:'utf8'});
+    assert.equal(run.status,0,run.stderr);
+    const result = JSON.parse(run.stdout);
+    assert.equal(result.scope,'AUTHORING_LEADS_NOT_EVIDENCE');
+    assert.equal(result.authoringResources.length,2);
+    assert.equal(result.authoringResources[0].id,id);
+    assert.equal(result.authoringResources[0].kind,'LOCAL_STUDY');
+    assert.equal(result.authoringResources[0].resource,'examples/asset-craft/README.md#'+anchor);
+  }
+});
+
+test('hinged and sliding scene assemblies retrieve the optional evaluated-mesh study', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  for (const [topic, constraints] of [
+    ['asset-identity', 'Blender hinge pivot clearance collision opening jamb mesh'],
+    ['spatial-camera', 'Schublade Bewegungsachse Freiraum Anschluss Kollision'],
+  ]) {
+    const run = spawnSync(process.execPath, [script, '--topic', topic,
+      '--surface', 'creation-setup', '--platform', 'interactive-3d',
+      '--constraints', constraints, '--limit', '2', '--resources-only'], {encoding: 'utf8'});
+    assert.equal(run.status, 0, run.stderr);
+    const result = JSON.parse(run.stdout);
+    assert.deepEqual(result.authoringResources.slice(0, 1).map(({id, resource, kind}) => [id, resource, kind]), [
+      ['scene-assembly-fit', 'examples/spatial/README.md#fit-an-assembly-to-the-room', 'LOCAL_STUDY'],
+    ]);
+    const readme = readFileSync(new URL('../examples/spatial/README.md', import.meta.url), 'utf8');
+    assert.match(readme, /^## Fit an assembly to the room$/m);
+    assert.match(readme, /--python scene-fit\.py/);
+  }
 });
