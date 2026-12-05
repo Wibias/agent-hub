@@ -21,6 +21,8 @@ const STRUCTURAL_ROUTE = /\b(?:redesign-existing|build-product-surface|motion-bu
 const DESIGN_SCOPE = /\b(?:gestalterisch|gestaltung|visuell|visual(?:ly)?|design|aesthetic(?:s|ally)?)\b/i;
 const FUNCTION_SCOPE = /\b(?:funktional|funktionalit(?:ät|aet)|bedienbarkeit|interaktion|functional(?:ly|ity)?|usability|interaction|workflow)\b/i;
 const BROAD_REDESIGN = /\b(?:redesign|neu gestalten|neugestalt(?:e|en|ung)|strukturell(?:e|en)?|structural(?:ly)?|scene-native|scene-first)\b/i;
+const ART_SUBJECT = /(?<![\p{L}\p{N}_])(?:assets?|artwork|backdrops?|backgrounds?|scenes?|illustrations?|hintergrund|hintergr(?:ü|ue)nden?|szenen?|illustrationen|bildwelt(?:en)?)(?![\p{L}\p{N}_])/iu;
+const ART_AUTHORING = /(?<![\p{L}\p{N}_])(?:rework|remodel|redesign|develop|weiter(?:zu)?entwickeln?|(?:zu)?überarbeit(?:e|en)|neu (?:entwerfen|gestalten))(?![\p{L}\p{N}_])/iu;
 const ARG = /(?:^|\s)--(receipt|baseline|ledger|render-evidence|source-root|proof|check-proof)\s+(?:"([^"]+)"|'([^']+)'|(\S+))/g;
 const MAX_FILE = 48 * 1024;
 const MAX_INPUT = 128 * 1024;
@@ -31,11 +33,18 @@ const sha = (v) => createHash("sha256").update(v).digest("hex");
 
 export function classifyPrompt(prompt) {
   const value = typeof prompt === "string" ? prompt : "";
-  const modifying = (MODIFY.test(value) || STRUCTURAL_ROUTE.test(value)) &&
-    !/^\s*(?:audit-surface|motion-audit|motion-review)\b/i.test(value);
-  // Exclude the skill name itself from the visual-design signal.
+  // Exclude the skill name, and recognize explicit authoring in the same
+  // clause rather than treating every mention of an asset as a redesign.
   const scope = value.replace(/design[- ]with[- ]ai/gi, '');
-  const structural = modifying && (STRUCTURAL_ROUTE.test(value) ||
+  const explicitArt = scope.split(/[.!?;\n]/).some(clause => {
+    const requested = clause.split(/\b(?:without|do not|don't|ohne|nicht|kein(?:e|en)?)\b/i, 1)[0];
+    const action = ART_AUTHORING.exec(requested);
+    const subject = ART_SUBJECT.exec(requested);
+    return action !== null && subject !== null && Math.abs(action.index - subject.index) <= 120;
+  });
+  const modifying = (MODIFY.test(value) || STRUCTURAL_ROUTE.test(value) || explicitArt) &&
+    !/^\s*(?:audit-surface|motion-audit|motion-review)\b/i.test(value);
+  const structural = modifying && (STRUCTURAL_ROUTE.test(value) || explicitArt ||
     BROAD_REDESIGN.test(scope) || (DESIGN_SCOPE.test(scope) && FUNCTION_SCOPE.test(scope)));
   return { modifying, explicit: EXPLICIT.test(value), ...(structural ? {structuralRequired:true} : {}) };
 }

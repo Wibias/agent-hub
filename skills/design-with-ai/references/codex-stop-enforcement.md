@@ -638,17 +638,18 @@ When `proof=NO_GATE_COMMAND` but the native gate has already written its
 private index, use `nativeIndex` to distinguish the actual rejection point,
 without creating another proof or guessing from the missing tool event:
 
-- `INDEX_CWD_DISJOINT`: the Codex Stop event's cwd and indexed native
-  source root are separate trees. This is a deliberate workspace security
-  constraint; do not accept unrelated projects merely because both are
-  inside the same user profile. With no other viable gate candidates, Stop
-  now emits `WORKSPACE_SCOPE_MISMATCH` rather than instructing another
-  identical gate run. It requests at most one explanatory continuation and
-  then allows a clearly unverified finish. The operator must open the next
-  Codex design session in the actual project directory; changing the
-  terminal's directory in another window does not change an existing
-  Codex session's `cwd`. The independently reported `PARTIAL` gate result
-  does not become `COMPLETE`, and the Stop hook does not claim verification.
+- `INDEX_CWD_DISJOINT`: a fresh index hint is outside the Codex workspace.
+  The index is shared across turns; this status alone does not establish a
+  mismatch for this task. Stop reports `WORKSPACE_SCOPE_MISMATCH` only when
+  this turn's observed gate command or fresh typed proof hint points outside
+  its workspace. Use a Codex session rooted in the actual project, rather
+  than rerunning the same gate; the existing gate result remains unverified
+  by Stop. The one explanatory continuation limit still applies.
+- Indexed Git proofs (including legacy receipts) require the same Git
+  worktree, the canonical ledger, and project-local proof inputs under
+  `.design-with-ai` or `.codex-scratch`. Matching a Git commit in a different
+  worktree is not sufficient. For rooted native desktop proofs the existing
+  `.design-with-ai` artifact boundary remains unchanged.
 - `INDEX_OUTSIDE_TURN_TIME`: the indexed gate ran before the current
   recorded user-turn boundary or outside the allowed freshness window.
 - `INDEX_PROOF_METADATA_INVALID`, `INDEX_PROOF_NATIVE_ROOT_INVALID`,

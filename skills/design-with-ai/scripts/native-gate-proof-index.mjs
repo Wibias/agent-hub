@@ -37,12 +37,19 @@ function safeDirectory(path) {
     return st.isDirectory() && !st.isSymbolicLink();
   } catch { return false; }
 }
+export function gateArtifactDirectories(sourceRoot, gitMode) {
+  const canonical = join(sourceRoot, ".design-with-ai");
+  return gitMode ? [canonical, join(sourceRoot, ".codex-scratch")] : [canonical];
+}
+
 function validRecord(record) {
   return object(record) && record.schemaVersion === 1 &&
     typeof record.proofPath === "string" && isAbsolute(record.proofPath) &&
     typeof record.sourceRoot === "string" && isAbsolute(record.sourceRoot) &&
     at(record.executedAt) &&
-    within(record.proofPath, join(record.sourceRoot, ".design-with-ai"));
+    (record.sourceMode === undefined || record.sourceMode === "GIT_WORKTREE") &&
+    gateArtifactDirectories(record.sourceRoot, record.sourceMode === "GIT_WORKTREE")
+      .some(root => within(record.proofPath, root));
 }
 
 /**
@@ -50,9 +57,9 @@ function validRecord(record) {
  * Sidecar failure must never rewrite gate outcomes or the proof itself.
  */
 export function recordNativeGateProof({
-  proofPath, sourceRoot, executedAt,
+  proofPath, sourceRoot, executedAt, sourceMode,
 }, { indexRoot = defaultNativeGateIndexRoot() } = {}) {
-  const record = { schemaVersion: 1, proofPath, sourceRoot, executedAt };
+  const record = { schemaVersion: 1, proofPath, sourceRoot, executedAt, sourceMode };
   if (!validRecord(record)) return { recorded: false, reason: "NOT_NATIVE" };
   const dir = resolve(indexRoot);
   let temporary = null;
@@ -113,8 +120,7 @@ export function inspectRecentNativeGateProofs({
   catch { return output([], "INDEX_UNAVAILABLE"); }
   if (files.length > MAX_INDEX_ENTRIES) return output([], "INDEX_TOO_MANY_ENTRIES");
   const records = [];
-  let seenValidRecord = false;
-  let seenMatchingRoot = false;
+  let seenCurrentDisjoint = false;
   let seenOldProof = false;
   let seenUnsafeRecord = false;
   for (const name of files) {
@@ -129,13 +135,16 @@ export function inspectRecentNativeGateProofs({
       }
       const record = JSON.parse(readFileSync(path, "utf8"));
       if (!validRecord(record)) { seenUnsafeRecord = true; continue; }
-      seenValidRecord = true;
-      if (!(within(record.sourceRoot, cwd) || within(cwd, record.sourceRoot))) continue;
-      seenMatchingRoot = true;
+      const matching = within(cwd, record.sourceRoot) ||
+        (record.sourceMode !== "GIT_WORKTREE" && within(record.sourceRoot, cwd));
       const executed = Date.parse(record.executedAt);
       if (executed < Date.parse(startedAt) - 1000 ||
           executed > now + 60000 || now - executed > MAX_AGE_MS) {
-        seenOldProof = true;
+        if (matching) seenOldProof = true;
+        continue;
+      }
+      if (!matching) {
+        seenCurrentDisjoint = true;
         continue;
       }
       // Still only an untrusted location hint, never proof of a valid gate.
@@ -146,7 +155,7 @@ export function inspectRecentNativeGateProofs({
     .sort((a, b) => Date.parse(b.executedAt) - Date.parse(a.executedAt))
     .map(record => record.proofPath), "INDEX_CURRENT_CANDIDATE");
   if (seenOldProof) return output([], "INDEX_OUTSIDE_TURN_TIME");
-  if (seenValidRecord && !seenMatchingRoot) return output([], "INDEX_CWD_DISJOINT");
+  if (seenCurrentDisjoint) return output([], "INDEX_CWD_DISJOINT");
   if (seenUnsafeRecord) return output([], "INDEX_RECORD_INVALID");
   return output([], "INDEX_EMPTY");
 }

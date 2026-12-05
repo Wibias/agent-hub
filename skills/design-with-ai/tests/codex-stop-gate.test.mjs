@@ -309,3 +309,26 @@ test("observed broad German design assignment cannot finish with a green mechani
   assert.equal(result.decision,"block");
   assert.equal(result.proofStatus,"STRUCTURAL_RECEIPT_REQUIRED");
 }));
+
+test("explicit authored art scope cannot finish with a green UI-only proof", () => fixture(async f => {
+  f.putReceipt();
+  assert.equal(runGate({receipt:f.receipt,baseline:f.baseline,proof:f.proof,workspaceCwd:f.dir}).exitCode,0);
+  const command='node scripts/run-iteration-gate.mjs --receipt "'+f.receipt+'" --baseline "'+f.baseline+'" --proof "'+f.proof+'"';
+  const structural = [
+    "Nutze design-with-ai, um Sub Schulden gestalterisch weiterzuentwickeln. Die Bedienung soll erhalten bleiben. Überarbeite die vorhandenen Hintergründe, Assets oder Szenen, damit Lobby, Spiel und Ergebnis als eine zusammenhängende visuelle Welt lesbar werden. Belass es nicht bei einer UI-Reparatur.",
+    "Use design-with-ai. Rework the existing scene composition.",
+  ];
+  for (const prompt of structural) {
+    f.write([f.prompt(prompt),f.call("exec_command",command)]);
+    const result=await handleStop(f.event);
+    assert.equal(result.decision,"block");
+    assert.equal(result.proofStatus,"STRUCTURAL_RECEIPT_REQUIRED");
+  }
+  for (const prompt of [
+    "Use design-with-ai improve-existing quick. Fix the cropped background on mobile without reworking any artwork.",
+    "Nutze design-with-ai improve-existing quick und behebe den abgeschnittenen Titel, ohne die Assets zu überarbeiten.",
+  ]) {
+    f.write([f.prompt(prompt),f.call("exec_command",command)]);
+    assert.equal((await handleStop(f.event)).continue,true);
+  }
+}));

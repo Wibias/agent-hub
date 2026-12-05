@@ -209,6 +209,11 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
       }
     }
   }
+  // Legacy receipt v1 can still be bound to the exact Git worktree by its
+  // source snapshot. It needs the same opaque-tool discovery as v3 proofs.
+  const gitIndexRoot = effectiveRoot === null && projectSource !== null
+    ? projectRoot ?? gitRoot(workspaceCwd) : null;
+  const proofProjectRoot = projectRoot ?? gitIndexRoot;
   const proofData = {
     schemaVersion: structural ? 3 : ledgerInput ? 2 : 1,
     ...(structural ? {stateEvidence, structuralValidators: structuralInputs} : {}),
@@ -226,7 +231,7 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
     ledgerValidator: ledgerScriptInput,
     projectSource,
     sourceRoot: effectiveRoot,
-    ...(projectRoot?{projectRoot}:{}),
+    ...(proofProjectRoot ? { projectRoot: proofProjectRoot } : {}),
     sourceRootMode: autoRoot !== null ? "AUTO_NATIVE" : effectiveRoot !== null ? "EXPLICIT" : "GIT_OR_UNBOUND",
     sourceSnapshotValidator: snapshotScriptInput,
     processExitCode: exitCode,
@@ -245,10 +250,12 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
   // A private, bounded discovery hint is emitted by the actual gate process.
   // This works even when Code Mode does not forward its nested invocation to
   // Codex PostToolUse. It is NOT trusted as proof; Stop calls checkProof().
-  const indexRoot=receiptData?.surfaceKind==="DENSE_DESKTOP_MONITOR"?effectiveRoot:effectiveRoot===null?projectRoot:null;
-  if (indexRoot !== null && ledgerInput && baselineInput) {
-    recordNativeGateProof({ proofPath: outputPath, sourceRoot: indexRoot,
-      executedAt: proofData.executedAt }, nativeGateIndexRoot === undefined ? {} : { indexRoot: nativeGateIndexRoot });
+  const desktop = receiptData?.surfaceKind === "DENSE_DESKTOP_MONITOR";
+  const indexProjectRoot = desktop ? effectiveRoot : gitIndexRoot;
+  if (indexProjectRoot !== null && ledgerInput && baselineInput) {
+    recordNativeGateProof({ proofPath: outputPath, sourceRoot: indexProjectRoot,
+      sourceMode: desktop ? undefined : "GIT_WORKTREE", executedAt: proofData.executedAt },
+      nativeGateIndexRoot === undefined ? {} : { indexRoot: nativeGateIndexRoot });
   }
   return { proofPath: outputPath, exitCode, proof: proofData };
 }
@@ -305,6 +312,11 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
   if (!structural && (receiptData?.stateEvidence !== undefined || receiptData?.gates?.experience !== undefined)) fail('Structural claims require receipt schemaVersion 2');
   if (receiptData?.iterationVerdict !== evidence?.result?.verdict) fail('Recorded verdict differs from receipt');
   if(projectRoot!==null&&!samePath(evidence?.projectRoot??null,projectRoot)) fail("STRUCTURAL_SOURCE_SCOPE_INCOMPLETE: project root differs from proof");
+  if (!structural && effectiveRoot === null && evidence?.projectRoot !== undefined) {
+    try {
+      if (!samePath(evidence.projectRoot, gitRoot(workspaceCwd))) fail("Git worktree root differs from proof");
+    } catch { fail("Git worktree root unavailable"); }
+  }
   if (effectiveRoot !== (evidence?.sourceRoot ?? null)) {
     fail("Source root differs from the recorded execution");
   }
