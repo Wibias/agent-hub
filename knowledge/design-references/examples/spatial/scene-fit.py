@@ -58,9 +58,9 @@ class Mesh:
 
     def at(self, transform=None):
         vertices = self.vertices if transform is None else [transform @ v for v in self.vertices]
-        return BVHTree.FromPolygons(vertices, self.triangles, all_triangles=True), [
-            vertices[i] for i in self.shells
-        ]
+        bounds = tuple((min(v[i] for v in vertices), max(v[i] for v in vertices)) for i in range(3))
+        return (BVHTree.FromPolygons(vertices, self.triangles, all_triangles=True),
+                [vertices[i] for i in self.shells], bounds)
 
 
 def _inside(point, bvh, epsilon):
@@ -91,8 +91,15 @@ def _inside(point, bvh, epsilon):
 
 def relation(first, second, first_closed, second_closed, epsilon):
     """Distinguish surface intersections, containment, and unsupported negatives."""
-    a, points_a = first
-    b, points_b = second
+    a, points_a, bounds_a = first
+    b, points_b, bounds_b = second
+    # Separation is conclusive on one axis. Otherwise inspect the actual
+    # triangles: overlapping bounds alone say nothing about a pocket or void.
+    if first_closed and second_closed and any(
+        hi_a + epsilon < lo_b or hi_b + epsilon < lo_a
+        for (lo_a, hi_a), (lo_b, hi_b) in zip(bounds_a, bounds_b)
+    ):
+        return "no_hit"
     if a.overlap(b):
         return "surface_overlap"
     if not first_closed or not second_closed:

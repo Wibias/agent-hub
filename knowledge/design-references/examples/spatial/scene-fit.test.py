@@ -91,6 +91,21 @@ class SceneFit(unittest.TestCase):
         self.assertAlmostEqual(s["surface_spacing"][0]["distance"], .55, places=5)
         self.assertAlmostEqual(s["hits"]["outer"]["position_world"][0], 4.11, places=5)
 
+    def test_disjoint_intervals_do_not_use_containment_rays(self):
+        class UnexpectedTree:
+            def overlap(self, _):
+                self.fail_if_called()
+
+            def find_nearest(self, _):
+                self.fail_if_called()
+
+            def fail_if_called(self):
+                raise AssertionError("disjoint closed extents need no triangle or ray checks")
+
+        first = UnexpectedTree(), [Vector((0, 0, 0))], ((0, 1), (0, 1), (0, 1))
+        second = UnexpectedTree(), [Vector((0, 2, 0))], ((0, 1), (2, 3), (0, 1))
+        self.assertEqual(fit.relation(first, second, True, True, 1e-6), "no_hit")
+
     def test_open_mesh_not_reported_clear(self):
         box("part", (0, 0, 0))
         bpy.ops.mesh.primitive_plane_add(location=(3, 0, 0))

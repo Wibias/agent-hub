@@ -278,7 +278,8 @@ section over a rigid-body simulation unless the design needs the latter.
 be deliberate, coplanar detection is not reliable, and this is not a
 penetration-depth measurement. `containment` is a multi-ray indication for
 closed, consistently wound meshes, not a certificate for self-intersecting
-or non-manifold solids. `surface_only` or `ambiguous` is inconclusive,
+or non-manifold solids. Disjoint evaluated extents can exclude collisions;
+overlapping extents are not evidence of collision (e.g. a real opening). `surface_only` or `ambiguous` is inconclusive,
 not clear. `no_hit` covers only the named, evaluated meshes and sampled
 poses: it does not cover instanced geometry not present in the named mesh,
 continuous clearance between poses, deforming constraints, ergonomics or
