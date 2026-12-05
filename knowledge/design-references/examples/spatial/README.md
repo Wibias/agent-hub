@@ -265,6 +265,47 @@ blender -b --factory-startup --disable-autoexec /path/to/scene.blend --python-ex
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python scene-fit.test.py
 ```
 
+### Choose a probe that could disprove the construction
+
+An open bore is not a usable passage if the destination is blocked. Include
+the actual opening, its returns and the space beyond it in the section or
+approach check. A static depiction of a working hinge still needs a plausible
+axis and sweep if that is important to the scene; it does not need a product
+animation. Sample the intended operating range with the entire moving assembly
+and relevant neighbors. Check actual attachment separately.
+
+For a simple seated part, two hits from the same direction only measure the
+spacing between the first visible surfaces, not the gap at their mating
+faces. Use a section through the intended contact patch from outside both
+parts, then repeat the exact segment in reverse (swap the start/end markers).
+For a simple solid part A above support B, the forward hit on B gives its
+upper face and the reverse hit on A gives its lower face. In scene units:
+
+```python
+# forward: from above A to below B; reverse: the exact opposite segment
+# Both targets are present in both section specs.
+top_b = forward["hits"]["B"]
+bottom_a = reverse["hits"]["A"]
+assert top_b is not None and bottom_a is not None
+length = math.dist(forward["start_world"], forward["end_world"])
+gap = top_b["distance"] - (length - bottom_a["distance"])
+# Positive = separated, negative = overlap along this section.
+# Choose tolerances from the actual joint and scene scale, not a universal value.
+assert -allowed_inset <= gap <= allowed_gap
+```
+
+This example assumes `import math`, known simple opposing faces and a ray
+that crosses both solids from outside. Inspect hit positions and normals to
+confirm that they are the intended faces. For a recessed or concave assembly,
+a different ray, localized section or mesh intersection may be needed. One
+section cannot establish whole-footprint contact or structural safety.
+
+The existing Blender regression `test_mating_gap_needs_opposing_faces`
+constructs contact, separation and local overlap at the same pair of objects:
+all have two forward hits, but only the contact satisfies its chosen tolerance.
+Use this sort of negative control when a claimed relationship is uncertain;
+do not add a new evidence artifact or testing quota.
+
 Use the intended rest frame; specify hinge angle offsets in degrees or slide
 distances in scene units. Positive rotation is right-handed around the
 marker-local axis transformed into world space. A section reports the first
