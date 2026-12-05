@@ -72,7 +72,6 @@ backticks.
 | <!-- skill-doc:design-with-ai -->[**design-with-ai**](skills/design-with-ai/SKILL.md) | Canonical visible-UI design owner: audit, improve, restyle, redesign, build product surfaces, and design motion without generic AI-SaaS styling. | `motion-build the settings drawer` or “redesign this dashboard without changing behavior” |
 | <!-- skill-doc:intent -->[**intent**](skills/intent/SKILL.md) | UX strategy and experience architecture: journeys, service design, information architecture, interaction patterns, content strategy, accessibility, ethics, and measurement. | “Map the onboarding journey and identify the highest-friction moments.” |
 | <!-- skill-doc:fortify -->[**fortify**](skills/fortify/SKILL.md) | Harden visible UI outside the happy path: state/recovery design plus executable realistic-data stress testing. | `fortify worst-case src/routes/team.tsx` |
-| <!-- skill-doc:conversion-pages -->[**conversion-pages**](skills/conversion-pages/SKILL.md) | Design and write SaaS landing/pricing pages around conversion goals, hierarchy, offers, and proof. | “Design a pricing page for these three plans.” |
 | <!-- skill-doc:seo-audit -->[**seo-audit**](skills/seo-audit/SKILL.md) | Audit technical SEO, on-page optimization, discoverability, and Core Web Vitals. | “Audit this site for technical SEO issues.” |
 
 ### Architecture & code
@@ -80,11 +79,9 @@ backticks.
 | Skill | Use it for | Example |
 |---|---|---|
 | <!-- skill-doc:codebase-design -->[**codebase-design**](skills/codebase-design/SKILL.md) | Design module boundaries and deeper codebase structure; includes design-it-twice reasoning before committing to an architecture. | “Design this feature two ways before we choose module boundaries.” |
-| <!-- skill-doc:domain-modeling -->[**domain-modeling**](skills/domain-modeling/SKILL.md) | Sharpen domain terminology, entities, value objects, invariants, ownership, and bounded concepts. | “Model orders, fulfillment, refunds, and their invariants.” |
 | <!-- skill-doc:context-engineering -->[**context-engineering**](skills/context-engineering/SKILL.md) | Author or repair agent rules/context files such as `AGENTS.md`, `CLAUDE.md`, and task-local context packs. | “Rewrite this AGENTS.md so agents stop crossing the service boundary.” |
 | <!-- skill-doc:deprecation-and-migration -->[**deprecation-and-migration**](skills/deprecation-and-migration/SKILL.md) | Plan and execute safe retirement/migration of APIs, features, subsystems, dependencies, or data models. | “Migrate callers off v1 and remove it safely.” |
 | <!-- skill-doc:improve-codebase-architecture -->[**improve-codebase-architecture**](skills/improve-codebase-architecture/SKILL.md) | Survey a repository for architecture-deepening opportunities and produce a prioritized improvement report. | “Find the highest-value architecture improvements in this repo.” |
-| <!-- skill-doc:improve-react -->[**improve-react**](skills/improve-react/SKILL.md) | Survey a React codebase as a senior React engineer using React Doctor evidence and targeted follow-up. | “Review this React app for structural and runtime problems.” |
 | <!-- skill-doc:simplify -->[**simplify**](skills/simplify/SKILL.md) | Canonical owner for ordinary code cleanup and simplification while preserving behavior. | “Simplify the changes on this branch.” |
 | <!-- skill-doc:code-simplification -->[**code-simplification**](skills/code-simplification/SKILL.md) | Specialist behavior-preserving readability refactor for already-working code. | “Refactor this working module for readability only.” |
 | <!-- skill-doc:ponytail-review -->[**ponytail-review**](skills/ponytail-review/SKILL.md) | Explicit-only cut-list review for over-engineering: identify what can be deleted or flattened without changing behavior. | “Run ponytail-review on this abstraction layer.” |
@@ -143,7 +140,6 @@ backticks.
 | <!-- skill-doc:codex-dynamic-workflows -->[**codex-dynamic-workflows**](skills/codex-dynamic-workflows/SKILL.md) | Plan and run explicit multi-agent orchestration with bounded work packets, doubt gates, and integration verification. | “Use subagents to inspect these four independent modules.” |
 | <!-- skill-doc:grilling -->[**grilling**](skills/grilling/SKILL.md) | Interview, stress-test, or explore a still-vague idea before acting; includes decision, intent, and ideation modes. | “Refine this rough product idea before we choose a direction.” |
 | <!-- skill-doc:handoff -->[**handoff**](skills/handoff/SKILL.md) | Compact the current conversation/work state into a structured handoff for a fresh agent/session. | “Create a handoff so I can continue this in a fresh session.” |
-| <!-- skill-doc:work-recall -->[**work-recall**](skills/work-recall/SKILL.md) | Reconstruct current working state for a project, feature, bug, or recent workstream from available history/context. | “Recall where we left off on Agent Hub memory.” |
 | <!-- skill-doc:skill-ratchet -->[**skill-ratchet**](skills/skill-ratchet/SKILL.md) | Quality-gate adding, changing, evaluating, qualifying, and releasing Agent Skills with canonical/adversarial cases and digest-bound evidence. | `node scripts/skill-ratchet.mjs preflight --skill-root skills/foo` |
 
 ## Routes inside complex skills
@@ -302,15 +298,18 @@ set of mandatory CLI commands.
 
 ## Aliases
 
-Aliases exist for compatibility and route to canonical owners; prefer the
-canonical skill names in new documentation and automation.
+These compatibility overrides are bundled with GitHub Delivery, not separate
+Agent Hub skills. Availability depends on how the host installs overrides;
+prefer the canonical skill in new documentation and automation.
 
 | Alias | Canonical owner | What it means |
 |---|---|---|
-| <!-- skill-alias:babysit -->[**babysit**](skills/babysit-redirect/SKILL.md) | `github-delivery` | Watch/monitor a GitHub PR or CI loop. |
-| <!-- skill-alias:babysit-pr -->[**babysit-pr**](skills/babysit-pr-redirect/SKILL.md) | `github-delivery` | Compatibility spelling for babysitting a pull request. |
-| <!-- skill-alias:create-pr-from-local-work -->[**create-pr-from-local-work**](skills/create-pr-from-local-work-redirect/SKILL.md) | `github-delivery` | Publish already-existing local work as a PR. |
-| <!-- skill-alias:review-security -->[**review-security**](skills/review-security-redirect/SKILL.md) | `security-review` / `github-delivery` | Compatibility name for a security review request. |
+| <!-- skill-alias:babysit -->[**babysit**](skills/github-delivery/overrides/babysit/SKILL.md) | `github-delivery` | Watch/monitor a GitHub PR or CI loop. |
+| <!-- skill-alias:babysit-pr -->[**babysit-pr**](skills/github-delivery/overrides/babysit-pr/SKILL.md) | `github-delivery` | Compatibility spelling for babysitting a pull request. |
+| <!-- skill-alias:review-security -->[**review-security**](skills/github-delivery/overrides/review-security/SKILL.md) | `github-delivery` | Compatibility name for a GitHub PR or branch security review. |
+
+To open a PR from existing local work, use the
+[GitHub Delivery workflow](skills/github-delivery/references/create-pr-from-local-work.md).
 
 ## Install
 

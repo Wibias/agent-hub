@@ -1,16 +1,7 @@
 ---
 name: design-with-ai
 description: >-
-  Canonical default owner for visible product-UI design, audit, polish,
-  restyling, redesign, new surfaces, design-to-code handoff specs, product-UI data visualization, native/mobile
-  UI, motion review/build, product asset and scene design, interactive spatial product UI and camera transitions,
-  and Penpot MCP product-design work including design-system
-  audits, visual-token cleanup, screen design, components, variants, palette,
-  component style, spacing, and typography. Use for ordinary "make this look
-  better" work. Not for backend/server infrastructure, authentication or
-  protocol deployment, general code review, non-UI chart/report generation,
-  module/API interface design (route those to codebase-design), or copy-only
-  edits. Explicit Impeccable requests use the integrated DWA command route.
+  Use for visible product-UI design: polish dashboards/screens, redesign or build product surfaces, write design handoffs, or improve motion, assets and interactive scenes. Penpot MCP product-design work includes design-system audits, visual-token cleanup, screen design, components, variants, palette, component style, spacing, and typography. Explicit Impeccable requests use the integrated DWA command route. Not for backend, module interfaces, non-UI charts/reports, linear video or copy-only edits.
 ---
 
 # Design with AI
@@ -152,8 +143,9 @@ For `audit-surface`, `improve-existing`, `restyle-existing`,
 
 1. load the primary workflow reference;
 2. load `references/core-design-workflow.md`;
-3. for standard/deep, load `references/source-evidence.md`, then
-   `references/reference-library.md`;
+3. apply the evidence trigger in `references/hard-invariants.md` before
+   direction selection; when it applies, load `references/source-evidence.md`
+   then `references/reference-library.md`;
 4. load only applicable conditional intelligence references from the section below;
    for a MEDIUM/HIGH structural choice or checkpoint-dependent deep decision, additionally load
    `references/design-decision-lineage.md` after `references/core-design-workflow.md`;
@@ -331,8 +323,8 @@ not a mandatory reading list. The complete reference inventory follows.
 - references/new-product-surface.md -- when to read: build-product-surface
 - references/core-design-workflow.md -- when to read: all non-motion surface workflows except design-spec
 - references/design-decision-lineage.md -- when to read: MEDIUM/HIGH modifying structural choice at any profile; explicit direction selection; cross-session representative slice; approved-deep-design handoff
-- references/source-evidence.md -- when to read: standard/deep non-motion surface workflows
-- references/reference-library.md -- when to read: after source-evidence for standard/deep non-motion surface workflows
+- references/source-evidence.md -- when to read: when the non-motion workflow meets the evidence trigger in hard-invariants.md
+- references/reference-library.md -- when to read: after source-evidence when the evidence trigger applies
 - references/penpot-integration.md -- when to read: resolved target/source is a Penpot file, design system, or MCP session for product-design work
 - references/design-guidance.md -- when to read: unresolved chart/native/interaction/text-layout/accessibility guidance question
 - references/ux-copy-research-evidence.md -- when to read: actual UI copy defect or supplied user research that affects a resolved product interface

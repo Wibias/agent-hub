@@ -31,11 +31,16 @@
     art-direction hypothesis but never prove usability. Annotate what each
     reference contributes and include domain plus outside-domain references for
     deep work.
-12. New standard and deep non-motion work (or a new decision in that work) loads
-    `references/source-evidence.md` after `references/core-design-workflow.md`.
-    Every external claim keeps an evidence class, applicability, access state,
-    and local-validation requirement. Never imply access to a paid source or
-    MCP that is not callable in the active environment.
+12. Load `references/source-evidence.md` and then `references/reference-library.md`
+    after `references/core-design-workflow.md` for deep work, structural or
+    scene decisions, a new visual direction, requested reference research,
+    external design claims, or when an existing decision contract requires it.
+    A standard existing-UI refinement of an accepted direction can omit these
+    two reads only when matched incumbent evidence resolves the bounded change
+    without any of those triggers. Unknown scope does not qualify. This changes
+    only source loading, not comparison, approval or verification.
+    Classify external claims with applicability, access and local-validation
+    requirements. Never imply access to a paid source or unavailable MCP.
 13. For `redesign-existing deep`, test whether the current organizing idea
     is getting in the way. Start from the intended experience and fixed
     contracts, not assumed containers. Reusing an element should be a choice,
@@ -83,10 +88,7 @@
     inspect the linked product, flow, case, or example. Do not claim saturation
     below 20. If fewer than 20 legitimate, accessible, non-duplicate items exist,
     record the coverage gap and keep research claims provisional.
-21. Standard and deep non-motion work is library-first. For a verified
-    continuation of the same decision, retain already valid reference
-    evidence instead of restarting sampling. Load
-    `references/reference-library.md` after `references/source-evidence.md`,
-    query the shared catalog, and reuse fresh reviewed records before broad web
-    research. Research only reported coverage gaps. Never load the full catalog
-    or its image cache into context.
+21. When the evidence trigger applies, use the library before broad external
+    research. Reuse valid reference evidence on a same-decision continuation;
+    query the shared catalog and fill only material coverage gaps. Never load
+    the full catalog or image cache into context.

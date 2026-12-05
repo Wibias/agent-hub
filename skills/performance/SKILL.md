@@ -6,9 +6,8 @@ description: >-
   users report slowness, a performance requirement or budget exists, profiling
   shows a bottleneck, or you need to investigate and guard a performance issue.
   Route hard regressions that first need a reproducible diagnosis loop to
-  diagnose; React-specific audits to improve-react or project-local React Doctor;
-  UI animation
-  runtime work to design-with-ai; and SEO audits to seo-audit.
+  diagnose; UI animation runtime work to design-with-ai; and SEO audits to
+  seo-audit. Not for an explicitly requested React Doctor-only audit.
 license: MIT
 metadata:
   source: addyosmani/agent-skills
@@ -28,7 +27,7 @@ Use this skill for **generic cross-stack performance ownership** when the proble
 Prefer existing specialists when they own the primary ask:
 
 - `diagnose` - hard/intermittent regression requiring a tight repro loop, bisection or instrumentation discipline before optimisation.
-- `improve-react` - React-specific read-only audit and planning; use React Doctor via `npx react-doctor@latest` or its project-local installed skill for React diagnostics.
+- For an explicitly requested React Doctor audit, use the project's React Doctor setup if available. If absent, report the gap; offer a read-only React source review separately rather than presenting it as React Doctor evidence. Do not fetch or install a checker merely to fill the gap. A measured React runtime bottleneck without that tool-specific request can still be generic performance work.
 - `design-with-ai` - the exclusive owner for visible UI animation/motion runtime work, including CSS, WAAPI, and Motion profiling or optimization. Do not keep that work in `performance` merely because the symptom is jank.
 - `seo-audit` - SEO/CWV audit where search visibility is the primary goal.
 - framework/database specialists - exact framework configuration or database-specific implementation details after this skill identifies the bottleneck.
