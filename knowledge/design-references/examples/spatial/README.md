@@ -70,14 +70,15 @@ and preserve the same product state across changes. The example uses no upstream
 ## Camera and control legibility study
 
 The same geometry, material, and lighting can make a good reveal and a poor
-working view. Render both optics from the generated Signal Chamber blend, in
+working view. Render the context and two working optics from the generated Signal Chamber blend, in
 a **new** scratch output directory:
 
 ```sh
 blender -b --disable-autoexec /tmp/chamber-output/chamber.blend --python-exit-code 1 \
   --python camera-study.py -- /tmp/chamber-optics
 node surface-study.mjs 1440 900 520 200 130 44 \
-  /tmp/chamber-optics/context.json /tmp/chamber-optics/working-insert.json
+  /tmp/chamber-optics/context.json /tmp/chamber-optics/working-insert.json \
+  /tmp/chamber-optics/working-distant.json
 ```
 
 Open the matching `.webp` files side by side. The six sample boxes are the
@@ -90,10 +91,22 @@ sizes nor camera positions are prescriptions. Coordinates can help locate a
 bad region, but cannot prove visibility through props, readable contrast,
 keyboard reachability, whole-word wrapping, or a convincing composition.
 Use the shorter or flatter view where the real task needs it. The original
-camera remains useful for orientation.
+camera remains useful for orientation. The two inserts keep the optical axis
+and center magnification approximately fixed: the farther camera uses a
+proportionally longer lens. Compare how much distant architecture and near
+hardware each includes before trading room depth for readability.
+
+To diagnose the whole room, first choose a recognizable scale reference in the
+scene. In Blender's Solid view compare top and side against the work camera:
+look for actual contact, adequate clearance and a visible support path before
+adjusting the lights. For a different operating height, change the camera pose
+and regenerate the plate and anchors together. In the actual browser view
+compare the least readable label and the farthest control, not just average
+anchor size. If the geometry works but the controls do not, change the angle,
+surface or presentation rather than declaring the projection good.
 
 The renderer works with the bundled procedural steel, bronze bezel and
-scene lights, without external assets. The two shots are an original study
+scene lights, without external assets. The shots are an original study
 of motivated shot changes; for related editorial vocabulary see the pinned
 [Shotcraft shot notes](https://github.com/Vincentwei1021/video-shotcraft/blob/c358f0c84e17d731fd4b16a96b4389675c8dc4bd/references/shots/camera/depth-layer-moves.md).
 No Shotcraft source or assets are included.

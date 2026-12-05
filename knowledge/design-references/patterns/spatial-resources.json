@@ -44,8 +44,8 @@
     "topics": ["spatial-camera", "controls", "accessibility"],
     "platforms": ["web-responsive", "interactive-3d", "native-desktop"],
     "surfaces": ["operator-control", "creation-setup"],
-    "tags": ["foreshortening", "line tilt", "readability", "clipped", "camera framing", "surface projection"],
-    "use": "Render and compare a wide context view and a readable working insert of the same chamber; sample control size and line tilt using its real exported corners.",
+    "tags": ["foreshortening", "line tilt", "readability", "clipped", "camera framing", "surface projection", "room scale", "working height"],
+    "use": "Compare room scale in Solid views and the whole rendered frame, then compare near and distant working optics at similar center magnification; inspect projected reading lines and real controls.",
     "avoid": "Geometry measurements are not proof of contrast, clip safety, hierarchy, or usability; inspect the actual rendered state at desktop scale.",
     "resource": "examples/spatial/README.md#camera-and-control-legibility-study"
   },
