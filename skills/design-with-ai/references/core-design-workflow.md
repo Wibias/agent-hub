@@ -55,8 +55,11 @@ Start from the user’s job, the product’s character and actual constraints.
 For an open brief, make an early, coherent design bet and test its hardest
 uncertainty in scratch. Use the medium that reveals the idea: sketch,
 composition, code, art, camera, or another suitable project tool. Change
-methods when a prototype exposes a better direction. A familiar solution
-can win for a good reason; radical form is not a quality score.
+methods when a prototype exposes a better direction. If a concrete design
+choice is stuck or a useful technique could open it up, try an existing
+project primitive or one runnable lead from the authoring route in
+`reference-library.md` before settling. A familiar solution can win;
+radical form and the number of resources used are not quality scores.
 
 Choose a direction by how well it works and what it feels like. A workable
 control inside a newly illustrated frame is still the old idea if the

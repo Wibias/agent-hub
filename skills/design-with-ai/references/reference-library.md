@@ -50,14 +50,21 @@ Use a relevant state or any for exploration. Include concrete constraints.
 The local supplemental query does not change the existing production
 Graph/host route or satisfy the existing profile sample requirements.
 
-For a concrete spatial authoring question, add `--resources` to that same
-query (e.g. topic `spatial-camera`, surface `operator-control`,
-constraints "Blender baked perspective, live workstation", limit 2).
-Open only the relevant authoring lead. Local resource paths are relative to
-`knowledge/design-references/`; the working-view demo is runnable without
-a product dependency. These are tools and techniques, not visual evidence.
-They do not change coverage gaps or make a design verified. Do not query
-them for a bounded repair that has no spatial decision.
+## Authoring resources during exploration (optional)
+
+When one design question could benefit from a working example, use the same
+catalog CLI before the direction hardens. For example, from the AgentHub root:
+
+    node knowledge/design-references/scripts/query-decisions.mjs --resources-only --topic controls --surface creation-setup --platform web-responsive --constraints "selection material feedback focus"
+
+This mode returns a short list of local studies and pinned source references,
+without reading evidence batches or reporting an evidence shortfall. Paths
+are relative to `knowledge/design-references/`. Start with the project's
+existing primitives and the relevant lead. Try the useful mechanism in a
+realistic state, not the example's visual skin. If it does not help, leave it
+out. No need for a new record or a lookup on a clearly understood repair.
+`--resources` still attaches leads to the ordinary evidence query, with
+unchanged coverage requirements and exit status.
 
 Read positive examples and negative/mixed counterevidence separately.
 Only reviewed, fresh, available, independently reviewed declarations with

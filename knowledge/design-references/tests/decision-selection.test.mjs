@@ -139,3 +139,23 @@ test('specific camera and water problems retrieve the runnable study before gene
     assert.equal(lead.resource,'examples/spatial/README.md#'+anchor);
   }
 });
+
+test('early authoring lookup provides a runnable lead without evidence coverage', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  const run = (topic, extra=[]) => spawnSync(process.execPath,[script,
+    '--topic',topic,'--surface','creation-setup','--platform','web-responsive',
+    '--constraints','selection material feedback focus','--resources-only',...extra],{encoding:'utf8'});
+  const controls = run('controls');
+  assert.equal(controls.status,0,controls.stderr);
+  const output = JSON.parse(controls.stdout);
+  assert.deepEqual(Object.keys(output),['scope','authoringResources']);
+  assert.equal(output.scope,'AUTHORING_LEADS_NOT_EVIDENCE');
+  assert.equal(output.authoringResources[0].id,'controls-with-a-physical-job');
+  assert.equal(output.authoringResources[0].kind,'LOCAL_STUDY');
+  assert.equal(output.authoringResources.length,2);
+  const empty=run('containment');
+  assert.equal(empty.status,0,empty.stderr);
+  assert.deepEqual(JSON.parse(empty.stdout).authoringResources,[]);
+  assert.equal(run('controls',['--resources']).status,1);
+  assert.equal(run('controls',['--limit','0']).status,1);
+});

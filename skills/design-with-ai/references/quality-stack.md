@@ -176,6 +176,14 @@ reinspect the affected state and the strongest incumbent interaction in the
 same loop; a diagnosis alone is not the requested improvement. For scenes,
 use `scene-composition.md` to refine the shot and the set together.
 
+Read the working UI aloud without its decorative frame. Keep the world
+expressive; make action labels and status plain enough to use without
+interpreting the theme. Remove a heading, number or instruction that repeats
+the same job without helping orientation. Let expressive type establish
+voice where it can be read; working labels and feedback should stay easy to
+scan. For the actual wording and edge states use `ux-copy-research-evidence.md`
+when relevant.
+
 ### Post-render iteration reconciliation
 
 After each completed candidate, reconcile the durable ledger with the

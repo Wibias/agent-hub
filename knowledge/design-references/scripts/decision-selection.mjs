@@ -61,8 +61,13 @@ export function selectAuthoringResources(resources, request) {
   .map(({r})=>({id:r.id,use:r.use,avoid:r.avoid,resource:r.resource}));
 }
 
+export function validateDecisionRequest(request) {
+ if(!TOPICS.includes(request.topic)||!CONTEXT_PLATFORMS.includes(request.platform)||!text(request.state)||!text(request.surface)||!text(request.constraints)||!Number.isInteger(request.limit)||request.limit<2||request.limit>12)throw new TypeError('Invalid decision query: topic, state, surface, platform, constraints, limit (2-12) required');
+}
+
 export function selectDesignDecisions(records,patterns,request,{now=new Date()}={}) {
- if(!TOPICS.includes(request.topic)||!CONTEXT_PLATFORMS.includes(request.platform)||!text(request.state)||!text(request.surface)||!text(request.constraints)||!Number.isInteger(request.limit)||request.limit<2||request.limit>12||!(now instanceof Date)||!Number.isFinite(now.getTime()))throw new TypeError('Invalid decision query: topic, state, surface, platform, constraints, limit (2-12) required');
+ validateDecisionRequest(request);
+ if(!(now instanceof Date)||!Number.isFinite(now.getTime()))throw new TypeError('Invalid decision query time');
  const eligibleRecords=records.filter(r=>eligible(r,now)&&validateDecisionEntries(r).length===0);
  if(new Set(eligibleRecords.map(r=>r.id)).size!==eligibleRecords.length)throw new Error('Duplicate eligible reference identity');
  const byId=new Map(eligibleRecords.map(r=>[r.id,r]));

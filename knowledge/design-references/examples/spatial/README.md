@@ -116,3 +116,27 @@ copied code, fonts, or art. Neither example requires a game engine.
 ```sh
 node --test projection.test.mjs creative-examples.test.mjs
 ```
+
+## Controls with a physical job
+
+Open `control-study.html` on the same local server. It compares an indexed
+strip to a detent slider on one lighting selector. Both reuse the same
+native radio group, names and live cue; switching treatment does not reset
+the room. The slider adds a **single** carriage and travel because the cue
+is mutually exclusive and there is a believable fixed track. Its stopped
+position persists without motion, its disabled detent cannot activate, and
+its visible focus stays on the real control. The indexed treatment can
+be a better fit for text-heavy or tightly spaced tasks.
+
+Adapt only the part that belongs to the task. Reuse an existing native or
+project-owned action, then check whether its shape, movement and settled
+feedback communicate what it does. Verify pressed/selected, disabled and
+keyboard focus under the actual framing. Keep ordinary inputs plain where
+a physical affordance adds nothing. No third-party art or runtime dependency.
+
+Optional local smoke test with Python Playwright and an existing Chromium
+binary (launches a loopback server and does not install dependencies):
+
+```sh
+python3 control-study.browser.py --chrome /path/to/chromium --captures /tmp/control-study
+```

@@ -1,5 +1,15 @@
 [
   {
+    "id": "controls-with-a-physical-job",
+    "topics": ["controls", "semantic-reuse", "accessibility", "asset-identity"],
+    "platforms": ["web-responsive", "native-desktop", "interactive-3d"],
+    "surfaces": ["operator-control", "creation-setup", "realtime-multiplayer"],
+    "tags": ["controls", "button", "input", "selection", "feedback", "material", "mechanical", "lever", "focus", "states", "Bedienung", "Auswahl", "Rückmeldung", "Material"],
+    "use": "Run the same selection in two presentations. Compare which shape, travel and visible response explain the task while keeping actual semantics and labels.",
+    "avoid": "Do not copy the station, surface treatment or lever into an unrelated product; a simpler control can make the meaning clearer.",
+    "resource": "examples/spatial/README.md#controls-with-a-physical-job"
+  },
+  {
     "id": "working-view",
     "topics": ["spatial-camera", "semantic-reuse", "controls"],
     "platforms": ["web-responsive", "interactive-3d", "native-desktop"],

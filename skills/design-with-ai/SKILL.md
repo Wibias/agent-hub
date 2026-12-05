@@ -95,12 +95,12 @@ A bounded repair stays bounded. Broad improvement owns the experience,
 including its visual world. An explicitly requested artwork or scene is a
 real deliverable, not permission to stop after polishing controls.
 
-For open design work, first explore what the experience should become
-in a reversible working area. Then implement the strongest in-scope
-direction using project primitives where they fit. Finally verify the
-actual product against the original brief, craft and behavior.
-Release checks and approval locks constrain what can ship, not how to
-explore. See `references/core-design-workflow.md`.
+For open design work, explore in a reversible working area. Bring unresolved
+design choices to the authoring route in `references/reference-library.md` when
+a practical example can help. Implement the strongest in-scope direction
+using project primitives where they fit, then verify actual craft and behavior.
+Release checks and approval locks constrain what can ship, not how to explore.
+See `references/core-design-workflow.md`.
 
 For open scene work, read `references/scene-composition.md` before choosing
 the direction. In scratch, explore the primary desktop experience as a whole:
