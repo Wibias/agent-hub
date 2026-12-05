@@ -277,7 +277,7 @@ $commandContracts = @(
         File = "references/existing-ui-workflows.md"
         HeadingPattern = '##\s+`redesign-existing`'
         Scope = "section"
-        Required = @('product-role verdict','PROMOTE.*KEEP.*DEMOTE.*MOVE','2-3 genuinely different','implementation lock','similarity veto','kill gate','No sunk-cost exception')
+        Required = @('product-role verdict','PROMOTE.*KEEP.*DEMOTE.*MOVE','2-3 genuinely different','implementation lock','similarity veto','review desktop.*mobile against the brief','No sunk-cost exception')
     },
     [pscustomobject]@{
         Command = "build-product-surface"
