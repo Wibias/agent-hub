@@ -1,4 +1,3 @@
-"""Public CLI checks, using original generated WAV fixtures and no network."""
 import importlib.util
 import json
 import math

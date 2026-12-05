@@ -42,12 +42,10 @@ test('the checked-in vector plate is still registered to the same camera corners
 });
 
 test('maps an interior control through perspective, not bilinear interpolation', () => {
-  // Independent pinhole model: for a planar world point (x,y,1+x/2),
-  // normalized image = ((.2+.65*x),(.15+.65*y)) divided by depth.
-  const truth = (x, y) => [(.2 + .65*x)/(1 + .5*x), (.15 + .65*y)/(1 + .5*x)];
-  const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x,y]) => truth(x,y));
+  const pinholeProjection = (x, y) => [(.2 + .65*x)/(1 + .5*x), (.15 + .65*y)/(1 + .5*x)];
+  const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([x,y]) => pinholeProjection(x,y));
   const result = apply(projectPlane(corners, 500, 300, 1280, 720), 125, 225);
-  const expected = truth(.25, .75);
+  const expected = pinholeProjection(.25, .75);
   approx(result[0], expected[0] * 1280);
   approx(result[1], expected[1] * 720);
 });

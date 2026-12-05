@@ -1,4 +1,3 @@
-"""Produce an original signal-lantern workbench, not a product template."""
 import math
 from pathlib import Path
 import sys
