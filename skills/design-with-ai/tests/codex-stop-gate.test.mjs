@@ -325,8 +325,8 @@ test("explicit authored art scope cannot finish with a green UI-only proof", () 
   for (const prompt of structural) {
     f.write([f.prompt(prompt),readsSkill,f.call("exec_command",command)]);
     const result=await handleStop(f.event);
-    assert.equal(result.decision,"block");
-    assert.equal(result.proofStatus,"STRUCTURAL_RECEIPT_REQUIRED");
+    assert.equal(result.decision,"block",prompt);
+    assert.equal(result.proofStatus,"STRUCTURAL_RECEIPT_REQUIRED",prompt);
   }
   for (const prompt of [
     "Nutze den aktualisierten design-with-ai-Skill und verbessere das nächste Modul eigenständig.",
