@@ -563,7 +563,7 @@ def near_corner(px: float, py: float, node: Rect) -> tuple[float, float] | None:
     return None
 
 
-BORDER_CLEARANCE = 12.0  # how far a stretch moved off a node edge should sit from it
+BORDER_CLEARANCE = 12.0
 
 
 def check_connectors(path: Path, source: str) -> list[str]:
@@ -761,13 +761,13 @@ def crossings(
             if not inside:
                 continue
             xs, ys = [p[0] for p in inside], [p[1] for p in inside]
-            if max(xs) - min(xs) >= max(ys) - min(ys):  # passes across: go over or under
+            if max(xs) - min(xs) >= max(ys) - min(ys):
                 at = sum(ys) / len(ys)
                 span = f"from x={min(xs) - fx:.0f} to x={max(xs) - fx:.0f} at y={at - fy:.0f}"
                 above, below = node.y - BORDER_CLEARANCE - fy, node.bottom + BORDER_CLEARANCE - fy
                 detour = (f"above it at y={above:g}" if at - node.y <= node.bottom - at
                           else f"below it at y={below:g}")
-            else:  # passes down through: go left or right
+            else:
                 at = sum(xs) / len(xs)
                 span = f"from y={min(ys) - fy:.0f} to y={max(ys) - fy:.0f} at x={at - fx:.0f}"
                 before, after = node.x - BORDER_CLEARANCE - fx, node.right + BORDER_CLEARANCE - fx
