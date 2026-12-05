@@ -132,12 +132,14 @@ Do not invent phases or partition concurrent work to justify shots.
 ### Refine the shot and the set together
 
 If the controls don't work at the current angle, start with the surface
-that really carries the action. Adjust its form, size, mounting or tilt
-together with the camera and semantic hit areas. Keep enough side depth,
-overlap and light cues for the object to belong to the room. A more frontal
-or separate native control can be right when it serves the task; don't
-make the whole room a row of face-on screens just to remove skew. Compare
-the actual rendered working scale and the farthest interactive corner.
+that really carries them. Adjust its form, size, support or tilt together
+with the camera, labels and hit areas. Temporarily hide the UI if it obscures
+whether the object itself reads as built and usable. For an on-object
+control, align its visual baseline, edges and clickable area to the actual
+visible face, including its inset and occlusion. An axis-aligned rectangle
+inside the face bounds is still a screen-space overlay, not registration.
+A deliberately separate, level utility is fine when clearer; make it read
+as separate rather than claiming the underlying object carries it.
 
 Read the whole working frame before isolating a defect. Compare architecture,
 furniture and props against a shared scale cue meaningful in this world (a
@@ -151,8 +153,8 @@ For an uncertain work view, compare different camera heights, positions and
 lenses with the same task and comparable on-screen working area. Compare tilt
 and height of real text lines, the farthest controls, and focus/reading order
 in the actual desktop view. Clean corner mapping proves geometry, not
-ergonomics. A readable local object angle or unwarped utility alongside the
-scene can keep the rest of the room spatial. Use the
+ergonomics. Compare the revised and incumbent working frames for both
+legibility and whether the controls still belong to their objects. Use the
 [camera study](../../../knowledge/design-references/examples/spatial/README.md#camera-and-control-legibility-study)
 when a reframing choice is unclear.
 

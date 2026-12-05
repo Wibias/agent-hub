@@ -111,6 +111,36 @@ of motivated shot changes; for related editorial vocabulary see the pinned
 [Shotcraft shot notes](https://github.com/Vincentwei1021/video-shotcraft/blob/c358f0c84e17d731fd4b16a96b4389675c8dc4bd/references/shots/camera/depth-layer-moves.md).
 No Shotcraft source or assets are included.
 
+## Check a mounted control against its face
+
+For a plane intended to be part of the object, export the four vertices of its
+**usable inset face**, not the corners of a box around it. Inspect the bare render
+for a visible edge, a plausible support and a clear line of sight. To compare the
+browser with that face, add four temporary zero-size, absolutely positioned
+markers to the corners of the actual transformed plane (no padding/border on the
+anchor node); read their viewport positions with `getBoundingClientRect()`, in
+top-left, top-right, bottom-right, bottom-left order. Use the actual image's
+displayed rect, including the contain-fit offset, not the stage bounds:
+
+```js
+import { mountRegistration } from "./projection.mjs";
+
+const checks = mountRegistration(
+  view.corners,
+  image.getBoundingClientRect(),
+  markers.map(node => {
+    const { x, y } = node.getBoundingClientRect();
+    return [x, y];
+  }),
+);
+```
+
+This optional diagnostic reports per-corner drift in CSS pixels. It exposes a
+level inset substituted for the plane, a stale crop or a mismatched anchor.
+It does not detect occlusion, bad typography or bad construction; compare the
+same working frame in the previous and current designs. A deliberately separate
+utility is not meant to align with these corners.
+
 ## Diagnose one rendered relationship
 
 On a disposable copy of the generated `chamber.blend`, start from the working
