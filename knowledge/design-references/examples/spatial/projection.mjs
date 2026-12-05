@@ -42,3 +42,18 @@ export function cssMatrix(matrix) {
   }
   return `matrix3d(${matrix.join(',')})`;
 }
+
+export function mountRegistration(corners, frame, observed) {
+  const validPoint = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+  const { left, top, width, height } = frame ?? {};
+  if (![left, top, width, height].every(Number.isFinite) || width <= 0 || height <= 0 ||
+      !Array.isArray(observed) || observed.length !== 4 || !observed.every(validPoint)) {
+    throw new RangeError('Expected a visible image rect and four observed CSS pixel positions');
+  }
+  projectPlane(corners, 1, 1, width, height);
+  return corners.map(([u, v], i) => {
+    const expected = [left + u * width, top + v * height];
+    const actual = observed[i];
+    return { expected, actual, driftPx: Math.hypot(actual[0] - expected[0], actual[1] - expected[1]) };
+  });
+}

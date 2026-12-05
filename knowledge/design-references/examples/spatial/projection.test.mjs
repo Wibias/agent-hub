@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { projectPlane, cssMatrix } from './projection.mjs';
+import { projectPlane, cssMatrix, mountRegistration } from './projection.mjs';
 
 const capture = JSON.parse(readFileSync(new URL('./chamber.json', import.meta.url), 'utf8'));
 const approx = (actual, expected) => {
@@ -71,4 +71,16 @@ test('rejects reversed, crossed, degenerate, off-frame and non-numeric inputs', 
     assert.throws(() => projectPlane(valid, 520, 200, width, 720), RangeError);
   }
   assert.throws(() => cssMatrix(Array(16).fill(Infinity)), RangeError);
+});
+
+
+test('registration distinguishes a level inset from the real rendered face', () => {
+  const corners = [[.1, .2], [.9, .14], [.82, .8], [.16, .7]];
+  const frame = { left: 80, top: 50, width: 1000, height: 600 };
+  const expected = [[180, 170], [980, 134], [900, 530], [240, 470]];
+  assert.deepEqual(mountRegistration(corners, frame, expected).map(p => p.driftPx), [0, 0, 0, 0]);
+  const inset = [[240, 170], [900, 170], [900, 470], [240, 470]];
+  assert.deepEqual(mountRegistration(corners, frame, inset).map(p => p.driftPx),
+    [60, Math.hypot(80, 36), 60, 0]);
+  assert.throws(() => mountRegistration(corners, { ...frame, width: 0 }, expected), RangeError);
 });
