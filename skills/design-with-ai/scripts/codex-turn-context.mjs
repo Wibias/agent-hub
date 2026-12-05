@@ -105,12 +105,15 @@ function proofPathFromResponse(value, depth = 0) {
 
 export function gateCommand(command) {
   if (typeof command !== "string" || command.length > MAX_INPUT) return null;
+  const shell = /^\s*(?:bash|sh)(?:\.exe)?\s+-l?c\s+(?:'([^']*)'|"((?:[^"\\]|\\["\\])*)")\s*$/i.exec(command);
+  if (shell) command = shell[1] ?? shell[2].replace(/\\(["\\])/g, "$1");
   const commands = [];
   let argsStart = null;
   let nextCommand = true;
-  for (const token of command.matchAll(/"[^"\r\n]*"|'[^'\r\n]*'|[^\s"';&|]+|[;&|\r\n]/g)) {
+  for (const token of command.matchAll(/"[^"\r\n]*"|'[^'\r\n]*'|(?<![^\s;&|])#[^\r\n]*|[^\s"';&|]+|[;&|\r\n]/g)) {
     const value = token[0];
-    if (/^[;&|\r\n]$/.test(value)) {
+    if (/^[;&|\r\n]$/.test(value) || (value.startsWith("#") &&
+        (token.index === 0 || /[\s;&|]/.test(command[token.index - 1])))) {
       nextCommand = true;
       if (argsStart !== null) commands.at(-1).end = token.index;
       argsStart = null;

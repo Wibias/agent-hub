@@ -616,6 +616,18 @@ test("structured mode is an actual runner flag, not a quoted filename or an exam
   assert.equal(gateCommand(cmd + "; " + cmd),null);
 });
 
+test("notification commands unwrap one shell layer and ignore shell comments, not literal hashes", () => {
+  const cmd = "node run-iteration-gate.mjs --receipt receipt.json --proof proof.json";
+  assert.equal(gateCommand(`bash -lc '${cmd} --require-structural'`).requireStructural,true);
+  assert.equal(gateCommand(`sh -c "${cmd} --require-structural"`).requireStructural,true);
+  assert.equal(gateCommand(cmd + " # note --require-structural --proof stale.json").requireStructural,false);
+  assert.equal(gateCommand(cmd + " # note --require-structural --proof stale.json").options.proof,"proof.json");
+  assert.equal(gateCommand("# echo ignored; " + cmd),null);
+  assert.equal(gateCommand('# skipped\n' + cmd).options.proof,"proof.json");
+  assert.equal(gateCommand('node run-iteration-gate.mjs --receipt "dir/#receipt.json" --proof folder/proof#1.json').options.proof,"folder/proof#1.json");
+  assert.equal(gateCommand('node run-iteration-gate.mjs --receipt "dir/#receipt.json" --proof folder/proof#1.json').options.receipt,"dir/#receipt.json");
+});
+
 test("a rejected structured attempt affects proof mode but never registers a proof candidate", () => fixture(f => {
   recordTurnHook(f.prompt(naturalArtRequests[0]),{root:f.stateRoot});
   const failed = {...f.tool("node run-iteration-gate.mjs --receipt receipt.json --proof proof.json --require-structural"),tool_response:{exit_code:1}};
