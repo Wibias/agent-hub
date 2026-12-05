@@ -99,16 +99,17 @@ requirement or alter its policy.
 | `learn-design-taste <project-or-surface>` | quick | `references/taste-correction-retention.md` |
 | `impeccable <verb> [target]` (explicit only) | command-specific | `references/impeccable-routes.md` |
 
-For modifying UI, prefer existing project components, variants and tokens
-before creating replacements. Follow the reuse decision order in
-`references/premise-challenge.md`; preserve distinct approved visual worlds.
+Choose the workflow from the whole brief, not from its first defect.
+A bounded repair stays bounded. Broad improvement owns the experience,
+including its visual world. An explicitly requested artwork or scene is a
+real deliverable, not permission to stop after polishing controls.
 
-Route by the requested outcome, not the first defect: distinguish bounded
-functional repair, broad design improvement and explicit asset/scene
-development using `references/existing-ui-workflows.md`. A module-wide pass
-includes the visual world; explicit asset/scene intent loads
-`references/scene-composition.md` before choosing a direction, even when the
-UI works or there is no reusable incumbent.
+For open design work, first explore what the experience should become
+in a reversible working area. Then implement the strongest in-scope
+direction using project primitives where they fit. Finally verify the
+actual product against the original brief, craft and behavior.
+Release checks and approval locks constrain what can ship, not how to
+explore. See `references/core-design-workflow.md`.
 
 An explicit bounded defect repair without a requested profile may use
 quick only after actual baseline and affected-consumer inspection

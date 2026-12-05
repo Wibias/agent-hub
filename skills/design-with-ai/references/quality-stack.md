@@ -15,10 +15,9 @@ On modifying non-motion work, run the finding-to-outcome ledger from
 priority findings, and acceptance conditions **before changing the UI**.
 Freeze the pre-edit review as a separate evidence source for iterative
 standard/deep work; the final report cannot define what previously existed.
-Prioritize confirmed task/navigation/action defects ahead of optional
-decoration, without treating the requested design deliverable as optional.
-Mark blocked high-impact fixes accurately. Use the existing-surface intent
-contract for what this task must accomplish.
+Prioritize critical defects within repair work; the ledger does not choose
+the visual direction. Judge the intended experience on the actual brief.
+Mark blocked high-impact fixes accurately rather than polishing around them.
 After the rendered candidate, reconcile every carried-forward finding
 against matched evidence. An unchanged screen may be correct, but it
 requires an explicit `KEEP_JUSTIFIED` determination; unresolved or
@@ -50,9 +49,10 @@ Identify what should draw attention first in each state and which element
 or design decision competes with it. Treat the current grouping, container,
 and placement as choices to evaluate within the authorized scope.
 
-Compare a direct repair with at least one materially different composition
-before editing. Compare at the scale of the problem, even in a quick pass.
-Use a sketch or a reversible render if the visual trade-off is uncertain.
+When the composition is the problem, explore at its scale before
+polishing. Use the smallest sketch or reversible render that makes the
+trade-off visible. Apply the existing decision requirements before
+production edits, not before rough exploration.
 Judge the options by task focus, proportions in context, treatment of state
 changes, responsive fit, and the project's visual language. Choose the most
 convincing in-scope option and record the reason in the existing pre-edit

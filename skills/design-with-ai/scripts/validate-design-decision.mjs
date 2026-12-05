@@ -129,7 +129,6 @@ function structuralEvidence(packet, errors) {
   if (!object(s.inventory)) errors.push('structuralEvidence.inventory: expected shared inventory');
   else if (!Array.isArray(s.inventory.dispositions) || s.inventory.dispositions.length || !Array.isArray(s.inventory.shots) || s.inventory.shots.length) errors.push('structuralEvidence.inventory: shared inventory must leave candidate dispositions and shots empty');
 
-  const sceneOpportunities = new Set(), sceneReused = new Set();
   const signatures = new Set(), evidenceHashes = new Set(), evidenceRefs = new Set();
   const axes = new Set(['HIERARCHY', 'REPRESENTATION', 'GROUPING', 'INTERACTION', 'SPATIAL_COMPOSITION', 'STATE_SEQUENCE', 'NAVIGATION', 'INFORMATION_TOPOLOGY']);
   if (Array.isArray(packet.directions)) for (const [i, d] of packet.directions.entries()) {
@@ -173,14 +172,11 @@ function structuralEvidence(packet, errors) {
         if ((request.domains.includes('spatial') || inventory.matches.some(match => match.requestId === request.id && spatialIds.has(match.itemId))) && !request.sceneUse) errors.push(label + ': scene affordance scan required for ' + request.id);
       }
       if (spatialIds.size && risk?.triggers.some(trigger => ['NEW_OVERLAY','RESULT_REVEAL','SEMANTIC_DUPLICATION','SCENE_CHANGE','CAMERA_MOVEMENT'].includes(trigger)) && !s.inventory.requests.some(request => request.sceneUse)) errors.push(label + ': scene affordance scan required for affected scene');
-      for (const opportunity of inventory.sceneOpportunities) sceneOpportunities.add(opportunity.requestId);
-      if (inventory.status === 'EVALUATED') for (const requestId of inventory.sceneReusedRequests) sceneReused.add(requestId);
       if (risk?.triggers.includes('CAMERA_MOVEMENT') && !inventory.shotRequests.length) errors.push(label + ': camera change requires a shot plan');
       if (risk?.triggers.some(trigger => ['CAMERA_MOVEMENT', 'SCENE_CHANGE'].includes(trigger)) && !s.inventory.requests.some(request => request.domains.includes('spatial'))) errors.push(label + ': spatial change requires spatial inventory');
       if (risk?.triggers.includes('ASSET_PRESENTATION') && !s.inventory.requests.some(request => request.domains.includes('assets'))) errors.push(label + ': asset change requires asset inventory');
     } catch (error) { errors.push(label + ': invalid inventory: ' + error.message); }
   }
-  for (const requestId of sceneOpportunities) if (!sceneReused.has(requestId)) errors.push('scene-native alternative required for ' + requestId);
   if (needsRenderedConcepts(packet,risk?.level)) errors.push(...validateConceptCoverage(packet),...validateSceneScanCoverage(packet),...validateSceneContexts(packet));
   return risk;
 }

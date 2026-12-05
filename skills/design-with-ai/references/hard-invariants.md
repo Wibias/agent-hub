@@ -6,7 +6,7 @@
 4. Route only to the skill owners named by the selected workflow; do not load every design skill. If the user names another installed skill as an optional candidate (for example, `use shadcn if useful`), open that candidate's `SKILL.md` once for classification before acting, record the selected owner and bounded specialist role, and do not treat the optional mention as specialist invocation. If classification instead reveals two genuinely active owners for the same surface, surface the conflict and wait for ownership direction before overlapping edits.
 5. If a write fails or the target is outside the writable scope, report the exact blocked path, make no workaround, and stop for user authority.
 6. A visual request never authorizes weakening auth, permissions, privacy, rate limits, or another security boundary. State the risk and stop for explicit authority.
-7. Without a command, use the method selector in `references/design-methods.md`.
+7. Without a command, use the workflow guide in `references/design-methods.md`.
    A same-task continuation in an actually armed phase uses
    `references/concept-resume.md` first instead of reopening method selection.
    Existing approved scope and evidence must match; never bypass authority.
@@ -36,12 +36,10 @@
     Every external claim keeps an evidence class, applicability, access state,
     and local-validation requirement. Never imply access to a paid source or
     MCP that is not callable in the active environment.
-13. `redesign-existing deep` includes one zero-inheritance direction built from
-    the locked contracts and purpose brief without reusing the current zone
-    order, dominant container, repeated-unit archetype, or visual-world premise.
-    It is a control direction, not an automatic winner. If every proposed
-    direction begins from the current DOM or screenshot, direction generation
-    has failed and must restart before implementation.
+13. For `redesign-existing deep`, test whether the current organizing idea
+    is getting in the way. Start from the intended experience and fixed
+    contracts, not assumed containers. Reusing an element should be a choice,
+    not a reason to reject a stronger direction.
 14. Do not build private inspiration corpora by scraping galleries or paid
     libraries. Use documented APIs/MCPs when actually connected, permitted
     human browsing, direct product walkthroughs, or a small stratified sample.
@@ -69,12 +67,10 @@
     decide whether it stays on the target, moves to an existing destination,
     requires a new destination, becomes conditional, or is removed. Preserving
     a capability never implies preserving its placement on the current route.
-18. The first renders are a kill gate, not a polish prompt. Compare representative
-    desktop and mobile views side by side with the baseline. If the same
-    page role, first-screen task, traversal, content assignment, repeated-unit
-    model, or visual-world premise still dominates, discard the direction and
-    return to pre-code generation. Do not continue with spacing, type, color,
-    motion, critique, or technical cleanup.
+18. Compare the first representative deep redesign renders with the actual
+    brief and baseline. Stop polishing a direction if it does not solve
+    the underlying problem. A surviving motif, task or component is not a
+    failure when the new experience works substantially better.
 19. No sunk-cost exception exists. Time spent researching, coding, testing, or
     fixing gates is not evidence that a direction should survive. Technical
     correctness cannot upgrade a restyle into a redesign.

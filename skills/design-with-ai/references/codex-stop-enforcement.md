@@ -219,7 +219,7 @@ does **not** delete the Impeccable skill directory or edit other active
 Codex configuration layers.
 
 The installer adds three cooperating command handlers to `~/.codex/hooks.json`:
-`UserPromptSubmit`, `PostToolUse` (regex matcher for `Bash`, `exec_command`, and `functions.exec`), and `Stop`. It preserves
+`UserPromptSubmit`, `PostToolUse` (matcher for `Bash`, `exec_command`, `functions.exec`, and `apply_patch`), and `Stop`. It preserves
 existing handlers and makes a timestamped backup before changes. It is dry-run by default and idempotent. It does not
 edit `config.toml`, disable other hooks or bypass Codex trust decisions.
 If you already manage the same Stop event in another active configuration
@@ -501,7 +501,9 @@ The installed hooks use Codex's documented `turn_id` fields. On
 `UserPromptSubmit`, only the modifying/explicit-skill flags are stored. On
 `PostToolUse`, recognized skill-file reads and gate-command proof paths are
 recorded for commands exposed directly by `Bash`, `exec_command`, or
-`functions.exec`. An opaque `functions.exec` JavaScript wrapper does not
+`functions.exec`. Successful structured `apply_patch` events record only a
+project-edit flag, not patch contents; scratch, evidence and outside paths
+do not count. Refresh the existing installer to cover this event. An opaque `functions.exec` JavaScript wrapper does not
 prove which nested process ran: **never** parse its arbitrary `code` as a
 shell command. When `functions.exec` returns a **structured** `proofPath`,
 the PostToolUse hook records only that path, not the wrapper or its output.
@@ -557,15 +559,18 @@ configurations.
 1. Load the per-turn state keyed by hashed session/turn/project identity.
    Ignore any stale earlier-turn gate commands. When that state is missing,
    try the legacy transcript-based method if available.
-2. Scope only to modifying UI prompts that explicitly mention
-   `design-with-ai` or have tool arguments indicating a read of
-   `design-with-ai/SKILL.md`. Read-only audits, backend work, unrelated
-   work and uncertain activation are not blocked. Missing transcripts alone
-   no longer disable checks when the native turn hooks recorded scope.
-   Explicit redesign-existing, build-product-surface, motion-build and
-   motion-optimize routes require v2 structural proof in either turn-event
-   or transcript mode. Broad modifying prompts requesting both visual design and functional or interaction improvement, or structural redesign, also require v2. The skill name alone does not count as a visual-design signal. Ordinary unclassified UI prompts still need task
-   risk evaluation; the scope regex is not independent risk discovery.
+2. The skill interprets the original request and determines applicable risk.
+   Natural-language heuristics are compatibility signals for older/no-tool
+   turns, not a parser for art, asset requests or creative methods. A modifying
+   runner call, or a successful project patch after skill activation, activates
+   the existing completion check even when prompt wording is unclassified.
+   A skill read alone in a read-only turn does not. Explicit structural routes
+   and the existing runner's `--require-structural` flag require v2; a later
+   ordinary proof does not undo a same-turn structural invocation. An actual
+   v2 receipt is always structurally verified. The optional hook does not
+   infer edits from shell source, acquire new write authority, or detect edits
+   the host never reports. The protected consumer's independent policy and
+   actual-diff requirement remain unchanged.
 3. Check gate commands in the current turn for an explicit
    `run-iteration-gate.mjs --receipt ... [--baseline ...] --proof ...`
    invocation and inspect the proof with the already-shipped

@@ -105,7 +105,7 @@ export function planInstall({
   config.hooks.UserPromptSubmit = updateEvent(config.hooks.UserPromptSubmit ?? [],
     markers.UserPromptSubmit, entry(contextCommand, "Recording design turn scope"));
   config.hooks.PostToolUse = updateEvent(config.hooks.PostToolUse ?? [],
-    markers.PostToolUse, entry(contextCommand, "Recording design gate calls", "Bash|exec_command|functions\\.exec"));
+    markers.PostToolUse, entry(contextCommand, "Recording design gate and patch calls", "Bash|exec_command|functions\\.exec|apply_patch"));
   if (preEditGuard) {
     const guard = entry('node "' + preEditFile + '"', 'Checking armed design phase');
     guard.hooks[0].timeout = 90;

@@ -285,15 +285,18 @@ function noSceneAsset() {
  return data;
 }
 const gapOption = (kind,status='VIABLE')=>({kind,status,reason:'Scoped candidate comparison with actual project evidence.',evidenceRef:ref});
-test('a known missing spatial asset requires a grounded make-or-source comparison or justified no-new-asset',()=>{
+test('a grounded asset option does not require inventing both a sourced and an authored candidate',()=>{
  const data=noSceneAsset();
  const gap={purpose:'REVEAL',decision:'COMPARE_ASSETS',reason:'A movable reveal serves the result.',evidenceRef:ref,alternatives:[gapOption('AUTHORED')]};
  data.requests[0].sceneUse.assetGaps=[gap];
- assert.throws(()=>evaluateDesignInventory(data,hash),/Compare external and authored/);
- gap.alternatives.push(gapOption('EXTERNAL','UNAVAILABLE'));
+ assert.equal(evaluateDesignInventory(data,hash).status,'EVALUATED');
+ gap.alternatives=[gapOption('EXTERNAL')];
  assert.equal(evaluateDesignInventory(data,hash).status,'EVALUATED');
  gap.alternatives[0].status='REJECTED';
  assert.throws(()=>evaluateDesignInventory(data,hash),/viable option/);
+ gap.alternatives=[gapOption('AUTHORED')];
+ delete gap.alternatives[0].evidenceRef;
+ assert.throws(()=>evaluateDesignInventory(data,hash),/Invalid or duplicate asset gap alternative/);
 });
 test('unknown or already viable scene opportunity cannot be claimed as an asset gap',()=>{
  for(const data of [sceneFixture(),noSceneAsset()]){

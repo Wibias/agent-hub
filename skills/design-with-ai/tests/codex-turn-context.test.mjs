@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, utimesSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { classifyPrompt, recordTurnHook, readTurnContext } from "../scripts/codex-turn-context.mjs";
+import { classifyPrompt, gateCommand, recordTurnHook, readTurnContext } from "../scripts/codex-turn-context.mjs";
 import { handleStop } from "../scripts/codex-stop-gate.mjs";
 import { runGate, checkProof } from "../scripts/run-iteration-gate.mjs";
 import { initializeLedger, importFindings, makeLedgerBaseline, readLedger, syncLedger } from "../scripts/findings-ledger.mjs";
@@ -582,37 +582,75 @@ test("broad natural-language design and interaction assignments require structur
   assert.equal(classifyPrompt("Bewerte die Gestaltung und Funktionalität mit design-with-ai.").structuralRequired,undefined);
 });
 
-test("verbatim briefs and art authorship paraphrases select the existing structural route", () => fixture(f => {
-  const compositionRegression = readFileSync(new URL("./evals/regression-cases.jsonl", import.meta.url), "utf8")
-    .trim().split("\n").map(line => JSON.parse(line)).find(entry => entry.id === "R43");
-  for (const prompt of [
-    compositionRegression.prompt,
-    "Nutze den aktualisierten design-with-ai-Skill und führe die Designverbesserung von Sub Schulden fort. Die bisherigen funktionalen Verbesserungen bleiben erhalten. Konzentriere dich diesmal insbesondere auf Assets, Hintergründe, visuelle Identität und die Konsistenz sämtlicher Modulansichten. Arbeite eigenständig und schließe die gestalterische Verbesserung ab.",
-    "Verbessere die vorhandenen Assets",
-    "Erstelle neue Assets",
-    "Bitte den Hintergrund überarbeiten.",
-    "Use design-with-ai. Rework both existing scenes.",
-    "Mit design-with-ai den vorhandenen Hintergrund weiterentwickeln.",
-    "Nutze design-with-ai: Verbessere die vorhandenen Assets.",
-    "Nutze design-with-ai. Erstelle zwei visuell unterschiedliche Szenen.",
-    "Erstelle bitte neue Assets.",
-    "Entwickle die Szenen für Lobby, Spiel und Ergebnis weiter.",
-    "Die vorhandenen Szenen sollen gestalterisch weiterentwickelt werden.",
-    "Improve the existing background illustrations.",
-    "Improve the existing background illustration substantially.",
-    "Entwickle die Bildwelt des Moduls weiter.",
-    "Create a new scene for the lobby.",
-    "Use design-with-ai to rework the existing scene.",
-    "Nutze design-with-ai, um die Szenen neu zu gestalten.",
-    "Nutze design-with-ai. Nicht nur das CSS verbessern, sondern die Szenen neu gestalten.",
-  ]) {
-    assert.equal(classifyPrompt(prompt).structuralRequired, true, prompt);
-    assert.equal(recordTurnHook(f.prompt(prompt), { root: f.stateRoot }).recorded, true);
-    const context = readTurnContext(f.event, { root: f.stateRoot });
-    assert.equal(context.modifying, true, prompt);
-    assert.equal(context.structuralRequired, true, prompt);
-    assert.equal(context.userPrompt, "");
+const naturalArtRequests = [
+  "Erstelle für Sub Schulden neue Assets.",
+  "Ich möchte, dass du die vorhandenen Assets verbesserst.",
+  "Verbessere das Design von Sub Schulden und die vorhandenen Assets.",
+  "Nutze den aktualisierten design-with-ai-Skill und führe die Designverbesserung von Sub Schulden fort. Die bisherigen funktionalen Verbesserungen bleiben erhalten. Konzentriere dich diesmal insbesondere auf Assets, Hintergründe, visuelle Identität und die Konsistenz sämtlicher Modulansichten. Arbeite eigenständig und schließe die gestalterische Verbesserung ab.",
+  "Verbessere die vorhandenen Assets",
+  "Erstelle neue Assets",
+];
+
+test("the observed structural gate selects existing enforcement for verbatim natural-language requests", () => fixture(async f => {
+  for (const prompt of naturalArtRequests) {
+    assert.equal(recordTurnHook(f.prompt(prompt), {root:f.stateRoot}).recorded,true);
+    assert.equal(readTurnContext(f.event,{root:f.stateRoot}).structuralRequired,undefined);
+    assert.equal(recordTurnHook(f.tool('node run-iteration-gate.mjs --receipt receipt.json --proof proof.json --require-structural'),{root:f.stateRoot}).cause,"GATE_CANDIDATE");
+    const context = readTurnContext(f.event,{root:f.stateRoot});
+    assert.equal(context.structuralRequired,true,prompt);
+    assert.equal(context.gateCommands.length,1,prompt);
+    assert.equal(context.userPrompt,"");
+    const result = await handleStop(f.stop, {turnRoot:f.stateRoot});
+    assert.equal(result.decision,"block",prompt);
+    assert.notEqual(result.proofStatus,"VERIFIED_COMPLETE",prompt);
   }
+}));
+
+test("structured mode is an actual runner flag, not a quoted filename or an example", () => {
+  const cmd = "node run-iteration-gate.mjs --receipt receipt.json --proof proof.json";
+  assert.equal(gateCommand("echo \"" + cmd + " --require-structural\""),null);
+  assert.equal(gateCommand("echo \"example; " + cmd + " --require-structural\""),null);
+  assert.equal(gateCommand(cmd + "; echo --require-structural").requireStructural,false);
+  assert.equal(gateCommand('node run-iteration-gate.mjs --receipt "folder --require-structural test.json" --proof proof.json').requireStructural,false);
+  assert.equal(gateCommand("cd product && " + cmd + " --require-structural").requireStructural,true);
+  assert.equal(gateCommand(cmd + "; " + cmd),null);
+});
+
+test("a rejected structured attempt affects proof mode but never registers a proof candidate", () => fixture(f => {
+  recordTurnHook(f.prompt(naturalArtRequests[0]),{root:f.stateRoot});
+  const failed = {...f.tool("node run-iteration-gate.mjs --receipt receipt.json --proof proof.json --require-structural"),tool_response:{exit_code:1}};
+  assert.equal(recordTurnHook(failed,{root:f.stateRoot}).cause,"STRUCTURAL_ATTEMPT");
+  let context=readTurnContext(f.event,{root:f.stateRoot});
+  assert.equal(context.structuralRequired,true);
+  assert.deepEqual(context.gateCommands,[]);
+  recordTurnHook(f.prompt("Evaluate the existing art"),{root:f.stateRoot});
+  context=readTurnContext(f.event,{root:f.stateRoot});
+  assert.equal(context.structuralRequired,undefined);
+  assert.deepEqual(context.gateCommands,[]);
+}));
+
+test("a same-turn project patch activates existing completion checks without a gate invocation", () => fixture(async f => {
+  for (const prompt of naturalArtRequests.slice(0,3)) {
+    recordTurnHook(f.prompt(prompt),{root:f.stateRoot});
+    recordTurnHook(f.tool('Get-Content "/workspace/.agents/skills/design-with-ai/SKILL.md"'),{root:f.stateRoot});
+    const patch = path => ({...f.event,hook_event_name:"PostToolUse",tool_name:"apply_patch",
+      tool_input:{patch:`*** Begin Patch\n*** Add File: ${path}\n+fixture\n*** End Patch\n`},tool_response:{ok:true}});
+    assert.equal(recordTurnHook(patch(".codex-scratch/concept.svg"),{root:f.stateRoot}).recorded,false);
+    assert.equal(recordTurnHook(patch("../foreign.svg"),{root:f.stateRoot}).recorded,false);
+    const failed = {...patch("src/illustration.svg"),tool_response:{ok:false}};
+    assert.equal(recordTurnHook(failed,{root:f.stateRoot}).recorded,false);
+    writeFileSync(join(f.root,"illustration.svg"),"<svg/>");
+    assert.equal(recordTurnHook(patch("illustration.svg"),{root:f.stateRoot}).cause,"PROJECT_PATCH");
+    const result = await handleStop(f.stop,{turnRoot:f.stateRoot});
+    assert.equal(result.decision,"block",prompt);
+    assert.equal(result.proofStatus,"NO_GATE_COMMAND",prompt);
+  }
+}));
+
+test("a mere skill read during a read-only audit is not a modifying turn", () => fixture(async f => {
+  recordTurnHook(f.prompt("Prüfe, ob wir die vorhandenen Assets verbessern sollten."),{root:f.stateRoot});
+  recordTurnHook(f.tool('Get-Content "/workspace/.agents/skills/design-with-ai/SKILL.md"'),{root:f.stateRoot});
+  assert.equal((await handleStop(f.stop,{turnRoot:f.stateRoot})).status,"READ_ONLY_OR_OUT_OF_SCOPE");
 }));
 
 test("original general module improvement does not create an asset mandate", () => {

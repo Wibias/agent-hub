@@ -26,43 +26,15 @@ or replacing them by fit, craft and product continuity, not by source reuse.
 Use `scene-composition.md` for substantive asset or scene decisions; the
 UI-component reuse order below does not rank art directions.
 
-## Reuse before inventing UI
+## Reuse trusted implementation, not a visual template
 
-For every modifying profile, start from the project's implemented design
-system and approved product patterns, not a generic UI template. For the
-actual UI job, inspect relevant existing shared and module-local components,
-variants, tokens and representative consumers. Search by behavior
-and visual role, not just component names. Read the actual implementation
-and a real use site before deciding that a candidate does not fit.
-
-Prefer, in order:
-
-1. Reuse an existing suitable component, layout or interaction directly.
-2. Compose existing primitives or use their supported configuration,
-   styling, tokens and variants to fit the task.
-3. Extend the existing owner when a meaningful gap remains and the change
-   is safe for its affected consumers and within authorized scope.
-4. Create a new UI primitive only when the existing interaction owner
-   cannot meet the task, accessibility, responsive, performance or
-   approved visual requirements without an unsuitable compromise.
-   State the concrete reason in the existing design decision.
-
-Do not implement parallel dialog, navigation, form, toolbar, lobby,
-feedback or other familiar UI systems just because writing a fresh version
-is easier. Reuse the established interaction behavior even if a deliberate
-module-specific visual treatment requires a different presentation.
-Respect frozen layouts and shared contracts; a broad improvement request
-does not by itself reopen explicit project decisions. Do not force reuse
-of a semantically wrong or inaccessible component, flatten distinctive
-art direction, or turn a local change into an unauthorized shared refactor.
-
-Keep this proportional: inspect the few relevant candidates and actual
-uses, not the entire component library. Ordinary primitive reuse needs
-no separate inventory, approval, or evidence artifact. Meaningful new
-representations and structural/scene choices still use the applicable
-existing risk and comparison rules. Identify substantive reuse or
-justified new UI in the existing change report; check affected renders and
-behavior rather than assuming a shared component guarantees quality.
+After exploring the experience, inspect relevant project primitives and
+real consumers. Prefer reuse, composition or safe extension of an
+established interaction owner when it fits. Do not fork shared behavior
+or abandon accessibility for novelty. Existing layout, styling and
+artwork are not locked unless the project or user actually locks them.
+A new presentation of tested behavior need not copy its old form.
+Keep any reuse rationale in the existing decision, not a new inventory.
 
 ## Risk is independent of profile
 
@@ -115,21 +87,11 @@ render proof, a trusted pre-edit timestamp, or an experience verdict.
 
 ## Challenge the solution before polishing it
 
-For MEDIUM/HIGH, explicitly identify the assumed container, grouping,
-representation, layout, navigation and existing component/asset/scene
-opportunities. Load `scene-composition.md` before choosing a direction when
-creating or replacing a meaningful representation, reusing assets/components,
-or changing spatial composition or camera motion. Run its inventory check for
-those cases; incomplete inventory is not evidence that no reusable object exists.
-For scene-facing tasks, inspect functional scene affordances in addition to
-semantic duplicates, including architecture, framing, reveal and transitions.
-Where viable, include a real scene-native alternative before choosing a new
-overlay; apply the scene-composition contract rather than inventing another
-mandatory preference for 3D.
-For each relevant state, identify what should dominate and
-what must remain discoverable. Ask whether removing, consolidating or
-reusing a region or asset better serves the experience. Compare current or
-direct repair against materially different alternatives before editing.
+For a meaningful design choice, identify the premise that most limits the
+experience. Test the alternatives that could actually improve it. Use
+`scene-composition.md` when representation or space is the question, not
+to manufacture a scene candidate or to fill an asset checklist.
+A working primitive or a known scene affordance is an option, not a veto.
 
 For new MEDIUM/HIGH structural choices, use `design-decision-lineage.md` and
 its v2 DIRECTION_SET, independently recorded DIRECTION_DECISION and pre-edit
@@ -149,19 +111,16 @@ concept review before selection is frozen; verify current source and
 before images, and use an independently enforced host boundary where
 available. If that host is unavailable, state that authority is not verified.
 
-Bound exploration: two to three materially distinct isolated prototypes,
-one representative render set per candidate, and one focused correction
-pass if a probe fails mechanically. Compare identical task states on the
-necessary viewports, not every possible combination. If the required
-scene probe is still blocked, preserve the concrete blocker, retain the
-unresolved direction and stop production edits instead of spending hours
-polishing the incumbent. Escalate only for genuine task-critical uncertainty.
-Keep low-risk isolated repairs on the existing quick path.
+Use only the rough work needed to answer the decisive question, then
+prepare the existing applicable checkpoint for viable candidates. Compare
+like states on useful viewports, not every permutation. Resolve or report
+missing evidence for the selected direction and its actual claims;
+an unavailable technique is not a reason to block a different sound
+direction. Keep low-risk isolated repairs on the existing quick path.
 
-When the presentation is open, compare at least two viable concepts. For
-HIGH, normally compare three when a third is viable (retention/direct repair,
-structural alternative, reuse/reframing where applicable) and inspect
-representative sketches, slices or reversible render evidence. Different
+Where the existing decision contract calls for alternatives, compare viable
+approaches to the same brief. Let the problem, not a prescribed mix of
+methods, determine what the candidates are. Different
 palette, radius, blur or spacing alone is not structural diversity. Compare
 task focus, proportions, hierarchy, state transitions, product identity,
 accessibility, responsiveness, repeated-use cost, performance and complexity.

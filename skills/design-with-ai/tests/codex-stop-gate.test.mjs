@@ -310,21 +310,20 @@ test("observed broad German design assignment cannot finish with a green mechani
   assert.equal(result.proofStatus,"STRUCTURAL_RECEIPT_REQUIRED");
 }));
 
-test("explicit authored art scope cannot finish with a green UI-only proof", () => fixture(async f => {
+test("structured structural output cannot be replaced by a green ordinary proof", () => fixture(async f => {
   f.putReceipt();
   assert.equal(runGate({receipt:f.receipt,baseline:f.baseline,proof:f.proof,workspaceCwd:f.dir}).exitCode,0);
-  const command='node scripts/run-iteration-gate.mjs --receipt "'+f.receipt+'" --baseline "'+f.baseline+'" --proof "'+f.proof+'"';
-  const structural = [
-    "Nutze design-with-ai, um Sub Schulden gestalterisch weiterzuentwickeln. Die Bedienung soll erhalten bleiben. Überarbeite die vorhandenen Hintergründe, Assets oder Szenen, damit Lobby, Spiel und Ergebnis als eine zusammenhängende visuelle Welt lesbar werden. Belass es nicht bei einer UI-Reparatur.",
+  const command = 'node scripts/run-iteration-gate.mjs --receipt "'+f.receipt+'" --baseline "'+f.baseline+'" --proof "'+f.proof+'"';
+  for (const prompt of [
+    "Erstelle für Sub Schulden neue Assets.",
+    "Ich möchte, dass du die vorhandenen Assets verbesserst.",
+    "Verbessere das Design von Sub Schulden und die vorhandenen Assets.",
     "Use design-with-ai. Rework the existing scene composition.",
-    "Nutze den aktualisierten design-with-ai-Skill und führe die Designverbesserung von Sub Schulden fort. Die bisherigen funktionalen Verbesserungen bleiben erhalten. Konzentriere dich diesmal insbesondere auf Assets, Hintergründe, visuelle Identität und die Konsistenz sämtlicher Modulansichten. Arbeite eigenständig und schließe die gestalterische Verbesserung ab.",
     "Verbessere die vorhandenen Assets",
     "Erstelle neue Assets",
-  ];
-  const readsSkill = f.call("exec_command", 'Get-Content "/workspace/.agents/skills/design-with-ai/SKILL.md"');
-  for (const prompt of structural) {
-    f.write([f.prompt(prompt),readsSkill,f.call("exec_command",command)]);
-    const result=await handleStop(f.event);
+  ]) {
+    f.write([f.prompt(prompt),f.call("exec_command",command+" --require-structural"),f.call("exec_command",command)]);
+    const result = await handleStop(f.event);
     assert.equal(result.decision,"block",prompt);
     assert.equal(result.proofStatus,"STRUCTURAL_RECEIPT_REQUIRED",prompt);
   }

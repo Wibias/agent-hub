@@ -55,9 +55,9 @@ function validateAssetGaps(use) {
         text(option.reason) && text(option.evidenceRef), 'Invalid or duplicate asset gap alternative');
       kinds.add(option.kind);
     }
-    if (gap.decision === 'COMPARE_ASSETS') requireInput(kinds.has('EXTERNAL') && kinds.has('AUTHORED') &&
+    if (gap.decision === 'COMPARE_ASSETS') requireInput(
       gap.alternatives.some(option => option.status === 'VIABLE'),
-      'Compare external and authored asset options, including explicit unavailability, and identify a viable option');
+      'Identify at least one viable option supported by the scoped comparison');
     gaps.set(gap.purpose, gap);
   }
   return gaps;

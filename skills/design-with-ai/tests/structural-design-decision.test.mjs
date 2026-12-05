@@ -274,10 +274,26 @@ test('structural spatial requests cannot omit their scene-purpose scan',()=>{
  delete f.packet.structuralEvidence.inventory.requests[0].sceneUse;
  assert.match(errors(refresh(f)),/scene affordance scan required/);
 });
-test('all-overlay concepts cannot satisfy a known viable scene opportunity',()=>{
+test('a separate or new-world direction can qualify without manufacturing in-context proof',()=>{
  const f=fixture();
- for(const d of f.packet.directions)d.comparison.reuseDispositions[0].choice='KEEP_SEPARATE_WITH_JUSTIFICATION';
- assert.match(errors(refresh(f)),/scene-native alternative required/);
+ const [,newWorld]=f.packet.directions;
+ newWorld.title='A clear stage built around the task';
+ newWorld.structuralModel='New editorial stage';
+ newWorld.visualWorld='Separate graphic composition; no original room';
+ for(const d of f.packet.directions){
+  d.comparison.reuseDispositions[0].choice='KEEP_SEPARATE_WITH_JUSTIFICATION';
+  d.comparison.reuseDispositions[0].reason='Neither approach depends on the incumbent scene object.';
+  d.comparison.sceneCompositions[0].mode='SEPARATE_UI';
+  d.comparison.sceneCompositions[0].contextProofId=null;
+  d.comparison.contextProofs=[];
+ }
+ f.decision.rationale='The new stage clarifies the result while preserving locked task behavior.';
+ const result=validateAll(refresh(f));
+ assert.equal(result.ok,true,result.errors.join('; '));
+ assert.equal(result.preEditAuthority,'UNVERIFIED');
+ assert.equal(result.reviewRequired,true);
+ f.preEditCheckpoint.conceptReview.checks.opportunities.verdict='REVISE';
+ assert.match(errors(f),/PRE_EDIT_REVIEW_OPEN/);
 });
 test('a justified separate solution may still win after comparison with a scene-native candidate',()=>{
  const f=fixture();
@@ -318,10 +334,14 @@ test('concept review cannot be missing, self-authored, stale, or reject the sele
  ]){const f=fixture();mutate(f);assert.match(errors(f),expected);}
 });
 
-test('detached extracted geometry is not an in-context alternative even with AUGMENT and valid PNG refs',()=>{
+test('detached geometry is permitted, but cannot claim unsupported in-context proof',()=>{
  const f=fixture(),c=f.packet.directions[1].comparison;
- c.sceneCompositions[0].mode='DETACHED_ASSET';c.sceneCompositions[0].contextProofId=null;c.contextProofs=[];
- assert.match(errors(refresh(f)),/SCENE_IN_CONTEXT_ALTERNATIVE_REQUIRED/);
+ c.contextProofs=[];
+ assert.match(errors(refresh(f)),/SCENE_CONTEXT_PROOF_MISSING/);
+ c.sceneCompositions[0].mode='DETACHED_ASSET';
+ assert.match(errors(refresh(f)),/SCENE_DETACHED_CANNOT_CLAIM_CONTEXT/);
+ c.sceneCompositions[0].contextProofId=null;
+ assert.equal(validateAll(refresh(f)).ok,true,errors(f));
 });
 
 test('each scoped scene purpose needs explicit assessment and an actual request when applicable',()=>{
@@ -350,9 +370,13 @@ test('independent scene review must address world integration and inspect the co
  assert.match(errors(g),/PRE_EDIT_REVIEW_ARTIFACTS/);
 });
 
-test('a separately selected design still needs an independently qualified in-context alternative',()=>{
+test('independent nonqualification disqualifies a selected context claim, not a separate direction',()=>{
  const f=fixture();f.decision.selectedDirectionId='A';f.decision.rejectedDirections=[{directionId:'B',reason:'Prefer precise controls'}];refresh(f);
  const a=f.preEditCheckpoint.conceptReview.contextAssessments[0];a.verdict='NOT_QUALIFIED';a.checks.worldContinuity={verdict:'FAIL',reason:'Only detached asset visible'};
- assert.match(errors(f),/PRE_EDIT_CONTEXT_ALTERNATIVE_NOT_QUALIFIED/);
+ assert.equal(validateAll(f).ok,true,errors(f));
  a.verdict='QUALIFIED';assert.match(errors(f),/PRE_EDIT_CONTEXT_REVIEW_CONTRADICTION/);
+ f.decision.selectedDirectionId='B';f.decision.rejectedDirections=[{directionId:'A',reason:'Consider the original scene'}];refresh(f);
+ const selected=f.preEditCheckpoint.conceptReview.contextAssessments[0];
+ selected.verdict='NOT_QUALIFIED';selected.checks.worldContinuity={verdict:'FAIL',reason:'Only detached asset visible'};
+ assert.match(errors(f),/PRE_EDIT_CONTEXT_SELECTED_NOT_QUALIFIED/);
 });

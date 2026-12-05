@@ -49,9 +49,25 @@ settings from editable defaults, and QA success from external publish
 eligibility. Workstation-level changes that modify locked data, actions,
 or navigation require the applicable redesign/authority workflow.
 
-## Nine required artifacts
+## Concept, implementation, verification
 
-Scale the artifacts to the selected profile, but do not silently skip them.
+Start from the user’s job, the product’s character and actual constraints.
+For an open brief, make an early, coherent design bet and test its hardest
+uncertainty in scratch. Use the medium that reveals the idea: sketch,
+composition, code, art, camera, or another suitable project tool. Change
+methods when a prototype exposes a better direction. A familiar solution
+can win for a good reason; radical form is not a quality score.
+
+Choose a direction by how well it works and what it feels like. A workable
+control inside a newly illustrated frame is still the old idea if the
+experience is unchanged. Reuse trusted behavior without inheriting the
+old visual arrangement. Apply the established risk, decision and authority
+checks before production edits. Judge the implemented result in context
+and run the existing quality checks after it is stable.
+
+The following are design inputs and outputs, not nine universal artifacts
+or prerequisites for ideation. Apply the ones that resolve a real decision;
+reuse existing records for any applicable gate.
 
 ### 1. Contract ledger
 
@@ -66,10 +82,8 @@ Record every relevant constraint as `LOCKED`, `NEGOTIABLE`, or `UNKNOWN`.
 - `UNKNOWN` is not permission. A direction may describe the opportunity, but
   implementation stops for authority if it requires changing that item.
 
-When a new or replacement visible representation or asset is proposed, use
-`scene-composition.md` to check existing semantic roles before deciding content
-placement. Existing assets may take on a meaningful role without inventing
-capabilities or sacrificing accessible controls.
+Use `scene-composition.md` for substantive asset, representation or spatial
+choices. Product objects can inform an idea without having to become controls.
 
 Preserve functional contracts, not surface allocation. Radical composition is
 compatible with stable behavior when every locked contract has a visible owner.
@@ -244,7 +258,7 @@ for the question actually being answered.
 | Workflow | Purpose | IA/content | Visual world | Functional contracts |
 |---|---|---|---|---|
 | `audit-surface` | analyze | analyze | analyze | read-only |
-| `improve-existing` | locked | locked | preserve and refine | locked |
+| `improve-existing` | locked | locked | improve within the authorized brief | locked |
 | `restyle-existing` | locked | locked | replace deliberately | locked |
 | `redesign-existing standard` | preserve unless opened | negotiable | negotiable | locked |
 | `redesign-existing deep` | challenge explicitly | remodel when authorized | reset explicitly | locked |
@@ -258,8 +272,8 @@ safer old structure and call it deep.
 
 - **quick:** bounded artifact, current purpose and IA fixed, one critique pass,
   targeted browser evidence.
-- **standard:** complete applicable artifacts, annotated rationale, desktop and
-  mobile evidence, one rendered revision.
+- **standard:** explain the decisive choice, verify the affected desktop and
+  mobile experience, and revise against the render.
 - **deep:** explicit current-versus-target purpose, full contract ledger and
   content disposition, 2-3 orthogonal IA concepts, at least two distinct visual
   worlds, representative slice, and at least two rendered revision cycles.

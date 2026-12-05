@@ -23,53 +23,24 @@ This diagnostic is conditional; routine UI edits do not need it.
 
 ### Requested scope and design opportunities
 
-Resolve the deliverable from the user's request before choosing a profile:
+Resolve the deliverable before choosing depth. Fix an isolated defect in
+context without disturbing sound work. For a broad brief, look across the
+requested journey and representative states, including art, layout and
+interaction. Decide what would make the whole experience work and feel
+better before ordering repairs. Existing artwork, missing artwork and
+familiar controls are design material, not separate quotas.
 
-- **Bounded defect repair:** fix the reported behavior in its real context.
-  Leave sound surrounding art alone; use quick only if eligible.
-- **General design improvement:** inspect and improve the requested experience,
-  including its visual world, whether or not a functional bug exists.
-- **Explicit asset/scene development:** when asked to develop assets,
-  backgrounds, scenes or a visual identity expressed through them, use the
-  in-context alternative in `scene-composition.md`. This is a deliverable even
-  when bundled with bug fixes or no asset defect is logged. A passing repair,
-  stock asset swap or recommendation does not fulfill it. A bounded asset
-  edit and a request to rethink the module's visual world are different:
-  the latter must test a different composition, not just better artwork
-  inside the existing arrangement. Use the same bounded direction comparison.
+An explicit art or scene commission calls for the requested result, not a
+recommendation or an unrelated repair. Review it in the context in which
+people will see or use it. Use `scene-composition.md` for genuine representation
+and spatial choices. The brief and observed quality decide whether the
+right answer keeps, changes, replaces or removes an existing element.
 
-Choose depth and existing approval requirements from actual scope and risk.
-Retain the requested scope throughout the task. Before
-selecting the first repair, inspect representative actual screens, primary
-user journeys, meaningful states and applicable desktop/mobile layouts across
-that scope. Use the existing scope/coverage and finding-to-outcome ledger to
-record this assessment, including any inaccessible states. A bounded first
-change or a passing test is not a decision to narrow the assignment.
-
-Evaluate design quality even when the product works and the findings ledger
-is empty: task clarity, information priority, composition, typography,
-spacing, responsive fit, interaction feedback and distinctive project identity.
-In a module- or flow-wide pass, compare assets, backgrounds, scenes and visual
-worlds across representative renders in that scope. Check whether they support
-the task, compete with legibility or focus, feel dated against the chosen
-direction, or leave old and new design generations visibly mixed. Distinguish
-intentional variation from accidental drift. Consider keep, adapt, remove or
-replace alongside UI work. For a general design pass this assessment alone
-does not require a new asset or a separate inventory.
-Identify the most consequential visible opportunities, not merely the fastest
-fixes. Apply the existing risk-based comparison and the requested deliverable.
-Do not require a reproducible functional bug to justify better design.
-Do not invent defects, force changes to sound surfaces, or add features merely
-to produce a diff. Use actual pixels and product context to justify retention.
-Preserve locked behavior and direction; use the existing approval rules for
-material structural or creative choices.
-
-Prioritize real critical defects, then execute the highest-value authorized
-visual improvements. Continue through the remaining requested scope in the
-same task rather than treating one isolated successful repair as completion.
-Keep the review proportional: inspect representative states rather than every
-permutation; reuse valid evidence, existing references, tests and receipts.
-Do not create a new planning artifact, gate or approval step for this contract.
+Keep real critical defects open and fix or report them in scope.
+Follow the existing protections before production changes; they are not
+preconditions to exploring in scratch. Compare the rendered result against
+the whole brief, not only the ledger. Reuse current records and representative
+states rather than creating new planning or review artifacts.
 
 ### Auditable provider Gate
 

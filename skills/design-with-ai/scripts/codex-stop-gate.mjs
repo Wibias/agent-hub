@@ -12,15 +12,12 @@ import { decideRepairLoop } from "./repair-loop-controller.mjs";
 import { appendStopDiagnostic } from "./stop-diagnostic-journal.mjs";
 import { isGitProject, discoverProjectLedger } from "./findings-ledger.mjs";
 import { discoverNativeSourceRoot, gitRoot } from "./project-source-snapshot.mjs";
-import { readTurnContext, classifyPrompt } from "./codex-turn-context.mjs";
+import { readTurnContext, classifyPrompt, gateCommand } from "./codex-turn-context.mjs";
 import { inspectPhaseForStop } from "./codex-preedit-guard.mjs";
 import { defaultNativeGateIndexRoot, gateArtifactDirectories, inspectRecentNativeGateProofs } from "./native-gate-proof-index.mjs";
 
 const SKILL_PATH = /(?:^|[\\/])design-with-ai[\\/]SKILL\.md/i;
-const GATE_RUN = /(?:^|[\s;"'\\/])run-iteration-gate\.mjs/i;
-const EXPLICIT = /design-with-ai|design with ai/i;
 const EXEC_TOOL = /exec|shell|command|terminal|powershell|bash|functions\.exec/i;
-const ARG = /(?:^|\s)--(receipt|baseline|ledger|render-evidence|source-root|proof|check-proof)\s+(?:"([^"]+)"|'([^']+)'|(\S+))/g;
 const MAX_LOG_BYTES = 80 * 1024 * 1024;
 // A v3 proof can carry a bounded matrix and many artifact identities.
 const MAX_PROOF_BYTES = 4 * 1024 * 1024;
@@ -38,7 +35,12 @@ const within = (path, parent) => {
   return a === b || a.startsWith(b + sep);
 };
 function commandValue(value) {
-  if (Array.isArray(value)) return value.map((x) => String(x)).join(" ");
+  if (Array.isArray(value)) {
+    if (/^(?:bash|sh|pwsh|powershell)(?:\.exe)?$/i.test(String(value[0] ?? ""))) {
+      return String(value.at(-1) ?? "");
+    }
+    return value.map((x) => String(x)).join(" ");
+  }
   if (typeof value === "string") return value;
   return "";
 }
@@ -51,15 +53,6 @@ function getCommand(payload) {
     if (obj(json)) return commandValue(json.command ?? json.cmd ?? json.script);
   } catch { /* raw shell command */ }
   return args;
-}
-function parseOptions(command) {
-  const options = new Map();
-  for (const m of command.matchAll(ARG)) {
-    if (options.has(m[1])) return null;
-    options.set(m[1], m[2] ?? m[3] ?? m[4]);
-  }
-  if (!options.has("receipt") || !options.has("proof") || options.has("check-proof")) return null;
-  return Object.fromEntries(options);
 }
 function localAllowed(path, cwd, home) {
   if (typeof path !== "string" || !path.length || path.length > MAX_PATH_LENGTH ||
@@ -289,6 +282,7 @@ export async function inspectTurnTranscript(file) {
         report.userPrompt = next;
         report.readsSkill = false;
         report.gateCommands = [];
+        delete report.structuralRequired;
         continue;
       }
     }
@@ -297,10 +291,12 @@ export async function inspectTurnTranscript(file) {
     const command = getCommand(p);
     const tool = String(p?.name ?? p?.recipient ?? "");
     if (SKILL_PATH.test(command)) report.readsSkill = true;
-    if (EXEC_TOOL.test(tool) && GATE_RUN.test(command) &&
-        /(?:^|[\s;"'])node(?:\.exe)?\b/i.test(command)) {
-      const options = parseOptions(command);
-      if (options) report.gateCommands.push(options);
+    if (EXEC_TOOL.test(tool)) {
+      const gate = gateCommand(command);
+      if (gate) {
+        report.gateCommands.push(gate.options);
+        if (gate.requireStructural) report.structuralRequired = true;
+      }
     }
   }
   report.confidence = report.userBoundary ? "TURN_SCOPED" : "NO_USER_BOUNDARY";
@@ -312,16 +308,21 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
   if (!obj(event) || event.hook_event_name !== "Stop" ||
       typeof event.cwd !== "string" || typeof event.turn_id !== "string") return allow("INVALID_EVENT");
   if (!report.userBoundary) return allow("NO_TURN_BOUNDARY");
-  const prompt = report.userPrompt || "";
-  const promptScope = classifyPrompt(prompt);
-  const modifying = report.modifying === true || promptScope.modifying;
+  const promptScope = classifyPrompt(report.userPrompt || "");
+  const toolGate = report.gateCommands.length > 0 || report.structuralAttempt === true;
+  const skillObserved = report.explicit || promptScope.explicit || report.readsSkill;
+  const modifying = report.modifying === true || promptScope.modifying ||
+    (skillObserved && report.projectPatched === true) || toolGate;
   const requireStructural = report.structuralRequired === true || promptScope.structuralRequired === true;
-  if (!modifying) return allow("READ_ONLY_OR_OUT_OF_SCOPE");
-  if (!report.explicit && !EXPLICIT.test(prompt) && !report.readsSkill) return allow("SKILL_NOT_OBSERVED");
+  const hints = Array.isArray(report.proofHints) ? report.proofHints : [];
+  if (!modifying && !(skillObserved && hints.length)) return allow("READ_ONLY_OR_OUT_OF_SCOPE");
+  if (!skillObserved && !toolGate) return allow("SKILL_NOT_OBSERVED");
   const cwd = resolve(event.cwd);
   const nativeDiagnostic = {};
   const artifactOptions = nativeArtifactCandidates(cwd, home, report.promptAt,
-    Array.isArray(report.proofHints) ? report.proofHints : [], gateIndexRoot, nativeDiagnostic);
+    hints, gateIndexRoot, nativeDiagnostic);
+  if (!modifying && !artifactOptions.some(x => hints.includes(x.proof)) &&
+      nativeDiagnostic.turnScopedDisjoint !== true) return allow("READ_ONLY_OR_OUT_OF_SCOPE");
   // Prefer the most recent artifact-backed candidate from this actual turn.
   // Direct command events remain supported for Git and legacy workflows.
   const commands = [...report.gateCommands, ...artifactOptions];

@@ -56,18 +56,12 @@ This classification satisfies the competing-skill boundary without turning a
 general polish request into an unrelated specialist task or silently ignoring
 an optional installed candidate.
 
-## Choose a method once
+## Choose tools for the question
 
-State the method in one line before coding.
-
-| Method | When | Bias |
-|---|---|---|
-| **1 Skills-assisted** | Small or bounded surface, time-boxed work | fastest |
-| **2 Component-by-component** | Ship-critical product UI that must stand out | highest quality |
-| **3 Inspiration board** | Strong user-supplied or curated references | balanced |
-
-Default to Method 2 for ship-critical product UI, Method 1 for tiny/internal
-surfaces, and Method 3 when references are already strong.
+Think at the scale of the whole experience before polishing its pieces.
+Use sketches, references, source artwork, prototype code, image tools or
+component work as useful; combine them or switch when the design needs it.
+There is no default “highest quality” method or declaration to file.
 
 ## Look-better default
 
@@ -92,78 +86,13 @@ content placement appears wrong, do not polish by reflex. Route to
 `redesign-existing`. Use a bounded Intent leaf only for the strategic gap, then
 return its artifact to the visual workflow.
 
-## Method 1 - Skills-assisted
+## Work from the experience
 
-1. Resolve target, profile, locked constraints, and existing project design rules.
-2. Load the selected workflow references and `quality-stack.md` when modifying UI.
-3. Use `design-spec` when a locked generation brief is useful before variants.
-4. Use `shadcn` only for actual shadcn component/registry operations.
-5. Use a motion route only when motion itself is selected work.
-6. Finish with the normal Gate and verification contract.
-
-## Method 2 - Component-by-component
-
-### 1. Meaning before pixels
-
-Record:
-
-- audience and entry context;
-- problem and desired outcome;
-- surface type and first-screen job;
-- why this surface owns that job;
-- primary action and success signal;
-- emotional and brand posture;
-- real colour/type/asset constraints.
-
-When these questions expose a journey, IA, service, research, accessibility, or
-ethical-design problem, delegate only that question to the matching Intent leaf.
-`design-with-ai` remains the visible implementation owner.
-
-### 2. Inspiration and evidence
-
-Use three lanes:
-
-1. usability/accessibility evidence;
-2. real products from the domain or adjacent domains;
-3. outside-domain visual or cultural references.
-
-Gallery pages are inspiration, not usability proof. For standard/deep work use
-`source-evidence.md` and `reference-library.md` before broad research. Record the
-transferable principle and the exact decision each reference informs.
-
-### 3. Surface, content, and structure
-
-Use `core-design-workflow.md` to classify the surface, build the contract ledger,
-assign content disposition, map routes/states/return paths, and define the
-selected visual world before implementation.
-
-### 4. Build one component at a time
-
-Derive dependency order from the selected surface model. A typical order is:
-
-1. semantic visual foundation and type/palette roles;
-2. orientation and entry shell;
-3. primary task or decision zone;
-4. secondary disclosure surfaces;
-5. controls, states, and recovery;
-6. responsive transposition;
-7. approved motion and micro-details.
-
-Build the representative high-consequence slice before broad implementation.
-
-### 5. Refine
-
-Run the internal quality stack. An explicit Impeccable command can use its
-internal DWA adapter, but it is never a separate delegation. Finish with
-rendered/browser verification owned by `design-with-ai`.
-
-## Method 3 - Inspiration board
-
-1. Complete Method 2 meaning and contract work.
-2. Curate a small annotated reference set.
-3. Derive transferable principles rather than copying a layout 1:1.
-4. Generate section by section unless the surface is genuinely small.
-5. Finish with the same quality stack and verification.
+Use `core-design-workflow.md` to shape the concept and carry its decisions
+into production. A reference can answer a visual question without becoming
+an implementation template. Test the deciding part of a design before
+investing in its details. Do not prescribe component or section order
+before you know how the experience should work.
 
 ## Specialist map
 
@@ -208,7 +137,7 @@ it. Otherwise it returns control instead of guessing or reopening method choice.
 
 1. One general visible-UI owner per task: `design-with-ai`.
 2. Existing implementation is evidence, not design authority.
-3. No one-shot product UI for Method 2 or 3.
+3. If the first render misses the brief, revise the design, not just its finish.
 4. Coherent palette, type, shape, and interaction logic are required; no single
    visual recipe applies to every product.
 5. Look-better runs the full internal quality stack, not one phase alone.
