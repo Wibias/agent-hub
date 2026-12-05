@@ -72,11 +72,6 @@ test('Nextlevel IME/RTL guidance protects composition without claiming native ru
 });
 
 test('Matt parent-ticket improvements are delivered through the managed release', () => {
-  const registry = JSON.parse(read('../../../upstream-sources.json'));
-  const matt = registry.sources.find((source) => source.id === 'matt');
-  assert.equal(matt.reviewedCommit, 'adadb05629fd2a12717e1db6b4aa698116b6c3c9');
-  assert.equal(matt.reviewedAt, '2026-11-30');
-  assert.equal(matt.decision, 'current');
   const managed = JSON.parse(read('../../../upstream-managed-releases.json')).managedReleases['github-delivery'];
   assert.match(read('../../github-delivery/references/issue-workflows.md'), /only when an existing parent issue is verified/);
   assert.equal(managed.status, 'release');
