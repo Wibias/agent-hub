@@ -174,7 +174,8 @@ shrinks the subject or scatters the working area. Keep thematic cues that
 earn their role. Fix the most consequential visible weakness in scope and
 reinspect the affected state and the strongest incumbent interaction in the
 same loop; a diagnosis alone is not the requested improvement. For scenes,
-use `scene-composition.md` to refine the shot and the set together.
+use the same-frame diagnostic in `scene-composition.md` if light, material,
+geometry or an object’s placement contradicts the intended world.
 
 Read the working UI aloud without its decorative frame. Keep the world
 expressive; make action labels and status plain enough to use without

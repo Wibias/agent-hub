@@ -146,6 +146,20 @@ where use or setting would produce that difference. Put real focal content,
 names and feedback ahead of scenery at normal viewing distance. Keep
 recurring management directly discoverable.
 
+When a rendered relationship looks wrong, isolate it at the **same camera,
+crop and exposure**. Follow the apparent key, practicals and bounce into the
+cast and contact shadows, occlusion, highlights, reflections and transmission.
+Check whether intensity, colour and spread explain what is visible. Compare
+the camera axes, scale and overlaps with the actual supports, clearances,
+attachments and reach. Keep a prop only if it helps the composition or the
+job; make UI and motion obey the same world where they claim to inhabit it.
+In editable source, isolate the suspect light or view the forms without
+materials, then correct the cause and rerender the working state. For a baked
+plate, fix what the pixels support; do not infer hidden geometry. Stylized
+gravity, impossible materials or off-camera fill are fine when their effects
+are coherent and intentional. The optional [scene diagnosis study](../../../knowledge/design-references/examples/spatial/README.md#diagnose-one-rendered-relationship)
+uses existing Blender tools, not a new acceptance gate.
+
 ## Pick the lightest medium that can express the idea
 
 Find project-owned renderers and editing sources before assuming the current
