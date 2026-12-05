@@ -52,6 +52,20 @@ If no usable signal can be built from the available environment or artifacts,
 surface that blocker and request the minimum missing evidence instead of moving
 on to speculative fixes.
 
+## Delayed actions and state changes
+
+For retries, reconnects or actions that arrive late, trace one transition from
+the UI target to the authoritative apply boundary. Identify the target and
+actor, what makes the action valid now, and the observable committed effect.
+An optimistic display, a sent command, and a committed result are different
+facts; a timeout alone proves neither failure nor success.
+
+When the target or phase can change in flight, reproduce that ordering. Test
+that an old command cannot land on the new target and that a valid current
+command still works. If the boundary is missing, prefer a typed binding and
+an executable regression there over a duplicate state inventory. Use existing
+project records if needed; neither UI state nor evidence grants permission.
+
 ## Repeated-premise gate
 
 When two or more failed fixes or probes depend on the same material assumption,

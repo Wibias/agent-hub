@@ -261,7 +261,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "f38ab43516164ad6ade5579fe4411b1a1f88f25b61b4936cc2bd6c46819a1e7d"
+      "contentHash": "14d2d275c4be98f9276ee5d344f493ec3f8f0e11753f8bb211ef14368c52138f"
     },
     {
       "id": "agents/diagnose",
@@ -285,7 +285,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "407f92a78622a115c47023bb67fb801ef93065a05b8a86b58aa81db6df062ef0"
+      "contentHash": "0f06edf65daeef8452d3d77620ea2fb01bd806d6e535599d731791b0da395d50"
     },
     {
       "id": "agents/diagram-design",
@@ -1006,7 +1006,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "df79db63d7128e75adb62d1021c38e06d52f8d81a7730a52267f7d3ce333fb91"
+      "contentHash": "3839971c546735b074b3dced851fcabbe29fad1895bd62f8f1e11caaea60bae3"
     },
     {
       "id": "agents/writing-ticks",
