@@ -97,9 +97,13 @@ author a detailed verification plan.
      view/state. Address the selected finding before new unrelated work.
      If the controller returns `REOPEN_PREMISE_IN_SCRATCH`, treat the finding
      as a symptom: try a different construction or interaction in scratch
-     against the same hard task state. Keep valid observations and the frozen
-     baseline. No approval or protected write is implied. Resume repair on a
-     direction only when it solves the collision without losing what worked.
+     against the same hard task state. A matched review with multiple
+     material concerns, repeated failed repairs, or an observed regression
+     after repairs of different findings on the same route is a lead, not
+     proof of a shared cause. Inspect whether the repairs interact; if not,
+     repair the independent issues normally. Keep valid observations and
+     the frozen baseline. No approval or protected write is implied. Resume
+     repair on a direction that addresses the cause without losing what worked.
    - **RERENDER**: the edited source lacks a distinct post-edit render.
      Capture/review the final application candidate before further edits.
    - **VERIFY_COVERAGE**: for a dense native monitor with incomplete

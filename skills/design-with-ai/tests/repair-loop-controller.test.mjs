@@ -384,3 +384,70 @@ test("two distinct failed matched repairs on the same material finding change th
   x.surfaceKind = "DENSE_DESKTOP_MONITOR";
   assert.equal(decideRepairLoop(x, baseline(), { attempts }).strategy, undefined);
 });
+
+test("an observed material regression after chained repairs of different findings reopens the premise", () => {
+  const x = receipt();
+  x.schemaVersion = 2;
+  x.surfaceKind = "WEB";
+  x.findings[0].disposition = "REGRESSED";
+  x.findings[1].disposition = "RESOLVED";
+  const attempts = [
+    { findingId: "UX-OLD", action: "REPAIR_SOURCE", result: "PASS",
+      sourceBefore: "s0", sourceAfter: "s1", renderBefore: "r0", renderAfter: "r1" },
+    { findingId: "UX-SEARCH", action: "REPAIR_SOURCE", result: "PASS",
+      sourceBefore: "s1", sourceAfter: "s2", renderBefore: "r1", renderAfter: "r2" },
+  ];
+  const action = decideRepairLoop(x, baseline(), { attempts });
+  assert.equal(action.action, "REPAIR_SOURCE");
+  assert.equal(action.findingId, "UX-OLD");
+  assert.equal(action.strategy, "REOPEN_PREMISE_IN_SCRATCH");
+  assert.match(action.reason, /lead, not proof/);
+  assert.match(action.reason, /existing authorization/);
+});
+
+test("alternating-regression strategy requires observed material, same-route, chained repairs", () => {
+  const x = receipt();
+  x.schemaVersion = 2;
+  x.surfaceKind = "WEB";
+  x.findings[0].disposition = "REGRESSED";
+  x.findings[1].disposition = "RESOLVED";
+  const attempts = [
+    { findingId: "UX-OLD", action: "REPAIR_SOURCE", result: "PASS",
+      sourceBefore: "s0", sourceAfter: "s1", renderBefore: "r0", renderAfter: "r1" },
+    { findingId: "UX-SEARCH", action: "REPAIR_SOURCE", result: "PASS",
+      sourceBefore: "s1", sourceAfter: "s2", renderBefore: "r1", renderAfter: "r2" },
+  ];
+  const separate = baseline();
+  separate.findings[1].route = "/other";
+  assert.equal(decideRepairLoop(x, separate, { attempts }).strategy, undefined);
+  const low = baseline();
+  low.findings[1].priority = "LOW";
+  assert.equal(decideRepairLoop(x, low, { attempts }).strategy, undefined);
+  for (const change of [{ sourceBefore: "unrelated" }, { result: "BLOCKED" },
+    { renderAfter: "r1" }, { sourceAfter: "s1" }, { findingId: "UX-OLD" }]) {
+    const history = [attempts[0], { ...attempts[1], ...change }];
+    assert.equal(decideRepairLoop(x, baseline(), { attempts: history }).strategy, undefined);
+  }
+  x.findings[0].disposition = "PERSISTS";
+  assert.equal(decideRepairLoop(x, baseline(), { attempts }).strategy, undefined);
+  x.findings[0].disposition = "REGRESSED";
+  x.currentVisualObservations = [];
+  assert.equal(decideRepairLoop(x, baseline(), { attempts }).action, "VERIFY_CURRENT");
+});
+
+test("independent asset-craft and usability concerns can prompt a premise reassessment, not establish causality", () => {
+  const x = receipt();
+  x.schemaVersion = 2;
+  x.surfaceKind = "WEB";
+  x.findings[1].disposition = "REGRESSED";
+  x.currentVisualObservations.push({ findingId: "UX-SEARCH", observed: true });
+  const review = { status: "MATCHED", mode: "INDEPENDENT_REVIEW", findings: [
+    { id: "UX-OLD", stateId: "working", lens: "ASSET_CRAFT" },
+    { id: "UX-SEARCH", stateId: "working", lens: "INTERACTION" },
+  ] };
+  const action = decideRepairLoop(x, baseline(), { checkedProof: { valid: true, experienceReview: review } });
+  assert.equal(action.strategy, "REOPEN_PREMISE_IN_SCRATCH");
+  assert.match(action.reason, /If the issues are independent, repair them separately/);
+  review.findings[1].stateId = "other";
+  assert.equal(decideRepairLoop(x, baseline(), { checkedProof: { valid: true, experienceReview: review } }).strategy, undefined);
+});

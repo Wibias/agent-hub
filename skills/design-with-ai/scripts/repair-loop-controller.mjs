@@ -36,27 +36,50 @@ function recentUnverifiedBlock(id, receipt) {
     x?.findingId === id && x?.status === "NOT_VERIFIED" &&
     filled(x.reason) && filled(x.evidenceRef) && filled(x.nextStep));
 }
-const conceptLenses = new Set(["PURPOSE", "COMPOSITION", "SPECIFICITY", "MOTION_SPATIAL", "PRODUCT_FIT"]);
+const conceptLenses = new Set(["PURPOSE", "COMPOSITION", "SPECIFICITY", "MOTION_SPATIAL", "PRODUCT_FIT", "ASSET_CRAFT"]);
 const useLenses = new Set(["HIERARCHY", "CONTAINMENT", "DENSITY", "TYPOGRAPHY", "INTERACTION", "ACCESSIBILITY"]);
-function designConflict(issue, pending, proof) {
+function reviewSuggestsPremiseProblem(issue, pending, proof) {
   const review = proof?.experienceReview;
   if (proof?.valid !== true || review?.status !== "MATCHED" ||
       !["INDEPENDENT_REVIEW", "HUMAN_REVIEW"].includes(review.mode)) return false;
   const actionable = new Set(pending.filter(f => f.seen && f.severity <= 1).map(f => f.id));
   const findings = items(review.findings).filter(f => actionable.has(f.id));
   const current = findings.find(f => f.id === issue.id);
-  if (!current) return false;
+  if (!current || !filled(current.stateId)) return false;
   return findings.some(f => f.id !== current.id && f.stateId === current.stateId &&
     ((conceptLenses.has(current.lens) && useLenses.has(f.lens)) ||
      (useLenses.has(current.lens) && conceptLenses.has(f.lens))));
 }
 
+function changedSourceAndRender(a) {
+  return ["PASS", "REVISE"].includes(a.result) &&
+    filled(a.sourceBefore) && filled(a.sourceAfter) && a.sourceBefore !== a.sourceAfter &&
+    filled(a.renderBefore) && filled(a.renderAfter) && a.renderBefore !== a.renderAfter;
+}
+
 function repeatedRealRevision(id, attempts) {
   const last = passesFor(id, attempts).filter(a => a.action === "REPAIR_SOURCE").slice(-2);
-  return last.length === 2 && last.every(a => a.result === "REVISE" &&
-    filled(a.sourceBefore) && filled(a.sourceAfter) && a.sourceBefore !== a.sourceAfter &&
-    filled(a.renderBefore) && filled(a.renderAfter) && a.renderBefore !== a.renderAfter) &&
+  return last.length === 2 && last.every(a => a.result === "REVISE" && changedSourceAndRender(a)) &&
     last[0].sourceAfter !== last[1].sourceAfter && last[0].renderAfter !== last[1].renderAfter;
+}
+
+function alternatingMaterialRegression(issue, receipt, old, attempts) {
+  if (issue.disposition !== "REGRESSED") return false;
+  const route = old.get(issue.id)?.route ?? issue.route;
+  if (!filled(route)) return false;
+  const last = attempts.filter(a => a.action === "REPAIR_SOURCE").slice(-2);
+  if (last.length !== 2 || !last.every(changedSourceAndRender) ||
+      last[0].findingId === last[1].findingId ||
+      last[1].findingId === issue.id ||
+      last[0].sourceAfter !== last[1].sourceBefore ||
+      last[0].sourceAfter === last[1].sourceAfter ||
+      last[0].renderAfter === last[1].renderAfter) return false;
+  return last.every(a => {
+    const finding = receipt.findings.find(f => f?.id === a.findingId);
+    const prior = old.get(a.findingId);
+    return finding && (prior?.route ?? finding.route) === route &&
+      (priority[prior?.priority ?? finding.priority] ?? 2) <= 1;
+  });
 }
 
 function passesFor(id, attempts) {
@@ -172,10 +195,12 @@ export function decideRepairLoop(receipt, baseline, {
         { inspectExistingEvidenceFirst: true });
     }
     if (issue.severity <= 1 && receipt.schemaVersion === 2 && receipt.surfaceKind !== "DENSE_DESKTOP_MONITOR" &&
-        (designConflict(issue, pending, checkedProof) || repeatedRealRevision(issue.id, attempts))) {
+        (reviewSuggestsPremiseProblem(issue, pending, checkedProof) || repeatedRealRevision(issue.id, attempts) ||
+         alternatingMaterialRegression(issue, receipt, old, attempts))) {
       return next("REPAIR_SOURCE", issue,
-        "Stop repeating local patches. Reopen the affected design decision in scratch: compare the weakest real task state, " +
-        "preserve established strengths and bindings, and use the smallest redesign that solves the collision. " +
+        "Reassess the affected design decision in scratch before another local patch. Treat the observed pattern as a lead, not proof of a shared cause. " +
+        "Compare the weakest real task state and preserve established strengths and bindings. If the issues are independent, repair them separately; " +
+        "if the construction or interaction causes the regression, change that premise. " +
         "Do not replace an approved production direction without its existing authorization.",
         { strategy: "REOPEN_PREMISE_IN_SCRATCH", requireMatchedBeforeAfter: true });
     }
