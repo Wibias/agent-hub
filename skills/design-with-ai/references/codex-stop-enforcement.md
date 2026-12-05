@@ -531,7 +531,7 @@ produces the real proof (not on `--check-proof`). This does not require a
 `PostToolUse` event, does not parse `functions.exec` JavaScript, and works
 when Codex starts multiple directory levels above the native project.
 Stop looks only in a bounded, flat per-user index at
-`~/.codex/design-with-ai/gate-index/`; each project has one record with
+`$CODEX_HOME/design-with-ai/gate-index/` (default: `~/.codex/design-with-ai/gate-index/`); each project has one record with
 absolute proof/source paths and gate timestamp. These are local metadata,
 not credentials or prompt text. Hints older than 48 hours are ignored and
 old records are pruned on the next write; the index has a hard item cap.
@@ -619,13 +619,14 @@ Once this hook is installed and trusted, **the hook process itself** writes
 a small, local JSONL entry for each Stop check to:
 
 ```text
-~/.codex/design-with-ai/stop-events.jsonl
+<active CODEX_HOME>/design-with-ai/stop-events.jsonl
 ```
 
 On Windows PowerShell, inspect the latest entries after a normal design task:
 
 ```powershell
-$log = Join-Path $HOME ".codex/design-with-ai/stop-events.jsonl"
+$codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME ".codex" }
+$log = Join-Path $codexHome "design-with-ai/stop-events.jsonl"
 Get-Content $log -Tail 15 | ForEach-Object { $_ | ConvertFrom-Json } |
     Format-Table at, decision, cause, proof, nativeIndex, retry, transcript -AutoSize
 ```
@@ -702,7 +703,7 @@ Key outcomes:
   additional reasons a candidate cannot certify completion.
 
 Per-turn checkpoint files are stored separately under
-`~/.codex/design-with-ai/turns/`. Filenames are hashes, and prompts,
+`$CODEX_HOME/design-with-ai/turns/` (default: `~/.codex/design-with-ai/turns/`). Filenames are hashes, and prompts,
 credentials and tool output are not stored. Candidate receipt/baseline/proof
 paths can appear in these private ephemeral checkpoint files because Stop
 must validate their contents. Entries expire after 48 hours. These private

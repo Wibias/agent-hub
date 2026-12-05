@@ -72,7 +72,20 @@ Phrase as status, not actions:
 - PR #142 -- in-progress session work
 - Issue #150 -- logout requirements>
 
-## 7. Open Work (status, with dependencies)
+## 7. Resume References (when available; otherwise None)
+- Host frontend and underlying runtime, native session/thread ID.
+- Repository identity, absolute worktree path, full current Git HEAD, dirty state.
+- Existing checkpoint path or URL, owning workflow, last verified step and blocker.
+- Evidence bound to an earlier HEAD is historical, not current proof.
+
+Use exact observed identifiers only. Do not copy transcript contents, auth data,
+approval tokens, protected memory or secrets. Do not create a second checkpoint
+when the owning workflow already has one. A resumed session must re-check the
+worktree, current HEAD, checkpoint freshness and current authorization before
+any mutation. Native session references do not transfer permission, hook trust,
+operator consent or prior approvals.
+
+## 8. Open Work (status, with dependencies)
 <What remains, described as state and ordering -- NOT as a command list.
 - Logout endpoint is not yet implemented
 - Session persistence depends on the logout endpoint existing first

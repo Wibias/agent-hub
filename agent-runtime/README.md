@@ -166,3 +166,38 @@ it no longer installs mutable profile files.
 Skill activation remains manual because the capability registry still marks
 `skillModelRouting` unsupported. The runtime launcher never pins the model; it injects
 only `model_reasoning_effort`.
+
+## Frontends and observed activation
+
+The Codex frontend entries in `host-capabilities.json` describe documented or
+lab-observed behavior, not separate runtimes or independent authorization
+providers. T3 Code v0.1.13 observations are limited to the tested Windows x64
+read-only lab, Codex 0.173.0, synthetic hooks and memory, and the managed-policy
+conflict tests. Full production hook coverage, streaming interruption and
+protected-memory authorization are unverified or unavailable. No T3 renderer,
+installer, new policy gate or automatic enrollment is introduced.
+
+Inspect the existing watchdog metadata without starting a runtime:
+
+```powershell
+node scripts/inspect-agent-runtime.mjs --frontend t3-code --codex-home C:/path/to/test-home
+node scripts/inspect-agent-runtime.mjs --frontend cli --session SESSION_ID --turn TURN_ID
+```
+
+The report exposes only allowlisted counters and status fields. The receipt is
+historical; configuration presence or a prior trust assertion is not evidence
+of current hook trust or active enforcement. Explicit session and turn IDs
+select an existing hashed watchdog state snapshot (not live status). Missing
+or invalid evidence is reported as unknown, never as success.
+
+## DWA Codex-home state
+
+Turn context, Stop diagnostics, proof-discovery hints and the opt-in hook
+installer default to the active `CODEX_HOME` (or the legacy home if unset).
+Existing DWA pre-edit project locks remain in the canonical per-user
+`~/.codex/design-with-ai/pre-edit` root across frontends and alternate homes.
+A different session must not make an armed project look unarmed. No migration,
+lock reset, or new approval is implied. Alternate homes still require correctly
+configured and trusted hooks. Per-home isolation is not a security sandbox.
+
+Optional read-only Raycast shortcuts: [scripts/raycast](../scripts/raycast/README.md).

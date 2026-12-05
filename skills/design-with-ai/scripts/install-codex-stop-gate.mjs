@@ -5,7 +5,7 @@
 import {
   copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync,
 } from "node:fs";
-import { homedir } from "node:os";
+import { codexSessionHome } from "./codex-state-paths.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -76,7 +76,7 @@ function updateEvent(existing, marker, entry) {
 }
 
 export function planInstall({
-  hooksPath = join(homedir(), ".codex", "hooks.json"),
+  hooksPath = join(codexSessionHome(), "hooks.json"),
   skillDir = defaultSkill,
   removeImpeccableHooks = false,
   preEditGuard = false,
