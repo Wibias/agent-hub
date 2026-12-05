@@ -303,6 +303,19 @@ test('a justified separate solution may still win after comparison with a scene-
  assert.equal(validateAll(refresh(f)).ok,true,errors(f));
 });
 
+test('a concept can reframe the original scene through new anchors without claiming pre-edit authority',()=>{
+ const f=fixture(), [,direction]=f.packet.directions;
+ const shot=direction.comparison.shots[0], frames=direction.comparison.contextProofs.map(proof=>proof.framing);
+ assert.ok(frames.length>0);
+ Object.assign(shot,{mode:'CUT',fromAnchor:'proposed:wide',toAnchor:'proposed:result-close'});
+ for(const framing of frames) Object.assign(framing,{mode:'CUT',cameraRef:shot.toAnchor});
+ const result=validateAll(refresh(f));
+ assert.equal(result.ok,true,result.errors.join('; '));
+ assert.equal(result.preEditAuthority,'UNVERIFIED');
+ shot.toAnchor='proposed:different-shot';
+ assert.match(errors(refresh(f)),/SCENE_CONTEXT_SHOT_UNBOUND/);
+});
+
 test('declared scene cannot be hidden behind UI-only overlay inventory',()=>{
  const f=fixture();
  f.packet.structuralEvidence.riskInput.observations=[{kind:'NEW_OVERLAY',evidenceRef:'scope:v1'}];

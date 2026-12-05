@@ -1,6 +1,8 @@
 // Structural concept contract for existing-world integration.
 // These checks bind evidence and reject detached-asset substitutions.
 // They cannot authenticate rendered semantics or reviewer truthfulness.
+import { isProposedCameraRef } from './design-inventory.mjs';
+
 const PURPOSES=['DISPLAY','REVEAL','TRANSITION','INTERACTION','ORIENTATION','FRAMING'];
 const GEOMETRY=new Set(['SCENE_OBJECT','REGION','OCCLUDER']);
 const CAMERAS=new Set(['CAMERA','CAMERA_ANCHOR']);
@@ -73,7 +75,7 @@ export function validateSceneContexts(packet){
     const f=proof.framing;
     demand(keys(f,['mode','cameraRef','reason'])&&['STATIC','REFRAMED','CUT','MOVE'].includes(f.mode)&&text(f.cameraRef)&&text(f.reason),'SCENE_CONTEXT_FRAMING_REQUIRED: '+d.id);
     const camera=items.get(f.cameraRef);
-    demand((camera?.sceneId===proof.sceneId&&CAMERAS.has(camera.kind))||f.cameraRef.startsWith('proposed:'),'SCENE_CONTEXT_CAMERA_UNBOUND: '+d.id);
+    demand((camera?.sceneId===proof.sceneId&&CAMERAS.has(camera.kind))||isProposedCameraRef(f.cameraRef),'SCENE_CONTEXT_CAMERA_UNBOUND: '+d.id);
     if(['CUT','MOVE'].includes(f.mode))demand(c.shots?.some(x=>x.sceneId===proof.sceneId&&x.mode===f.mode&&x.toAnchor===f.cameraRef),'SCENE_CONTEXT_SHOT_UNBOUND: '+d.id);
     demand(ref(proof.overview,/\.png$/i)&&ref(proof.recipe,sourceExtensions),'SCENE_CONTEXT_ARTIFACTS_REQUIRED: '+d.id);
     for(const a of [proof.overview,proof.recipe]){

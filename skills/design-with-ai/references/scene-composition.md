@@ -8,15 +8,16 @@ within it, or use it directly when that makes a better experience. A plain
 control, a new visual world, composition alone, or in-world interaction
 can each win. Scope relevant work to the requested product and its consumers.
 
-When desktop is the primary experience, start from that view's task and
-reading path, not a responsive card layout. Think through what someone sees,
-acts on, and sees change. Compose the art, placement, perspective, controls
-and feedback as one experience. Ask what the scene can perform or communicate
-better than a box in front of it. A shot, prop, light change, cut, or movement
-can direct attention or reveal real state; it need not become a control.
-Do not treat the current shot or inherited asset arrangement as a constraint
-unless it is actually locked. A separate layer may still be best for precise,
-dense or frequently repeated work; decide by the resulting experience.
+When desktop is primary, start with a single idea for what someone sees,
+does and sees change, not with a list of controls to hide in props. Let that
+idea shape both the interaction and its scene: recompose or author assets,
+adjust proportion, materials or lighting, and choose a perspective, cut or
+movement that supports the action. The scene can change to make a task
+naturally legible just as the task can take a different visual form in the
+scene. The inherited shot, geometry and layout are not locks unless
+explicitly protected. Keep a familiar control or a separate layer where it
+is clearer, faster or more accessible. Choose by the experience, not by
+how much original art survived or how many controls became objects.
 
 On phones, preserve the task, state, accessible controls and result. Use a
 different composition, static viewpoint or native UI when it works better.
@@ -33,16 +34,21 @@ fabricated. Do not create a scene inventory for unrelated ordinary UI work.
 
 ## Describe the composition honestly
 
-- **SEPARATE_UI:** a separate UI representation, with or without a scene
-  behind it.
-- **DETACHED_ASSET:** copied/extracted geometry, an isolated asset render,
-  thumbnail or object in a new presentation stage.
+- **SEPARATE_UI:** the machine label for a representation independent of
+  the incumbent scene. It covers both ordinary separate controls and a new
+  scene in which the controls belong to that new world. Say which in the
+  existing reason.
+- **DETACHED_ASSET:** an incumbent object or asset taken out of its original
+  spatial context, such as extracted geometry, an isolated render or an
+  object reused in a new stage.
 - **IN_CONTEXT:** the actual subject carries the task in its original scene.
   It retains meaningful relationships to independently recognizable
   surroundings. Framing and the subject itself can change.
 
-These are descriptions, not a ranking. Seeing a prop that could carry a task
-does not require making it an interface. If proposing IN_CONTEXT, verify
+These labels describe the relationship to the existing scene, not visual
+merit. A newly authored scene can feel more integrated without claiming
+original-scene reuse. Seeing a prop that could carry a task does not require
+making it an interface. If proposing IN_CONTEXT, verify
 meaningful continuity, readability and real state or control coupling with
 the actual source and representative product states. A frame pasted over a
 panel, a duplicate object or an isolated preview cannot prove that claim.
@@ -156,10 +162,10 @@ continuity, purpose, trigger/user initiation, static alternative and reason
 for selection, timing/easing, interruption/skip/reversal, repeat-use cost,
 responsive behavior, reduced-motion equivalent, accessible controls,
 non-renderer fallback and project performance budget. Every representation request declares whether it includes a camera shot.
-Multiple shots use separate request IDs. A shot using a new anchor must be explicitly marked
-as a proposal in the concept comparison; verify an actual anchor before
-using it as an established inventory fact. Use the existing engine and
-project motion language. Do not install a new engine for spectacle.
+Multiple shots use separate request IDs. In the concept packet, mark new
+anchors in the scoped scene as `proposed:<id>`. They are not observed
+inventory or production proof. Verify the implemented view before
+claiming it works. Use the existing engine and project's motion language.
 
 ## Machine-checkable task record
 

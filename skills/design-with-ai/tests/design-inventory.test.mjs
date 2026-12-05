@@ -222,6 +222,20 @@ function sceneFixture() {
   return data;
 }
 const sceneDecision=(itemId,choice)=>({requestId:'pitch',itemId,choice,reason:'Compare task fit, readability and interaction against existing space.',evidenceRef:ref});
+test('proposed camera anchors belong to a concept in its scoped scene, not to the observed inventory',()=>{
+  const data=sceneFixture();
+  data.requests[0].camera=true;
+  data.dispositions=['curtain','door'].map(id=>sceneDecision(id,'KEEP_SEPARATE_WITH_JUSTIFICATION'));
+  data.shots=[{...shot(),fromAnchor:'proposed:wide',toAnchor:'proposed:reveal',mode:'CUT'}];
+  assert.throws(()=>evaluateDesignInventory(data,hash),/Shot anchor does not resolve/);
+  assert.equal(evaluateDesignInventory(data,hash,{allowConceptAnchors:true}).status,'EVALUATED');
+  data.shots[0].toAnchor='proposed:';
+  assert.throws(()=>evaluateDesignInventory(data,hash,{allowConceptAnchors:true}),/Shot anchor does not resolve/);
+  data.shots[0].toAnchor='proposed:reveal';
+  data.items.push(item('other-room','SCENE',['other-room']));
+  data.shots[0].sceneId='other-room';
+  assert.throws(()=>evaluateDesignInventory(data,hash,{allowConceptAnchors:true}),/Shot anchor does not resolve/);
+});
 test('cross-role scene affordances cannot be ignored even without semantic aliases',()=>{
   const data=sceneFixture();
   const r=evaluateDesignInventory(data,hash);

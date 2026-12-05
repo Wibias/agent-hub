@@ -165,7 +165,8 @@ function structuralEvidence(packet, errors) {
     }
     for (const state of stateIds) if (!seenStates.has(state)) errors.push(label + ': missing state outcome ' + state);
     if (object(s.inventory) && object(s.baseline)) try {
-      const inventory = evaluateDesignInventory({ ...s.inventory, dispositions: c.reuseDispositions, shots: c.shots }, s.baseline.sourceDigest);
+      const inventory = evaluateDesignInventory({ ...s.inventory, dispositions: c.reuseDispositions, shots: c.shots },
+        s.baseline.sourceDigest, {allowConceptAnchors: true});
       for (const blocker of inventory.blockers) errors.push(label + ': ' + blocker);
       const spatialIds = new Set(s.inventory.items.filter(item => item.sceneId || item.kind === 'SCENE').map(item => item.id));
       for (const request of s.inventory.requests) {

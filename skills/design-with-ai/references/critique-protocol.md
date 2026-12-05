@@ -191,8 +191,10 @@ the outcome. Call out competing surfaces, invented behavior or spectacle
 that harms clarity, whichever technique produced it. A simpler presentation
 can win. Evaluate actual interaction and fallback, not the presence of 3D.
 When desktop is primary, judge desktop on its own merits: do framing,
-objects, UI and any movement reinforce the same task, or does the scene
-merely contain familiar panels? Then judge the mobile adaptation separately.
+objects, UI and any movement express the same idea from anticipation through
+action and feedback, or were familiar controls only dressed as props? Judge
+what becomes easier to see, understand or do, and whether the whole
+composition works as design. Then judge the mobile adaptation separately.
 The versioned DWA-EXPERIENCE-1 rubric covers PURPOSE, HIERARCHY,
 COMPOSITION, CONTAINMENT, REUSE, DENSITY, TYPOGRAPHY, RHYTHM, ASSET_CRAFT,
 INTERACTION, STATE_COMPLETENESS, SPECIFICITY, MOTION_SPATIAL, ACCESSIBILITY,
