@@ -21,17 +21,17 @@ adjacent/incumbent product context. Missing actual render access is a blocker
 to claiming verified composition; record the reason instead of inventing it.
 
 In a broad visual improvement, treat the existing assets, backgrounds and scenes
-as editable design material, not fixed inputs unless actually locked. Compare
-keeping and adapting relevant incumbents before assuming the UI alone is at
-fault or that new assets are needed. See `scene-composition.md` for scene and
-asset choices; the reuse order and approval boundaries below still apply.
+as editable design material unless actually locked. Judge retaining, adapting
+or replacing them by fit, craft and product continuity, not by source reuse.
+Use `scene-composition.md` for substantive asset or scene decisions; the
+UI-component reuse order below does not rank art directions.
 
 ## Reuse before inventing UI
 
 For every modifying profile, start from the project's implemented design
 system and approved product patterns, not a generic UI template. For the
-actual job, inspect relevant existing shared and module-local components,
-variants, tokens, assets and representative consumers. Search by behavior
+actual UI job, inspect relevant existing shared and module-local components,
+variants, tokens and representative consumers. Search by behavior
 and visual role, not just component names. Read the actual implementation
 and a real use site before deciding that a candidate does not fit.
 
@@ -42,10 +42,10 @@ Prefer, in order:
    styling, tokens and variants to fit the task.
 3. Extend the existing owner when a meaningful gap remains and the change
    is safe for its affected consumers and within authorized scope.
-4. Create a new local component, representation or style only when the
-   existing options cannot meet the task, accessibility, responsive,
-   performance or approved visual requirements without an unsuitable
-   compromise. State the concrete reason in the existing design decision.
+4. Create a new UI primitive only when the existing interaction owner
+   cannot meet the task, accessibility, responsive, performance or
+   approved visual requirements without an unsuitable compromise.
+   State the concrete reason in the existing design decision.
 
 Do not implement parallel dialog, navigation, form, toolbar, lobby,
 feedback or other familiar UI systems just because writing a fresh version

@@ -46,9 +46,9 @@ author a detailed verification plan.
    Prioritize confirmed faults by severity and risk, then implement the
    relevant authorized repairs and visual improvements within the original
    requested scope using the design-opportunity contract in
-   `existing-ui-workflows.md`. Prefer the smallest change that achieves the
-   intended experience; do not add unrelated features, styling, or app-side
-   evidence exporters as detours.
+   `existing-ui-workflows.md`. Severity orders repairs; it does not replace
+   the design deliverable. Use the least work that delivers the intended
+   experience, not the smallest diff or easiest proof.
 4. Build/test, run the affected route or native app, and render exactly the
    same viewport and state. Compare before/after and check for clipping,
    interaction regressions, inaccessible focus and introduced defects.
@@ -174,10 +174,9 @@ instrumentation/export mode as a verification shortcut.
   COMPLETE proof, actual applicable functional and rendered acceptance, no
   unresolved in-scope findings and necessary final candidate verification.
   This is the verified iteration verdict, not a substitute for assessing
-  the user's full requested scope. Before finishing a broad design task,
-  revisit the existing coverage/assessment; continue remaining material
-  authorized work within the same bounded budget, or report its exact
-  unresolved scope as PARTIAL. No extra gate or approval is required.
+  the user's full requested scope. Apply Completion in
+  `existing-ui-workflows.md`; continue remaining authorized work within the
+  same bounded budget, or report the exact unresolved deliverable as PARTIAL.
 - **STOP_BLOCKED** if remaining findings each have a specific real access,
   capability or evidence blocker with a referenced observation and next step.
   The user need not repeat the entire improve request; report the concrete

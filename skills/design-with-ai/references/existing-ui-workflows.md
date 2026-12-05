@@ -23,8 +23,20 @@ This diagnostic is conditional; routine UI edits do not need it.
 
 ### Requested scope and design opportunities
 
-For an improvement, polish, restyle or redesign of a named module, flow or
-surface, retain the user's requested scope throughout the task. Before
+Resolve the deliverable from the user's request before choosing a profile:
+
+- **Bounded defect repair:** fix the reported behavior in its real context.
+  Leave sound surrounding art alone; use quick only if eligible.
+- **General design improvement:** inspect and improve the requested experience,
+  including its visual world, whether or not a functional bug exists.
+- **Explicit asset/scene development:** when asked to develop assets,
+  backgrounds, scenes or a visual identity expressed through them, use the
+  in-context alternative in `scene-composition.md`. This is a deliverable even
+  when bundled with bug fixes or no asset defect is logged. A passing repair,
+  stock asset swap or recommendation does not fulfill it.
+
+Choose depth and existing approval requirements from actual scope and risk.
+Retain the requested scope throughout the task. Before
 selecting the first repair, inspect representative actual screens, primary
 user journeys, meaningful states and applicable desktop/mobile layouts across
 that scope. Use the existing scope/coverage and finding-to-outcome ledger to
@@ -39,11 +51,10 @@ worlds across representative renders in that scope. Check whether they support
 the task, compete with legibility or focus, feel dated against the chosen
 direction, or leave old and new design generations visibly mixed. Distinguish
 intentional variation from accidental drift. Consider keep, adapt, remove or
-replace alongside UI work; use `scene-composition.md` for substantive asset or
-scene choices. This is part of the existing assessment, not an asset-creation
-requirement or a separate inventory.
-Identify the most consequential visible opportunities and compare plausible
-improvements against the incumbent where the risk contract calls for it.
+replace alongside UI work. For a general design pass this assessment alone
+does not require a new asset or a separate inventory.
+Identify the most consequential visible opportunities, not merely the fastest
+fixes. Apply the existing risk-based comparison and the requested deliverable.
 Do not require a reproducible functional bug to justify better design.
 Do not invent defects, force changes to sound surfaces, or add features merely
 to produce a diff. Use actual pixels and product context to justify retention.
@@ -192,7 +203,8 @@ human applicability judgement. A clean mechanical run with unmeasured states is
 ## `improve-existing`
 
 Use only when the current product model is sound. Preserve purpose, IA, routes,
-behaviour, factual copy, and incumbent identity while improving visible quality.
+behaviour and factual copy. Preserve the incumbent identity except where the
+user authorizes its evolution within existing project decisions.
 
 Before the quality stack:
 
@@ -343,8 +355,10 @@ or a green source taste scan.
 Modifying work is incomplete until applicable quality gates and rendered
 verification pass for the requested scope, or a concrete tooling/environment
 limitation is recorded as blocked. Distinguish the verified repair verdict
-from the whole requested design outcome. An uninspected journey or an
-unaddressed material visual opportunity cannot inherit a subtask's COMPLETE.
+from the whole requested design outcome. An uninspected journey, unresolved
+material opportunity or unfulfilled asset/scene deliverable cannot inherit a
+subtask's COMPLETE. If the incumbent wins or a lock blocks a material change,
+state the verified comparison and what remains unfulfilled.
 Report what visibly improved, what was retained and why, and any remaining
 scope or limitation. Report partial progress when critical findings remain open, even if
 a newly styled screen looks better. Mechanical green never overrides a failed

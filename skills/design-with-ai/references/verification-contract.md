@@ -570,6 +570,8 @@ iteration verdict: COMPLETE | PARTIAL | NOT_VERIFIED
 `COMPLETE` is allowed only when required functional/visual gates pass,
 material in-scope findings have evidenced resolution or a justified
 no-change result, and there are no unapproved critical open issues.
+An iteration proof does not certify an unmet user deliverable; apply
+Completion in `existing-ui-workflows.md` to the final task verdict.
 `PARTIAL` acknowledges implemented progress but cannot be marketed as
 a fully resolved multi-screen redesign. `NOT_VERIFIED` means required
 evidence is missing; it is never a visual pass. No matched before/after

@@ -16,9 +16,9 @@ priority findings, and acceptance conditions **before changing the UI**.
 Freeze the pre-edit review as a separate evidence source for iterative
 standard/deep work; the final report cannot define what previously existed.
 Prioritize confirmed task/navigation/action defects ahead of optional
-color or decoration adjustments when the task is `IMPROVE`. If a high-impact
-fix needs authority or runtime access, mark it blocked or partial and keep
-it visible. A specifically requested restyle is a separate legitimate scope.
+decoration, without treating the requested design deliverable as optional.
+Mark blocked high-impact fixes accurately. Use the existing-surface intent
+contract for what this task must accomplish.
 After the rendered candidate, reconcile every carried-forward finding
 against matched evidence. An unchanged screen may be correct, but it
 requires an explicit `KEEP_JUSTIFIED` determination; unresolved or
@@ -167,7 +167,7 @@ run `scripts/repair-loop-controller.mjs` with the frozen baseline, latest
 receipt, actual attempts and current proof. Execute its CONTINUE action
 (repair, collect current evidence, rerender, or finish the missing gates)
 within the same request. A verified COMPLETE closes the current iteration,
-not uninspected portions of a larger design request. Apply the requested-scope
+not unfulfilled deliverables or uninspected portions of the design request. Apply the requested-scope
 and design-opportunity contract in `existing-ui-workflows.md` before final
 handoff. Stop on fulfilled scope or a truthful blocked, stalled, or bounded-limit
 result; do not ask for another prompt just because the receipt says PARTIAL.

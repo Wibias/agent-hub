@@ -189,12 +189,19 @@ See design-decision-lineage.md. Do not self-author that review.
 ## Existing worlds and assets are editable design material
 
 This includes 2D backgrounds, illustrations and scene layers, not just 3D
-objects. Judge them where they render across the affected module: retain what
-supports the task and world; crop, reframe, recolor, calm, remove or replace
-what competes with the content or carries an obsolete visual language. Consider
-new assets or a new direction when they serve the task better than viable
-reuse or adaptation, not because a module-wide improvement requires them.
-Preserve intentional scene differences rather than making every view uniform.
+objects. Judge them across representative rendered states; preserve deliberate
+variation and compare retention, adaptation and replacement on visual merit.
+
+For **explicit asset/scene development**, make at least one substantive
+alternative in a reversible working area with suitable project tools. Author
+or materially rework the asset or composition itself (e.g. geometry, layered
+illustration, art-directed materials/lighting or scene structure). Render it
+alongside the incumbent in the actual product, matching task, state and
+viewport. An unchanged asset swap, UI recolor, extra panel, isolated asset
+preview or text concept does not count. Use existing direction and review
+artifacts; do not add an approval step. Compare task focus, legibility, world
+continuity and craft. Keep the better treatment, preserving locked decisions;
+when the intended improvement is not achieved, report it as open.
 
 Preserve user intent, product semantics and meaningful scene continuity,
 not every original dimension or appearance. Existing tables, boards,

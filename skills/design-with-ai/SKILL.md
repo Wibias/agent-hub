@@ -3,7 +3,7 @@ name: design-with-ai
 description: >-
   Canonical default owner for visible product-UI design, audit, polish,
   restyling, redesign, new surfaces, design-to-code handoff specs, product-UI data visualization, native/mobile
-  UI, motion review/build, interactive spatial product UI and camera transitions,
+  UI, motion review/build, product asset and scene design, interactive spatial product UI and camera transitions,
   and Penpot MCP product-design work including design-system
   audits, visual-token cleanup, screen design, components, variants, palette,
   component style, spacing, and typography. Use for ordinary "make this look
@@ -54,7 +54,8 @@ reloading any full workflow. The protected handoff determines the next
 action. For exact owner approval, do not reload full lineage or final
 verification solely to transcribe already-reviewed metadata; use the compact
 record route, then load applicable implementation/verification rules at their
-actual gates. New scope or structural choices return to the ordinary route.
+actual gates. New scope or unresolved direction choices, including explicit asset/scene work
+not covered by the accepted concept, return to the ordinary route.
 This never grants authority or waives final verification.
 For an already implemented same-target PARTIAL, begin with checkpoint-first triage
 in the unarmed post-edit continuation section of `references/concept-resume.md`.
@@ -102,12 +103,12 @@ For modifying UI, prefer existing project components, variants and tokens
 before creating replacements. Follow the reuse decision order in
 `references/premise-challenge.md`; preserve distinct approved visual worlds.
 
-A module-wide or flow-wide design improvement retains that user scope;
-selecting one repair does not narrow the assignment. Apply the requested-scope
-and design-opportunity contract in `references/existing-ui-workflows.md`
-before choosing a bounded first change or declaring the task finished. Include
-relevant assets, backgrounds, scenes and visual-world consistency in that review,
-not just UI and interaction repairs.
+Route by the requested outcome, not the first defect: distinguish bounded
+functional repair, broad design improvement and explicit asset/scene
+development using `references/existing-ui-workflows.md`. A module-wide pass
+includes the visual world; explicit asset/scene intent loads
+`references/scene-composition.md` before choosing a direction, even when the
+UI works or there is no reusable incumbent.
 
 An explicit bounded defect repair without a requested profile may use
 quick only after actual baseline and affected-consumer inspection
@@ -227,7 +228,7 @@ concrete target evidence or explicit user intent:
 - observed UI labels, error/empty/loading messages, permission/recovery copy or supplied user-research findings that materially affect the resolved interface -> `references/ux-copy-research-evidence.md`; this is not a general copywriting or standalone research skill;
 - long-token/chip/focus/drag/interruption edge case not already resolved by project primitives -> `references/design-guidance.md`;
 - concrete hierarchy, grouping, figure/ground, or visual-salience defect that remains unresolved after inspecting the target -> `references/perceptual-hierarchy.md`; it is a diagnostic, not evidence of usability;
-- meaningful new/replacement representation, existing component/asset reuse, spatial composition or camera/scene change -> `references/scene-composition.md` before the direction is chosen; for an existing scene, assess all six task purposes and compare an actual source-bound in-context composition before preferring a competing surface; extracted geometry or isolated PNGs do not qualify as world integration; existing objects are editable design material, not locked templates; assess meaningful adaptation or replacement before dismissing a viable world composition; for an existing reviewed concept use `references/concept-resume.md`; for data-driven reveals follow the state-consistency contract in `references/design-decision-lineage.md`;
+- explicit asset/scene development, meaningful representation/reuse decision, spatial composition or camera/scene change -> `references/scene-composition.md` before the direction is chosen; use `references/concept-resume.md` only for unchanged reviewed direction and `references/design-decision-lineage.md` for data-driven reveal consistency;
 - explicit reusable multi-surface design-system/design-contract request -> `references/durable-design-contract.md`.
 
 Do not load `mobile-web.md` and `native-mobile.md` merely because a target is

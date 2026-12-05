@@ -163,9 +163,14 @@ those checks. Provide the actual applicable test results before final
 acceptance, and rebind/review changed subjects. Reuse eligible exact
 unchanged observations; do not repeat already completed independent reads.
 
-Provide the goal, locked constraints, representative baseline/current images,
-transition samples and frozen state matrix first. Do not provide the
-implementer's preferred option or claimed PASS at that stage. Only then
+Provide the original user request, locked constraints, representative
+baseline/current images, transition samples and frozen state matrix first.
+Do not provide the implementer's preferred option or claimed PASS at that stage.
+Judge coverage against that request before reading the implementer's findings.
+For explicit asset/scene development, inspect the substantive alternative in
+matched product context and judge its actual visual contribution; a UI-only
+repair or asset swap is REVISE, and missing comparison evidence is NOT_VERIFIED.
+Use the existing PURPOSE, ASSET_CRAFT and VISUAL_DIRECTION_FIT assessment. Only then
 provide the concepts, selected direction, trade-offs, inventory dispositions
 and actual references for independent rationale challenge. The reviewer
 must inspect pixels and applicable actual interaction/performance evidence,
