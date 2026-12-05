@@ -98,6 +98,27 @@ of motivated shot changes; for related editorial vocabulary see the pinned
 [Shotcraft shot notes](https://github.com/Vincentwei1021/video-shotcraft/blob/c358f0c84e17d731fd4b16a96b4389675c8dc4bd/references/shots/camera/depth-layer-moves.md).
 No Shotcraft source or assets are included.
 
+## Diagnose one rendered relationship
+
+On a disposable copy of the generated `chamber.blend`, start from the working
+camera, not from a new beauty shot. Lock exposure, crop and frame. In Blender,
+render once with all lights, then isolate the suspect light or disable it and
+repeat. In Cycles, [Light Groups and render passes](https://docs.blender.org/manual/en/latest/render/layers/passes.html)
+can separate lights, indirect diffuse, gloss and transmission when toggling is
+not enough. When isolating an emitter, also account for emissive meshes and the
+World. A hidden fill may be doing legitimate work: judge the pools, shadow
+direction and surface response it creates before removing it.
+
+If the problem persists with simpler lighting, inspect the prop and its
+support from the side in Solid view, then switch back to the render camera.
+A gap, collision or projected hit area over a nearer object needs a geometry,
+placement or compositing fix, not a darker shadow. A reflection mismatch with
+sound geometry may need a roughness or material change instead. For ambiguity
+about scale or readability, reuse the camera and measurement study above.
+Change the specific cause and return to the same working frame with materials,
+product UI and relevant motion restored. Neither a diagnostic view nor an
+intentionally magical light is itself a failure.
+
 ## Water cue
 
 Open `water-cue.html` on the same local server. Cast at the far bank and

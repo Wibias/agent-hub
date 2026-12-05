@@ -50,6 +50,16 @@
     "resource": "examples/spatial/README.md#camera-and-control-legibility-study"
   },
   {
+    "id": "diagnose-rendered-relationship",
+    "topics": ["asset-identity", "spatial-camera"],
+    "platforms": ["platform-independent"],
+    "surfaces": ["operator-control", "creation-setup", "realtime-multiplayer"],
+    "tags": ["lighting", "shadow", "contact", "reflection", "roughness", "perspective", "placement", "geometry", "blender"],
+    "use": "Hold the real view fixed, isolate the suspect light or inspect the support in Solid view, then correct the cause in the scene and rerender.",
+    "avoid": "Do not replace art direction with physical realism or treat a debug view as product evidence.",
+    "resource": "examples/spatial/README.md#diagnose-one-rendered-relationship"
+  },
+  {
     "id": "one-frame-art-direction",
     "topics": ["asset-identity", "spatial-camera"],
     "platforms": ["platform-independent"],
