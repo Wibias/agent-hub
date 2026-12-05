@@ -106,6 +106,18 @@ camera, surface or layout rather than assuming a clean projection solves
 legibility, reachability or composition. Regenerate plate and anchors together
 if geometry or camera changes.
 
+Use `--carrier` to test a different construction, not just another shot.
+It renders `fitted-carrier.webp` and exports the new working face as
+`fitted-carrier.json`: the same-sized face turns toward the operator on a
+shallower housing with floor-mounted supports. Compare it with `context`
+(same camera, scene and light), then run the same controls on both: in copies
+of the generated browser demo, replace `chamber.webp` and `chamber.json`
+with each matching pair. Compare labels, reach, supports and the whole
+scene; use the least legible real control to guide the next construction
+change. The better of two trials can still be weak on either the task or the
+scene. Keep what worked and change the construction before tuning the optics
+again.
+
 The renderer works with the bundled procedural steel, bronze bezel and
 scene lights, without external assets. The shots are an original study
 of motivated shot changes; for related editorial vocabulary see the pinned

@@ -44,8 +44,8 @@
     "topics": ["spatial-camera", "controls", "accessibility"],
     "platforms": ["web-responsive", "interactive-3d", "native-desktop"],
     "surfaces": ["operator-control", "creation-setup"],
-    "tags": ["foreshortening", "line tilt", "readability", "clipped", "camera framing", "surface projection", "room scale", "working height", "lateral angle", "edge thickness", "mounted controls", "corner drift"],
-    "use": "Compare room scale in Solid views and the whole rendered frame, then compare near, distant and optional lateral working views; inspect visible supports, projected reading lines and actual controls.",
+    "tags": ["foreshortening", "line tilt", "readability", "clipped", "camera framing", "surface projection", "room scale", "working height", "lateral angle", "carrier construction", "edge thickness", "mounted controls", "corner drift"],
+    "use": "Compare room scale in Solid views and the whole rendered frame, then compare near, distant and lateral optics, or rebuild the carrier at the same camera; inspect supports and actual controls.",
     "avoid": "Geometry measurements are not proof of contrast, clip safety, hierarchy, or usability; inspect the actual rendered state at desktop scale.",
     "resource": "examples/spatial/README.md#camera-and-control-legibility-study"
   },

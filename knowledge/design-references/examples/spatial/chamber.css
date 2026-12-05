@@ -54,7 +54,7 @@ header p { margin: 0; }
   gap: 24px;
   transform-origin: 0 0;
   transform: var(--plane);
-  background: radial-gradient(ellipse at 9% 68%, #1b424c, #10232a 75%);
+  background: linear-gradient(110deg, #10272e44, #10232a22);
 }
 .preview {
   flex: 0 0 auto;
