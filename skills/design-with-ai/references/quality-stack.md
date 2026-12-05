@@ -162,14 +162,19 @@ controls with actual capture or interaction; layout metrics can miss a masked
 or projected control. Use matching frames to name a specific defect, change
 its cause, and look again. A visible defect is not closed by a passing probe.
 
-Preserve what makes the chosen direction work, including useful incumbent
-interactions and visual ideas. Improve the weak parts before proposing
-another direction. Assess styling across the experience: ask what the
-subject, setting and mechanics contribute, and remove visual cues that could
-be pasted onto unrelated concepts without changing their meaning. A typeface,
-palette or motif can be excellent when it earns its role; don't apply a ban.
-For scenes, develop the projected experience with `scene-composition.md`.
-Fold any outstanding issue into the existing review and repair loop.
+Before revising, try what already feels good in the incumbent. Keep the
+place, gesture and immediacy of an effective interaction, not merely its
+result: editing the thing in front of you is not equivalent to editing it
+through another panel. If that path changes, try both actual interactions;
+keep the new one only when the experience earns the trade-off.
+
+Give the main task or subject room to win. Let empty space provide focus,
+breathing room or useful anticipation; use it differently when it merely
+shrinks the subject or scatters the working area. Keep thematic cues that
+earn their role. Fix the most consequential visible weakness in scope and
+reinspect the affected state and the strongest incumbent interaction in the
+same loop; a diagnosis alone is not the requested improvement. For scenes,
+use `scene-composition.md` to refine the shot and the set together.
 
 ### Post-render iteration reconciliation
 

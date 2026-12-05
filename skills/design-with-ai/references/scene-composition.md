@@ -131,21 +131,20 @@ Do not invent phases or partition concurrent work to justify shots.
 
 ### Refine the shot and the set together
 
-If the composition works but the controls don't, try a less oblique angle,
-more screen space for the task, a differently angled physical surface, or a
-native plane with no skew. Push extra depth into foreground edges, overlaps
-and light where it helps orientation; don't spend most of the view on inert
-scenery while compressing labels and primary actions. Keep project authority,
-the winning idea and domain behavior. Compare real rendered scale and the
-farthest interactive corner before keeping that perspective.
+If the controls don't work at the current angle, start with the surface
+that really carries the action. Adjust its form, size, mounting or tilt
+together with the camera and semantic hit areas. Keep enough side depth,
+overlap and light cues for the object to belong to the room. A more frontal
+or separate native control can be right when it serves the task; don't
+make the whole room a row of face-on screens just to remove skew. Compare
+the actual rendered working scale and the farthest interactive corner.
 
 Make objects read as constructed and placed, not pasted: inspect silhouette,
-thickness, attachment, sightlines and occlusion. Let a wall object respect
-openings and the foreground interface touch a surface or clearly be separate.
-Use the normal viewing distance and the highest-pressure state to refine
-focal size, per-person cues, names and feedback. Keep recurring management
-directly discoverable. New framing, closeups or scenic details should make an
-existing task or real state more legible, not compete with it.
+thickness, attachment, contact shadows and sightlines. Repeat where function
+or construction explains repetition; vary spacing, wear, finish or form only
+where use or setting would produce that difference. Put real focal content,
+names and feedback ahead of scenery at normal viewing distance. Keep
+recurring management directly discoverable.
 
 ## Pick the lightest medium that can express the idea
 
