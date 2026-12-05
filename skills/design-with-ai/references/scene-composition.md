@@ -141,13 +141,23 @@ inside the face bounds is still a screen-space overlay, not registration.
 A deliberately separate, level utility is fine when clearer; make it read
 as separate rather than claiming the underlying object carries it.
 
-Read the whole working frame before isolating a defect. Compare architecture,
-furniture and props against a shared scale cue meaningful in this world (a
-threshold, seat, hand or avatar). In editable scenes, use a top or side Solid
-view when a lens or shadow hides depth: trace the object to its support, check
-clearances and see whether the camera leaves those relationships visible.
-Repeat objects where function or construction explains it; use light and
-overlap to guide the eye from the room to the task, not to disguise the joins.
+Read the whole working frame, then block out the assembly before detailing
+the asset. Use a meaningful scale cue (threshold, seat, hand or avatar) and
+align the actual mating faces, opening, support and useful reach in a shared
+room or object datum. Shared axes and intentional offsets are choices, not a
+symmetry rule. Trace the load or contact path in a top/side Solid view when a
+shot hides it. If two parts cannot plausibly meet, change the opening, frame,
+wall or furniture along with the prop rather than hiding the join.
+
+For a door, drawer, lever or other object whose travel matters, establish its
+pivot/track at the physical joint and inspect mid-travel as well as parked and
+operating poses with surrounding geometry and hardware present. Use the
+[mesh-fit study](../../../knowledge/design-references/examples/spatial/README.md#fit-an-assembly-to-the-room)
+when contact, collision or clearance is uncertain. Correct the actual fit
+while still blocking it out; then compare the working view and meaningful
+poses again for composition, material and reach. A measurement localizes a
+problem; it cannot judge whether an offset, silhouette or stylized motion
+works in this world.
 
 For an uncertain work view, compare different camera heights, positions and
 lenses with the same task and comparable on-screen working area. Compare tilt

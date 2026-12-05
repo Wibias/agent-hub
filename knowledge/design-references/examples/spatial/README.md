@@ -217,3 +217,72 @@ binary (launches a loopback server and does not install dependencies):
 ```sh
 python3 control-study.browser.py --chrome /path/to/chromium --captures /tmp/control-study
 ```
+
+
+## Fit an assembly to the room
+
+Start in Solid view while the shapes are still cheap to move. Pick a datum
+shared by the working faces (sill, cabinet carcass, floor or track). Model the
+void and its returns, not just a trim shape on a continuous wall. Place the
+axis/track at the actual joint and include handles, brackets and other parts
+that move with it. For a drawer, inspect the tray, rails and access corridor;
+for a hatch, inspect its opening, hinge seat and approach. Move the adjacent
+architecture when that produces a better assembly. Test again in the
+composed shot; orthographic checks and beautiful renders answer different
+questions.
+
+The optional Blender Python probe reads **evaluated world-space triangles**,
+including modifiers and parent transforms. It moves only an in-memory copy
+of the sampled mesh. Use named empties at geometric datums: the motion origin
+and the start/end of one or more directed sections. A short ray through a
+seam can show a missing return, a backing wall where there should be a void,
+or spacing between the actual struck faces. Sample both sides of a joint if
+a single ray misses a lip or bracket.
+
+Example spec, with names from your Blender scene:
+
+```json
+{
+  "motions": [
+    {
+      "name": "Panel travel", "kind": "hinge", "origin": "Pin",
+      "axis": [0, 0, 1], "moving": ["Panel", "Pull"],
+      "obstacles": ["Left jamb", "Counter"],
+      "values": [0, -15, -30, -45, -60, -75, -90]
+    }
+  ],
+  "sections": [
+    {
+      "name": "Window throat", "start": "Section front", "end": "Section back",
+      "targets": ["Panel", "Partition", "Return"]
+    }
+  ]
+}
+```
+
+```sh
+blender -b --factory-startup --disable-autoexec /path/to/scene.blend --python-exit-code 1 --python scene-fit.py -- /path/to/fit.json
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python scene-fit.test.py
+```
+
+Use the intended rest frame; specify hinge angle offsets in degrees or slide
+distances in scene units. Positive rotation is right-handed around the
+marker-local axis transformed into world space. A section reports the first
+surface per named target along its nominated segment, not a global minimum
+gap or a wall thickness. Change the section direction/site or add a closer
+pose when something nearly touches. Compare actual materials, proportions
+and reach separately. Prefer simple authored transforms and an orthographic
+section over a rigid-body simulation unless the design needs the latter.
+
+`surface_overlap` is a BVH surface intersection to investigate; contact can
+be deliberate, coplanar detection is not reliable, and this is not a
+penetration-depth measurement. `containment` is a multi-ray indication for
+closed, consistently wound meshes, not a certificate for self-intersecting
+or non-manifold solids. `surface_only` or `ambiguous` is inconclusive,
+not clear. `no_hit` covers only the named, evaluated meshes and sampled
+poses: it does not cover instanced geometry not present in the named mesh,
+continuous clearance between poses, deforming constraints, ergonomics or
+structural safety. Realize relevant instances first. Exclude intended
+mating hardware only when testing motion interference, and examine its
+actual attachment separately. No dependency beyond Blender, automatic
+scene writes, acceptance artifact or required gate.

@@ -98,5 +98,15 @@
     "use": "Choose a purpose-matched project or CC0 asset and adapt it in the actual scene. Use source previews, real scale, materials and construction as modelling references; preserve provenance.",
     "avoid": "No gallery mirroring, automatic purchases, mandatory asset use or claim that a concept image establishes geometry.",
     "resource": "examples/asset-craft/README.md#source-and-adapt-an-asset"
+  },
+  {
+    "id": "scene-assembly-fit",
+    "topics": ["asset-identity", "spatial-camera", "motion"],
+    "platforms": ["platform-independent"],
+    "surfaces": ["operator-control", "creation-setup", "realtime-multiplayer", "editorial-experimental"],
+    "tags": ["hinge", "pivot", "drawer", "door", "slider", "track", "opening", "jamb", "join", "mount", "assembly", "clearance", "collision", "contact", "mesh", "architecture", "blender", "scharnier", "schublade", "tür", "bewegungsachse", "bewegungsraum", "kollision", "freiraum", "anschluss"],
+    "use": "Block out the joint, opening and support together; sample a real hinged or sliding assembly against evaluated room meshes and take directional sections at suspect joins.",
+    "avoid": "Sampled, selected geometry only; never certify continuous clearance, engineering safety or design quality.",
+    "resource": "examples/spatial/README.md#fit-an-assembly-to-the-room"
   }
 ]
