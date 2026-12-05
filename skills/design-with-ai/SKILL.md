@@ -108,6 +108,10 @@ otherwise. Design the world and interaction together there; preserve the
 same jobs on mobile, not necessarily the same composition.
 See `references/scene-composition.md`.
 
+When a product brief calls for a short sound cue, use the shared
+[Sound effects reference](../video-production/references/sound-effects.md).
+Audio is optional; do not add it by default to visual or interaction work.
+
 An explicit bounded defect repair without a requested profile may use
 quick only after actual baseline and affected-consumer inspection
 qualify it as LOW (or NONE for no visible impact). Preserve the frozen
