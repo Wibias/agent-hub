@@ -48,6 +48,19 @@ function eligible(record,now) {
 const source=r=>({id:r.id,title:r.title,url:r.canonicalUrl,evidenceClass:r.evidenceClass,sourceKind:r.sourceKind,surface:r.surfaceFamily,platform:r.platform,flowStates:r.flowStates,visualVerified:r.tags?.includes('visual-verified')===true,lastVerifiedAt:r.lastVerifiedAt});
 const tokens=s=>new Set(String(s??'').toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>2));
 const overlap=(a,b)=>[...a].filter(t=>b.has(t)).length;
+export function selectAuthoringResources(resources, request) {
+ const query=tokens(request.constraints);
+ return resources
+  .filter(r=>r.topics.includes(request.topic)&&
+   (r.platforms.includes(request.platform)||r.platforms.includes('platform-independent')))
+  .map(r=>({r,score:(r.surfaces.includes(request.surface)?4:0)+
+   overlap(query,tokens(r.tags.join(' ')))*2+
+   (r.platforms.includes(request.platform)?1:0)}))
+  .sort((a,b)=>b.score-a.score||a.r.id.localeCompare(b.r.id))
+  .slice(0,Math.min(request.limit,4))
+  .map(({r})=>({id:r.id,use:r.use,avoid:r.avoid,resource:r.resource}));
+}
+
 export function selectDesignDecisions(records,patterns,request,{now=new Date()}={}) {
  if(!TOPICS.includes(request.topic)||!CONTEXT_PLATFORMS.includes(request.platform)||!text(request.state)||!text(request.surface)||!text(request.constraints)||!Number.isInteger(request.limit)||request.limit<2||request.limit>12||!(now instanceof Date)||!Number.isFinite(now.getTime()))throw new TypeError('Invalid decision query: topic, state, surface, platform, constraints, limit (2-12) required');
  const eligibleRecords=records.filter(r=>eligible(r,now)&&validateDecisionEntries(r).length===0);

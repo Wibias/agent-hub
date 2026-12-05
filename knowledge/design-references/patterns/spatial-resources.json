@@ -1,0 +1,52 @@
+[
+  {
+    "id": "working-view",
+    "topics": ["spatial-camera", "semantic-reuse", "controls"],
+    "platforms": ["web-responsive", "interactive-3d", "native-desktop"],
+    "surfaces": ["operator-control", "creation-setup"],
+    "tags": ["workstation", "live data", "keyboard", "counter", "perspective", "baked", "blender"],
+    "use": "Prototype a real control surface and live readout within the same working view; verify that both stay legible and usable.",
+    "avoid": "Do not trade key task visibility or reachability for the physical angle of a prop.",
+    "resource": "examples/spatial/README.md"
+  },
+  {
+    "id": "motivated-state-cut",
+    "topics": ["spatial-camera", "motion", "states", "hierarchy-reveal"],
+    "platforms": ["web-responsive", "interactive-3d", "native-desktop"],
+    "surfaces": ["realtime-multiplayer"],
+    "tags": ["lobby", "results", "phase", "continuity", "parallax", "transition", "camera", "shot"],
+    "use": "Keep one recognisable landmark across real state changes; compare a cut with layered motion while keeping the reading plane still.",
+    "avoid": "Do not split a continuous job or replay navigation for a transition effect.",
+    "resource": "https://github.com/Vincentwei1021/video-shotcraft/blob/c358f0c84e17d731fd4b16a96b4389675c8dc4bd/references/shots/camera/depth-layer-moves.md"
+  },
+  {
+    "id": "environmental-feedback",
+    "topics": ["asset-identity", "motion", "states"],
+    "platforms": ["web-responsive", "interactive-3d"],
+    "surfaces": ["realtime-multiplayer", "editorial-experimental"],
+    "tags": ["fishing", "water", "weather", "ripple", "particles", "depth", "seeded"],
+    "use": "Try local event-driven effects and different scales of near/far movement, for example ripples for a line touching water.",
+    "avoid": "Do not hide actionable state in ambience or transfer a pixel-art style merely to reuse an effect.",
+    "resource": "https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/src/fx/water/ripples.js"
+  },
+  {
+    "id": "one-frame-art-direction",
+    "topics": ["asset-identity", "spatial-camera"],
+    "platforms": ["platform-independent"],
+    "surfaces": ["editorial-experimental", "creation-setup"],
+    "tags": ["art direction", "diorama", "materials", "lighting", "geometry", "camera", "composition"],
+    "use": "Design and render the one frame that decides depth, lighting and material before spending on camera motion.",
+    "avoid": "Use as technique reference only; do not copy this look or redistribute upstream prompts or media.",
+    "resource": "https://github.com/lemomo-ai/lemo-opuscar/blob/439b98af08b04400f8fd8a8dd19cd773c0c96532/styles/memphis-diorama/demo/main.js"
+  },
+  {
+    "id": "cosmetic-rigid-bodies",
+    "topics": ["motion", "semantic-reuse", "performance"],
+    "platforms": ["interactive-3d", "web-responsive"],
+    "surfaces": ["realtime-multiplayer"],
+    "tags": ["physics", "rapier", "collision", "dice", "tokens", "react"],
+    "use": "If the existing renderer warrants it, let cosmetic objects react to committed domain outcomes; use sleeping bodies or an immediate fallback.",
+    "avoid": "Never derive a score, payout, readiness or authoritative result from optional physics.",
+    "resource": "https://github.com/pmndrs/react-three-rapier/tree/ae5c3fede5ca489fd7eaa8271e9d9c5eabc88e98"
+  }
+]

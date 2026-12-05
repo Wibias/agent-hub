@@ -101,3 +101,25 @@ test('review-batch refuses typed approval without explicit decision inspection',
   assert.equal(readJsonl(output)[0].reviewStatus,'reviewed');
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+test('spatial authoring leads are opt-in, bounded and do not change evidence coverage', async () => {
+  const { execFileSync, spawnSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const p = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  const args = ['--topic','spatial-camera','--state','any','--surface','operator-control',
+    '--platform','web-responsive','--constraints','Blender baked workstation perspective','--limit','2'];
+  const run = (extra) => {
+    const r = spawnSync(process.execPath,[p,...args,...extra],{encoding:'utf8'});
+    assert.ok([0,2].includes(r.status),r.stderr);
+    return { exit: r.status, value: JSON.parse(r.stdout) };
+  };
+  const regular = run([]);
+  const optedIn = run(['--resources']);
+  const { authoringResources, ...evidence } = optedIn.value;
+  assert.equal(regular.exit,optedIn.exit);
+  assert.deepEqual(evidence,regular.value);
+  assert.equal(authoringResources[0].id,'working-view');
+  assert.match(authoringResources[0].resource,/^examples\/spatial\//);
+  assert.equal(authoringResources.length,2);
+  assert.throws(() => execFileSync(process.execPath,[p,...args,'--resources','true'],{stdio:'pipe'}));
+});

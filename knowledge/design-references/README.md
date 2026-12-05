@@ -56,6 +56,14 @@ the supplemental coverage. Exit 2 reports missing decision coverage;
 exit 1 reports tooling/invalid-input failure. This does not replace the
 normal profile sample, quotas or visual-reference minimums.
 
+For a spatial technique or authored example, pass `--resources` to that same
+command. For example, query `spatial-camera` for `operator-control` with
+constraints "live workstation, Blender projection". Results link to
+[Signal Chamber](examples/spatial/README.md) or to a pinned source. This
+retrieves a few authoring aids from the spatial pattern catalog, not new
+evidence records. It does not change profile coverage, eligibility or the
+command's coverage-gap exit status.
+
 Candidate batch: candidates/2026-12-02-experience-decisions.jsonl contains
 nine source-text inspections and 21 candidate decisions. It is intentionally
 outside data/ and excluded from production selection, generated indexes and

@@ -34,3 +34,6 @@ relevant. If decoding delays the first cue, prepare only the needed clip
 ahead of time; preparation must not trigger playback. For video, audition
 the cue against the surrounding mix and cut, not only in isolation. If it
 does not improve the experience, leave it out.
+
+For beat, onset, or spectral cues from an existing recording, use the optional
+[local audio analysis](audio-analysis.md) workflow instead.

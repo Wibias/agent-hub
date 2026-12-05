@@ -50,6 +50,15 @@ Use a relevant state or any for exploration. Include concrete constraints.
 The local supplemental query does not change the existing production
 Graph/host route or satisfy the existing profile sample requirements.
 
+For a concrete spatial authoring question, add `--resources` to that same
+query (e.g. topic `spatial-camera`, surface `operator-control`,
+constraints "Blender baked perspective, live workstation", limit 2).
+Open only the relevant authoring lead. Local resource paths are relative to
+`knowledge/design-references/`; the working-view demo is runnable without
+a product dependency. These are tools and techniques, not visual evidence.
+They do not change coverage gaps or make a design verified. Do not query
+them for a bounded repair that has no spatial decision.
+
 Read positive examples and negative/mixed counterevidence separately.
 Only reviewed, fresh, available, independently reviewed declarations with
 appropriate evidence class are eligible; source-text interpretation is

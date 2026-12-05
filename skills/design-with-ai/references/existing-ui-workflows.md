@@ -204,9 +204,11 @@ Before the quality stack:
      including a new motif that merely displaced an old default.
 3. Preserve a coherent existing icon dependency unless an approved system,
    coverage, accessibility, or licensing reason requires migration.
-4. Load `quality-stack.md` and `autonomous-repair-loop.md`. Run
-   `Direction -> Baseline -> Craft -> Gate` **inside** its bounded
-   `inspect -> repair -> rerender -> test -> decide-next` execution loop.
+4. Load `quality-stack.md` and `autonomous-repair-loop.md`. For an open
+   brief, choose the experience in scratch first (Core: Concept, implementation,
+   verification). Then use the bounded
+   `inspect -> repair -> rerender -> test -> decide-next` loop to implement
+   and verify that direction. A bounded repair needs no invented concept.
    A valid PARTIAL receipt is a factual checkpoint, not an automatic handoff
    to the user. Continue the highest-priority actionable fix in the same
    request when authorized tools remain available.
