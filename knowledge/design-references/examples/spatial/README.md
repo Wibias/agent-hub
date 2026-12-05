@@ -70,40 +70,41 @@ and preserve the same product state across changes. The example uses no upstream
 ## Camera and control legibility study
 
 The same geometry, material, and lighting can make a good reveal and a poor
-working view. Render the context and two working optics from the generated Signal Chamber blend, in
-a **new** scratch output directory:
+working view. Compare the context, near and distant working optics, and
+optional lateral views from the generated Signal Chamber blend in a **new**
+scratch output directory:
 
 ```sh
 blender -b --disable-autoexec /tmp/chamber-output/chamber.blend --python-exit-code 1 \
-  --python camera-study.py -- /tmp/chamber-optics
+  --python camera-study.py -- /tmp/chamber-optics --sides
 node surface-study.mjs 1440 900 520 200 130 44 \
   /tmp/chamber-optics/context.json /tmp/chamber-optics/working-insert.json \
-  /tmp/chamber-optics/working-distant.json
+  /tmp/chamber-optics/working-distant.json /tmp/chamber-optics/working-left.json \
+  /tmp/chamber-optics/working-right.json
 ```
 
 Open the matching `.webp` files side by side. The six sample boxes are the
 same 130 × 44 authored control at the top, middle and bottom on both sides
 of the 520 × 200 panel, measured in the displayed frame after contain fit.
-Read the line tilt and perpendicular line separation, not the bounding-box
-height of diagonal text. Change lens, position, tilt, mounting geometry or
-layout together if the actual controls look too oblique. Neither sample
-sizes nor camera positions are prescriptions. Coordinates can help locate a
-bad region, but cannot prove visibility through props, readable contrast,
-keyboard reachability, whole-word wrapping, or a convincing composition.
-Use the shorter or flatter view where the real task needs it. The original
-camera remains useful for orientation. The two inserts keep the optical axis
-and center magnification approximately fixed: the farther camera uses a
-proportionally longer lens. Compare how much distant architecture and near
-hardware each includes before trading room depth for readability.
+Read line tilt and perpendicular line separation, not the bounding-box
+height of diagonal text. Near and distant inserts keep direction and center
+magnification approximately fixed, trading distance against focal length.
+`--sides` orbits the near insert around the carrier's up axis, keeping target,
+lens and distance fixed so changes in shape and framing are attributable to
+the viewpoint. Omit it for the original three-shot study.
 
-To diagnose the whole room, first choose a recognizable scale reference in the
-scene. In Blender's Solid view compare top and side against the work camera:
-look for actual contact, adequate clearance and a visible support path before
-adjusting the lights. For a different operating height, change the camera pose
-and regenerate the plate and anchors together. In the actual browser view
-compare the least readable label and the farthest control, not just average
-anchor size. If the geometry works but the controls do not, change the angle,
-surface or presentation rather than declaring the projection good.
+Compare visible edge thickness, support and transitions into the furniture.
+Use top/side Solid views and a recognizable scale reference if a render hides
+contact or clearance. Use the side views as diagnostics, not required product
+angles; a frontal view can still win on the actual task.
+
+At working size, check the least readable label and farthest control. Look for
+glints crossing text or focus states and for controls squeezed onto a small
+part of an otherwise oversized surface. Adjust the material or light for
+readable contrast, and size the carrier and content together. Change the
+camera, surface or layout rather than assuming a clean projection solves
+legibility, reachability or composition. Regenerate plate and anchors together
+if geometry or camera changes.
 
 The renderer works with the bundled procedural steel, bronze bezel and
 scene lights, without external assets. The shots are an original study

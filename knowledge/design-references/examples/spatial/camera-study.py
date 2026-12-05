@@ -1,8 +1,10 @@
+import argparse
+from math import radians
 from pathlib import Path
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -11,9 +13,11 @@ from export_plane import export
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    if len(args) != 1:
-        raise SystemExit("Open the Signal Chamber .blend and pass one new scratch directory after --")
-    out = Path(args[0]).resolve()
+    parser = argparse.ArgumentParser(description="Compare views of the Signal Chamber .blend")
+    parser.add_argument("out", type=Path, help="New scratch output directory")
+    parser.add_argument("--sides", action="store_true", help="Also render two lateral working views")
+    options = parser.parse_args(args)
+    out = options.out.resolve()
     source = Path(__file__).resolve().parent
     if out == source or source in out.parents:
         raise SystemExit("Choose a scratch directory outside the example")
@@ -54,6 +58,14 @@ def main():
     distant.location = center + (detail.location - center) * 1.6
     distant.data.lens = detail.data.lens * 1.6
     snapshot("working-distant", distant)
+
+    if options.sides:
+        baseline = detail.location - center
+        for name, angle in (("working-left", -24), ("working-right", 24)):
+            detail.name = name
+            detail.location = center + Quaternion(up, radians(angle)) @ baseline
+            detail.rotation_euler = (center - detail.location).to_track_quat("-Z", "Y").to_euler()
+            snapshot(name, detail)
 
 
 if __name__ == "__main__":
