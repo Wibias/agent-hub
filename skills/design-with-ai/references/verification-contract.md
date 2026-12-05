@@ -48,7 +48,7 @@ a false resolution of a known functional finding.
 ## Semantic reuse and spatial evidence (conditional)
 
 For applicable changes, retain the pre-edit inventory, role-match dispositions
-and shot plans defined in `scene-composition.md`. A successful inventory check
+and shot plans defined in `scene-evidence.md`. A successful inventory check
 is only a structural disposition check. Reconcile against current source and
 actual before/final render evidence. Inspect transition samples, final framing,
 input/focus, occlusion/legibility, reduced-motion and fallback states where

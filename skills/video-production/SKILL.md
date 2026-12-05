@@ -68,7 +68,7 @@ not move the UI animation into the film workflow.
    complete or a render has been delivered.
 4. Load only current upstream documentation/source needed for renderer-specific
    APIs. Do not vendor a renderer corpus into this skill.
-5. For short authored sound effects, see [Sound effects](references/sound-effects.md).
+5. For short authored sounds or audio-driven timing, use [sound effects](references/sound-effects.md) or [local audio analysis](references/audio-analysis.md), respectively.
 
 A loose idea, renderer comparison, or planning-only request may stop after the
 relevant plan. Do not create code or claim a render when the user asked only for

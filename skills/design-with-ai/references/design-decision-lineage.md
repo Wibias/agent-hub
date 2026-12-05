@@ -115,7 +115,7 @@ Each candidate contains structural axes, distinct evidence references/hashes,
 reference sources, state treatments, and its own reuse dispositions/shot plans.
 The shared inventory has empty dispositions and shots; the validator evaluates
 that inventory separately with each candidate's decisions. Spatial requests
-include the scene-purpose scan in scene-composition.md; each concept resolves
+include the scene-purpose scan in scene-evidence.md; each concept resolves
 its viable affordances as well as direct semantic matches. A candidate may
 justify staying separate without a companion integration prototype.
 A scene-native claim still needs source-bound evidence. No generic approval
@@ -176,7 +176,7 @@ implementation cost are not automatically hard constraints. Keep both
 feasible scene-native and conventional choices open. The record is
 mechanically checked but does not authenticate a claimed independent actor.
 For a scoped scene, the packet additionally requires the world-integration
-contract in scene-composition.md: sceneIntents, per-purpose
+contract in scene-evidence.md: sceneIntents, per-purpose
 sceneCompositions and source-bound contextProofs. A detached extracted
 object is not an in-context direction. Include the contextual overview
 and actual render recipe paths in the review's artifactRefs in addition

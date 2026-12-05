@@ -21,7 +21,8 @@ where relevant; use motion only for a justified experience outcome.
 For spatial/camera changes, also load `scene-composition.md` before selecting
 anchors or constructing the shot. Use the actual scene geometry and existing
 visual objects; evaluate a cut, no motion and scene reuse rather than defaulting
-to a camera fly-through or new overlay.
+to a camera fly-through or new overlay. Prepare the existing applicable shot
+record via `scene-evidence.md` before production edits.
 
 Run this sequence in order. Earlier gates may legitimately end the workflow with
 no animation code.

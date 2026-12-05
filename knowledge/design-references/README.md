@@ -56,6 +56,13 @@ the supplemental coverage. Exit 2 reports missing decision coverage;
 exit 1 reports tooling/invalid-input failure. This does not replace the
 normal profile sample, quotas or visual-reference minimums.
 
+For quick practical exploration, use the same command with `--resources-only`
+and a specific decision topic. It returns short authoring leads, without
+loading the evidence batches. The combined `--resources` continues to attach
+leads without changing eligibility or the coverage-gap exit status of the
+evidence query. The [runnable studies](examples/spatial/README.md) are starting
+points for adapting a mechanism, not design templates or verified references.
+
 Candidate batch: candidates/2026-12-02-experience-decisions.jsonl contains
 nine source-text inspections and 21 candidate decisions. It is intentionally
 outside data/ and excluded from production selection, generated indexes and

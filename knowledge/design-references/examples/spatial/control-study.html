@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lighting selector · control study</title>
+  <link rel="stylesheet" href="./control-study.css">
+</head>
+<body>
+  <main>
+    <header>
+      <span class="overline">Control study</span>
+      <h1>House lights</h1>
+      <p>Choose where the light goes. Both treatments operate the same selector.</p>
+    </header>
+    <div class="study" data-treatment="indexed">
+      <figure class="room" aria-hidden="true">
+        <svg viewBox="0 0 640 248">
+          <defs>
+            <linearGradient id="wash" x1="0" x2="0" y1="0" y2="100%"><stop stop-color="#fff5c3" stop-opacity=".8"/><stop offset="1" stop-color="#d8a465" stop-opacity="0"/></linearGradient>
+          </defs>
+          <rect width="640" height="248" fill="#172322"/>
+          <path d="M92 29H548V159L630 248H10L92 159Z" fill="#243330"/>
+          <path d="M0 248 92 159V29L0 0ZM640 248 548 159V29L640 0Z" fill="#121d1d"/>
+          <path d="M92 159H548L630 248H10Z" fill="#35443b"/>
+          <path d="M142 214H498M115 234H525M250 160l-46 88m185-88 47 88" fill="none" stroke="#718379" opacity=".42"/>
+          <rect x="200" y="52" width="240" height="104" fill="#101819" stroke="#5d6960" stroke-width="2"/>
+          <rect class="screen" x="211" y="63" width="218" height="83" fill="#344241"/>
+          <g class="house-wash" fill="url(#wash)">
+            <path d="M126 85h10l69 145H52ZM504 85h10l74 145H435Z"/>
+          </g>
+          <path d="M119 77h24v10h-24zM497 77h24v10h-24z" fill="#b9a17c"/>
+          <path d="M173 179h294m-279 9h264" stroke="#859a8c" opacity=".52"/>
+        </svg>
+      </figure>
+      <div class="console">
+        <div class="console-bar">
+          <label for="treatment" hidden data-controls>Control treatment</label>
+          <select id="treatment" hidden data-controls>
+            <option value="indexed">Indexed strip</option>
+            <option value="detent">Detent slider</option>
+          </select>
+        </div>
+        <fieldset>
+          <legend>Lighting cue</legend>
+          <div class="choices">
+            <label>
+              <input data-channel="room" type="radio" name="cue" value="Room" checked>
+              <span class="plate"><span class="name">Room</span><span class="state" aria-hidden="true"><span class="selected">Active</span></span></span>
+            </label>
+            <label>
+              <input data-channel="screen" type="radio" name="cue" value="Screen">
+              <span class="plate"><span class="name">Screen</span><span class="state" aria-hidden="true"><span class="selected">Active</span></span></span>
+            </label>
+            <label>
+              <input data-channel="work" type="radio" name="cue" value="Work light" disabled>
+              <span class="plate"><span class="name">Work light</span><span class="state" aria-hidden="true">Offline</span></span>
+            </label>
+            <div class="track" aria-hidden="true">
+              <span class="stop"></span><span class="stop"></span><span class="stop"></span>
+              <span class="carriage-frame"><span class="carriage"></span></span>
+            </div>
+          </div>
+        </fieldset>
+        <p class="note">Work light is offline in this study.</p>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="./control-study.mjs"></script>
+</body>
+</html>

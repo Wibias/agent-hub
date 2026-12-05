@@ -101,3 +101,61 @@ test('review-batch refuses typed approval without explicit decision inspection',
   assert.equal(readJsonl(output)[0].reviewStatus,'reviewed');
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
+
+test('spatial authoring leads are opt-in, bounded and do not change evidence coverage', async () => {
+  const { execFileSync, spawnSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const p = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  const args = ['--topic','spatial-camera','--state','any','--surface','operator-control',
+    '--platform','web-responsive','--constraints','Blender baked workstation perspective','--limit','2'];
+  const run = (extra) => {
+    const r = spawnSync(process.execPath,[p,...args,...extra],{encoding:'utf8'});
+    assert.ok([0,2].includes(r.status),r.stderr);
+    return { exit: r.status, value: JSON.parse(r.stdout) };
+  };
+  const regular = run([]);
+  const optedIn = run(['--resources']);
+  const { authoringResources, ...evidence } = optedIn.value;
+  assert.equal(regular.exit,optedIn.exit);
+  assert.deepEqual(evidence,regular.value);
+  assert.equal(authoringResources[0].id,'working-view');
+  assert.match(authoringResources[0].resource,/^examples\/spatial\//);
+  assert.equal(authoringResources.length,2);
+  assert.throws(() => execFileSync(process.execPath,[p,...args,'--resources','true'],{stdio:'pipe'}));
+});
+
+test('specific camera and water problems retrieve the runnable study before general leads', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  for (const [topic,surface,constraints,id,anchor] of [
+    ['spatial-camera','operator-control','foreshortening line tilt readability clipped camera framing','readable-working-insert','camera-and-control-legibility-study'],
+    ['motion','realtime-multiplayer','fishing water ripple near far depth','environmental-feedback','water-cue'],
+  ]) {
+    const run = spawnSync(process.execPath,[script,'--topic',topic,'--state','any',
+      '--surface',surface,'--platform','web-responsive','--constraints',constraints,
+      '--limit','2','--resources'],{encoding:'utf8'});
+    assert.ok([0,2].includes(run.status),run.stderr);
+    const [lead] = JSON.parse(run.stdout).authoringResources;
+    assert.equal(lead.id,id);
+    assert.equal(lead.resource,'examples/spatial/README.md#'+anchor);
+  }
+});
+
+test('early authoring lookup provides a runnable lead without evidence coverage', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  const run = (topic, extra=[]) => spawnSync(process.execPath,[script,
+    '--topic',topic,'--surface','creation-setup','--platform','web-responsive',
+    '--constraints','selection material feedback focus','--resources-only',...extra],{encoding:'utf8'});
+  const controls = run('controls');
+  assert.equal(controls.status,0,controls.stderr);
+  const output = JSON.parse(controls.stdout);
+  assert.deepEqual(Object.keys(output),['scope','authoringResources']);
+  assert.equal(output.scope,'AUTHORING_LEADS_NOT_EVIDENCE');
+  assert.equal(output.authoringResources[0].id,'controls-with-a-physical-job');
+  assert.equal(output.authoringResources[0].kind,'LOCAL_STUDY');
+  assert.equal(output.authoringResources.length,2);
+  const empty=run('containment');
+  assert.equal(empty.status,0,empty.stderr);
+  assert.deepEqual(JSON.parse(empty.stdout).authoringResources,[]);
+  assert.equal(run('controls',['--resources']).status,1);
+  assert.equal(run('controls',['--limit','0']).status,1);
+});

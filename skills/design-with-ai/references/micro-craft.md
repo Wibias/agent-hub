@@ -14,13 +14,21 @@ Direction and Baseline are set.
 7. Use balanced heading and readable body wrapping where supported.
 8. Image outlines are subtle and neutral, not arbitrary tinted borders.
 9. Press feedback is subtle and keeps hit areas accessible.
+
+For a control shaping the experience, start with what the user acts on and
+what visibly changes. Keep the native interaction contract; compare the
+control's silhouette, reach, material and feedback in normal, focused,
+active/selected and unavailable states in the real frame. Let feedback change
+the relevant object or output, not merely its surrounding decoration.
+A treatment is stronger when the object makes the action easier to understand
+or perform; adding a texture to an unchanged form is not enough on its own.
 10. Never use `transition: all`; declare properties.
 11. Use `will-change` sparingly and temporarily.
 12. Content remains visible by default.
 
 ## Load only what is needed
 
-- `typography.md`: wrapping, smoothing, dynamic numerals
+- `typography.md`: type direction, wrapping, smoothing, dynamic numerals
 - `surfaces.md`: radius, optical alignment, shadows, outlines, hit areas
 - `animations.md`: interruptibility, enter/exit, icon morph, press feedback
 - `performance.md`: transition properties and `will-change`

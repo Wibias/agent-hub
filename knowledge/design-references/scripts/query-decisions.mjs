@@ -1,11 +1,32 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs';
 import { loadRecords,loadPatterns,parseArgs } from './lib.mjs';
-import { selectDesignDecisions } from './decision-selection.mjs';
+import { selectAuthoringResources,selectDesignDecisions,validateDecisionRequest } from './decision-selection.mjs';
+
+function authoringResources(request) {
+ const catalog=JSON.parse(readFileSync(new URL('../patterns/spatial-resources.json',import.meta.url),'utf8'));
+ return selectAuthoringResources(catalog,request);
+}
+
 try {
  const args=parseArgs(process.argv.slice(2));
- const allowed=['topic','state','surface','platform','constraints','limit'];
+ const allowed=['topic','state','surface','platform','constraints','limit','resources','resources-only'];
  if(args._.length||Object.keys(args).some(k=>k!=='_'&&!allowed.includes(k)))throw new Error('Unsupported decision query option');
- const result=selectDesignDecisions(loadRecords(),loadPatterns(),{topic:args.topic,state:args.state,surface:args.surface,platform:args.platform,constraints:args.constraints,limit:Number(args.limit??6)});
- console.log(JSON.stringify(result,null,2));
- process.exitCode=result.coverageGaps.length?2:0;
+ for(const flag of ['resources','resources-only']){
+  if(flag in args&&args[flag]!==true)throw new Error('--'+flag+' takes no value');
+ }
+ if(args.resources&&args['resources-only'])throw new Error('Choose --resources or --resources-only, not both');
+ const only=args['resources-only'];
+ const request={topic:args.topic,state:args.state??(only?'any':undefined),surface:args.surface,platform:args.platform,constraints:args.constraints,limit:Number(args.limit??(only?2:6))};
+ if(only){
+  validateDecisionRequest(request);
+  console.log(JSON.stringify({scope:'AUTHORING_LEADS_NOT_EVIDENCE',
+   authoringResources:authoringResources(request).map(lead=>({...lead,
+    kind:lead.resource.startsWith('examples/')?'LOCAL_STUDY':'UPSTREAM_REFERENCE'}))},null,2));
+ }else{
+  const result=selectDesignDecisions(loadRecords(),loadPatterns(),request);
+  if(args.resources)result.authoringResources=authoringResources(request);
+  console.log(JSON.stringify(result,null,2));
+  process.exitCode=result.coverageGaps.length?2:0;
+ }
 } catch(error){console.error(error.message);process.exitCode=1;}

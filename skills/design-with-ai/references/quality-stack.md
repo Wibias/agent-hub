@@ -151,6 +151,39 @@ hit areas, dynamic numerals, text wrapping, press feedback, and other small
 interaction details. Motion details here refine already-approved motion; they do
 not create a new motion language by default.
 
+### Work the chosen direction in the actual frame
+
+At normal desktop scale, look at the whole first-use and principal working
+states before zooming into details. Start with the one thing the user came to
+see or do: does your eye find it, and can you act without hunting, scrolling
+inside a prop, or reading distorted text? Follow through selection, feedback
+and the busiest relevant state. Inspect far edges, long real labels and open
+controls with actual capture or interaction; layout metrics can miss a masked
+or projected control. Use matching frames to name a specific defect, change
+its cause, and look again. A visible defect is not closed by a passing probe.
+
+Before revising, try what already feels good in the incumbent. Keep the
+place, gesture and immediacy of an effective interaction, not merely its
+result: editing the thing in front of you is not equivalent to editing it
+through another panel. If that path changes, try both actual interactions;
+keep the new one only when the experience earns the trade-off.
+
+Give the main task or subject room to win. Let empty space provide focus,
+breathing room or useful anticipation; use it differently when it merely
+shrinks the subject or scatters the working area. Keep thematic cues that
+earn their role. Fix the most consequential visible weakness in scope and
+reinspect the affected state and the strongest incumbent interaction in the
+same loop; a diagnosis alone is not the requested improvement. For scenes,
+use `scene-composition.md` to refine the shot and the set together.
+
+Read the working UI aloud without its decorative frame. Keep the world
+expressive; make action labels and status plain enough to use without
+interpreting the theme. Remove a heading, number or instruction that repeats
+the same job without helping orientation. Let expressive type establish
+voice where it can be read; working labels and feedback should stay easy to
+scan. Use `typography.md` when family or hierarchy shapes the direction,
+and `ux-copy-research-evidence.md` for actual wording and edge states.
+
 ### Post-render iteration reconciliation
 
 After each completed candidate, reconcile the durable ledger with the
@@ -187,13 +220,9 @@ existing policy and verdicts.
 
 Check representative desktop and mobile sizes, interaction states, focus,
 contrast, reduced motion, clipping/overflow, and incumbent design contracts.
-For a composition change, inspect the whole rendered surface at matching
-viewports and in every materially different affected state. Check what
-draws attention first, how the focal content relates to surrounding chrome,
-and whether the next action stays apparent. Use the same review to catch
-visible issues beyond the example the user marked. Repair remaining in-scope
-defects and rerender before handoff. Record the visual verdict with the
-existing before/after evidence, independently of mechanical gate results.
+For a composition change, finish the rendered Craft review above at the
+representative matched viewports and affected states. Record the visual
+verdict separately from mechanical results in the existing evidence.
 For web surfaces with browser evaluation, use the Rendered verification
 section of `verification-contract.md` for snapshots and the existing
 `scripts/taste-evidence-receipt.mjs` (or its manual diagnostic path).

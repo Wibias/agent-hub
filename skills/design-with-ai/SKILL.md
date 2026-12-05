@@ -95,18 +95,18 @@ A bounded repair stays bounded. Broad improvement owns the experience,
 including its visual world. An explicitly requested artwork or scene is a
 real deliverable, not permission to stop after polishing controls.
 
-For open design work, first explore what the experience should become
-in a reversible working area. Then implement the strongest in-scope
-direction using project primitives where they fit. Finally verify the
-actual product against the original brief, craft and behavior.
-Release checks and approval locks constrain what can ship, not how to
-explore. See `references/core-design-workflow.md`.
+For open design work, explore in a reversible working area. Bring unresolved
+design choices to the authoring route in `references/reference-library.md` when
+a practical example can help. Implement the strongest in-scope direction
+using project primitives where they fit, then verify actual craft and behavior.
+Release checks and approval locks constrain what can ship, not how to explore.
+See `references/core-design-workflow.md`.
 
-Start with the requested primary experience. For desktop-capable scene
-modules, default to the desktop unless the brief or actual usage says
-otherwise. Design the world and interaction together there; preserve the
-same jobs on mobile, not necessarily the same composition.
-See `references/scene-composition.md`.
+For open scene work, read `references/scene-composition.md` before choosing
+the direction. In scratch, explore the primary desktop experience as a whole:
+the space, what the person can do there and what visibly changes. Keep
+frequently paired tasks together, and let actual product phases drive any
+change of place. Preserve mobile jobs, not necessarily desktop framing.
 
 When a product brief calls for a short sound cue, use the shared
 [Sound effects reference](../video-production/references/sound-effects.md).
@@ -160,14 +160,15 @@ For `audit-surface`, `improve-existing`, `restyle-existing`,
    verification, append newly discovered defects to the existing ledger
    rather than replacing the frozen baseline;
 7. for **improve-existing**, load `references/autonomous-repair-loop.md`
-   before the first code edit. Use its bounded next-action loop inside this
-   task; a structurally valid PARTIAL gate is not a reason to stop while
-   authorized observable repairs remain;
+   before the first product code edit. Use it to implement and verify the
+   chosen direction, not to choose one by whichever defect is easiest to fix;
 8. for modifying work, follow the applicable section routing in
    `references/verification-contract.md` before the relevant checks and completion.
 
 For HIGH-risk or spatial structural work, stop at the concept checkpoint
-BEFORE production edits: actual matched full-frame concept PNGs, before
+BEFORE production edits. For applicable spatial records, load
+`references/scene-evidence.md` at that checkpoint, not to start sketching.
+As required by the existing checkpoint: actual matched full-frame concept PNGs, before
 images, scoped raw scene accounting, independent concept review and the
 pre-edit CLI byte check are mandatory. The bounded exploration process is
 in premise-challenge.md and design-decision-lineage.md. Do not treat a
@@ -314,7 +315,8 @@ not a mandatory reading list. The complete reference inventory follows.
 - `references/design-methods.md`: method selection for new work.
 - `references/concept-resume.md`: same-task continuation of an armed concept.
 - `references/verification-contract.md`: applicable completion gates.
-- `references/scene-composition.md`: spatial and source-backed representation decisions.
+- `references/scene-composition.md`: spatial ideation, technique and representation choices.
+- `references/scene-evidence.md`: existing spatial checkpoint and verification record.
 
 <!-- eval:references -->
 - references/concept-resume.md -- when to read: same-task continuation of an existing armed concept phase or already implemented PARTIAL; protected review handoff, focused repair or approval record; no new brief or direction
@@ -343,6 +345,7 @@ not a mandatory reading list. The complete reference inventory follows.
 - references/taste-correction-retention.md -- when to read: explicit approved design-taste correction retention workflow
 - references/premise-challenge.md -- when to read: modifying visible work before production edits, across all risk levels and profiles
 - references/scene-composition.md -- when to read: meaningful new or replacement representation, existing asset/component reuse, spatial/camera/scene change
+- references/scene-evidence.md -- when to read: preparing or verifying an applicable existing source-backed scene decision or shot record
 - references/quality-stack.md -- when to read: improve-existing and final polish phases
 - references/taste-workflow.md -- when to read: direction, restyle, redesign, new surface
 - references/anti-slop-gates.md -- when to read: anti-slop gate, contextual-default cluster review, or audit verdict

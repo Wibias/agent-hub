@@ -9,7 +9,7 @@ craft guidance.
 |---|---|---|---|
 | `heygen-com/hyperframes` | `3ca1005a81e76565a69d5874371c857321b66d59` reviewed 2026-10-28 | Default backend model for new standalone authored films when no renderer is selected; deterministic HTML/media/timeline rendering concepts | Apache-2.0 |
 | `remotion-dev/remotion` | `4725fadc9d4bab2779af5846554b18adff1613c6` reviewed 2026-10-28 | Existing Remotion projects; React/video application, editor/player, and batch-render architecture; maintained upstream Agent Skills | special Remotion licence; do not vendor; verify current official terms when material |
-| `Vincentwei1021/video-shotcraft` | `5a2e98daade313c4f376120f38427eb19a108e8c` reviewed 2026-10-28 | Product inspection, real-screen capture discipline, product-derived art direction, shot vocabulary, holds/rest, sound and conditional beat-sync methodology | Apache-2.0 |
+| `Vincentwei1021/video-shotcraft` | `c358f0c84e17d731fd4b16a96b4389675c8dc4bd` reviewed 2026-12-05 | Product inspection, real-screen capture discipline, product-derived art direction, shot vocabulary, holds/rest, sound and conditional beat-sync methodology | Apache-2.0 |
 
 ## Deliberate non-adoptions
 

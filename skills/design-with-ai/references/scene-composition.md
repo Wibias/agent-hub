@@ -57,54 +57,6 @@ panel, a duplicate object or an isolated preview cannot prove that claim.
 Rough or simulated concepts are useful for choosing a direction, not for
 certifying actual product behavior.
 
-### Structural scene comparison fields
-
-For each scoped scene, structuralEvidence.sceneIntents contains
-{sceneId, scanRefs, purposes}. scanRefs must be exactly the actual
-sceneScans references for that scene. purposes contains one
-{purpose, status: IN_SCOPE | NOT_APPLICABLE, reason} for each of the six
-purposes. IN_SCOPE must map to a sceneUse request; NOT_APPLICABLE must
-not hide one. This is an intent audit, not a requirement to use all six.
-
-Each direction's comparison.sceneCompositions contains one
-{requestId, purpose, mode, reason, contextProofId} per declared request
-and purpose. mode is SEPARATE_UI, DETACHED_ASSET or IN_CONTEXT.
-Only IN_CONTEXT references a proof; the other two use null.
-Each direction also carries comparison.contextProofs (empty when none).
-Each proof uses:
-
-- id, sceneId, sourceDigest (the frozen full baseline digest).
-- renderKind: LIVE_SCENE, SOURCE_RERENDER or ALIGNED_EXISTING_PLATE.
-- contextKind: WORLD or SINGLE_SUBJECT. The latter is only valid if
-  all observed source geometry belongs to the task subjects, including
-  raw excluded entries. It is not a license to crop an existing room.
-- subjectItemIds: actual scoped source nodes with applicable supported
-  affordances and REUSE/AUGMENT dispositions for the referenced purposes.
-  landmarkItemIds: independent existing world geometry/regions/occluders
-  visible in context, not camera nodes or parts of the semantic subject.
-  Bind both through the actual raw scan; WORLD needs at least one.
-- surfaceId, frameStateIds: actual representative concept PNG state IDs
-  for that surface. Cover every compared state at the widest captured
-  viewport on that surface. Include narrower in-context states when
-  suitable. fallbackReason describes narrower/separate fallback and
-  relevant limitations. Do not hide difficult surfaces by mis-scoping.
-- framing: {mode: STATIC | REFRAMED | CUT | MOVE, cameraRef, reason}.
-  cameraRef names a real inventory camera/anchor or an explicitly
-  proposed view ("proposed:..."). CUT and MOVE bind the actual shot plan.
-- overview: {path, sha256} for a distinct, actual contextual PNG.
-  recipe: {path, sha256} for the actual source/renderer script or executable
-  configuration used to create the composition. Include original
-  scene/node references, framing and state/projection binding in it;
-  preserve any dependencies needed to reproduce the probe.
-  These artifacts are hashed and inspected alongside the existing
-  concept PNGs. Do not substitute text-only reasoning or copied pixels.
-
-A selected IN_CONTEXT claim must qualify in independent review. An
-unselected probe may fail; do not promote it to a verified result.
-The validator checks schema, source mappings, state coverage and bytes.
-The reviewer checks the actual art, source recipe, context and task behavior.
-No direction must claim IN_CONTEXT. Do not self-author that review.
-
 ## Choose a technique and use actual tools
 
 Use the relevant project renderer, sketch, code, art or other available
@@ -158,109 +110,73 @@ comes into focus. If a state change already reads in the wide shot, stay there.
 Explore existing physical affordances and occluded/reachable regions only
 when actual scene geometry and product intent support them.
 
-Record a shot plan per transition with existing scene and source/target
-anchors, focal subject, framing, visibility/occlusion and label readability,
-continuity, purpose, trigger/user initiation, static alternative and reason
-for selection, timing/easing, interruption/skip/reversal, repeat-use cost,
-responsive behavior, reduced-motion equivalent, accessible controls,
-non-renderer fallback and project performance budget. Every representation request declares whether it includes a camera shot.
-Multiple shots use separate request IDs. In the concept packet, mark new
-anchors in the scoped scene as `proposed:<id>`. They are not observed
-inventory or production proof. Verify the implemented view before
-claiming it works. Use the existing engine and project's motion language.
+## Compose for the actual cadence
 
-## Machine-checkable task record
+For recurring work, make a usable wide shot, not a room selector. Put the
+current state and frequent next actions where they can be understood and
+reached together. Adjust surface dimensions, incline, focal length, camera
+height and sightlines to give the actual interface room; don't shrink it
+onto a photogenic prop. For example, a counter can carry a live selection
+and a legible running receipt with details available on demand. A marker
+that merely navigates to the data is not a substitute for an at-a-glance job.
+A single model supplies both overview and detail. Keep keyboard focus,
+state and recovery intact; a separate plain control can be the best fit.
 
-Use the existing project-owned evidence location (for example
-`.design-with-ai` if already established). Keep the inventory and role
-dispositions in the existing pre-edit decision record or a referenced
-artifact. A project setup/consistency workflow may provide the inventory;
-otherwise collect it through scoped inspection. The adapter is portable:
-no particular renderer, library, catalog or setup skill is required.
+For real setup, lobby, active play and result transitions, use the actual
+state machine. Keep an identifiable place, object, or action across the
+change. A door opening in response to readiness, a still cut, a light cue,
+or no motion can beat a flythrough. Rejoin, repeat and reduced-motion paths
+should land on the actual current state without replaying a mandatory intro.
+Do not invent phases or partition concurrent work to justify shots.
 
-For structural decisions bind the actual scoped raw source observations
-in structuralEvidence.sceneScans. Each entry is
-{sceneId, format, ref, sha256, included, excluded}. Format DWA_CONTEXT
-reads the actual project adapter JSON's dwaInventoryItems and requires
-a real nonempty inspections array; a catalog-only context is insufficient.
-For other engines/manual authoring inspection use OBSERVATIONS containing
-the actual scoped items array (id, kind, sourceRef, semanticRoles).
-Preserve the raw collector output separately when normalizing it.
-Included groups use {inventoryItemId, sourceIds, reason}, with source
-identities tied to the target item; excluded groups use {sourceIds, reason}.
-Every observed ID must occur exactly once. Group related parts or irrelevant
-nodes rather than generating hundreds of per-candidate dispositions.
-Known matching semantic roles cannot be excluded or hidden by grouping,
-and spatial objects cannot be hidden in the scene root. Source inspection
-can report UNKNOWN runtime coverage; reconcile the remaining render and
-scope gaps independently rather than silently promoting its status.
-The early byte check and final state verifier read and hash the same raw
-scan and account for every entry. This is coverage of that actual scan,
-not proof that an author-selected scan was exhaustive or that exclusions
-are correct. The independent reviewer/collector must compare it with
-actual scoped source and rendering. Do not fabricate observations.
+### Refine the shot and the set together
 
-The helper `scripts/design-inventory.mjs` exports
-`evaluateDesignInventory(input, expectedSourceDigest)`. It accepts a
-versioned evidence-linked record. Use a digest of the independently captured
-baseline source, including relevant scene/assets, not an author-selected
-digest copied from the inventory. See `presets/design-inventory.example.json`
-for shape only; its placeholder digest and references are not evidence.
+If the controls don't work at the current angle, start with the surface
+that really carries the action. Adjust its form, size, mounting or tilt
+together with the camera and semantic hit areas. Keep enough side depth,
+overlap and light cues for the object to belong to the room. A more frontal
+or separate native control can be right when it serves the task; don't
+make the whole room a row of face-on screens just to remove skew. Compare
+the actual rendered working scale and the farthest interactive corner.
 
-For current structural scene decisions, each spatial request includes
-`sceneUse: {sceneId, purposes, evidenceRef, assetGaps?}`. Each same-scene spatial item
-has `affordances: [{purpose, status, reason, evidenceRef}]` for those
-purposes. The existing per-candidate dispositions apply to both semantic
-matches and READY/ADAPTABLE opportunities; they must explicitly reuse,
-augment or justify keeping the representation separate. NOT_APPLICABLE
-cannot dismiss an already viable opportunity. ADAPTABLE requires AUGMENT
-if used, not a claim that the original already supports it. Missing or
-UNKNOWN purpose assessments block the inventory. For each purpose with
-complete, observed scoped coverage and all same-scene assessments
-UNSUITABLE, record one `assetGaps` entry:
-`{purpose, decision, reason, evidenceRef, alternatives}`. Use
-NO_NEW_ASSET when the stronger direction does not need new art; otherwise
-COMPARE_ASSETS records the viable options actually considered and their
-reason/evidence, not a mandatory mix of techniques. Options use
-`{kind, status, reason, evidenceRef}` with VIABLE, REJECTED or UNAVAILABLE.
-A gap cannot be declared for an unknown or already viable purpose.
-A comparison does not grant acquisition authority or prove final geometry.
-A candidate may justify a separate representation even if reuse is viable.
-Existing nonspatial inventories are unchanged. Do not rewrite signed history.
+Make objects read as constructed and placed, not pasted: inspect silhouette,
+thickness, attachment, contact shadows and sightlines. Repeat where function
+or construction explains repetition; vary spacing, wear, finish or form only
+where use or setting would produce that difference. Put real focal content,
+names and feedback ahead of scenery at normal viewing distance. Keep
+recurring management directly discoverable.
 
-```text
-node <skill-root>/scripts/design-inventory.mjs --input <inventory.json> --expected-source-digest <baseline-digest>
-```
+## Pick the lightest medium that can express the idea
 
-Exit 0 = EVALUATED (all declared matches/shot fields accounted for), 1 =
-BLOCKED (missing coverage, unresolved match, shot or digest mismatch), 2 =
-invalid record. This check is not a scene scanner, authenticating reviewer,
-or renderer. It cannot prove the scope is exhaustive, that aliases or
-dispositions are truthful, or that a declared render exists. Preserve evidence
-from real source and render inspection. Existing source snapshot coverage
-may omit binary asset formats; include the actual used assets in the
-baseline identity and do not claim freshness for an unbound asset. Future
-decision/iteration-proof callers must verify these inputs independently.
+Find project-owned renderers and editing sources before assuming the current
+plate or layout is fixed. Test the actual desktop frame early: depth across
+planes, readable silhouette and focal light, eye path, perceived scale and
+real state change. Compare perspective with orthographic or corrected angles
+where it matters. Co-design the underlying geometry and native UI hit areas;
+do not repair a poor view solely by adding a foreground panel.
 
-## Verify the actual experience
+- **Baked/hybrid:** Blender Python can block out and render, with optional
+  masks or layers, and export projected surface corners. Project semantic
+  DOM into a real plane; Canvas/SVG can paint the atmosphere or visualization,
+  not replace necessary accessible controls. Use the same state as detail.
+- **Live 3D:** use existing Three.js/R3F/glTF and picking when parallax, direct
+  manipulation or spatial change earns the cost. Drei/Rapier are optional
+  ecosystem tools, not prerequisites; cosmetic physics never decides a payment,
+  score, readiness or result. Preserve a clear fallback.
+- **Art and motion:** image generation, original vector art, compositing,
+  Blender or simple CSS can support a specific idea. Load `motion-build.md`
+  for actual in-app motion; use the existing video-production workflow for
+  linear production. For optional
+  audio-driven timing, use [local audio analysis](../../video-production/references/audio-analysis.md).
 
-Before completion, compare actual baseline and final composition against the
-required state matrix. Capture overview, start, relevant transition samples
-or recording, settling and final interaction state, not just one endpoint.
-Inspect target readability, framing, occlusion, continuity, control/focus
-handoff, rapid repeat/skip/reversal, narrow viewports, reduced motion and
-non-WebGL/renderer fallback where applicable. Verify that fallback retains
-the same task, state, selection and result; keep accessible controls
-discoverable and synchronized rather than hiding keyboard-only proxies.
-For scene-native concepts, inspect the whole room, not just an isolated
-asset or close-up. Verify actual use of the identified object or region in
-context, including before/reveal/settled states where applicable, and that
-any synchronized UI or fallback does not compete with the intended focus.
-A green asset import or screenshot of a separate model is not scene reuse.
-Use measured performance evidence for GPU/frame or loading claims. A plan
-and a green inventory check cannot certify the experience. Reassess
-dispositions if the source, scope, selected direction or asset changes.
-Independent review and the existing verification/repair contracts apply.
+Find techniques and runnable examples by the open design question via
+`reference-library.md` (spatial resources). Borrow a mechanism, not a set.
+A mist-lit low shoreline and a warm urban room solve different experiences;
+neither their palettes nor their camera angles belong in every module.
+
+For a source-backed decision or shot record, use `scene-evidence.md` at the
+existing applicable checkpoint. Judge the final wide and detail views with
+real user states; a green projection or reuse check only proves its own claim.
 
 Example: a positions screen proposes a new football-pitch representation.
 An existing tactics board has the same role via a project alias. Compare
