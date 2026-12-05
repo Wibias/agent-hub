@@ -348,3 +348,39 @@ test("controller CLI produces an actionable JSON instruction from actual task fi
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+
+test("coupled design and use findings reopen the premise without changing production authority", () => {
+  const x = receipt();
+  x.schemaVersion = 2;
+  x.surfaceKind = "WEB";
+  x.findings[1].disposition = "REGRESSED";
+  x.currentVisualObservations.push({ findingId: "UX-SEARCH", observed: true });
+  const review = { status: "MATCHED", mode: "INDEPENDENT_REVIEW", findings: [
+    { id: "UX-OLD", stateId: "working", lens: "COMPOSITION" },
+    { id: "UX-SEARCH", stateId: "working", lens: "TYPOGRAPHY" },
+  ] };
+  const action = decideRepairLoop(x, baseline(), { checkedProof: { valid: true, experienceReview: review } });
+  assert.equal(action.action, "REPAIR_SOURCE");
+  assert.equal(action.strategy, "REOPEN_PREMISE_IN_SCRATCH");
+  assert.equal(action.findingId, "UX-OLD");
+  assert.equal(decideRepairLoop(x, baseline(), { checkedProof: { valid: false, experienceReview: review } }).strategy, undefined);
+  assert.equal(decideRepairLoop(x, baseline(), { checkedProof: { valid: true, experienceReview: { ...review, mode: "SHADOW" } } }).strategy, undefined);
+  review.findings[1].stateId = "other";
+  assert.equal(decideRepairLoop(x, baseline(), { checkedProof: { valid: true, experienceReview: review } }).strategy, undefined);
+});
+
+test("two distinct failed matched repairs on the same material finding change the repair strategy", () => {
+  const x = receipt();
+  x.schemaVersion = 2;
+  x.surfaceKind = "WEB";
+  const attempts = [1, 2].map(n => ({
+    findingId: "UX-OLD", action: "REPAIR_SOURCE", result: "REVISE",
+    sourceBefore: "s" + (n - 1), sourceAfter: "s" + n,
+    renderBefore: "r" + (n - 1), renderAfter: "r" + n,
+  }));
+  assert.equal(decideRepairLoop(x, baseline(), { attempts: attempts.slice(0, 1) }).strategy, undefined);
+  assert.equal(decideRepairLoop(x, baseline(), { attempts }).strategy, "REOPEN_PREMISE_IN_SCRATCH");
+  x.surfaceKind = "DENSE_DESKTOP_MONITOR";
+  assert.equal(decideRepairLoop(x, baseline(), { attempts }).strategy, undefined);
+});
