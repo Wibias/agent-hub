@@ -24,7 +24,7 @@ In a broad visual improvement, treat the existing assets, backgrounds and scenes
 as editable design material unless actually locked. Judge retaining, adapting
 or replacing them by fit, craft and product continuity, not by source reuse.
 Use `scene-composition.md` for substantive asset or scene decisions; the
-UI-component reuse order below does not rank art directions.
+implementation guidance below does not rank art directions.
 
 ## Reuse trusted implementation, not a visual template
 

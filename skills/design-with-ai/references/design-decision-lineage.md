@@ -351,7 +351,7 @@ Bind the slice to the selected `sourceDirectionRef` and identify the actual repr
 - `interactions`, `criticalStates`, `transitions` and reachability, including error and permission boundaries where applicable;
 - `responsiveBehavior`, `visualDecisions`, and honest `tradeoffs`.
 
-Keep omission explicit; a slice is not full-product coverage. For linked views, explain each reachable transition and the state it depends on. Do not invent backend states or claim a visual concept is implemented. Continue DWA's real rendered review, responsive and accessibility verification, existing pre-code/kill gates, and actual product-quality judgment.
+Keep omission explicit; a slice is not full-product coverage. For linked views, explain each reachable transition and the state it depends on. Do not invent backend states or claim a visual concept is implemented. Continue the applicable approval, rendered review, responsive and accessibility checks before claiming the product outcome.
 
 ## Critique, refinement, and handoff
 

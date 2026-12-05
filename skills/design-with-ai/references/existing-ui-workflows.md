@@ -57,8 +57,8 @@ Before editing:
 3. Classify the surface and state its first-screen job.
 4. Build the applicable contract ledger from `core-design-workflow.md`.
 5. Read project design rules, tokens, primitives, and representative incumbent
-   visual evidence. Prefer actual existing components and supported variants
-   using the reuse decision order in `premise-challenge.md`.
+   renders. Preserve tested behavior where it fits without inheriting the
+   existing visual arrangement by default.
 6. Apply `premise-challenge.md` to the inspected baseline and affected scope
    before production edits, including quick work and shared component changes.
    A sound isolated mechanical repair remains targeted.
@@ -274,8 +274,8 @@ Before production edits:
    `improve-existing`.
 5. Write the purpose/meaning brief and current art-direction verdict.
 6. For deep work, compare 2-3 genuinely different macrostructure/IA directions
-   and at least two distinct visual worlds. One direction is a zero-inheritance
-   control built from locked contracts and purpose, not the current DOM order.
+   and at least two distinct visual worlds. Compare how they serve the brief,
+   not how many inherited pieces they replace.
 7. Give every direction a compact wireframe/topology fingerprint and tradeoffs.
 8. Complete a redesign-delta table across product role, content priority and
    assignment, IA/entry points, macro composition, repeated-unit archetype,
@@ -286,9 +286,8 @@ Before production edits:
    interaction/visual semiotics remain inherited.
 10. Keep the implementation lock `CLOSED` until the user approves one named
     direction from the pre-code redesign packet.
-11. Build the high-consequence representative slice first. The first desktop and
-    mobile renders are a kill gate. A direction that still reads as the old
-    concept or a generic category template is discarded before polish.
+11. Build the high-consequence representative slice first. Review desktop and
+    mobile against the brief; fix a failed premise before polishing.
 12. After the direction survives, inspect a representative integrated render
     for style overcorrection: do distinct tasks retain distinct visual grammar,
     or has one all-over motif simply replaced another?
