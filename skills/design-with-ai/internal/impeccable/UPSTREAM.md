@@ -20,8 +20,7 @@ fixture, but it still shows `/impeccable document`. Native Live remains gated;
 no upstream browser script, new Loop commands or account/upload actions are
 adopted. This does not qualify signed-in consent migration or a production rollout.
 
-The tagged engine and launcher review does not advance the broader reviewed
-source checkpoint or the historical selective vendor-snapshot pin.
+The separate [upstream drift review](../../../../docs/upstream-reviews/2026-12-05-pr493-drift.md) records the current source checkout without changing the historical vendor pin or qualifying Native Live.
 
 ---
 
