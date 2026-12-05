@@ -34,11 +34,28 @@ test('host binds identity and actual evidence refs without trusting model-writte
  assert.notEqual(r.review.reviewer.runId,r.review.reviewer.implementerRunId);
  assert.ok(r.review.directions[1].artifactRefs.length>2);
 });
-test('same reviewer thread, missing proof, bad checks or a rejected contextual alternative cannot qualify',()=>{
+test('same reviewer thread, missing proof, bad checks or a rejected selected context claim cannot qualify',()=>{
  let f=response();f.assessment.threadId=f.implementerSession;assert.throws(()=>normalizeIndependentReview(f),/REVIEW_SESSION_IDENTITY/);
  f=response();f.assessment.value.contextAssessments=[];assert.throws(()=>normalizeIndependentReview(f),/REVIEW_CONTEXT_COVERAGE/);
  f=response();f.assessment.value.checks.inventory.verdict='FAIL';assert.equal(normalizeIndependentReview(f).status,'REWORK_REQUIRED');
  f=response();f.assessment.value.contextAssessments[0].verdict='NOT_QUALIFIED';f.assessment.value.contextAssessments[0].checks.worldContinuity.verdict='FAIL';assert.equal(normalizeIndependentReview(f).status,'REWORK_REQUIRED');
+});
+
+test('scoped scene review can recommend a separate direction without a context proof',()=>{
+ const f=response();
+ for(const d of f.packet.directions){
+  d.comparison.contextProofs=[];
+  for(const row of d.comparison.sceneCompositions){
+   row.mode='SEPARATE_UI';row.contextProofId=null;
+  }
+ }
+ delete f.assessment.value.contextAssessments;
+ const result=normalizeIndependentReview(f);
+ assert.equal(result.status,'REVIEW_READY');
+ assert.deepEqual(result.review.contextAssessments,[]);
+ assert.equal(result.review.checks.sceneComposition.verdict,'PASS');
+ f.assessment.value.checks.sceneComposition.verdict='FAIL';
+ assert.equal(normalizeIndependentReview(f).status,'REWORK_REQUIRED');
 });
 
 test('pure UI review has no scene proof assessments and cannot fabricate them',()=>{

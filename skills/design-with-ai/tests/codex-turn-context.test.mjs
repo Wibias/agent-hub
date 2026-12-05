@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, utimesSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { classifyPrompt, recordTurnHook, readTurnContext } from "../scripts/codex-turn-context.mjs";
+import { classifyPrompt, gateCommand, recordTurnHook, readTurnContext } from "../scripts/codex-turn-context.mjs";
 import { handleStop } from "../scripts/codex-stop-gate.mjs";
 import { runGate, checkProof } from "../scripts/run-iteration-gate.mjs";
 import { initializeLedger, importFindings, makeLedgerBaseline, readLedger, syncLedger } from "../scripts/findings-ledger.mjs";
@@ -367,7 +367,7 @@ test("a real native gate registers a verified hint even when Codex cwd is severa
 }));
 
 
-test("native index diagnoses a current registered proof outside the actual Codex cwd", () => fixture(async f => {
+test("foreign index is not a turn mismatch until a same-turn tool event points at that proof", () => fixture(async f => {
   const workspace = join(f.root, "session-workspace");
   const otherProject = join(f.root, "unrelated-workspace", "PCGuardian");
   mkdirSync(workspace, { recursive: true });
@@ -384,14 +384,27 @@ test("native index diagnoses a current registered proof outside the actual Codex
   assert.equal(inspectRecentNativeGateProofs({
     cwd: workspace, startedAt: turn.promptAt, indexRoot,
   }).status, "INDEX_CWD_DISJOINT");
-  const result = await handleStop({
-    ...event, hook_event_name: "Stop", stop_hook_active: false,
-    last_assistant_message: "PARTIAL: Auswahlzustand offen.",
-  }, { turnRoot: f.stateRoot, gateIndexRoot: indexRoot });
+  const stop = { ...event, hook_event_name: "Stop", stop_hook_active: false,
+    last_assistant_message: "PARTIAL: Auswahlzustand offen." };
+  const opts = { turnRoot: f.stateRoot, gateIndexRoot: indexRoot };
+  const unbound = await handleStop(stop, opts);
+  assert.equal(unbound.decision, "block");
+  assert.equal(unbound.status, "MISSING_VERIFIED_GATE_PROOF");
+  assert.equal(unbound.proofStatus, "NO_GATE_COMMAND");
+  assert.equal(unbound.gateIndexStatus, "INDEX_CWD_DISJOINT");
+
+  assert.equal(recordTurnHook({
+    ...event, hook_event_name: "PostToolUse", tool_name: "functions.exec",
+    tool_input: { code: "opaque host wrapper" },
+    tool_response: { content: [{ type: "text", text: JSON.stringify({
+      proofPath: n.proof, processExitCode: 0,
+    }) }] },
+  }, { root: f.stateRoot }).cause, "PROOF_HINT_CANDIDATE");
+  const result = await handleStop(stop, opts);
   assert.equal(result.decision, "block");
   assert.equal(result.status, "WORKSPACE_SCOPE_MISMATCH");
   assert.equal(result.proofStatus, "NO_GATE_COMMAND");
-  assert.equal(result.gateIndexStatus, "INDEX_CWD_DISJOINT");
+  assert.equal(result.gateIndexStatus, "INDEX_PROOF_ROOT_DISJOINT");
   assert.match(result.reason, /Do not rerun the same gate/);
   assert.match(result.reason, /open a Codex session with the target native project's/);
   assert.doesNotMatch(result.reason, /Before finishing, write the iteration receipt/);
@@ -402,14 +415,26 @@ test("native index diagnoses a current registered proof outside the actual Codex
   assert.equal(retried.continue, true);
   assert.equal(retried.status, "WORKSPACE_SCOPE_MISMATCH");
   assert.equal(retried.proofStatus, "NO_GATE_COMMAND");
-  assert.equal(retried.gateIndexStatus, "INDEX_CWD_DISJOINT");
+  assert.equal(retried.gateIndexStatus, "INDEX_PROOF_ROOT_DISJOINT");
   assert.match(retried.systemMessage, /Do not rerun the same gate/);
   const diagnostic = createDiagnostic({
     event, report: turn, result, transcriptState: "NATIVE_TURN_EVENTS",
   });
-  assert.equal(diagnostic.nativeIndex, "INDEX_CWD_DISJOINT");
+  assert.equal(diagnostic.nativeIndex, "INDEX_PROOF_ROOT_DISJOINT");
   assert.equal(diagnostic.cause, "WORKSPACE_SCOPE_MISMATCH");
   assert.ok(!JSON.stringify(diagnostic).includes(otherProject));
+
+  recordTurnHook({ ...event, hook_event_name: "UserPromptSubmit",
+    prompt: "Verbessere PCGuardian mit design-with-ai." }, { root: f.stateRoot });
+  const command = 'node run-iteration-gate.mjs --receipt "' + n.receipt +
+    '" --baseline "' + n.baseline + '" --ledger "' + n.ledger + '" --source-root "' +
+    otherProject + '" --proof "' + n.proof + '"';
+  assert.equal(recordTurnHook({ ...f.tool(command), cwd: workspace },
+    { root: f.stateRoot }).cause, "GATE_CANDIDATE");
+  const explicit = await handleStop(stop, opts);
+  assert.equal(explicit.decision, "block");
+  assert.equal(explicit.status, "WORKSPACE_SCOPE_MISMATCH");
+  assert.equal(explicit.proofStatus, "WORKSPACE_SCOPE_MISMATCH");
 }));
 
 test("native index distinguishes a registered but rejected proof from no registration", () => fixture(async f => {
@@ -556,3 +581,272 @@ test("broad natural-language design and interaction assignments require structur
   assert.equal(classifyPrompt("Fix the UI clipping with design-with-ai.").structuralRequired,undefined);
   assert.equal(classifyPrompt("Bewerte die Gestaltung und Funktionalität mit design-with-ai.").structuralRequired,undefined);
 });
+
+const naturalArtRequests = [
+  "Erstelle für Sub Schulden neue Assets.",
+  "Ich möchte, dass du die vorhandenen Assets verbesserst.",
+  "Verbessere das Design von Sub Schulden und die vorhandenen Assets.",
+  "Nutze den aktualisierten design-with-ai-Skill und führe die Designverbesserung von Sub Schulden fort. Die bisherigen funktionalen Verbesserungen bleiben erhalten. Konzentriere dich diesmal insbesondere auf Assets, Hintergründe, visuelle Identität und die Konsistenz sämtlicher Modulansichten. Arbeite eigenständig und schließe die gestalterische Verbesserung ab.",
+  "Verbessere die vorhandenen Assets",
+  "Erstelle neue Assets",
+];
+
+test("the observed structural gate selects existing enforcement for verbatim natural-language requests", () => fixture(async f => {
+  for (const prompt of naturalArtRequests) {
+    assert.equal(recordTurnHook(f.prompt(prompt), {root:f.stateRoot}).recorded,true);
+    assert.equal(readTurnContext(f.event,{root:f.stateRoot}).structuralRequired,undefined);
+    assert.equal(recordTurnHook(f.tool('node run-iteration-gate.mjs --receipt receipt.json --proof proof.json --require-structural'),{root:f.stateRoot}).cause,"GATE_CANDIDATE");
+    const context = readTurnContext(f.event,{root:f.stateRoot});
+    assert.equal(context.structuralRequired,true,prompt);
+    assert.equal(context.gateCommands.length,1,prompt);
+    assert.equal(context.userPrompt,"");
+    const result = await handleStop(f.stop, {turnRoot:f.stateRoot});
+    assert.equal(result.decision,"block",prompt);
+    assert.notEqual(result.proofStatus,"VERIFIED_COMPLETE",prompt);
+  }
+}));
+
+test("structured mode is an actual runner flag, not a quoted filename or an example", () => {
+  const cmd = "node run-iteration-gate.mjs --receipt receipt.json --proof proof.json";
+  assert.equal(gateCommand("echo \"" + cmd + " --require-structural\""),null);
+  assert.equal(gateCommand("echo \"example; " + cmd + " --require-structural\""),null);
+  assert.equal(gateCommand(cmd + "; echo --require-structural").requireStructural,false);
+  assert.equal(gateCommand('node run-iteration-gate.mjs --receipt "folder --require-structural test.json" --proof proof.json').requireStructural,false);
+  assert.equal(gateCommand("cd product && " + cmd + " --require-structural").requireStructural,true);
+  assert.equal(gateCommand(cmd + "; " + cmd),null);
+});
+
+test("notification commands unwrap one shell layer and ignore shell comments, not literal hashes", () => {
+  const cmd = "node run-iteration-gate.mjs --receipt receipt.json --proof proof.json";
+  assert.equal(gateCommand(`bash -lc '${cmd} --require-structural'`).requireStructural,true);
+  assert.equal(gateCommand(`sh -c "${cmd} --require-structural"`).requireStructural,true);
+  assert.equal(gateCommand(cmd + " # note --require-structural --proof stale.json").requireStructural,false);
+  assert.equal(gateCommand(cmd + " # note --require-structural --proof stale.json").options.proof,"proof.json");
+  assert.equal(gateCommand("# echo ignored; " + cmd),null);
+  assert.equal(gateCommand('# skipped\n' + cmd).options.proof,"proof.json");
+  assert.equal(gateCommand('node run-iteration-gate.mjs --receipt "dir/#receipt.json" --proof folder/proof#1.json').options.proof,"folder/proof#1.json");
+  assert.equal(gateCommand('node run-iteration-gate.mjs --receipt "dir/#receipt.json" --proof folder/proof#1.json').options.receipt,"dir/#receipt.json");
+});
+
+test("a rejected structured attempt affects proof mode but never registers a proof candidate", () => fixture(f => {
+  recordTurnHook(f.prompt(naturalArtRequests[0]),{root:f.stateRoot});
+  const failed = {...f.tool("node run-iteration-gate.mjs --receipt receipt.json --proof proof.json --require-structural"),tool_response:{exit_code:1}};
+  assert.equal(recordTurnHook(failed,{root:f.stateRoot}).cause,"STRUCTURAL_ATTEMPT");
+  let context=readTurnContext(f.event,{root:f.stateRoot});
+  assert.equal(context.structuralRequired,true);
+  assert.deepEqual(context.gateCommands,[]);
+  recordTurnHook(f.prompt("Evaluate the existing art"),{root:f.stateRoot});
+  context=readTurnContext(f.event,{root:f.stateRoot});
+  assert.equal(context.structuralRequired,undefined);
+  assert.deepEqual(context.gateCommands,[]);
+}));
+
+test("a same-turn project patch activates existing completion checks without a gate invocation", () => fixture(async f => {
+  for (const prompt of naturalArtRequests.slice(0,3)) {
+    recordTurnHook(f.prompt(prompt),{root:f.stateRoot});
+    recordTurnHook(f.tool('Get-Content "/workspace/.agents/skills/design-with-ai/SKILL.md"'),{root:f.stateRoot});
+    const patch = path => ({...f.event,hook_event_name:"PostToolUse",tool_name:"apply_patch",
+      tool_input:{patch:`*** Begin Patch\n*** Add File: ${path}\n+fixture\n*** End Patch\n`},tool_response:{ok:true}});
+    assert.equal(recordTurnHook(patch(".codex-scratch/concept.svg"),{root:f.stateRoot}).recorded,false);
+    assert.equal(recordTurnHook(patch("../foreign.svg"),{root:f.stateRoot}).recorded,false);
+    const failed = {...patch("src/illustration.svg"),tool_response:{ok:false}};
+    assert.equal(recordTurnHook(failed,{root:f.stateRoot}).recorded,false);
+    writeFileSync(join(f.root,"illustration.svg"),"<svg/>");
+    assert.equal(recordTurnHook(patch("illustration.svg"),{root:f.stateRoot}).cause,"PROJECT_PATCH");
+    const result = await handleStop(f.stop,{turnRoot:f.stateRoot});
+    assert.equal(result.decision,"block",prompt);
+    assert.equal(result.proofStatus,"NO_GATE_COMMAND",prompt);
+  }
+}));
+
+test("a mere skill read during a read-only audit is not a modifying turn", () => fixture(async f => {
+  recordTurnHook(f.prompt("Prüfe, ob wir die vorhandenen Assets verbessern sollten."),{root:f.stateRoot});
+  recordTurnHook(f.tool('Get-Content "/workspace/.agents/skills/design-with-ai/SKILL.md"'),{root:f.stateRoot});
+  assert.equal((await handleStop(f.stop,{turnRoot:f.stateRoot})).status,"READ_ONLY_OR_OUT_OF_SCOPE");
+}));
+
+test("original general module improvement does not create an asset mandate", () => {
+  assert.deepEqual(classifyPrompt("Nutze den aktualisierten design-with-ai-Skill und verbessere das nächste Modul eigenständig."),
+    { modifying: true, explicit: true });
+});
+
+test("independent implementation co-task is distinct from reviewing whether to implement", () => {
+  assert.deepEqual(classifyPrompt("Review and implement the existing UI fixes with design-with-ai."),
+    { modifying: true, explicit: true });
+  assert.deepEqual(classifyPrompt("Review whether to implement the UI fixes and create new assets with design-with-ai."),
+    { modifying: false, explicit: true });
+});
+
+test("read-only and bounded repairs do not request structural art work", () => {
+  for (const prompt of [
+    "Bewerte und vergleiche die vorhandenen Assets.",
+    "Bewerte das Modul. Konzentriere dich besonders auf Assets und Hintergründe.",
+    "Prüfe, ob wir die vorhandenen Assets verbessern sollten.",
+    "Do not create new assets; fix the missing title.",
+    "Do not redesign the existing scene.",
+    "Do not improve the UI and rework the existing scene.",
+    "Use design-with-ai audit-surface. Assess whether we should rework the existing scene.",
+    "Prüfe, ob wir die vorhandenen Assets verbessern sollten. Konzentriere dich auf die Assets.",
+    "Die vorhandenen Assets nicht überarbeiten.",
+    "Fix the cropped background on mobile.",
+    "Improve UI readability over existing assets.",
+    "Verbessere den Kontrast der UI über dem vorhandenen Hintergrund.",
+    "Update the asset URL to fix a 404.",
+    "Use design-with-ai. Please update the existing asset manifest.",
+    "Use design-with-ai. Please update existing asset attribution.",
+    "Use design-with-ai: Improve the UI with clearer overlays over the existing assets.",
+    "Gestalte einen neuen Dialog für die vorhandenen Assets.",
+    "Improve the loader for the existing scenes.",
+    "Rework the asset pipeline, not the artwork.",
+  ]) assert.equal(classifyPrompt(prompt).structuralRequired, undefined, prompt);
+});
+
+async function gitScratchGateFixture(root) {
+  const { spawnSync } = await import("node:child_process");
+  mkdirSync(root, { recursive: true });
+  const result = spawnSync("git", ["init", "--quiet", root], { encoding: "utf8", windowsHide: true });
+  assert.equal(result.status, 0, result.stderr);
+  const original = nativeGateFixture(root);
+  const scratch = join(root, ".codex-scratch", "sub-debts-surface-finish");
+  mkdirSync(scratch, { recursive: true });
+  const proof = join(scratch, "iteration-proof.json");
+  const receipt = join(scratch, "iteration-receipt.json");
+  const baseline = join(scratch, "prior.json");
+  const data = JSON.parse(readFileSync(original.receipt, "utf8"));
+  delete data.surfaceKind;
+  writeFileSync(receipt, JSON.stringify(data));
+  writeFileSync(baseline, readFileSync(original.baseline));
+  return { proof, receipt, baseline, ledger: original.ledger };
+}
+
+test("Stop discovers an opaque Git v2 gate under project scratch instead of blaming a stale foreign index", () => fixture(async f => {
+  const workspace = join(f.root, "streamer-content");
+  const sibling = join(f.root, "streamer-content-sibling");
+  const p = await gitScratchGateFixture(workspace);
+  const { spawnSync } = await import("node:child_process");
+  const git = (...args) => {
+    const result = spawnSync("git", ["-C", workspace, ...args], { encoding: "utf8", windowsHide: true });
+    assert.equal(result.status, 0, result.stderr);
+  };
+  git("-c", "user.name=Scope test", "-c", "user.email=scope@example.invalid",
+    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=" + join(f.root, "empty-hooks"),
+    "commit", "--allow-empty", "--message", "Fixture");
+  git("worktree", "add", "--detach", sibling);
+  const indexRoot = join(f.root, "private-index");
+  const staleProject = join(f.root, "unrelated", "DesktopProject");
+  assert.equal(recordNativeGateProof({
+    proofPath: join(staleProject, ".design-with-ai", "iteration-proof.json"),
+    sourceRoot: staleProject, executedAt: "2000-01-01T00:00:00.000Z",
+  }, { indexRoot }).recorded, true);
+  const event = { ...f.event, cwd: workspace };
+  const subfolder = join(workspace, "src");
+  mkdirSync(subfolder);
+  for (const cwd of [workspace, subfolder, sibling, f.root]) {
+    recordTurnHook({ ...f.prompt("Improve the Sub Schulden UI with design-with-ai."), cwd }, { root: f.stateRoot });
+  }
+  const g = runGate({ ...p, workspaceCwd: workspace, nativeGateIndexRoot: indexRoot });
+  assert.equal(g.exitCode, 0, JSON.stringify(g.proof.result));
+  assert.equal(g.proof.schemaVersion, 2);
+  assert.deepEqual(readTurnContext(event, { root: f.stateRoot }).gateCommands, []);
+  const stop = { ...f.stop, cwd: workspace, stop_hook_active: true,
+    last_assistant_message: "PARTIAL: final render remains open." };
+  const opts = { turnRoot: f.stateRoot, gateIndexRoot: indexRoot };
+  const verified = await handleStop(stop, opts);
+  assert.equal(verified.status, "VERIFIED_INCOMPLETE", JSON.stringify(verified));
+
+  const inside = await handleStop({ ...stop, cwd: subfolder }, opts);
+  assert.equal(inside.status, "VERIFIED_INCOMPLETE", JSON.stringify(inside));
+  const otherWorktree = await handleStop({ ...stop, cwd: sibling }, opts);
+  assert.equal(otherWorktree.gateIndexStatus, "INDEX_CWD_DISJOINT", JSON.stringify(otherWorktree));
+  assert.equal(otherWorktree.status, "RETRY_LIMIT_NOT_VERIFIED", JSON.stringify(otherWorktree));
+  assert.equal(recordTurnHook({
+    ...f.event, cwd: sibling, hook_event_name: "PostToolUse", tool_name: "functions.exec",
+    tool_input: { code: "opaque host wrapper" },
+    tool_response: { content: [{ type: "text", text: JSON.stringify({
+      proofPath: p.proof, processExitCode: 0,
+    }) }] },
+  }, { root: f.stateRoot }).cause, "PROOF_HINT_CANDIDATE");
+  const boundSibling = await handleStop({ ...stop, cwd: sibling }, opts);
+  assert.equal(boundSibling.status, "WORKSPACE_SCOPE_MISMATCH", JSON.stringify(boundSibling));
+  const parent = await handleStop({ ...stop, cwd: f.root }, opts);
+  assert.equal(parent.proofStatus, "NO_GATE_COMMAND", JSON.stringify(parent));
+  assert.equal(parent.status, "RETRY_LIMIT_NOT_VERIFIED", JSON.stringify(parent));
+
+  writeFileSync(join(workspace, "MainForm.cs"), "Changed after gate.");
+  const changed = await handleStop(stop, opts);
+  assert.equal(changed.proofStatus, "WORKTREE_CHANGED", JSON.stringify(changed));
+}));
+
+test("Windows Git proof retains lexical artifact ownership through a worktree path alias", { skip: process.platform !== "win32" }, () => fixture(async f => {
+  const { realpathSync, symlinkSync } = await import("node:fs");
+  const realTree = join(f.root, "workspaces");
+  const workspace = join(realTree, "streamer-content");
+  await gitScratchGateFixture(workspace);
+  const aliasTree = join(f.root, "workspaces-alias");
+  symlinkSync(realTree, aliasTree, "junction");
+  const alias = join(aliasTree, "streamer-content");
+  assert.notEqual(alias, realpathSync.native(alias));
+  const scratch = join(alias, ".codex-scratch", "sub-debts-surface-finish");
+  const p = {
+    proof: join(scratch, "iteration-proof.json"),
+    receipt: join(scratch, "iteration-receipt.json"),
+    baseline: join(scratch, "prior.json"),
+    ledger: join(alias, ".design-with-ai", "findings-ledger.json"),
+  };
+  const indexRoot = join(f.root, "private-index");
+  recordTurnHook({ ...f.prompt("Improve the Sub Schulden UI with design-with-ai."), cwd: alias }, { root: f.stateRoot });
+  const g = runGate({ ...p, workspaceCwd: alias, nativeGateIndexRoot: indexRoot });
+  assert.equal(g.exitCode, 0, JSON.stringify(g.proof.result));
+  assert.equal(g.proof.projectRoot, realpathSync.native(alias));
+  const stop = { ...f.stop, cwd: alias, stop_hook_active: true,
+    last_assistant_message: "PARTIAL: final render remains open." };
+  const options = { turnRoot: f.stateRoot, gateIndexRoot: indexRoot };
+  const matched = await handleStop(stop, options);
+  assert.equal(matched.status, "VERIFIED_INCOMPLETE", JSON.stringify(matched));
+
+  const outside = join(f.root, "outside-worktree");
+  mkdirSync(outside);
+  writeFileSync(join(outside, "receipt.json"), readFileSync(p.receipt));
+  const redirect = join(scratch, "outside");
+  symlinkSync(outside, redirect, "junction");
+  g.proof.receipt.path = join(redirect, "receipt.json");
+  writeFileSync(p.proof, JSON.stringify(g.proof));
+  const rejected = await handleStop(stop, options);
+  assert.equal(rejected.proofStatus, "NO_GATE_COMMAND");
+  assert.equal(rejected.gateIndexStatus, "INDEX_PROOF_FILES_UNSAFE");
+}));
+
+test("indexed Git scratch cannot follow an intermediate junction out of the selected workspace", () => fixture(async f => {
+  const { symlinkSync } = await import("node:fs");
+  const workspace = join(f.root, "streamer-content");
+  const p = await gitScratchGateFixture(workspace);
+  const indexRoot = join(f.root, "private-index");
+  recordTurnHook({ ...f.prompt("Improve the Sub Schulden UI with design-with-ai."), cwd: workspace }, { root: f.stateRoot });
+  const g = runGate({ ...p, workspaceCwd: workspace, nativeGateIndexRoot: indexRoot });
+  assert.equal(g.exitCode, 0, JSON.stringify(g.proof.result));
+  const other = join(f.root, "outside-worktree");
+  mkdirSync(other);
+  writeFileSync(join(other, "receipt.json"), readFileSync(p.receipt));
+  const link = join(workspace, ".codex-scratch", "outside");
+  symlinkSync(other, link, process.platform === "win32" ? "junction" : "dir");
+  g.proof.receipt.path = join(link, "receipt.json");
+  writeFileSync(p.proof, JSON.stringify(g.proof));
+  const result = await handleStop({ ...f.stop, cwd: workspace }, { turnRoot: f.stateRoot, gateIndexRoot: indexRoot });
+  assert.equal(result.decision, "block");
+  assert.equal(result.proofStatus, "NO_GATE_COMMAND");
+  assert.equal(result.gateIndexStatus, "INDEX_PROOF_FILES_UNSAFE");
+}));
+
+test("a stale unrelated index is not evidence that the current workspace is wrong", () => fixture(async f => {
+  const indexRoot = join(f.root, "private-index");
+  const foreign = join(f.root, "outside");
+  const cwd = join(f.root, "active");
+  mkdirSync(cwd);
+  assert.equal(recordNativeGateProof({
+    proofPath: join(foreign, ".design-with-ai", "proof.json"),
+    sourceRoot: foreign, executedAt: "2000-01-01T00:00:00.000Z",
+  }, { indexRoot }).recorded, true);
+  recordTurnHook({ ...f.prompt("Improve the UI with design-with-ai."), cwd }, { root: f.stateRoot });
+  const result = await handleStop({ ...f.stop, cwd }, { turnRoot: f.stateRoot, gateIndexRoot: indexRoot });
+  assert.equal(result.status, "MISSING_VERIFIED_GATE_PROOF", JSON.stringify(result));
+}));

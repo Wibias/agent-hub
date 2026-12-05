@@ -1,6 +1,8 @@
 // Structural concept contract for existing-world integration.
 // These checks bind evidence and reject detached-asset substitutions.
 // They cannot authenticate rendered semantics or reviewer truthfulness.
+import { isProposedCameraRef } from './design-inventory.mjs';
+
 const PURPOSES=['DISPLAY','REVEAL','TRANSITION','INTERACTION','ORIENTATION','FRAMING'];
 const GEOMETRY=new Set(['SCENE_OBJECT','REGION','OCCLUDER']);
 const CAMERAS=new Set(['CAMERA','CAMERA_ANCHOR']);
@@ -44,12 +46,11 @@ export function validateSceneContexts(packet){
     demand(assessed===(p.status==='IN_SCOPE'),'SCENE_INTENT_REQUEST_MISMATCH: '+entry.sceneId+':'+p.purpose);
    }
   }
-  const pairs=requests.flatMap(r=>r.sceneUse.purposes.map(p=>({request:r,purpose:p})));
-  const needed=new Set(pairs.filter(({request:r,purpose:p})=>inv.items.some(i=>i.sceneId===r.sceneUse.sceneId&&viable(i,p))).map(({request:r,purpose:p})=>key(r.id,p)));
-  const qualified=new Set(),artifactPaths=new Set();
+  const purposeCount=requests.reduce((count,r)=>count+r.sceneUse.purposes.length,0);
+  const artifactPaths=new Set();
   for(const d of packet.directions??[]){
    const c=d.comparison,proofs=new Map(),used=new Set();
-   demand(Array.isArray(c?.sceneCompositions)&&c.sceneCompositions.length===pairs.length,'SCENE_COMPOSITION_REQUIRED: '+d.id+' must distinguish detached reuse from in-context use for each scoped purpose');
+   demand(Array.isArray(c?.sceneCompositions)&&c.sceneCompositions.length===purposeCount,'SCENE_COMPOSITION_REQUIRED: '+d.id+' must distinguish detached reuse from in-context use for each scoped purpose');
    demand(Array.isArray(c.contextProofs),'SCENE_CONTEXT_PROOFS_REQUIRED: '+d.id);
    const rows=new Map((s.stateMatrix??[]).map(r=>[r.id,r]));
    const rendered=(c.evidence??[]).map(e=>rows.get(e.stateId)).filter(Boolean);
@@ -74,7 +75,7 @@ export function validateSceneContexts(packet){
     const f=proof.framing;
     demand(keys(f,['mode','cameraRef','reason'])&&['STATIC','REFRAMED','CUT','MOVE'].includes(f.mode)&&text(f.cameraRef)&&text(f.reason),'SCENE_CONTEXT_FRAMING_REQUIRED: '+d.id);
     const camera=items.get(f.cameraRef);
-    demand((camera?.sceneId===proof.sceneId&&CAMERAS.has(camera.kind))||f.cameraRef.startsWith('proposed:'),'SCENE_CONTEXT_CAMERA_UNBOUND: '+d.id);
+    demand((camera?.sceneId===proof.sceneId&&CAMERAS.has(camera.kind))||isProposedCameraRef(f.cameraRef),'SCENE_CONTEXT_CAMERA_UNBOUND: '+d.id);
     if(['CUT','MOVE'].includes(f.mode))demand(c.shots?.some(x=>x.sceneId===proof.sceneId&&x.mode===f.mode&&x.toAnchor===f.cameraRef),'SCENE_CONTEXT_SHOT_UNBOUND: '+d.id);
     demand(ref(proof.overview,/\.png$/i)&&ref(proof.recipe,sourceExtensions),'SCENE_CONTEXT_ARTIFACTS_REQUIRED: '+d.id);
     for(const a of [proof.overview,proof.recipe]){
@@ -92,7 +93,7 @@ export function validateSceneContexts(packet){
      const proof=proofs.get(row.contextProofId);
      demand(proof?.sceneId===r.sceneUse.sceneId,'SCENE_CONTEXT_PROOF_MISSING: '+d.id+':'+row.requestId+':'+row.purpose);
      demand(proof.subjectItemIds.some(id=>viable(items.get(id),row.purpose)&&reuse(d,r.id,id)),'SCENE_CONTEXT_REUSE_UNBOUND: '+d.id+':'+row.requestId+':'+row.purpose);
-     used.add(proof.id);qualified.add(k);
+     used.add(proof.id);
     }else demand(row.contextProofId===null,'SCENE_DETACHED_CANNOT_CLAIM_CONTEXT: '+d.id);
    }
    demand(used.size===proofs.size,'SCENE_CONTEXT_UNUSED_PROOF: '+d.id);
@@ -100,7 +101,6 @@ export function validateSceneContexts(packet){
     demand(c.sceneCompositions.some(row=>row.contextProofId===proof.id&&viable(items.get(id),row.purpose)&&reuse(d,row.requestId,id)),'SCENE_CONTEXT_UNUSED_SUBJECT: '+id);
    }
   }
-  for(const k of needed)if(!qualified.has(k))errors.push('SCENE_IN_CONTEXT_ALTERNATIVE_REQUIRED: '+k+' (detached geometry, image or separate UI is not a world-integrated alternative)');
  }catch(error){errors.push(error.message);}
  return errors;
 }
@@ -184,24 +184,19 @@ export function sceneReviewRefs(direction){
 }
 
 export function validateSceneContextReview(review,packet,decision){
- const inv=packet.structuralEvidence.inventory,requests=inv.requests.filter(r=>r.sceneUse);
- if(!requests.length)return [];
+ if(!packet.structuralEvidence.inventory.requests.some(r=>r.sceneUse))return [];
  try{
-  const records=new Map(),all=[];
+  const reviewed=new Set(),all=[];
   for(const d of packet.directions)for(const p of d.comparison.contextProofs??[])all.push({d,p});
   demand(Array.isArray(review.contextAssessments)&&review.contextAssessments.length===all.length,'PRE_EDIT_CONTEXT_REVIEW_REQUIRED: inspect every claimed in-context proof independently');
   for(const row of review.contextAssessments){
    const match=all.find(({d,p})=>d.id===row?.directionId&&p.id===row?.proofId);
    const id=key(row?.directionId,row?.proofId);
-   demand(match&&!records.has(id)&&keys(row,['directionId','proofId','verdict','checks'])&&['QUALIFIED','NOT_QUALIFIED'].includes(row.verdict)&&keys(row.checks,['sourceIdentity','worldContinuity','taskCoupling','comparisonFairness']),'PRE_EDIT_CONTEXT_REVIEW_INVALID');
+   demand(match&&!reviewed.has(id)&&keys(row,['directionId','proofId','verdict','checks'])&&['QUALIFIED','NOT_QUALIFIED'].includes(row.verdict)&&keys(row.checks,['sourceIdentity','worldContinuity','taskCoupling','comparisonFairness']),'PRE_EDIT_CONTEXT_REVIEW_INVALID');
    for(const [name,check] of Object.entries(row.checks))demand(keys(check,['verdict','reason'])&&['PASS','FAIL'].includes(check.verdict)&&text(check.reason),'PRE_EDIT_CONTEXT_REVIEW_CHECK_INVALID: '+name);
    demand((row.verdict==='QUALIFIED')===Object.values(row.checks).every(c=>c.verdict==='PASS'),'PRE_EDIT_CONTEXT_REVIEW_CONTRADICTION');
    if(row.directionId===decision.selectedDirectionId)demand(row.verdict==='QUALIFIED','PRE_EDIT_CONTEXT_SELECTED_NOT_QUALIFIED');
-   records.set(id,row.verdict);
-  }
-  for(const r of requests)for(const purpose of r.sceneUse.purposes){
-   if(!inv.items.some(i=>i.sceneId===r.sceneUse.sceneId&&viable(i,purpose)))continue;
-   demand(packet.directions.some(d=>d.comparison.sceneCompositions.some(c=>c.requestId===r.id&&c.purpose===purpose&&c.mode==='IN_CONTEXT'&&records.get(key(d.id,c.contextProofId))==='QUALIFIED')),'PRE_EDIT_CONTEXT_ALTERNATIVE_NOT_QUALIFIED: '+r.id+':'+purpose);
+   reviewed.add(id);
   }
   return [];
  }catch(error){return [error.message];}

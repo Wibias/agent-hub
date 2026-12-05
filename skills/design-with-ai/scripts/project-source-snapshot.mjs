@@ -97,9 +97,29 @@ function excluded(path, ignored) {
 export function snapshotProjectSource(cwd = process.cwd(), { ignorePaths = [] } = {}) {
   const root = gitRoot(resolve(cwd));
   if (root === null) return null;
+  const staysInside = suffix =>
+    suffix !== ".." && !suffix.startsWith(".." + sep) && !isAbsolute(suffix);
+  let workspaceSpelling = root;
+  if (process.platform === "win32" && !staysInside(relative(root, resolve(cwd)))) {
+    // Match the caller's spelling only at the physical Git root. Preserve
+    // the suffix verbatim: resolving individual inputs could follow a
+    // junction and incorrectly exclude a different source file.
+    let candidate = resolve(cwd);
+    for (;;) {
+      if (relative(root, realpathSync.native(candidate)) === "") {
+        workspaceSpelling = candidate;
+        break;
+      }
+      const parent = dirname(candidate);
+      if (parent === candidate) break;
+      candidate = parent;
+    }
+  }
   const ignored = new Set(ignorePaths.filter(Boolean).map(x => {
     const path = resolve(x);
-    return process.platform === "win32" ? path.toLowerCase() : path;
+    if (process.platform !== "win32") return path;
+    const suffix = relative(workspaceSpelling, path);
+    return (staysInside(suffix) ? resolve(root, suffix) : path).toLowerCase();
   }));
   const names = git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
     .toString("utf8").split("\0").filter(Boolean);

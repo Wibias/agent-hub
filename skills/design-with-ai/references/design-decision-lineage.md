@@ -104,9 +104,10 @@ actual pre-edit full-frame conceptBefore: {path, sha256}. Freeze the
 captureContext and before image in the packet, then retain that exact
 before image in the final state bundle. A baseline for a new surface
 must be the documented adjacent context, not a fictional old UI.
-For HIGH risk normally compare three directions, or record why two
-are viable. An isolated prototype may be rough but must show the actual
-composition, scene object, alternative framing and intended controls.
+For HIGH risk normally compare three viable directions, or record why two
+are viable. At the production checkpoint, a rough prototype must convey
+the proposed composition and any behavior that decides between options.
+It need not contain a scene object or use a prescribed medium.
 An isolated asset preview or text file renamed PNG cannot substitute.
 The existing source/decision validators inspect actual image bytes,
 decoded pixels, matched dimensions and source identity, not aesthetics.
@@ -115,9 +116,9 @@ reference sources, state treatments, and its own reuse dispositions/shot plans.
 The shared inventory has empty dispositions and shots; the validator evaluates
 that inventory separately with each candidate's decisions. Spatial requests
 include the scene-purpose scan in scene-composition.md; each concept resolves
-its viable affordances as well as direct semantic matches. A viable scene
-opportunity must be used or augmented in at least one evaluated alternative.
-A justified separate representation may be selected. No generic approval
+its viable affordances as well as direct semantic matches. A candidate may
+justify staying separate without a companion integration prototype.
+A scene-native claim still needs source-bound evidence. No generic approval
 of reuse for a different candidate. A compact decision packet does not require
 a separate slice for ordinary quick/standard work, but retain applicable deep
 slice and human locks. Identical structural fields or reused concept evidence
@@ -187,14 +188,10 @@ conceptReview.contextAssessments contains one entry for every contextProof:
 {directionId, proofId, verdict: QUALIFIED | NOT_QUALIFIED, checks}.
 checks contains sourceIdentity, worldContinuity, taskCoupling and
 comparisonFairness, each {verdict: PASS | FAIL, reason}.
-QUALIFIED requires all four PASS. A selected in-context proof must qualify;
-at least one independently qualified proof must cover each known viable
-scene request/purpose even if a separate direction wins. Qualification
-means a genuine comparable test, not the best design. Do not downgrade
-a scene to a detached asset or claim an untested narrow layout makes it
-unsuitable. Keep separate 2D and hybrid solutions eligible after the
-actual scene comparison. A missing review or rejected sole in-context
-proof means REWORK_REQUIRED, not implementation authorization.
+QUALIFIED requires all four PASS. A selected in-context proof must qualify.
+A rejected exploratory integration does not veto a stronger separate
+direction. Do not relabel an unverified claim or hide the scoped source.
+The independent review still has to support the selected direction.
 
 `structuralIdentity: MATCHED` is not
 permission or completion. The validator deliberately reports
@@ -354,7 +351,7 @@ Bind the slice to the selected `sourceDirectionRef` and identify the actual repr
 - `interactions`, `criticalStates`, `transitions` and reachability, including error and permission boundaries where applicable;
 - `responsiveBehavior`, `visualDecisions`, and honest `tradeoffs`.
 
-Keep omission explicit; a slice is not full-product coverage. For linked views, explain each reachable transition and the state it depends on. Do not invent backend states or claim a visual concept is implemented. Continue DWA's real rendered review, responsive and accessibility verification, existing pre-code/kill gates, and actual product-quality judgment.
+Keep omission explicit; a slice is not full-product coverage. For linked views, explain each reachable transition and the state it depends on. Do not invent backend states or claim a visual concept is implemented. Continue the applicable approval, rendered review, responsive and accessibility checks before claiming the product outcome.
 
 ## Critique, refinement, and handoff
 

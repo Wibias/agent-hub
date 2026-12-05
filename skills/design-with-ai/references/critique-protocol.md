@@ -163,11 +163,16 @@ those checks. Provide the actual applicable test results before final
 acceptance, and rebind/review changed subjects. Reuse eligible exact
 unchanged observations; do not repeat already completed independent reads.
 
-Provide the goal, locked constraints, representative baseline/current images,
-transition samples and frozen state matrix first. Do not provide the
-implementer's preferred option or claimed PASS at that stage. Only then
-provide the concepts, selected direction, trade-offs, inventory dispositions
-and actual references for independent rationale challenge. The reviewer
+Provide the original user request, locked constraints, representative
+baseline/current images, transition samples and frozen state matrix first.
+Do not provide the implementer's preferred option or claimed PASS at that stage.
+Judge the experience against that brief before reading the implementer's
+rationale: what is clearer, more usable, or more distinctive in the actual
+render? Does it hold up at a realistic pace and size? Identify visual or
+interaction weaknesses even if the artifacts are mechanically valid.
+Effort, new assets, unusual geometry and checklist completion are not
+quality. Mark an unmet brief REVISE and a claim without evidence
+NOT_VERIFIED. Then examine the rationale and existing evidence. The reviewer
 must inspect pixels and applicable actual interaction/performance evidence,
 not just source, summaries, screenshots' filenames or a mechanical report.
 A reviewer may abstain when evidence is unavailable. Keep reviewer execution
@@ -180,13 +185,16 @@ approval cannot waive broken functionality or accessibility.
 Use both FUNCTIONAL_QUALITY and VISUAL_DIRECTION_FIT per state, not a single
 taste number. Inspect whole affected surfaces, adjacent chrome, component
 and asset relationships, repeated motifs and shared-consumer examples.
-For scene-facing work, inspect the chosen treatment in the actual whole
-scene. Under REUSE, COMPOSITION and MOTION_SPATIAL, assess whether the room's
-useful display, reveal, framing and transition opportunities were considered;
-flag unsupported dismissal of a materially better scene-native alternative,
-artificial competing surfaces, invented affordances or spectacle that harms
-clarity. A justified conventional solution can pass. Evaluate observed
-outcomes and actual interaction/fallback, not the mere presence of 3D.
+For scene-facing work, inspect the chosen treatment in the whole scene.
+Under REUSE, COMPOSITION and MOTION_SPATIAL, judge whether the choice serves
+the outcome. Call out competing surfaces, invented behavior or spectacle
+that harms clarity, whichever technique produced it. A simpler presentation
+can win. Evaluate actual interaction and fallback, not the presence of 3D.
+When desktop is primary, judge desktop on its own merits: do framing,
+objects, UI and any movement express the same idea from anticipation through
+action and feedback, or were familiar controls only dressed as props? Judge
+what becomes easier to see, understand or do, and whether the whole
+composition works as design. Then judge the mobile adaptation separately.
 The versioned DWA-EXPERIENCE-1 rubric covers PURPOSE, HIERARCHY,
 COMPOSITION, CONTAINMENT, REUSE, DENSITY, TYPOGRAPHY, RHYTHM, ASSET_CRAFT,
 INTERACTION, STATE_COMPLETENESS, SPECIFICITY, MOTION_SPATIAL, ACCESSIBILITY,

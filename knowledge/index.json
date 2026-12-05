@@ -243,7 +243,7 @@
       "harness": "agents",
       "scope": "global",
       "name": "design-with-ai",
-      "description": "Canonical default owner for visible product-UI design, audit, polish, restyling, redesign, new surfaces, design-to-code handoff specs, product-UI data visualization, native/mobile UI, motion review/build, interactive spatial product UI and camera transitions, and Penpot MCP product-design work including design-system audits, visual-token cleanup, screen design, components, variants, palette, component style, spacing, and typography. Use for ordinary \"make this look better\" work. Not for backend/server infrastructure, authentication or protocol deployment, general code review, non-UI chart/report generation, module/API interface design (route those to codebase-design), or copy-only edits. Explicit Impeccable requests use the integrated DWA command route.",
+      "description": "Canonical default owner for visible product-UI design, audit, polish, restyling, redesign, new surfaces, design-to-code handoff specs, product-UI data visualization, native/mobile UI, motion review/build, product asset and scene design, interactive spatial product UI and camera transitions, and Penpot MCP product-design work including design-system audits, visual-token cleanup, screen design, components, variants, palette, component style, spacing, and typography. Use for ordinary \"make this look better\" work. Not for backend/server infrastructure, authentication or protocol deployment, general code review, non-UI chart/report generation, module/API interface design (route those to codebase-design), or copy-only edits. Explicit Impeccable requests use the integrated DWA command route.",
       "tags": [
         "design",
         "with",
@@ -261,7 +261,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "bda2071340df9e3f8b2476bad41d3a65234e4473ec2b056cb285744087bb419e"
+      "contentHash": "b6630df73fb29fb25f4fa96c7a0bf58d4b45fa3671c2c04cd340a327cd8ae469"
     },
     {
       "id": "agents/diagnose",

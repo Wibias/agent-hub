@@ -5,22 +5,19 @@
 import { createReadStream, existsSync, readFileSync, statSync, lstatSync, readdirSync, realpathSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { homedir, tmpdir } from "node:os";
-import { isAbsolute, resolve, sep, dirname, basename, join } from "node:path";
+import { isAbsolute, resolve, relative, sep, dirname, basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkProof } from "./run-iteration-gate.mjs";
 import { decideRepairLoop } from "./repair-loop-controller.mjs";
 import { appendStopDiagnostic } from "./stop-diagnostic-journal.mjs";
 import { isGitProject, discoverProjectLedger } from "./findings-ledger.mjs";
 import { discoverNativeSourceRoot, gitRoot } from "./project-source-snapshot.mjs";
-import { readTurnContext, classifyPrompt } from "./codex-turn-context.mjs";
+import { readTurnContext, classifyPrompt, gateCommand } from "./codex-turn-context.mjs";
 import { inspectPhaseForStop } from "./codex-preedit-guard.mjs";
-import { defaultNativeGateIndexRoot, inspectRecentNativeGateProofs } from "./native-gate-proof-index.mjs";
+import { defaultNativeGateIndexRoot, gateArtifactDirectories, inspectRecentNativeGateProofs } from "./native-gate-proof-index.mjs";
 
 const SKILL_PATH = /(?:^|[\\/])design-with-ai[\\/]SKILL\.md/i;
-const GATE_RUN = /(?:^|[\s;"'\\/])run-iteration-gate\.mjs/i;
-const EXPLICIT = /design-with-ai|design with ai/i;
 const EXEC_TOOL = /exec|shell|command|terminal|powershell|bash|functions\.exec/i;
-const ARG = /(?:^|\s)--(receipt|baseline|ledger|render-evidence|source-root|proof|check-proof)\s+(?:"([^"]+)"|'([^']+)'|(\S+))/g;
 const MAX_LOG_BYTES = 80 * 1024 * 1024;
 // A v3 proof can carry a bounded matrix and many artifact identities.
 const MAX_PROOF_BYTES = 4 * 1024 * 1024;
@@ -38,7 +35,12 @@ const within = (path, parent) => {
   return a === b || a.startsWith(b + sep);
 };
 function commandValue(value) {
-  if (Array.isArray(value)) return value.map((x) => String(x)).join(" ");
+  if (Array.isArray(value)) {
+    if (/^(?:bash|sh|pwsh|powershell)(?:\.exe)?$/i.test(String(value[0] ?? ""))) {
+      return String(value.at(-1) ?? "");
+    }
+    return value.map((x) => String(x)).join(" ");
+  }
   if (typeof value === "string") return value;
   return "";
 }
@@ -51,15 +53,6 @@ function getCommand(payload) {
     if (obj(json)) return commandValue(json.command ?? json.cmd ?? json.script);
   } catch { /* raw shell command */ }
   return args;
-}
-function parseOptions(command) {
-  const options = new Map();
-  for (const m of command.matchAll(ARG)) {
-    if (options.has(m[1])) return null;
-    options.set(m[1], m[2] ?? m[3] ?? m[4]);
-  }
-  if (!options.has("receipt") || !options.has("proof") || options.has("check-proof")) return null;
-  return Object.fromEntries(options);
 }
 function localAllowed(path, cwd, home) {
   if (typeof path !== "string" || !path.length || path.length > MAX_PATH_LENGTH ||
@@ -99,48 +92,63 @@ function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null) {
         !isAbsolute(proof.renderEvidence.path)))) {
     return reject("INDEX_PROOF_METADATA_INVALID");
   }
-  const gitMode=proof.sourceRoot===null;
-  const sourceRoot = resolve(gitMode?proof.projectRoot:proof.sourceRoot);
-  if (!localAllowed(sourceRoot, cwd, home) ||
-      !(gitMode?within(cwd,sourceRoot):(within(cwd, sourceRoot) || within(sourceRoot, cwd)))) {
-    return reject("INDEX_PROOF_ROOT_DISJOINT");
-  }
-  const artifacts = join(sourceRoot, ".design-with-ai");
-  if (!within(proofPath, artifacts) || !within(proof.receipt.path, artifacts) ||
-      !within(proof.baseline.path, artifacts) ||
-      !(within(resolve(proof.ledger.path), join(artifacts, "findings-ledger.json")) &&
-        within(join(artifacts, "findings-ledger.json"), resolve(proof.ledger.path)))) {
-    return reject("INDEX_PROOF_ARTIFACT_PATH_INVALID");
-  }
-  if (proof.renderEvidence && (!obj(proof.renderEvidence) ||
-      !within(proof.renderEvidence.path, artifacts))) {
-    return reject("INDEX_PROOF_ARTIFACT_PATH_INVALID");
-  }
-  try {
-    if (lstatSync(artifacts).isSymbolicLink() ||
-        !lstatSync(artifacts).isDirectory()) return reject("INDEX_PROOF_FILES_UNSAFE");
-    const realDir = realpathSync(artifacts);
-    for (const path of [proofPath, proof.receipt.path, proof.baseline.path,
-      proof.ledger.path, proof.renderEvidence?.path].filter(Boolean)) {
-      if (lstatSync(path).isSymbolicLink() || !lstatSync(path).isFile() ||
-          !within(realpathSync(path), realDir)) {
-        return reject("INDEX_PROOF_FILES_UNSAFE");
-      }
-    }
-    const discoveredRoot = gitMode?gitRoot(cwd):discoverNativeSourceRoot({
-      receipt: proof.receipt.path, ledger: proof.ledger.path,
-    });
-    if (!discoveredRoot ||
-        !(within(discoveredRoot, sourceRoot) && within(sourceRoot, discoveredRoot))) {
-      return reject("INDEX_PROOF_NATIVE_ROOT_INVALID");
-    }
-  } catch { return reject("INDEX_PROOF_FILES_UNSAFE"); }
   const started = Date.parse(promptAt);
   const executed = Date.parse(proof.executedAt);
   if (!Number.isFinite(started) || !Number.isFinite(executed) ||
       executed < started - 1000 || executed > Date.now() + 60000) {
     return reject("INDEX_PROOF_OUTSIDE_TURN_TIME");
   }
+  const gitMode = proof.sourceRoot === null;
+  const rootHint = gitMode ? proof.projectRoot : proof.sourceRoot;
+  if (!isAbsolute(rootHint)) return reject("INDEX_PROOF_METADATA_INVALID");
+  const sourceRoot = resolve(rootHint);
+  if (!localAllowed(sourceRoot, cwd, home) ||
+      !(within(cwd, sourceRoot) || (!gitMode && within(sourceRoot, cwd)))) {
+    return reject("INDEX_PROOF_ROOT_DISJOINT");
+  }
+  const artifactDirs = gateArtifactDirectories(sourceRoot, gitMode);
+  const ledger = join(artifactDirs[0], "findings-ledger.json");
+  if (!(within(proof.ledger.path, ledger) && within(ledger, proof.ledger.path))) {
+    return reject("INDEX_PROOF_ARTIFACT_PATH_INVALID");
+  }
+  try {
+    const realRoot = realpathSync.native(sourceRoot);
+    // Git reports the physical worktree, while Windows may spell its
+    // canonical ledger and scratch paths under an 8.3 workspace alias.
+    // Admit the ledger's lexical workspace spelling only after proving it
+    // identifies the same root. Check the original artifact path below so
+    // a junction inside scratch still cannot redirect an input out of it.
+    if (gitMode && process.platform === "win32") {
+      const ledgerWorkspace = dirname(dirname(proof.ledger.path));
+      if (relative(sourceRoot, ledgerWorkspace) !== "" &&
+          relative(realRoot, realpathSync.native(ledgerWorkspace)) === "") {
+        artifactDirs.push(...gateArtifactDirectories(ledgerWorkspace, true));
+      }
+    }
+    for (const path of [proofPath, proof.receipt.path, proof.baseline.path,
+      proof.ledger.path, proof.renderEvidence?.path].filter(Boolean)) {
+      const artifactOwnerDir = artifactDirs.find(dir => {
+        const rel = relative(dir, path);
+        return rel !== "" && rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel);
+      });
+      if (!artifactOwnerDir) return reject("INDEX_PROOF_ARTIFACT_PATH_INVALID");
+      const ownerDirStat = lstatSync(artifactOwnerDir);
+      const fileStat = lstatSync(path);
+      const realOwnerDir = realpathSync(artifactOwnerDir);
+      if (ownerDirStat.isSymbolicLink() || !ownerDirStat.isDirectory() ||
+          fileStat.isSymbolicLink() || !fileStat.isFile() ||
+          !within(realOwnerDir, realRoot) || !within(realpathSync(path), realOwnerDir)) {
+        return reject("INDEX_PROOF_FILES_UNSAFE");
+      }
+    }
+    const discoveredRoot = gitMode ? gitRoot(cwd) : discoverNativeSourceRoot({
+      receipt: proof.receipt.path, ledger: proof.ledger.path,
+    });
+    if (!discoveredRoot ||
+        !(within(discoveredRoot, sourceRoot) && within(sourceRoot, discoveredRoot))) {
+      return reject(gitMode ? "INDEX_PROOF_ROOT_DISJOINT" : "INDEX_PROOF_NATIVE_ROOT_INVALID");
+    }
+  } catch { return reject("INDEX_PROOF_FILES_UNSAFE"); }
   if (trace) trace.rejection = "INDEX_PROOF_ACCEPTED";
   return {
     receipt: proof.receipt.path,
@@ -176,6 +184,17 @@ function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot
   // Explicit typed proof hints support nested functions.exec even when the
   // working directory sits above the product project. Never parse JS itself.
   const hinted = hints.filter(x => typeof x === "string").slice(-8);
+  const inspected = new Map();
+  const inspect = path => {
+    if (!inspected.has(path)) {
+      const status = {};
+      const options = nativeArtifactOptions(path, cwd, home, promptAt, status);
+      inspected.set(path, { options, rejection: status.rejection });
+    }
+    return inspected.get(path);
+  };
+  if (diagnostic) diagnostic.turnScopedDisjoint = hinted
+    .some(path => inspect(path).rejection === "INDEX_PROOF_ROOT_DISJOINT");
   const anchored = [];
   let dir = resolve(cwd);
   for (let i = 0; i < 8; i++) {
@@ -194,7 +213,7 @@ function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot
   // never recurse into the user's workspace or follow directory links.
   // A single unambiguous current project may supply proof candidates.
   const childCandidates = [];
-  if (!anchored.some(x => nativeArtifactOptions(x, cwd, home, promptAt)) &&
+  if (!anchored.some(x => inspect(x).options) &&
       !within(cwd, join(home, ".codex"))) {
     try {
       const entries = readdirSync(resolve(cwd), { withFileTypes: true });
@@ -207,8 +226,7 @@ function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot
       }
     } catch { /* never traverse unknown or inaccessible roots */ }
   }
-  const verifiedChildHints = childCandidates.map(x =>
-    nativeArtifactOptions(x, cwd, home, promptAt)).filter(Boolean);
+  const verifiedChildHints = childCandidates.map(x => inspect(x).options).filter(Boolean);
   const distinctChildRoots = new Set(verifiedChildHints.map(x => x["source-root"]??x["project-root"]));
   const fallback = distinctChildRoots.size === 1 ? verifiedChildHints.map(x => x.proof) : [];
   // A real gate writes a private proof hint without waiting for PostToolUse.
@@ -217,21 +235,20 @@ function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot
   const inspection = inspectRecentNativeGateProofs({
     cwd, startedAt: promptAt, indexRoot: gateIndexRoot,
   });
-  const indexTrace = {};
-  const indexed = inspection.proofPaths.map(x =>
-    nativeArtifactOptions(x, cwd, home, promptAt, indexTrace)).filter(Boolean);
+  const indexEntries = inspection.proofPaths.map(inspect);
+  const indexed = indexEntries.map(x => x.options).filter(Boolean);
   const roots = new Set(indexed.map(x => x["source-root"]??x["project-root"]));
   const registered = roots.size === 1 ? indexed.map(x => x.proof) : [];
   if (diagnostic) {
     diagnostic.indexStatus = roots.size > 1 ? "INDEX_AMBIGUOUS_PROJECTS" :
       indexed.length ? "INDEX_PROOF_ACCEPTED" :
-      indexTrace.rejection ?? inspection.status;
+      (diagnostic.turnScopedDisjoint ? "INDEX_PROOF_ROOT_DISJOINT" : indexEntries.at(-1)?.rejection ?? inspection.status);
   }
   const unique = [...new Set([...registered, ...fallback, ...anchored, ...hinted]
     .map(x => resolve(x)))];
   // Stop evaluates candidates in reverse order: prefer explicit tool
   // outputs over scanned hints and newer artifacts over older ones.
-  return unique.map(x => nativeArtifactOptions(x, cwd, home, promptAt)).filter(Boolean);
+  return unique.map(x => inspect(x).options).filter(Boolean);
 }
 
 function latestUser(payload) {
@@ -265,6 +282,7 @@ export async function inspectTurnTranscript(file) {
         report.userPrompt = next;
         report.readsSkill = false;
         report.gateCommands = [];
+        delete report.structuralRequired;
         continue;
       }
     }
@@ -273,10 +291,12 @@ export async function inspectTurnTranscript(file) {
     const command = getCommand(p);
     const tool = String(p?.name ?? p?.recipient ?? "");
     if (SKILL_PATH.test(command)) report.readsSkill = true;
-    if (EXEC_TOOL.test(tool) && GATE_RUN.test(command) &&
-        /(?:^|[\s;"'])node(?:\.exe)?\b/i.test(command)) {
-      const options = parseOptions(command);
-      if (options) report.gateCommands.push(options);
+    if (EXEC_TOOL.test(tool)) {
+      const gate = gateCommand(command);
+      if (gate) {
+        report.gateCommands.push(gate.options);
+        if (gate.requireStructural) report.structuralRequired = true;
+      }
     }
   }
   report.confidence = report.userBoundary ? "TURN_SCOPED" : "NO_USER_BOUNDARY";
@@ -288,25 +308,32 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
   if (!obj(event) || event.hook_event_name !== "Stop" ||
       typeof event.cwd !== "string" || typeof event.turn_id !== "string") return allow("INVALID_EVENT");
   if (!report.userBoundary) return allow("NO_TURN_BOUNDARY");
-  const prompt = report.userPrompt || "";
-  const promptScope = classifyPrompt(prompt);
-  const modifying = report.modifying === true || promptScope.modifying;
+  const promptScope = classifyPrompt(report.userPrompt || "");
+  const toolGate = report.gateCommands.length > 0 || report.structuralAttempt === true;
+  const skillObserved = report.explicit || promptScope.explicit || report.readsSkill;
+  const modifying = report.modifying === true || promptScope.modifying ||
+    (skillObserved && report.projectPatched === true) || toolGate;
   const requireStructural = report.structuralRequired === true || promptScope.structuralRequired === true;
-  if (!modifying) return allow("READ_ONLY_OR_OUT_OF_SCOPE");
-  if (!report.explicit && !EXPLICIT.test(prompt) && !report.readsSkill) return allow("SKILL_NOT_OBSERVED");
+  const hints = Array.isArray(report.proofHints) ? report.proofHints : [];
+  if (!modifying && !(skillObserved && hints.length)) return allow("READ_ONLY_OR_OUT_OF_SCOPE");
+  if (!skillObserved && !toolGate) return allow("SKILL_NOT_OBSERVED");
   const cwd = resolve(event.cwd);
   const nativeDiagnostic = {};
   const artifactOptions = nativeArtifactCandidates(cwd, home, report.promptAt,
-    Array.isArray(report.proofHints) ? report.proofHints : [], gateIndexRoot, nativeDiagnostic);
+    hints, gateIndexRoot, nativeDiagnostic);
+  if (!modifying && !artifactOptions.some(x => hints.includes(x.proof)) &&
+      nativeDiagnostic.turnScopedDisjoint !== true) return allow("READ_ONLY_OR_OUT_OF_SCOPE");
   // Prefer the most recent artifact-backed candidate from this actual turn.
   // Direct command events remain supported for Git and legacy workflows.
   const commands = [...report.gateCommands, ...artifactOptions];
   let proofStatus = commands.length ? "NO_VALID_PROOF" : "NO_GATE_COMMAND";
+  let turnScopedDisjoint = nativeDiagnostic.turnScopedDisjoint === true;
   for (const options of [...commands].reverse()) {
     const sourceRoot = options["source-root"] ??
       discoverNativeSourceRoot({ receipt: options.receipt, ledger: options.ledger });
     if (sourceRoot !== null && !(within(cwd,sourceRoot) || within(sourceRoot,cwd))) {
-      proofStatus = 'WORKSPACE_SCOPE_MISMATCH';
+      if (report.gateCommands.includes(options)) turnScopedDisjoint = true;
+      proofStatus = "WORKSPACE_SCOPE_MISMATCH";
       continue;
     }
     const canonicalLedger = discoverProjectLedger(sourceRoot ?? cwd);
@@ -411,15 +438,9 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
     }
     proofStatus = "INCOMPLETE_NOT_DISCLOSED";
   }
-  // A current native gate index for an unrelated cwd is not a proof for
-  // this Codex workspace. Another gate run cannot repair the *session*
-  // working-directory mismatch. Never accept the other project's artifact,
-  // but do not ask the agent to manufacture duplicate receipts or proofs.
-  // Keep the one-continuation host bound: this message is actionable
-  // guidance, not a new way to bypass proof verification.
-  if (commands.length === 0 && nativeDiagnostic.indexStatus === "INDEX_CWD_DISJOINT") {
-    const explanation = "design-with-ai: WORKSPACE_SCOPE_MISMATCH. A native gate artifact " +
-      "exists outside this Codex session's workspace, so this Stop hook cannot " +
+  if (turnScopedDisjoint) {
+    const explanation = "design-with-ai: WORKSPACE_SCOPE_MISMATCH. This turn referenced a gate artifact " +
+      "outside this Codex session's workspace, so this Stop hook cannot " +
       "verify or certify it. Do not rerun the same gate, regenerate the receipt, " +
       "modify project Git metadata, or make unrelated UI edits to solve this. " +
       "Report the existing gate's own result honestly (PARTIAL remains PARTIAL " +

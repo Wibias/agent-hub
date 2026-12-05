@@ -23,39 +23,24 @@ This diagnostic is conditional; routine UI edits do not need it.
 
 ### Requested scope and design opportunities
 
-For an improvement, polish, restyle or redesign of a named module, flow or
-surface, retain the user's requested scope throughout the task. Before
-selecting the first repair, inspect representative actual screens, primary
-user journeys, meaningful states and applicable desktop/mobile layouts across
-that scope. Use the existing scope/coverage and finding-to-outcome ledger to
-record this assessment, including any inaccessible states. A bounded first
-change or a passing test is not a decision to narrow the assignment.
+Resolve the deliverable before choosing depth. Fix an isolated defect in
+context without disturbing sound work. For a broad brief, look across the
+requested journey and representative states, including art, layout and
+interaction. Decide what would make the whole experience work and feel
+better before ordering repairs. Existing artwork, missing artwork and
+familiar controls are design material, not separate quotas.
 
-Evaluate design quality even when the product works and the findings ledger
-is empty: task clarity, information priority, composition, typography,
-spacing, responsive fit, interaction feedback and distinctive project identity.
-In a module- or flow-wide pass, compare assets, backgrounds, scenes and visual
-worlds across representative renders in that scope. Check whether they support
-the task, compete with legibility or focus, feel dated against the chosen
-direction, or leave old and new design generations visibly mixed. Distinguish
-intentional variation from accidental drift. Consider keep, adapt, remove or
-replace alongside UI work; use `scene-composition.md` for substantive asset or
-scene choices. This is part of the existing assessment, not an asset-creation
-requirement or a separate inventory.
-Identify the most consequential visible opportunities and compare plausible
-improvements against the incumbent where the risk contract calls for it.
-Do not require a reproducible functional bug to justify better design.
-Do not invent defects, force changes to sound surfaces, or add features merely
-to produce a diff. Use actual pixels and product context to justify retention.
-Preserve locked behavior and direction; use the existing approval rules for
-material structural or creative choices.
+An explicit art or scene commission calls for the requested result, not a
+recommendation or an unrelated repair. Review it in the context in which
+people will see or use it. Use `scene-composition.md` for genuine representation
+and spatial choices. The brief and observed quality decide whether the
+right answer keeps, changes, replaces or removes an existing element.
 
-Prioritize real critical defects, then execute the highest-value authorized
-visual improvements. Continue through the remaining requested scope in the
-same task rather than treating one isolated successful repair as completion.
-Keep the review proportional: inspect representative states rather than every
-permutation; reuse valid evidence, existing references, tests and receipts.
-Do not create a new planning artifact, gate or approval step for this contract.
+Keep real critical defects open and fix or report them in scope.
+Follow the existing protections before production changes; they are not
+preconditions to exploring in scratch. Compare the rendered result against
+the whole brief, not only the ledger. Reuse current records and representative
+states rather than creating new planning or review artifacts.
 
 ### Auditable provider Gate
 
@@ -72,8 +57,8 @@ Before editing:
 3. Classify the surface and state its first-screen job.
 4. Build the applicable contract ledger from `core-design-workflow.md`.
 5. Read project design rules, tokens, primitives, and representative incumbent
-   visual evidence. Prefer actual existing components and supported variants
-   using the reuse decision order in `premise-challenge.md`.
+   renders. Preserve tested behavior where it fits without inheriting the
+   existing visual arrangement by default.
 6. Apply `premise-challenge.md` to the inspected baseline and affected scope
    before production edits, including quick work and shared component changes.
    A sound isolated mechanical repair remains targeted.
@@ -192,7 +177,8 @@ human applicability judgement. A clean mechanical run with unmeasured states is
 ## `improve-existing`
 
 Use only when the current product model is sound. Preserve purpose, IA, routes,
-behaviour, factual copy, and incumbent identity while improving visible quality.
+behaviour and factual copy. Preserve the incumbent identity except where the
+user authorizes its evolution within existing project decisions.
 
 Before the quality stack:
 
@@ -288,8 +274,8 @@ Before production edits:
    `improve-existing`.
 5. Write the purpose/meaning brief and current art-direction verdict.
 6. For deep work, compare 2-3 genuinely different macrostructure/IA directions
-   and at least two distinct visual worlds. One direction is a zero-inheritance
-   control built from locked contracts and purpose, not the current DOM order.
+   and at least two distinct visual worlds. Compare how they serve the brief,
+   not how many inherited pieces they replace.
 7. Give every direction a compact wireframe/topology fingerprint and tradeoffs.
 8. Complete a redesign-delta table across product role, content priority and
    assignment, IA/entry points, macro composition, repeated-unit archetype,
@@ -300,9 +286,8 @@ Before production edits:
    interaction/visual semiotics remain inherited.
 10. Keep the implementation lock `CLOSED` until the user approves one named
     direction from the pre-code redesign packet.
-11. Build the high-consequence representative slice first. The first desktop and
-    mobile renders are a kill gate. A direction that still reads as the old
-    concept or a generic category template is discarded before polish.
+11. Build the high-consequence representative slice first. Review desktop and
+    mobile against the brief; fix a failed premise before polishing.
 12. After the direction survives, inspect a representative integrated render
     for style overcorrection: do distinct tasks retain distinct visual grammar,
     or has one all-over motif simply replaced another?
@@ -343,8 +328,10 @@ or a green source taste scan.
 Modifying work is incomplete until applicable quality gates and rendered
 verification pass for the requested scope, or a concrete tooling/environment
 limitation is recorded as blocked. Distinguish the verified repair verdict
-from the whole requested design outcome. An uninspected journey or an
-unaddressed material visual opportunity cannot inherit a subtask's COMPLETE.
+from the whole requested design outcome. An uninspected journey, unresolved
+material opportunity or unfulfilled asset/scene deliverable cannot inherit a
+subtask's COMPLETE. If the incumbent wins or a lock blocks a material change,
+state the verified comparison and what remains unfulfilled.
 Report what visibly improved, what was retained and why, and any remaining
 scope or limitation. Report partial progress when critical findings remain open, even if
 a newly styled screen looks better. Mechanical green never overrides a failed

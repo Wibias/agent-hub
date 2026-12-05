@@ -309,3 +309,30 @@ test("observed broad German design assignment cannot finish with a green mechani
   assert.equal(result.decision,"block");
   assert.equal(result.proofStatus,"STRUCTURAL_RECEIPT_REQUIRED");
 }));
+
+test("structured structural output cannot be replaced by a green ordinary proof", () => fixture(async f => {
+  f.putReceipt();
+  assert.equal(runGate({receipt:f.receipt,baseline:f.baseline,proof:f.proof,workspaceCwd:f.dir}).exitCode,0);
+  const command = 'node scripts/run-iteration-gate.mjs --receipt "'+f.receipt+'" --baseline "'+f.baseline+'" --proof "'+f.proof+'"';
+  for (const prompt of [
+    "Erstelle für Sub Schulden neue Assets.",
+    "Ich möchte, dass du die vorhandenen Assets verbesserst.",
+    "Verbessere das Design von Sub Schulden und die vorhandenen Assets.",
+    "Use design-with-ai. Rework the existing scene composition.",
+    "Verbessere die vorhandenen Assets",
+    "Erstelle neue Assets",
+  ]) {
+    f.write([f.prompt(prompt),f.call("exec_command",command+" --require-structural"),f.call("exec_command",command)]);
+    const result = await handleStop(f.event);
+    assert.equal(result.decision,"block",prompt);
+    assert.equal(result.proofStatus,"STRUCTURAL_RECEIPT_REQUIRED",prompt);
+  }
+  for (const prompt of [
+    "Nutze den aktualisierten design-with-ai-Skill und verbessere das nächste Modul eigenständig.",
+    "Use design-with-ai improve-existing quick. Fix the cropped background on mobile without reworking any artwork.",
+    "Nutze design-with-ai improve-existing quick und behebe den abgeschnittenen Titel, ohne die Assets zu überarbeiten.",
+  ]) {
+    f.write([f.prompt(prompt),f.call("exec_command",command)]);
+    assert.equal((await handleStop(f.event)).continue,true);
+  }
+}));

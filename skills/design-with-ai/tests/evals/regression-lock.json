@@ -162,5 +162,21 @@
   {
     "id": "R41",
     "sha256": "f528cc623d13df547c8609a5a236a6c34c488b5678d92ce29e1ba462990222af"
+  },
+  {
+    "id": "R42",
+    "sha256": "68b9f61cf21ff2fb5976bd8c41585f917e3f8fca905f7ae3a96851004a906ac9"
+  },
+  {
+    "id": "R43",
+    "sha256": "633e39fdfa59ea0e9e639ad2cd00bc569dcdc08b97b9d2e235e3a69a0719662f"
+  },
+  {
+    "id": "R44",
+    "sha256": "09f7830959a774af08d779b3165f8ba547652c324c7da570c69e15c35bc76298"
+  },
+  {
+    "id": "R45",
+    "sha256": "a2ef2447ec1329d1c3e8ae0be86c8e57f02076ba2f36f10c52f2c3679b8c0489"
   }
 ]

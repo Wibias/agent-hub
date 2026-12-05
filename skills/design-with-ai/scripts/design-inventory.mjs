@@ -17,6 +17,8 @@ const choices = new Set(['REUSE', 'AUGMENT', 'KEEP_SEPARATE_WITH_JUSTIFICATION',
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const text = value => typeof value === 'string' && value.trim().length > 0;
 const id = value => typeof value === 'string' && /^[a-z0-9][a-z0-9._-]*$/i.test(value);
+export const isProposedCameraRef = value => typeof value === 'string' &&
+  value.startsWith('proposed:') && id(value.slice('proposed:'.length));
 const digest = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const requireInput = (condition, message) => { if (!condition) throw new TypeError(message); };
 const list = (value, predicate) => Array.isArray(value) && value.every(predicate) &&
@@ -55,9 +57,9 @@ function validateAssetGaps(use) {
         text(option.reason) && text(option.evidenceRef), 'Invalid or duplicate asset gap alternative');
       kinds.add(option.kind);
     }
-    if (gap.decision === 'COMPARE_ASSETS') requireInput(kinds.has('EXTERNAL') && kinds.has('AUTHORED') &&
+    if (gap.decision === 'COMPARE_ASSETS') requireInput(
       gap.alternatives.some(option => option.status === 'VIABLE'),
-      'Compare external and authored asset options, including explicit unavailability, and identify a viable option');
+      'Identify at least one viable option supported by the scoped comparison');
     gaps.set(gap.purpose, gap);
   }
   return gaps;
@@ -77,7 +79,7 @@ function checkAssetGaps(request, items, coverage, blockers) {
   }
 }
 
-export function evaluateDesignInventory(input, expectedSourceDigest) {
+export function evaluateDesignInventory(input, expectedSourceDigest, {allowConceptAnchors = false} = {}) {
   requireInput(object(input) && input.schemaVersion === 1 && digest(input.sourceDigest) &&
     digest(expectedSourceDigest), 'Expected inventory schemaVersion 1 and two source digests');
   knownKeys(input, ['schemaVersion', 'sourceDigest', 'coverage', 'aliases', 'items', 'requests', 'dispositions', 'shots'], 'inventory');
@@ -229,7 +231,10 @@ export function evaluateDesignInventory(input, expectedSourceDigest) {
       'Invalid or duplicate camera shot plan');
     for (const anchor of [shot.fromAnchor, shot.toAnchor]) {
       const item = items.get(anchor);
-      requireInput(item?.kind === 'CAMERA_ANCHOR' && item.sceneId === shot.sceneId,
+      const observed = item?.kind === 'CAMERA_ANCHOR' && item.sceneId === shot.sceneId;
+      const proposed = allowConceptAnchors && requests.get(shot.requestId)?.sceneUse?.sceneId === shot.sceneId &&
+        isProposedCameraRef(anchor);
+      requireInput(observed || proposed,
         'Shot anchor does not resolve in scene: ' + anchor);
     }
     const subject = items.get(shot.focalSubject);

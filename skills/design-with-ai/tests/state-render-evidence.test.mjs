@@ -521,6 +521,25 @@ test('pre-edit baseline must be the full viewport and stay bound to the final co
   assert.match(inspect(f).problems.join('; '),/CONCEPT_BASELINE_CHANGED/);
 }));
 
+test('separate scene candidates still require genuine rendered and scanned evidence',()=>fixture(f=>{
+ const packet=f.bundle.decisionRecord.packet;
+ for(const d of packet.directions){
+  d.comparison.contextProofs=[];
+  for(const row of d.comparison.sceneCompositions){
+   row.mode='SEPARATE_UI';row.contextProofId=null;
+  }
+  for(const disposition of d.comparison.reuseDispositions)disposition.choice='KEEP_SEPARATE_WITH_JUSTIFICATION';
+ }
+ rebind(f);
+ const observed=verifyConceptFiles(packet,'HIGH',f.evidence);
+ assert.equal(observed.status,'BYTES_MATCHED');
+ assert.equal(observed.images,4);
+ assert.ok(observed.sceneObservations>0);
+ assert.equal(inspect(f).valid,true,inspect(f).problems.join('; '));
+ writeFileSync(join(f.evidence,packet.directions[1].comparison.evidence[0].ref),'changed');
+ assert.throws(()=>verifyConceptFiles(packet,'HIGH',f.evidence),/Concept bytes changed/);
+}));
+
 test('actual pre-edit CLI checks current whole project, image bytes, and source changes',()=>fixture(f=>{
   const r=f.bundle.decisionRecord;
   // Recreate the actual frozen source state, not just its hash string.
