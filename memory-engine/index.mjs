@@ -22,7 +22,8 @@ import {
   hashEmbeddingText,
 } from './semantic-vectors.mjs';
 
-export const REDACTED_SECRET = '[REDACTED_SECRET]';
+import { REDACTED_SECRET, redactString, isSensitiveMetadataKey } from './secret-redaction.mjs';
+export { REDACTED_SECRET };
 
 const CLAIM_STATES = new Set([
   'candidate',
@@ -34,13 +35,7 @@ const CLAIM_STATES = new Set([
   'expired',
 ]);
 
-const SECRET_PATTERNS = [
-  /\bsk-[A-Za-z0-9_-]{12,}\b/g,
-  /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g,
-  /\bBearer\s+[A-Za-z0-9._~+/=-]{12,}\b/gi,
-  /\b(?:api[_-]?key|access[_-]?token|secret|password)\s*[:=]\s*["']?[^\s"',;]{8,}["']?/gi,
-  /\btoken\s*[:=]\s*["']?[A-Za-z0-9._~+/=_-]{16,}["']?/gi,
-];
+
 
 const QUERY_TOKEN = /[\p{L}\p{N}_-]+/gu;
 const STOPWORDS = new Set([
@@ -53,20 +48,6 @@ function assertNonEmptyString(value, name) {
   if (typeof value !== 'string' || value.trim().length === 0) {
     throw new TypeError(`${name} must be a non-empty string`);
   }
-}
-
-function redactString(value) {
-  if (typeof value !== 'string') return { value, redacted: false };
-
-  let text = value;
-  let redacted = false;
-  for (const pattern of SECRET_PATTERNS) {
-    text = text.replace(pattern, () => {
-      redacted = true;
-      return REDACTED_SECRET;
-    });
-  }
-  return { value: text, redacted };
 }
 
 export function inspectMemoryTextSensitivity(value) {
@@ -93,7 +74,7 @@ function redactValue(value) {
     const next = {};
     for (const [key, item] of Object.entries(value)) {
       if (
-        /^(?:api[_-]?key|access[_-]?token|secret|password)$/i.test(key)
+        isSensitiveMetadataKey(key)
         && typeof item === 'string'
         && item.length > 0
       ) {

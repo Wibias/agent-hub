@@ -4,7 +4,7 @@
 // boundary against unrestricted same-user processes or unsupported hooks.
 import {createHash,randomUUID} from 'node:crypto';
 import {closeSync,existsSync,fsyncSync,lstatSync,mkdirSync,openSync,readFileSync,realpathSync,renameSync,rmSync,rmdirSync,writeFileSync} from 'node:fs';
-import {homedir} from 'node:os';
+import {designProjectAuthorityRoot} from './codex-state-paths.mjs';
 import {performance} from 'node:perf_hooks';
 import {dirname,join,resolve,relative,isAbsolute,sep} from 'node:path';
 import {spawnSync} from 'node:child_process';
@@ -18,7 +18,7 @@ import {discoverProjectLedger,readLedger,makeLedgerBaseline} from './findings-le
 const script=fileURLToPath(import.meta.url);
 const MAX_JSON=4*1024*1024;
 const MAX_COMMAND=7000;
-const defaultRoot=()=>join(homedir(),'.codex','design-with-ai','pre-edit');
+const defaultRoot=designProjectAuthorityRoot;
 const demand=(v,m)=>{if(!v)throw Error(m);};
 const canonical=p=>process.platform==='win32'?resolve(p).toLowerCase():resolve(p);
 const equal=(a,b)=>canonical(a)===canonical(b);

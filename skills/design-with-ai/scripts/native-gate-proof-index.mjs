@@ -8,7 +8,7 @@ import {
   existsSync, lstatSync, mkdirSync, readFileSync, readdirSync,
   renameSync, rmSync, statSync, writeFileSync, realpathSync,
 } from "node:fs";
-import { homedir } from "node:os";
+import { designSessionRoot } from "./codex-state-paths.mjs";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 
 const MAX_INDEX_ENTRIES = 128;
@@ -29,7 +29,7 @@ const within = (file, root) => {
   return f === r || f.startsWith(r + sep);
 };
 export const defaultNativeGateIndexRoot = () =>
-  join(homedir(), ".codex", "design-with-ai", "gate-index");
+  join(designSessionRoot(), "gate-index");
 
 function safeDirectory(path) {
   try {

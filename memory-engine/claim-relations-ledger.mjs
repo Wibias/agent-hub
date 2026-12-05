@@ -4,6 +4,7 @@
  * not trusted evidence or an authorization mechanism.
  */
 import { createHash } from 'node:crypto';
+import { redactString } from './secret-redaction.mjs';
 import {
   validateClaimRelationProposal, relationClaimEvidenceAuthority,
   RELATION_AUTHORITY_CLASSES, typedRelationKey,
@@ -12,16 +13,6 @@ import {
 const AUTHORITY_SQL = RELATION_AUTHORITY_CLASSES.map((name) => `'${name}'`).join(', ');
 const SIDECAR_FORMAT = 'agent-hub-typed-relations-sidecar';
 const SIDECAR_VERSION = 2;
-const REDACTED_SECRET = '[REDACTED_SECRET]';
-// Match the MemoryEngine's canonical redactString secret patterns. This
-// derived ledger is independently writable and must redact at its boundary.
-const SECRET_PATTERNS = [
-  /\bsk-[A-Za-z0-9_-]{12,}\b/g,
-  /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/g,
-  /\bBearer\s+[A-Za-z0-9._~+/=-]{12,}\b/gi,
-  /\b(?:api[_-]?key|access[_-]?token|secret|password)\s*[:=]\s*["']?[^\s"',;]{8,}["']?/gi,
-  /\btoken\s*[:=]\s*["']?[A-Za-z0-9._~+/=_-]{16,}["']?/gi,
-];
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS claim_relations (
@@ -61,9 +52,7 @@ function timestamp(value, name) {
 }
 
 function redactSecrets(text) {
-  let result = text;
-  for (const pattern of SECRET_PATTERNS) result = result.replace(pattern, REDACTED_SECRET);
-  return result;
+  return redactString(text).value;
 }
 
 function safeMetadata(value, label) {

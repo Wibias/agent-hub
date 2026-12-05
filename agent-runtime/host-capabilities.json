@@ -131,6 +131,45 @@
           "Interrupt",
           "SessionEnd"
         ]
+      },
+      "frontends": {
+        "cli": {
+          "displayName": "Codex CLI",
+          "runtime": "codex",
+          "evidence": {
+            "status": "documented",
+            "source": "https://github.com/openai/codex/tree/main/codex-rs/cli"
+          },
+          "streamInterception": "conditional",
+          "hookExecution": "conditional"
+        },
+        "desktop": {
+          "displayName": "Codex Desktop",
+          "runtime": "codex",
+          "evidence": {
+            "status": "documented",
+            "source": "https://developers.openai.com/codex/app"
+          },
+          "streamInterception": "unverified",
+          "hookExecution": "conditional"
+        },
+        "t3-code": {
+          "displayName": "T3 Code",
+          "runtime": "codex",
+          "evidence": {
+            "status": "lab-observed",
+            "reviewed": "2026-12-05",
+            "version": "0.1.13",
+            "runtimeVersion": "0.173.0",
+            "source": "https://github.com/pingdotgg/t3code/tree/v0.1.13",
+            "scope": "Windows x64; isolated read-only app-server and synthetic hooks/MCP; managed policy conflict tests. Not production authorization."
+          },
+          "streamInterception": "unverified",
+          "hookExecution": "conditional",
+          "managedPolicy": "lab-observed",
+          "protectedMemory": "not-authorized",
+          "configRenderer": "unsupported"
+        }
       }
     }
   }

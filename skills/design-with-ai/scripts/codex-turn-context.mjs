@@ -7,7 +7,7 @@ import {
   appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync,
   readdirSync, rmSync, statSync, writeFileSync,
 } from "node:fs";
-import { homedir } from "node:os";
+import { designSessionRoot } from "./codex-state-paths.mjs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { captureOwnerTurnApproval } from "./codex-preedit-guard.mjs";
@@ -174,7 +174,7 @@ function cleanup(dir, now) {
 }
 
 export function recordTurnHook(event, {
-  root = join(homedir(), ".codex", "design-with-ai", "turns"),
+  root = join(designSessionRoot(), "turns"),
   now = Date.now(),
   preEditRoot,
 } = {}) {
@@ -241,7 +241,7 @@ export function recordTurnHook(event, {
 }
 
 export function readTurnContext(event, {
-  root = join(homedir(), ".codex", "design-with-ai", "turns"),
+  root = join(designSessionRoot(), "turns"),
   now = Date.now(),
 } = {}) {
   const target = statePath(event, root);

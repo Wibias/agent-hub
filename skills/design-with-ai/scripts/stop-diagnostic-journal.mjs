@@ -4,7 +4,7 @@
 import {
   appendFileSync, existsSync, lstatSync, mkdirSync, renameSync, unlinkSync,
 } from "node:fs";
-import { homedir } from "node:os";
+import { designSessionRoot } from "./codex-state-paths.mjs";
 import { join, resolve } from "node:path";
 
 export const MAX_JOURNAL_BYTES = 256 * 1024;
@@ -72,7 +72,7 @@ function safeRegularFile(path) {
 }
 
 export function appendStopDiagnostic(info, {
-  root = join(homedir(), ".codex", "design-with-ai"),
+  root = designSessionRoot(),
   clock = new Date(),
 } = {}) {
   if (process.env.DESIGN_WITH_AI_STOP_DIAGNOSTICS === "0") {

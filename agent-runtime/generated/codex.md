@@ -23,6 +23,18 @@ Generated from `agent-runtime/host-capabilities.json` and `agent-runtime/skill-r
 - https://developers.openai.com/docs/hooks
 - https://developers.openai.com/plugins/build/plugins
 
+## Frontends (runtime capability is not activation)
+
+- **Codex CLI** (cli): runtime codex; evidence documented; hooks conditional; stream conditional.
+  - source: https://github.com/openai/codex/tree/main/codex-rs/cli
+- **Codex Desktop** (desktop): runtime codex; evidence documented; hooks conditional; stream unverified.
+  - source: https://developers.openai.com/codex/app
+- **T3 Code** (t3-code): runtime codex; evidence lab-observed; hooks conditional; stream unverified.
+  - frontend version: 0.1.13; runtime version: 0.173.0; reviewed: 2026-12-05.
+  - scope: Windows x64; isolated read-only app-server and synthetic hooks/MCP; managed policy conflict tests. Not production authorization.
+  - source: https://github.com/pingdotgg/t3code/tree/v0.1.13
+  - managed policy: lab-observed; protected memory: not-authorized; renderer: unsupported.
+
 ## Semantic runtime preferences
 
 | skill | reasoning | isolation | mutation |

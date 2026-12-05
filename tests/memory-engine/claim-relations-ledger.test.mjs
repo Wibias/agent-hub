@@ -177,3 +177,28 @@ test('D1b accepts category-style claim.kind while keeping Evidence as the author
   assert.equal(stored.target_claim_id, 'b');
   assert.equal(listTypedRelations(db, { projectId: 'project', branch: 'main' }).length, 1);
 }));
+
+test('derived relations redact structural credential fixtures before persistence', () => fixture(db => {
+  ensureTypedRelationSchema(db);
+  const marker = 'fixture' + '-private-relation-value';
+  const result = saveTypedRelation(db, { ...base, reason: 'Connection metadata ' + JSON.stringify({ client_secret: marker }) }, audit);
+  assert.match(result.reason, /\[REDACTED_SECRET\]/);
+  assert.equal(result.reason.includes(marker), false);
+  assert.equal(JSON.stringify(listTypedRelations(db, { projectId: 'project', branch: 'main' })).includes(marker), false);
+}));
+
+test('derived relations redact entire escaped JSON credential values before SQLite persistence', () => fixture(db => {
+  ensureTypedRelationSchema(db);
+  const marker = 'fixture' + '-private-escaped-relation-tail';
+  const reason = 'Connection metadata ' + JSON.stringify({
+    before: 'visible', client_secret: 'x"' + marker + '\\', password: 'prefix"' + marker, after: 'visible',
+  });
+  const expected = 'Connection metadata {"before":"visible","[REDACTED_SECRET],"[REDACTED_SECRET],"after":"visible"}';
+  const result = saveTypedRelation(db, { ...base, reason }, audit);
+  assert.equal(result.reason, expected);
+  assert.equal(db.prepare('SELECT reason FROM claim_relations WHERE id = ?').get(result.id).reason, expected);
+  const rows = listTypedRelations(db, { projectId: 'project', branch: 'main' });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].reason, expected);
+  assert.equal(JSON.stringify(rows).includes(marker), false);
+}));

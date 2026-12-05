@@ -135,6 +135,17 @@ export function renderHostReport(hostId, host, runtime) {
     lines.push('', '## Sources', '');
     for (const source of sources) lines.push(`- ${source}`);
   }
+  if (Object.keys(host.frontends ?? {}).length) {
+    lines.push('', '## Frontends (runtime capability is not activation)', '');
+    for (const [id, frontend] of Object.entries(host.frontends)) {
+      const evidence = frontend.evidence ?? {};
+      lines.push(`- **${frontend.displayName ?? id}** (${id}): runtime ${frontend.runtime}; evidence ${evidence.status ?? 'unverified'}; hooks ${frontend.hookExecution ?? 'unverified'}; stream ${frontend.streamInterception ?? 'unverified'}.`);
+      if (evidence.version) lines.push(`  - frontend version: ${evidence.version}; runtime version: ${evidence.runtimeVersion ?? 'unverified'}; reviewed: ${evidence.reviewed ?? 'unverified'}.`);
+      if (evidence.scope) lines.push(`  - scope: ${evidence.scope}`);
+      if (evidence.source) lines.push(`  - source: ${evidence.source}`);
+      if (frontend.managedPolicy) lines.push(`  - managed policy: ${frontend.managedPolicy}; protected memory: ${frontend.protectedMemory ?? 'unverified'}; renderer: ${frontend.configRenderer ?? 'unsupported'}.`);
+    }
+  }
   lines.push('', '## Semantic runtime preferences', '');
   lines.push('| skill | reasoning | isolation | mutation |');
   lines.push('|---|---|---|---|');
