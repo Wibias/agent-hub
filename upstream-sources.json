@@ -49,7 +49,7 @@
       "integrationOwner": "design-with-ai",
       "reviewedAt": "2026-11-30",
       "reviewEvidence": "docs/upstream-reviews/2026-11-30-followup-drift.md",
-      "activeEngineVersion": "0.1.33"
+      "activeEngineVersion": "0.1.36"
     }
   ],
   "referenceSources": [

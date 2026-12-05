@@ -8,7 +8,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 const engine = process.env.IMPECCABLE_TEST_ENGINE_PATH;
-if (!engine) throw new Error('Set IMPECCABLE_TEST_ENGINE_PATH to a previously verified native 0.1.33 engine binary');
+if (!engine) throw new Error('Set IMPECCABLE_TEST_ENGINE_PATH to a previously verified native 0.1.36 engine binary');
 
 async function unusedLocalPort() {
   const listener = createServer();
@@ -48,7 +48,7 @@ async function request(port, uri) {
   return { status: response.status, body: await response.text() };
 }
 
-test('official Rust 0.1.33 Live loopback server enforces token and source-root confinement', { timeout: 35000 }, async (t) => {
+test('official Rust 0.1.36 Live loopback server enforces token and source-root confinement', { timeout: 35000 }, async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'dwa-impeccable-native-live-'));
   const outside = await mkdtemp(path.join(os.tmpdir(), 'dwa-impeccable-native-outside-'));
   let child;
@@ -133,5 +133,5 @@ test('official Rust 0.1.33 Live loopback server enforces token and source-root c
   }
   assert.equal(child.exitCode, 0, 'native server did not stop cleanly');
   await assert.rejects(request(port, '/status?token=' + token), 'native server still answers after shutdown');
-  console.log('PASS: native Rust 0.1.33 loopback token, source boundary, browser script and shutdown');
+  console.log('PASS: native Rust 0.1.36 loopback token, source boundary, browser script and shutdown');
 });

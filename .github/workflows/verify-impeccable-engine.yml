@@ -62,9 +62,23 @@ jobs:
             Set-Content -LiteralPath (Join-Path $dir 'sentinel.txt') -Value 'protected' -Encoding ascii
           }
           (Get-Item -LiteralPath $staleStage).LastWriteTime = (Get-Date).AddDays(-5)
-          $out = (& (Join-Path $scripts 'impeccable.cmd') engine-probe 2>&1 | Out-String).Trim()
-          if ($LASTEXITCODE -ne 0 -or $out -ne "impeccable-engine $version") {
-            throw "Pinned Windows engine launch failed (exit $LASTEXITCODE)"
+          $project = Join-Path $env:RUNNER_TEMP 'impeccable-launcher-test-project'
+          New-Item -ItemType Directory -Path $project | Out-Null
+          foreach ($shadow in @('where.cmd', 'impeccable.cmd', 'certutil.cmd')) {
+            Set-Content -LiteralPath (Join-Path $project $shadow) -Encoding ascii -Value @('@echo off', 'echo shadow hit >> unexpected.txt', 'exit /b 92')
+          }
+          $originalGuard = $env:NoDefaultCurrentDirectoryInExePath
+          $env:NoDefaultCurrentDirectoryInExePath = $null
+          Push-Location $project
+          try {
+            $out = (& (Join-Path $scripts 'impeccable.cmd') engine-probe 2>&1 | Out-String).Trim()
+            $engineExit = $LASTEXITCODE
+          } finally {
+            Pop-Location
+            $env:NoDefaultCurrentDirectoryInExePath = $originalGuard
+          }
+          if ($engineExit -ne 0 -or $out -ne "impeccable-engine $version" -or (Test-Path -LiteralPath (Join-Path $project 'unexpected.txt'))) {
+            throw "Pinned Windows engine launch or project-directory isolation failed (exit $engineExit)"
           }
           Write-Output 'PASS: Pinned engine launched through the Windows checksum-verifying path'
           if (Test-Path -LiteralPath $staleStage) { throw 'Stale Windows cache staging directory survived the cleanup' }

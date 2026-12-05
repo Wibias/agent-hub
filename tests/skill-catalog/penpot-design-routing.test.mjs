@@ -34,11 +34,11 @@ test('live skill catalog keeps Penpot design work under design-with-ai without s
   }
 });
 
-test('Penpot adapter acceptance cases are valid JSONL with the complete I1-I6 boundary set', async () => {
+test('Penpot adapter acceptance cases are valid JSONL with the complete I1-I7 boundary set', async () => {
   const text = await readFile(adapterCases, 'utf8');
   const rows = text.split(/\r?\n/).filter((line) => line.trim()).map((line) => JSON.parse(line));
 
-  assert.deepEqual(rows.map((row) => row.id), ['I1', 'I2', 'I3', 'I4', 'I5', 'I6']);
+  assert.deepEqual(rows.map((row) => row.id), ['I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I7']);
   for (const row of rows) {
     assert.equal(typeof row.prompt, 'string');
     assert.equal(row.prompt.length > 0, true);

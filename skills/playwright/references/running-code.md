@@ -21,6 +21,72 @@ playwright-cli run-code --filename=./my-script.js
 The code must be a single function expression, it is wrapped in `(...)` and evaluated.
 import/export/require syntax is not supported.
 
+## Diagnose unexpected layout movement
+
+For a reported jump, reproduce on the affected route and width in a fresh
+Chromium session. Test both initial load and the real interaction: for example,
+an image arriving or a validation message moving the next action. Disable cache
+and throttle the network if resource timing matters. Keep the viewport, data,
+actions and network conditions the same on the fixed version.
+
+The following `run-code` example observes the page before navigation. Substitute
+the target URL, viewport and action. Wait for the specific late resource or UI
+state to settle before reading the records. The Chromium-only CDP session is
+detached at the end; close the disposable browser session after the diagnostic.
+
+```js
+async page => {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send('Network.enable');
+    await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false, latency: 120, downloadThroughput: 200_000, uploadThroughput: 80_000,
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => {
+      if (!globalThis.PerformanceObserver?.supportedEntryTypes?.includes('layout-shift')) return;
+      const entries = [];
+      const collect = records => {
+        for (const entry of records) entries.push({
+          ms: Math.round(entry.startTime), value: entry.value, afterInput: entry.hadRecentInput,
+          boxes: entry.sources.map(({ node, previousRect, currentRect }) => ({
+            tag: node?.nodeName, from: previousRect.toJSON(), to: currentRect.toJSON(),
+          })),
+        });
+      };
+      const observer = new PerformanceObserver(list => collect(list.getEntries()));
+      observer.observe({ type: 'layout-shift', buffered: true });
+      globalThis.readLayoutShiftsForProbe = () => {
+        collect(observer.takeRecords());
+        return entries;
+      };
+    });
+    const readShifts = () => page.evaluate(() => globalThis.readLayoutShiftsForProbe?.() ?? null);
+    const afterPaint = () => page.evaluate(
+      () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    await page.goto('http://127.0.0.1:4173/');
+    await afterPaint();
+    const beforeAction = await readShifts();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByText('Saved', { exact: true }).waitFor();
+    await afterPaint();
+    const afterAction = await readShifts();
+    return { beforeAction, afterAction };
+  } finally {
+    await cdp.detach();
+  }
+}
+```
+
+`null` means unsupported, not a pass. These are shift entries, not a CLS score.
+Keep entries flagged `afterInput`: an input-related shift may not count toward
+CLS but can still move a control under the pointer. The second sample is
+cumulative within a document; navigating starts it over. Check the affected
+control's bounding box at comparable states when a move is visible but the API
+does not report it. Fix the cause, not the appearance of the jump.
+
 ## Geolocation
 
 ```bash

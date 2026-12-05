@@ -1,6 +1,33 @@
+# Impeccable engine 0.1.36 candidate (2026-12-05)
+
+Active engine version: `0.1.36`. Official `engine-v0.1.36` resolves to
+`a0be9b89757255af91a8fdde409fff14c8f60c9c`. The matched stable
+`skill-v4.13.2` resolves to `179c3919db60d1b097268e241c96cd198698a929`.
+Copy only VERSION, the checksum manifest and both launchers from that skill
+tag. All five hashes match both the engine release asset metadata and its
+published checksum sidecars. The inspected Windows x64 download hashes to
+`c6165ba071f56b5c622b00b8d7c59a60945fe6933e69cf882d26cf6942b9e2d1`.
+Engine 0.1.37 pairs with CLI 4.13.3 beta and is not adopted here.
+
+The Windows launcher excludes the working directory when resolving executables
+and skips the unversioned home engine if it does not match the pinned version.
+The POSIX launcher also rejects the stale home version. Native Windows tests
+confirmed the new pinned engine with a verified 0.1.33 home binary present,
+ignored working-directory command shims, and rejected a changed checksum with
+exit 127. Native loopback token checks, traversal rejection and shutdown passed.
+A clean Chromium profile initialized the Rust overlay without changing the app
+fixture, but it still shows `/impeccable document`. Native Live remains gated;
+no upstream browser script, new Loop commands or account/upload actions are
+adopted. This does not qualify signed-in consent migration or a production rollout.
+
+The tagged engine and launcher review does not advance the broader reviewed
+source checkpoint or the historical selective vendor-snapshot pin.
+
+---
+
 # Impeccable engine 0.1.33 privacy-fix candidate (2026-11-30)
 
-Active engine version: `0.1.33` in this candidate. The earlier 0.1.32 and 0.1.31 records are historical. Engine tag engine-v0.1.33 resolves to 96898ff7d76c9705e79e066f80a12853450b4f18; skill tag skill-v4.12.1 resolves to 4192acd317acc338a5e2a931eec6ba483af81698. All five official asset SHA-256 values match the tagged skill manifest; the Windows x64 artifact c65f668ed800d3aca6dc9a443aa1c84c6d6d3d2e5fa86a73795ec8ec01304366 was downloaded and verified. Both launcher blobs remain unchanged. Native Windows launcher, token/source confinement and clean shutdown with failed post-stop request passed; real isolated Chrome initialized the overlay and preserved the product DOM. The panel still advertises /impeccable document, so native Live remains NOT_VERIFIED. All seven upload switches were off in an isolated unsigned-in profile. This does not establish signed-in consent migration or Linux qualification.
+Historical engine version: `0.1.33`. The earlier 0.1.32 and 0.1.31 records are historical. Engine tag engine-v0.1.33 resolves to 96898ff7d76c9705e79e066f80a12853450b4f18; skill tag skill-v4.12.1 resolves to 4192acd317acc338a5e2a931eec6ba483af81698. All five official asset SHA-256 values match the tagged skill manifest; the Windows x64 artifact c65f668ed800d3aca6dc9a443aa1c84c6d6d3d2e5fa86a73795ec8ec01304366 was downloaded and verified. Both launcher blobs remain unchanged. Native Windows launcher, token/source confinement and clean shutdown with failed post-stop request passed; real isolated Chrome initialized the overlay and preserved the product DOM. The panel still advertises /impeccable document, so native Live remains NOT_VERIFIED. All seven upload switches were off in an isolated unsigned-in profile. This does not establish signed-in consent migration or Linux qualification.
 
 Upstream #1706 removes the repository parent-folder field from uploads, rechecks applicable upload consent immediately before sending, clears switches on sign-out under their lock, and checks the prototypes switch for prototype uploads. These are source-reviewed upstream changes, not local signed-in account migration evidence. DWA does not enable cloud/account/upload/MCP registration or native Live/generate routes. Retain the existing command ownership gate and independently qualify any permitted executable path.
 

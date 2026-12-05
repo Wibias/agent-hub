@@ -59,7 +59,7 @@ test('upstream update check tracks the five canonical sources and decisions', ()
   assert.equal(impeccable.scope, '.agents/skills/impeccable/');
   assert.equal(impeccable.localPin, 'acb4cfe14470b1fdf51e855431af618d936b7db8');
   assert.equal(impeccable.integrationOwner, 'design-with-ai');
-  assert.equal(impeccable.activeEngineVersion, '0.1.33');
+  assert.equal(impeccable.activeEngineVersion, '0.1.36');
   assert.equal(Object.hasOwn(impeccable, 'pendingIssue'), false);
   assert.notEqual(impeccable.decision, 'not-applicable');
   const policy = read('skills/design-with-ai/UPSTREAM.md');
@@ -82,7 +82,7 @@ test('upstream update check tracks the five canonical sources and decisions', ()
   assert.match(checker, /validateUpstreamIntegration/);
 });
 
-test('offline upstream check keeps native Rust Live pending with engine 0.1.33 candidate', () => {
+test('offline upstream check keeps native Rust Live pending with engine 0.1.36 candidate', () => {
   const result = spawnSync(process.execPath, ['scripts/check-upstream-sources.mjs', '--offline'], {
     cwd: resolve('.'),
     encoding: 'utf8',
@@ -114,25 +114,25 @@ test('integrated Impeccable engine pin remains unqualified until executable veri
   assert.match(upstream, /2fc5e1459efbbf06d92c7306517c286bf12490cf/);
   assert.match(upstream, /Skill version: `4[.]9[.]1`/);
   assert.match(upstream, /Engine version: `0[.]1[.]24`/);
-  assert.equal(read(scripts + 'VERSION').trim(), '0.1.33');
-  assert.match(upstream, /Active engine version: `0[.]1[.]33`/);
+  assert.equal(read(scripts + 'VERSION').trim(), '0.1.36');
+  assert.match(upstream, /Active engine version: `0[.]1[.]36`/);
   assert.match(read(scripts + 'engine-checksums.txt'),
-    /0[.]1[.]33 impeccable-windows-x64[.]exe [0-9a-f]{64}/);
+    /0[.]1[.]36 impeccable-windows-x64[.]exe [0-9a-f]{64}/);
   assert.match(routes, /DWA/);
   assert.match(skill, /^name: design-with-ai$/m);
   assert.match(skill, /impeccable <verb>/);
   assert.equal(existsSync(resolve('skills/impeccable/SKILL.md')), false);
 });
 
-test('reviewed engine 0.1.33 manifest and launcher files retain tagged Git blob provenance', () => {
+test('reviewed engine 0.1.36 manifest and launcher files retain tagged Git blob provenance', () => {
   const expected = new Map([
     ['agents/impeccable_finish_reviewer.toml', '40d58d11818cde624baad91316a637e553f09f67'],
     ['reference/degraded/finish-reviewer.md', 'b2cc1cceaa3f0692541ea2ac51d4d8a0107a8fac'],
     ['reference/overdrive.md', '4ac7f17fc7d3a96a08e12d6e915e2108b8fedda5'],
-    ['scripts/VERSION', '50140e35363027a0d8ebad45bce7f8d4f3074582'],
-    ['scripts/engine-checksums.txt', 'c5b76fef67dcea367e04505357b93ef6255b6afa'],
-    ['scripts/impeccable', '16086b9047568fba26d45f02c123494b4c9a845e'],
-    ['scripts/impeccable.cmd', '622a52217e32f42d5ac79fb39ee15d054b1a357a'],
+    ['scripts/VERSION', '072d0fa39eff9ab273473c58a470ea860a9e0117'],
+    ['scripts/engine-checksums.txt', '218fe9780b1b55454b26d3725f554079af31881f'],
+    ['scripts/impeccable', '5e6217e90ecf4ebabd2ec69c80a80493a863c9fa'],
+    ['scripts/impeccable.cmd', 'ad1f899f693e794909297096bfde39b68e9fc9ff'],
     ['scripts/live-browser.js', '4ab37e343e4f330106f101a2143f4f8d219110e1'],
     ['scripts/command-metadata.json', '4686bb6deea643493198bff1369bc2958b3909a7'],
   ]);

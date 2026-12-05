@@ -10,6 +10,22 @@
 - Reviewed: 2026-11-18
 - Licence: MIT, preserved in `LICENSE.upstream`
 
+## December 2026 selective refresh
+
+Reviewed upstream `8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6` (manifest 2.6.192).
+Refreshed `scripts/mermaid_extract.py`, `scripts/verify_geometry.py`,
+`scripts/self_check.py`, `references/type-git-graph.md` and its three
+`assets/example-git-graph*.html` examples from that commit, with the merge label kept clear of its connector.
+Also adopted the two matching import example repairs for nodes outside their
+group bounds. The local Mermaid
+reference and route were adapted, not overwritten. Git graph is an authoring
+type; the Mermaid parser does not import Mermaid `gitGraph` source.
+
+Other vendored files, including the historical upstream skill reference below,
+retain the November snapshot. External issue reporting, MCP, PDF export, and
+the other new diagram types were not imported. Agent Hub still owns routing and
+authority. No new gate or automatic external reporting is enabled.
+
 ## November 2026 refresh
 
 Reviewed the 56-commit upstream delta since the prior pinned snapshot.
