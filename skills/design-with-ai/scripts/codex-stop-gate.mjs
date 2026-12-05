@@ -421,7 +421,9 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
                 (action.findingId ? " for existing finding " + action.findingId + ". " :
                   action.target ? " for evidence target " + action.target + ". " : ". ") +
                 action.reason +
-                (evidenceFirst
+                (action.strategy === "REOPEN_PREMISE_IN_SCRATCH"
+                  ? " Compare a revised premise in scratch before another source repair. Keep existing approval boundaries. "
+                  : evidenceFirst
                   ? " Inspect current evidence first. Re-run the gate only after " +
                     "source, receipt, manifest, or other proof inputs actually change. " +
                     "Keep blocked or untestable states PARTIAL; never authorize dangerous " +

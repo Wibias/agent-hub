@@ -95,6 +95,15 @@ author a detailed verification plan.
      Do not edit source from a guessed or stale defect.
    - **REPAIR_SOURCE**: make a targeted source fix, test, then render the same
      view/state. Address the selected finding before new unrelated work.
+     If the controller returns `REOPEN_PREMISE_IN_SCRATCH`, treat the finding
+     as a symptom: try a different construction or interaction in scratch
+     against the same hard task state. A matched review with multiple
+     material concerns, repeated failed repairs, or an observed regression
+     after repairs of different findings on the same route is a lead, not
+     proof of a shared cause. Inspect whether the repairs interact; if not,
+     repair the independent issues normally. Keep valid observations and
+     the frozen baseline. No approval or protected write is implied. Resume
+     repair on a direction that addresses the cause without losing what worked.
    - **RERENDER**: the edited source lacks a distinct post-edit render.
      Capture/review the final application candidate before further edits.
    - **VERIFY_COVERAGE**: for a dense native monitor with incomplete

@@ -205,6 +205,13 @@ information architecture, or interaction organization. Follow
 
 ### 7. Representative slice
 
+Before recommending a direction, try the interaction most likely to break
+its visual premise in the smallest runnable scratch slice. Compare against
+what already works at normal use size, not just against the other sketches.
+If every direction still compromises the core job or reads as a generic
+interface in costume, change the construction or interaction before asking
+the owner to choose. A rough slice is not final product proof.
+
 For deep redesign work, production implementation remains locked until the user
 approves one named direction from the pre-code redesign packet. Then render the
 highest-consequence slice and its narrow-state composition before building the
