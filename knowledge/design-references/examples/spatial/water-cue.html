@@ -7,7 +7,7 @@
   :root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#10292d;color:#eef6e9}
   body{margin:0 auto;max-width:70rem;padding:clamp(1rem,4vw,3rem)}
   h1{font-size:clamp(1.7rem,5vw,3rem);margin:.12em 0;letter-spacing:-.03em}
-  p{max-width:64ch}.place{color:#a7e2ce}.panel{margin-top:1.75rem;background:#1f494d}
+  p{max-width:36rem}.place{color:#a7e2ce}.panel{margin-top:1.75rem;background:#1f494d}
   svg{display:block;width:100%;height:auto}.controls{display:flex;flex-wrap:wrap;gap:.55rem}[hidden]{display:none}
   button{font:inherit;color:inherit;background:#173c42;border:1px solid #68a798;padding:.65rem 1rem;border-radius:.2rem}
   button:focus-visible{outline:2px solid #ffd28b;outline-offset:3px}output{display:block;min-height:1.5em;margin-top:1rem}
@@ -34,7 +34,7 @@
   </div>
   <p class="controls" hidden><button data-point=".28,.38">Cast near the far bank</button><button data-point=".67,.75">Cast by the reeds</button></p>
   <output role="status" hidden>No cast yet.</output>
-  <noscript>The static water illustration is available; casting requires JavaScript.</noscript>
+  <p id="static-note">The static water illustration is available; casting requires JavaScript.</p>
   <script type="module">
     import { waterCrests } from './water-cue.mjs';
     const NS = 'http://www.w3.org/2000/svg';
@@ -70,6 +70,7 @@
       paint(start);
     }
     for (const button of document.querySelectorAll('button')) button.addEventListener('click', () => cast(button));
+    document.querySelector('#static-note').hidden = true;
     document.querySelector('.controls').hidden = false;
     document.querySelector('output').hidden = false;
   </script>
