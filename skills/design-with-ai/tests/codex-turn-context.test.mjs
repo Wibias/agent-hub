@@ -658,6 +658,45 @@ test("Stop discovers an opaque Git v2 gate under project scratch instead of blam
   assert.equal(changed.proofStatus, "WORKTREE_CHANGED", JSON.stringify(changed));
 }));
 
+test("Windows Git proof retains lexical artifact ownership through a worktree path alias", { skip: process.platform !== "win32" }, () => fixture(async f => {
+  const { realpathSync, symlinkSync } = await import("node:fs");
+  const realTree = join(f.root, "workspaces");
+  const workspace = join(realTree, "streamer-content");
+  await gitScratchGateFixture(workspace);
+  const aliasTree = join(f.root, "workspaces-alias");
+  symlinkSync(realTree, aliasTree, "junction");
+  const alias = join(aliasTree, "streamer-content");
+  assert.notEqual(alias, realpathSync.native(alias));
+  const scratch = join(alias, ".codex-scratch", "sub-debts-surface-finish");
+  const p = {
+    proof: join(scratch, "iteration-proof.json"),
+    receipt: join(scratch, "iteration-receipt.json"),
+    baseline: join(scratch, "prior.json"),
+    ledger: join(alias, ".design-with-ai", "findings-ledger.json"),
+  };
+  const indexRoot = join(f.root, "private-index");
+  recordTurnHook({ ...f.prompt("Improve the Sub Schulden UI with design-with-ai."), cwd: alias }, { root: f.stateRoot });
+  const g = runGate({ ...p, workspaceCwd: alias, nativeGateIndexRoot: indexRoot });
+  assert.equal(g.exitCode, 0, JSON.stringify(g.proof.result));
+  assert.equal(g.proof.projectRoot, realpathSync.native(alias));
+  const stop = { ...f.stop, cwd: alias, stop_hook_active: true,
+    last_assistant_message: "PARTIAL: final render remains open." };
+  const options = { turnRoot: f.stateRoot, gateIndexRoot: indexRoot };
+  const matched = await handleStop(stop, options);
+  assert.equal(matched.status, "VERIFIED_INCOMPLETE", JSON.stringify(matched));
+
+  const outside = join(f.root, "outside-worktree");
+  mkdirSync(outside);
+  writeFileSync(join(outside, "receipt.json"), readFileSync(p.receipt));
+  const redirect = join(scratch, "outside");
+  symlinkSync(outside, redirect, "junction");
+  g.proof.receipt.path = join(redirect, "receipt.json");
+  writeFileSync(p.proof, JSON.stringify(g.proof));
+  const rejected = await handleStop(stop, options);
+  assert.equal(rejected.proofStatus, "NO_GATE_COMMAND");
+  assert.equal(rejected.gateIndexStatus, "INDEX_PROOF_FILES_UNSAFE");
+}));
+
 test("indexed Git scratch cannot follow an intermediate junction out of the selected workspace", () => fixture(async f => {
   const { symlinkSync } = await import("node:fs");
   const workspace = join(f.root, "streamer-content");

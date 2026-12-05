@@ -119,7 +119,19 @@ function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null) {
     return reject("INDEX_PROOF_ARTIFACT_PATH_INVALID");
   }
   try {
-    const realRoot = realpathSync(sourceRoot);
+    const realRoot = realpathSync.native(sourceRoot);
+    // Git reports the physical worktree, while Windows may spell its
+    // canonical ledger and scratch paths under an 8.3 workspace alias.
+    // Admit the ledger's lexical workspace spelling only after proving it
+    // identifies the same root. Check the original artifact path below so
+    // a junction inside scratch still cannot redirect an input out of it.
+    if (gitMode && process.platform === "win32") {
+      const ledgerWorkspace = dirname(dirname(proof.ledger.path));
+      if (relative(sourceRoot, ledgerWorkspace) !== "" &&
+          relative(realRoot, realpathSync.native(ledgerWorkspace)) === "") {
+        artifactDirs.push(...gateArtifactDirectories(ledgerWorkspace, true));
+      }
+    }
     for (const path of [proofPath, proof.receipt.path, proof.baseline.path,
       proof.ledger.path, proof.renderEvidence?.path].filter(Boolean)) {
       const artifactOwnerDir = artifactDirs.find(dir => {
