@@ -122,20 +122,17 @@ function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null) {
     const realRoot = realpathSync(sourceRoot);
     for (const path of [proofPath, proof.receipt.path, proof.baseline.path,
       proof.ledger.path, proof.renderEvidence?.path].filter(Boolean)) {
-      // Git uses a project-local scratch tree for receipts. Desktop still
-      // admits only its canonical artifact directory. Resolve actual files
-      // before accepting a hint, including junctions in intermediate names.
-      const parent = artifactDirs.find(dir => {
+      const artifactOwnerDir = artifactDirs.find(dir => {
         const rel = relative(dir, path);
         return rel !== "" && rel !== ".." && !rel.startsWith(".." + sep) && !isAbsolute(rel);
       });
-      if (!parent) return reject("INDEX_PROOF_ARTIFACT_PATH_INVALID");
-      const parentStat = lstatSync(parent);
+      if (!artifactOwnerDir) return reject("INDEX_PROOF_ARTIFACT_PATH_INVALID");
+      const ownerDirStat = lstatSync(artifactOwnerDir);
       const fileStat = lstatSync(path);
-      const realParent = realpathSync(parent);
-      if (parentStat.isSymbolicLink() || !parentStat.isDirectory() ||
+      const realOwnerDir = realpathSync(artifactOwnerDir);
+      if (ownerDirStat.isSymbolicLink() || !ownerDirStat.isDirectory() ||
           fileStat.isSymbolicLink() || !fileStat.isFile() ||
-          !within(realParent, realRoot) || !within(realpathSync(path), realParent)) {
+          !within(realOwnerDir, realRoot) || !within(realpathSync(path), realOwnerDir)) {
         return reject("INDEX_PROOF_FILES_UNSAFE");
       }
     }
@@ -191,7 +188,7 @@ function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot
     }
     return inspected.get(path);
   };
-  if (diagnostic) diagnostic.boundDisjoint = hinted
+  if (diagnostic) diagnostic.turnScopedDisjoint = hinted
     .some(path => inspect(path).rejection === "INDEX_PROOF_ROOT_DISJOINT");
   const anchored = [];
   let dir = resolve(cwd);
@@ -240,7 +237,7 @@ function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot
   if (diagnostic) {
     diagnostic.indexStatus = roots.size > 1 ? "INDEX_AMBIGUOUS_PROJECTS" :
       indexed.length ? "INDEX_PROOF_ACCEPTED" :
-      (diagnostic.boundDisjoint ? "INDEX_PROOF_ROOT_DISJOINT" : indexEntries.at(-1)?.rejection ?? inspection.status);
+      (diagnostic.turnScopedDisjoint ? "INDEX_PROOF_ROOT_DISJOINT" : indexEntries.at(-1)?.rejection ?? inspection.status);
   }
   const unique = [...new Set([...registered, ...fallback, ...anchored, ...hinted]
     .map(x => resolve(x)))];
@@ -317,12 +314,12 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
   // Direct command events remain supported for Git and legacy workflows.
   const commands = [...report.gateCommands, ...artifactOptions];
   let proofStatus = commands.length ? "NO_VALID_PROOF" : "NO_GATE_COMMAND";
-  let boundDisjoint = nativeDiagnostic.boundDisjoint === true;
+  let turnScopedDisjoint = nativeDiagnostic.turnScopedDisjoint === true;
   for (const options of [...commands].reverse()) {
     const sourceRoot = options["source-root"] ??
       discoverNativeSourceRoot({ receipt: options.receipt, ledger: options.ledger });
     if (sourceRoot !== null && !(within(cwd,sourceRoot) || within(sourceRoot,cwd))) {
-      if (report.gateCommands.includes(options)) boundDisjoint = true;
+      if (report.gateCommands.includes(options)) turnScopedDisjoint = true;
       proofStatus = "WORKSPACE_SCOPE_MISMATCH";
       continue;
     }
@@ -428,10 +425,7 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
     }
     proofStatus = "INCOMPLETE_NOT_DISCLOSED";
   }
-  // A global foreign index row can belong to a parallel, unrelated turn.
-  // Give scope-mismatch guidance only when this turn supplied a foreign
-  // command or a fresh typed proof hint, never from that index alone.
-  if (boundDisjoint) {
+  if (turnScopedDisjoint) {
     const explanation = "design-with-ai: WORKSPACE_SCOPE_MISMATCH. This turn referenced a gate artifact " +
       "outside this Codex session's workspace, so this Stop hook cannot " +
       "verify or certify it. Do not rerun the same gate, regenerate the receipt, " +

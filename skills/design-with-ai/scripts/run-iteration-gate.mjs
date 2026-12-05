@@ -209,11 +209,9 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
       }
     }
   }
-  // Legacy receipt v1 can still be bound to the exact Git worktree by its
-  // source snapshot. It needs the same opaque-tool discovery as v3 proofs.
-  const gitIndexRoot = effectiveRoot === null && projectSource !== null
+  const sourceBoundWorktree = effectiveRoot === null && projectSource !== null
     ? projectRoot ?? gitRoot(workspaceCwd) : null;
-  const proofProjectRoot = projectRoot ?? gitIndexRoot;
+  const proofProjectRoot = projectRoot ?? sourceBoundWorktree;
   const proofData = {
     schemaVersion: structural ? 3 : ledgerInput ? 2 : 1,
     ...(structural ? {stateEvidence, structuralValidators: structuralInputs} : {}),
@@ -251,7 +249,7 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
   // This works even when Code Mode does not forward its nested invocation to
   // Codex PostToolUse. It is NOT trusted as proof; Stop calls checkProof().
   const desktop = receiptData?.surfaceKind === "DENSE_DESKTOP_MONITOR";
-  const indexProjectRoot = desktop ? effectiveRoot : gitIndexRoot;
+  const indexProjectRoot = desktop ? effectiveRoot : sourceBoundWorktree;
   if (indexProjectRoot !== null && ledgerInput && baselineInput) {
     recordNativeGateProof({ proofPath: outputPath, sourceRoot: indexProjectRoot,
       sourceMode: desktop ? undefined : "GIT_WORKTREE", executedAt: proofData.executedAt },

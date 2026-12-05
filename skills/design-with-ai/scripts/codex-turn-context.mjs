@@ -31,21 +31,24 @@ const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const token = (v) => typeof v === "string" && v.length > 0 && v.length <= 512;
 const sha = (v) => createHash("sha256").update(v).digest("hex");
 
-export function classifyPrompt(prompt) {
-  const value = typeof prompt === "string" ? prompt : "";
-  // Exclude the skill name, and recognize explicit authoring in the same
-  // clause rather than treating every mention of an asset as a redesign.
-  const scope = value.replace(/design[- ]with[- ]ai/gi, '');
-  const explicitArt = scope.split(/[.!?;\n]/).some(clause => {
+function explicitlyAuthorsArt(scope) {
+  return scope.split(/[.!?;\n]/).some(clause => {
     const requested = clause.split(/\b(?:without|do not|don't|ohne|nicht|kein(?:e|en)?)\b/i, 1)[0];
     const action = ART_AUTHORING.exec(requested);
     const subject = ART_SUBJECT.exec(requested);
     return action !== null && subject !== null && Math.abs(action.index - subject.index) <= 120;
   });
+}
+
+export function classifyPrompt(prompt) {
+  const value = typeof prompt === "string" ? prompt : "";
+  const scopeWithoutSkillName = value.replace(/design[- ]with[- ]ai/gi, '');
+  const explicitArt = explicitlyAuthorsArt(scopeWithoutSkillName);
   const modifying = (MODIFY.test(value) || STRUCTURAL_ROUTE.test(value) || explicitArt) &&
     !/^\s*(?:audit-surface|motion-audit|motion-review)\b/i.test(value);
   const structural = modifying && (STRUCTURAL_ROUTE.test(value) || explicitArt ||
-    BROAD_REDESIGN.test(scope) || (DESIGN_SCOPE.test(scope) && FUNCTION_SCOPE.test(scope)));
+    BROAD_REDESIGN.test(scopeWithoutSkillName) ||
+    (DESIGN_SCOPE.test(scopeWithoutSkillName) && FUNCTION_SCOPE.test(scopeWithoutSkillName)));
   return { modifying, explicit: EXPLICIT.test(value), ...(structural ? {structuralRequired:true} : {}) };
 }
 function commandText(payload) {
