@@ -159,3 +159,22 @@ test('early authoring lookup provides a runnable lead without evidence coverage'
   assert.equal(run('controls',['--resources']).status,1);
   assert.equal(run('controls',['--limit','0']).status,1);
 });
+
+test('asset craft questions retrieve construction and source-adaptation leads before generic studies', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  for (const [constraints,id,anchor] of [
+    ['asset geometry modeling profile lathe sweep furniture hardware','profile-built-prop','build-an-object-from-its-construction'],
+    ['source reuse import blend gltf pbr materials wood cc0 license','source-adapt-materials','source-and-adapt-an-asset'],
+  ]) {
+    const run = spawnSync(process.execPath,[script,'--topic','asset-identity',
+      '--surface','operator-control','--platform','web-responsive','--constraints',constraints,
+      '--limit','2','--resources-only'],{encoding:'utf8'});
+    assert.equal(run.status,0,run.stderr);
+    const result = JSON.parse(run.stdout);
+    assert.equal(result.scope,'AUTHORING_LEADS_NOT_EVIDENCE');
+    assert.equal(result.authoringResources.length,2);
+    assert.equal(result.authoringResources[0].id,id);
+    assert.equal(result.authoringResources[0].kind,'LOCAL_STUDY');
+    assert.equal(result.authoringResources[0].resource,'examples/asset-craft/README.md#'+anchor);
+  }
+});
