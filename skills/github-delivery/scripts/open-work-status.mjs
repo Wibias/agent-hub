@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { execFileSync } from "../../../lib/spawn.mjs";
+import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
