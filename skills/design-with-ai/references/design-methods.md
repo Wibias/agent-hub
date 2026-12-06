@@ -77,7 +77,7 @@ For look better / polish / improve UI / less AI without an explicit command:
    needs it. Do not start its engine or make it a generic prerequisite.
 6. Motion is opt-in. Use a motion route only when requested or when a grounded
    opportunity is explicitly selected. For scene-based product UI, inspect
-   existing objects and available viewpoints with `scene-composition.md`
+   existing objects and available viewpoints with `scene-evidence.md`
    even if the selected solution is static. Do not turn visual improvement
    into an unrequested cinematic sequence.
 

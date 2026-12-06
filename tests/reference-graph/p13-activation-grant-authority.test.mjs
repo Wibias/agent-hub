@@ -9,6 +9,7 @@ import {
   hashP13GrantRequest,
   verifyP13ActivationGrant,
 } from '../../reference-graph/p13-activation-grant-authority.mjs';
+import { canonicalJson } from '../../lib/canonical-json.mjs';
 
 const P12_HEAD = '5f676c806ae864b507723ea867f5e3afd6fd4adb';
 const P12_BINDING_HASH = '68930447847df8d31de01b7fb60049136ae6fd0d74c837283fb837ff7e79961b';
@@ -76,14 +77,6 @@ function authorityFixture() {
     public_key_spki_base64: publicKey.export({ type: 'spki', format: 'der' }).toString('base64'),
   };
   return { authority, privateKey };
-}
-
-function canonicalJson(value) {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  if (value && typeof value === 'object') {
-    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
 }
 
 function signedGrant({ req = request(), authority, privateKey, patch = {} }) {
