@@ -11,6 +11,7 @@ import { designSessionRoot } from "./codex-state-paths.mjs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { captureOwnerTurnApproval } from "./codex-preedit-guard.mjs";
+import { resolveNestedProofPath } from "./proof-lookup.mjs";
 
 const PATH_RE = /(?:^|[\\/])design-with-ai[\\/]SKILL\.md/i;
 const MODIFY = /\b(?:improve-existing|restyle-existing|redesign-existing|build-product-surface|verbesser(?:e|n|ung|t)?|überarbeit(?:e|en|ung)|optimier(?:e|en|ung)|redesign|rework|restyle|polish|implement|make .{0,35}better|fix .{0,35}(?:ui|design)|update .{0,35}(?:ui|design)|improve .{0,35}(?:ui|design))\b/i;
@@ -73,36 +74,6 @@ function commandText(payload) {
   }
   return typeof command === "string" ? command : "";
 }
-// functions.exec often invokes nested tools through JavaScript. Its code
-// is NOT a shell command. Record only a typed proofPath from a completed
-// tool result; the Stop hook must independently validate the artifact,
-// source root, receipt, turn time and canonical ledger before accepting it.
-function proofPathFromResponse(value, depth = 0) {
-  if (depth > 5 || value == null) return null;
-  if (typeof value === "string") {
-    if (value.length > MAX_INPUT) return null;
-    try { return proofPathFromResponse(JSON.parse(value), depth + 1); }
-    catch { return null; }
-  }
-  if (Array.isArray(value)) {
-    for (const x of value.slice(0, 20)) {
-      const proof = proofPathFromResponse(x, depth + 1);
-      if (proof) return proof;
-    }
-    return null;
-  }
-  if (!obj(value)) return null;
-  // Arbitrary path strings in stdout are not enough. Require the exact
-  // structured property emitted by the real iteration-gate runner.
-  if (typeof value.proofPath === "string" && value.proofPath.length > 0 &&
-      value.proofPath.length <= 2048 && isAbsolute(value.proofPath)) return value.proofPath;
-  for (const key of ["result", "output", "content", "data", "text"]) {
-    const proof = proofPathFromResponse(value[key], depth + 1);
-    if (proof) return proof;
-  }
-  return null;
-}
-
 export function gateCommand(command) {
   if (typeof command !== "string" || command.length > MAX_INPUT) return null;
   const shell = /^\s*(?:bash|sh)(?:\.exe)?\s+-l?c\s+(?:'([^']*)'|"((?:[^"\\]|\\["\\])*)")\s*$/i.exec(command);
@@ -221,8 +192,7 @@ export function recordTurnHook(event, {
     } else if (gate?.requireStructural) {
       entry = { kind: "structural-attempt" };
     } else if (toolName === "functions.exec" && !failed) {
-      // Never parse the opaque JS wrapper as an executed shell command.
-      const path = proofPathFromResponse(response);
+      const path = resolveNestedProofPath(response);
       if (path) entry = { kind: "proof-hint", proofPath: path };
     }
     if (!failed && /^apply_patch$/i.test(toolName) && hasProjectPatch(event.tool_input, event.cwd)) {
