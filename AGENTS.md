@@ -218,3 +218,13 @@ Honor the project's source of truth. When changing documentation, public API, CL
 Before claiming completion, deliver the requested outcome, run required and risk-appropriate checks, and fix failures caused by the change unless materially blocked. Broaden or repeat checks only for a failure, a new change, an unresolved risk, or a project requirement.
 
 Report what was verified and any material gaps or blockers.
+
+---
+
+## Enforced mistake rules
+
+Each row names the check that fails when the mistake returns.
+
+| Mistake | Enforcement |
+| --- | --- |
+| New top-level `nonEmpty`, `sha256`, `canonicalJson`, `requireGitSha`, or `readJson` | Import from `lib/non-empty.mjs`, `lib/sha256.mjs`, `lib/canonical-json.mjs`, `lib/require-git-sha.mjs`, or `lib/read-json.mjs`; shrinking `scripts/baselines/helper-defs.txt`; `node --test tests/ci/helper-def-ratchet.test.mjs` |

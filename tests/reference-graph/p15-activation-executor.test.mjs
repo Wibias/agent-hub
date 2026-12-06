@@ -13,6 +13,7 @@ import {
   createP14UnsignedGrantPayload,
 } from '../../reference-graph/p14-authority-enrollment-grant.mjs';
 import { hashP13AuthorityDescriptor } from '../../reference-graph/p13-activation-grant-authority.mjs';
+import { canonicalJson } from '../../lib/canonical-json.mjs';
 
 const P13_EVIDENCE_PATH = 'reference-graph/evidence/p13-activation-grant-authority-evidence.json';
 const P14_EVIDENCE_PATH = 'reference-graph/evidence/p14-authority-enrollment-grant-evidence.json';
@@ -29,14 +30,6 @@ function actualP13EvidenceSha256() {
 
 function actualP14EvidenceSha256() {
   return createHash('sha256').update(readFileSync(P14_EVIDENCE_PATH)).digest('hex');
-}
-
-function canonicalJson(value) {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  if (value && typeof value === 'object') {
-    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
 }
 
 function ceremonyFixture({ expiresAt = '2026-10-24T02:15:00.000Z' } = {}) {
