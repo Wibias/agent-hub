@@ -161,10 +161,10 @@ Output:
   evidence and carry open issue IDs forward without claiming unobserved improvement;
 - correct next workflow/profile for each material fix.
 
-Standard/deep audits inspect the real route when available. When style
-uniformity or an overcorrection is part of the audit, use `critique-protocol.md`
-and `anti-slop-gates.md` to check whether different tasks inherit the same
-visual grammar without a semantic reason. Compare available before/after
+Standard/deep audits inspect the real route when available. Use
+`critique-protocol.md` for a spatial audit or for paired review of an
+overcorrection. Use `anti-slop-gates.md` when testing whether different
+tasks inherit the same visual grammar without a semantic reason. Compare available before/after
 screenshots; do not claim observed changes from only one version. Deep adds
 annotated usability, domain, adjacent-domain, and outside-domain references.
 Do not edit or claim a recommendation is fixed.

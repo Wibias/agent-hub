@@ -232,7 +232,7 @@ concrete target evidence or explicit user intent:
 - observed UI labels, error/empty/loading messages, permission/recovery copy or supplied user-research findings that materially affect the resolved interface -> `references/ux-copy-research-evidence.md`; this is not a general copywriting or standalone research skill;
 - long-token/chip/focus/drag/interruption edge case not already resolved by project primitives -> `references/design-guidance.md`;
 - concrete hierarchy, grouping, figure/ground, or visual-salience defect that remains unresolved after inspecting the target -> `references/perceptual-hierarchy.md`; it is a diagnostic, not evidence of usability;
-- explicit asset/scene development, meaningful representation/reuse decision, spatial composition or camera/scene change -> `references/scene-composition.md` before the direction is chosen; use `references/concept-resume.md` only for unchanged reviewed direction and `references/design-decision-lineage.md` for data-driven reveal consistency;
+- material spatial experience (including read-only review), asset/scene development, representation/reuse or camera/scene change -> `references/scene-composition.md`; for a spatial audit load the spatial review in `references/critique-protocol.md` before consulting prior findings; use `references/concept-resume.md` only for unchanged reviewed direction and `references/design-decision-lineage.md` for data-driven reveal consistency;
 - explicit reusable multi-surface design-system/design-contract request -> `references/durable-design-contract.md`.
 
 Do not load `mobile-web.md` and `native-mobile.md` merely because a target is

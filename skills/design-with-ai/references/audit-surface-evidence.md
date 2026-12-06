@@ -191,8 +191,11 @@ verdict.
 
 ## ARIA widget and keyboard protocol
 
-For a declared widget, inspect the announced model and the actual interaction
-separately:
+Drive one representative task across the actual state changes: start on
+its trigger, take the consequential action, then confirm or cancel and
+return. Observe focus, content/selection and feedback between steps; a
+clickable center or static widget probe cannot establish the sequence.
+For a declared widget, compare the announced model with what happened:
 
 - tablist: one tab stop (roving tabindex), exactly one selected tab, unique and
   valid `aria-controls` targets, orientation matching layout, arrow/Home/End

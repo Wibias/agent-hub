@@ -50,9 +50,10 @@ a false resolution of a known functional finding.
 For applicable changes, retain the pre-edit inventory, role-match dispositions
 and shot plans defined in `scene-evidence.md`. A successful inventory check
 is only a structural disposition check. Reconcile against current source and
-actual before/final render evidence. Inspect transition samples, final framing,
-input/focus, occlusion/legibility, reduced-motion and fallback states where
-applicable; verify relevant performance budgets through runtime measurements.
+actual before/final render evidence. Apply the paired review in
+`critique-protocol.md` across the work state and consequential branch.
+Use transition samples for framing, occlusion, reduced motion and fallback
+where applicable; verify relevant performance budgets in the runtime.
 Do not treat declared anchors, a single endpoint screenshot, or EVALUATED as
 proof of a working or visually accepted spatial experience. Missing inventory,
 render coverage or accessible-equivalent evidence remains unverified.
