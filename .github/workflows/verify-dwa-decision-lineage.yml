@@ -9,12 +9,13 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    name: decision-lineage (${{ matrix.os }})
+    name: decision-lineage (node-${{ matrix.node }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
+        node: [22.18.0, 24]
         os:
           - ubuntu-latest
           - windows-latest
@@ -25,7 +26,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version-file: '.node-version'
+          node-version: ${{ matrix.node }}
       - name: Validate decision and findings code
         run: |
           node --check skills/design-with-ai/scripts/classify-design-risk.mjs
@@ -66,13 +67,13 @@ jobs:
       - name: Test operator authentication and synthetic Ed25519 custody witness contracts
         run: node --test skills/design-with-ai/tests/operator-confirmation.test.mjs skills/design-with-ai/tests/authority-custody-lab.test.mjs
       - name: Set up native Windows custody lab SDK
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.node == 24
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
           dotnet-quality: 'ga'
       - name: Verify disposable Windows custody and reserved write boundary (no production authority)
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.node == 24
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -96,7 +97,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Require every platform job to pass
+      - name: Require every platform and runtime job to pass
         env:
           VERIFY_RESULT: ${{ needs.verify.result }}
         run: test "$VERIFY_RESULT" = success

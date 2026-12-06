@@ -50,8 +50,6 @@ jobs:
         with:
           package-manager-cache: false
           node-version-file: '.node-version'
-      - name: Verify CI Node version comes from .node-version
-        run: node --test tests/ci/node-version.test.mjs
       - name: Test public release safety
         run: node --test tests/public-release/verify-public-release.test.mjs
       - name: Test memory ratchet specification

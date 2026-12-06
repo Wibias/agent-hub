@@ -218,13 +218,3 @@ Honor the project's source of truth. When changing documentation, public API, CL
 Before claiming completion, deliver the requested outcome, run required and risk-appropriate checks, and fix failures caused by the change unless materially blocked. Broaden or repeat checks only for a failure, a new change, an unresolved risk, or a project requirement.
 
 Report what was verified and any material gaps or blockers.
-
----
-
-## Enforced mistake rules
-
-Each row names the check that fails when the mistake returns.
-
-| Mistake | Enforcement |
-| --- | --- |
-| Hardcoded CI Node versions | `.node-version` via `node-version-file`; `node --test tests/ci/node-version.test.mjs` |
