@@ -9,7 +9,9 @@ function authoringResources(request,{localOnly=false}={}) {
 }
 
 try {
- const args=parseArgs(process.argv.slice(2));
+ const argv=process.argv.slice(2);
+ if(argv.filter(token=>token==='--evidence-only').length>1)throw new Error('--evidence-only may only be supplied once');
+ const args=parseArgs(argv);
  const allowed=['topic','state','surface','platform','constraints','limit','resources','resources-only','evidence-only'];
  if(args._.length||Object.keys(args).some(k=>k!=='_'&&!allowed.includes(k)))throw new Error('Unsupported decision query option');
  for(const flag of ['resources','resources-only','evidence-only']){
