@@ -1,0 +1,1803 @@
+{
+  "knowledge/build-index.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "knowledge/compare-dirs.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "knowledge/design-guidance/scripts/query.mjs": {
+    "n/no-process-exit": {
+      "count": 7
+    }
+  },
+  "knowledge/design-references/examples/spatial/demo.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "knowledge/design-references/scripts/lib.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "knowledge/design-references/scripts/review-batch.mjs": {
+    "n/no-process-exit": {
+      "count": 2
+    }
+  },
+  "knowledge/design-references/scripts/review-patterns.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "knowledge/design-references/scripts/validate.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "knowledge/design-references/tests/library.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/adapters/codex-agent-decision-hook-cli.mjs": {
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "memory-engine/adapters/codex-hook-cli-core.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/adapters/codex-hook-process-budget.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/adapters/codex-hooks-core.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/adapters/codex-passive-memory-hook-cli.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 3
+    }
+  },
+  "memory-engine/adapters/codex-recall-relevance-runtime.mjs": {
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "memory-engine/agent-decision-relation.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/claim-relations-ledger.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/codex-memory-behavioral-eval.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/codex-native-memory-isolation.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/codex-run-observation-capture.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/codex-state-audit.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/embedding-ipc.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/embedding-worker-launcher.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/evidence-bound-buffered-run-pipeline.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/evidence-bound-extraction.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/evidence-bound-promotion.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/evidence-bound-proposal-store.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/evidence-bound-review-intent-staging.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/graph-recall-shadow-store.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/hybrid-retrieval.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/index.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-atomic-confirmed-staging.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-atomic-promotion-preflight.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-backup.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-candidate-confirmation-behavioral-eval.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-candidate-judge.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-candidate-relation.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-console-git-context.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-doctor.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-graph-entities.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-graph-v2.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-graph.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-judge-calibration.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-judge-holdout.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-judge-pipeline-holdout-v3.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-judge-pipeline-holdout-v4.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-judge-pipeline-holdout.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/memory-ui-model.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "memory-engine/model-judge-telemetry-recorder.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/pipeline-observability.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/protocol.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/recall-fast-path-consensus.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/recall-fast-path-runtime.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/recall-quality-eval.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/recall-relevance-pipeline.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/recall-selector-telemetry-recorder.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/recall-shadow-calibration-store.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "memory-engine/recall-shadow-replay-packet.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-engine/recall-shadow-replay-store.mjs": {
+    "no-empty": {
+      "count": 3
+    }
+  },
+  "memory-engine/repository-identity.mjs": {
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "memory-engine/semantic-relation-shadow.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "memory-ui/app.js": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/cli/p13-activation-grant-authority.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/cli/p39-p38-monitor.mjs": {
+    "n/no-process-exit": {
+      "count": 3
+    }
+  },
+  "reference-graph/cli/p39-p38-public-monitor.mjs": {
+    "n/no-process-exit": {
+      "count": 2
+    }
+  },
+  "reference-graph/cli/p4-live-quality.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/cli/p49-container-lab-server.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "reference-graph/cli/p49-container-lab-worker.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "reference-graph/cli/p49-rehearse-isolated-containers.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 3
+    }
+  },
+  "reference-graph/p10-receipt.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p12-activation-authority.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p13-activation-grant-authority.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p15-activation-executor.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p19-production-soak.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p30-profile-transport.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p34-pattern-public-output-parity.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p35-integration-preflight.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p35-release-preflight.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p39-p38-monitor.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p67-server-profile-adapter.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p68-durable-https-coordinator.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "reference-graph/p7-parity-policy.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p7-receipt.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/p9-receipt.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/retrieval-policy.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "reference-graph/supabase-store.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/advance-memory-shadow-review.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "scripts/audit-skill-catalog.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "scripts/check-upstream-sources.mjs": {
+    "n/no-process-exit": {
+      "count": 3
+    }
+  },
+  "scripts/ci-scope.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/codex-agent-memory-pipeline-hook.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/codex-isolated-memory-judge.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/diagnose-codex-memory-pipeline.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/eval-codex-memory-behavior.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/eval-codex-memory-candidate-pipeline.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/eval-codex-memory-judge-holdout.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/eval-codex-memory-judges.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/eval-memory-candidate-confirmation.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/eval-memory-end-to-end-smoke.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/eval-memory-replay.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/eval-recall-fast-path-v2.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/eval-recall-shadow-replay.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "scripts/eval-recall-shadow-review-calibration.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/export-memory-legacy-candidates-private.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/extract-memory-shadow-acceptance-rules.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/extract-memory-shadow-evidence.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/inspect-evidence-bound-decision.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/install-codex-memory-hooks.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/install-codex-passive-memory-hooks.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/judge-memory-candidates.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/judge-memory-relations.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/judge-memory-shadow-importance.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/judge-memory-shadow-support.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/memory-read-once-ci-recipient.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "scripts/memory-ui.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "scripts/probe-operator-service-native-enrollment.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "n/no-process-exit": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/probe-operator-service-web-authn.mjs": {
+    "n/no-process-exit": {
+      "count": 2
+    }
+  },
+  "scripts/process-memory-candidates.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/reconcile-memory-cross-branch-decisions.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/reconcile-memory-final-108-review.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/render-agent-runtime.mjs": {
+    "no-empty": {
+      "count": 3
+    }
+  },
+  "scripts/run-memory-candidate-pipeline-worker.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/setup-claude-host.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/setup-codex-host.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/smoke-codex-memory-judge.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 3
+    }
+  },
+  "scripts/validate-memory-graph-d7.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "scripts/verify-ci-read-once-revocation-ci.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/verify-operator-reaffirmation-scm-state.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "scripts/verify-public-release.mjs": {
+    "n/no-process-exit": {
+      "count": 2
+    }
+  },
+  "scripts/verify-skill-routing.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/audit-surface-probe.js": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/codex-preedit-guard.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 3
+    }
+  },
+  "skills/design-with-ai/scripts/codex-stop-gate.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/codex-turn-context.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/desktop-viewport-matrix.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/findings-ledger.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/project-source-snapshot.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/providers/evidence-journal.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/providers/fuse.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/providers/impeccable-performance-diagnostic.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/providers/network-response-probe.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/providers/rendered-state-probe.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/providers/scope-proof.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/providers/taste-skill.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/render-snapshot.js": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/render-surface-a11y-gate.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/render-taste-gate.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/repair-loop-controller.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/run-iteration-gate.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/surface-relevance.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/taste-evidence-receipt.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/taste-gate.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/validate-design-decision.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/verify-iteration-receipt.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/scripts/web-evidence.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/codex-preedit-guard.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/codex-stop-gate.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/codex-turn-context.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/design-inventory.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/desktop-render-evidence.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/findings-ledger.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/project-source-snapshot.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/providers/browser-live-smoke.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/providers/fuse.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/providers/impeccable-performance-diagnostic.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/providers/impeccable.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/providers/network-response-live-smoke.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/providers/network-response-probe.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/providers/rendered-state-chrome-smoke.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/providers/rendered-state-probe.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/providers/scope-context-dependencies.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/providers/taste-skill.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/providers/workflow.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/render-taste-gate.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/repair-loop-controller.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/state-render-evidence.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/structural-design-decision.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/taste-evidence-receipt.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/design-with-ai/tests/verify-iteration-receipt.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/formal-verification/scripts/statechart-lean.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/actions-ship-gate-snapshot.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/bug-scope.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/capability-inventory.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/ci-forensics.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/ci-wait.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/cleanup-orphaned-workflows.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/codeowners-for-pr.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/compare-behavioural-evals.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/github-authorize.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/github-delivery-cli.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/github-mutate.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/inspect-stack.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/install-skill.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/agent-debug-trace.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/agent-progress-watchdog.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/authority-grant.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/authority-host-install.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/authority-host-release.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/authority-scope.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/behavioural-evals.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/bootstrap-install.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/bootstrap-maintenance.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/codex-watchdog-hook.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/codex-watchdog-remote-bridge.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/create-pr-publication-state.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/delivery-workflow-controller.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/delivery-workflow-profiles.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/distribution.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/eval-contracts.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/github-lifecycle-mutation-broker.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/github-mutation-broker.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/lifecycle-mutations.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/local-ci-evidence.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/merge-stack-policy.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/mutation-boundary-security.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/mutation-checkpoint.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/mutation-execution-context.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/policy-bundle.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/release-self-update.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "no-empty": {
+      "count": 4
+    }
+  },
+  "skills/github-delivery/scripts/lib/release-zip.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/required-checks-policy.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/review-scope.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/rewrite-baseline-store.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/rules-boundary.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/skill-router.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/snapshot-capture-payload.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/snapshot-evaluators.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/stable-release-update.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/verdict-publication.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/watch-feedback.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/lib/workflow-security.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/live-github-fixture.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/merge-pr-driver.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/mutation-policy.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/optional-adapter-plan.mjs": {
+    "n/no-process-exit": {
+      "count": 2
+    }
+  },
+  "skills/github-delivery/scripts/pr-policy-gate.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/pre-open-gate.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/publish-npm-idempotent.mjs": {
+    "n/no-process-exit": {
+      "count": 2
+    }
+  },
+  "skills/github-delivery/scripts/required-checks.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/research-evidence-rank.mjs": {
+    "n/no-process-exit": {
+      "count": 2
+    }
+  },
+  "skills/github-delivery/scripts/review-brief.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/review-context.mjs": {
+    "n/no-process-exit": {
+      "count": 2
+    }
+  },
+  "skills/github-delivery/scripts/review-scope.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/review-threads.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/runtime-capabilities.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/security-scope.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/ship-gate-snapshot.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/skill-admission.mjs": {
+    "n/no-process-exit": {
+      "count": 2
+    }
+  },
+  "skills/github-delivery/scripts/validate-evals.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/validate-npm-package.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/verification-methods.mjs": {
+    "n/no-process-exit": {
+      "count": 2
+    }
+  },
+  "skills/github-delivery/scripts/verify-existing-release.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/verify-live-fixture-token.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/verify-pr-head.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/verify-probe-coverage.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/verify-review-verdict-completion.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/verify-verdict-published.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/github-delivery/scripts/watch-wake-gate.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/quality-constraints/scripts/quality-gate.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/read-github/scripts/normalize-github-target.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/understand/build-fingerprints.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/understand/compute-batches.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "n/no-process-exit": {
+      "count": 4
+    }
+  },
+  "skills/understand/extract-import-map.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "n/no-process-exit": {
+      "count": 2
+    }
+  },
+  "skills/understand/extract-structure.mjs": {
+    "n/no-process-exit": {
+      "count": 2
+    }
+  },
+  "skills/understand/generate-ignore.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "skills/understand/scan-project.mjs": {
+    "max-lines": {
+      "count": 1
+    },
+    "n/no-process-exit": {
+      "count": 4
+    }
+  },
+  "skills/youtube-transcript/scripts/json3-to-text.mjs": {
+    "n/no-process-exit": {
+      "count": 1
+    }
+  },
+  "tests/agent-runtime/setup-codex-host.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/agent-decision-judges.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/agent-decision-memory.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/authority-reliance.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/claim-provenance.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/claude-code-hooks.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-agent-decision-hook.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-graph-recall-shadow-live.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-hooks.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-hybrid-recall.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-judge-auto-retry.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-judge-smoke.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-memory-behavioral-eval.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-memory-command-consumption.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-memory-commit-cli.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-memory-explain.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-memory-forget.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-memory-hook-installer.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-memory-list.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-memory-pipeline-diagnostics.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-memory-pipeline-status.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-memory-refs.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-native-memory-drift.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-native-memory-isolation.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-passive-memory-hook-cli.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-passive-memory-hook-config.test.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-recall-shadow-replay-mode.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-run-observation-capture.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/codex-state-audit.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/create-operator-evidence-scm-fixture.mjs": {
+    "n/no-process-exit": {
+      "count": 4
+    }
+  },
+  "tests/memory-engine/e5-embedder.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/e5-semantic-eval.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/evidence-bound-buffered-run-pipeline.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/evidence-bound-decision-preflight.test.mjs": {
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "tests/memory-engine/evidence-bound-extraction.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/evidence-bound-memory-pipeline.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/evidence-bound-promotion.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/evidence-bound-proposal-store.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/foundation.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/hybrid-retrieval.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-auto-pipeline.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-backup.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-candidate-confirmation.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-candidate-judge.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-candidate-pipeline-behavioral-eval.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-candidate-pipeline.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-candidate-promotion.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-candidate-relation.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-candidates.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-capture-diagnostics.test.mjs": {
+    "no-empty": {
+      "count": 2
+    }
+  },
+  "tests/memory-engine/memory-console-d12-design.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-console-evidence-review.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-doctor.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-graph-ui.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-graph.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-judge-calibration.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-judge-holdout.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-observability.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-quality-replay.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-recall-telemetry.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-restore-recovery.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/memory-ui.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/multi-evidence-promotion.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/portable-export.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/protocol.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/recall-shadow-live-calibration.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/recall-shadow-replay-cli.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-engine/recall-shadow-replay-evaluator.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/memory-ratchet/reference-adapter.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/reference-graph/p11-runtime-router.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/reference-graph/p13-activation-grant-authority.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/reference-graph/p17-activation-runner.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/reference-graph/p35-release-preflight.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/reference-graph/p67-server-profile-adapter.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/reference-graph/p68-durable-https-coordinator.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/reference-graph/p7-parity-policy.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "tests/reference-graph/p70-production-release-gate.test.mjs": {
+    "max-lines": {
+      "count": 1
+    }
+  }
+}
