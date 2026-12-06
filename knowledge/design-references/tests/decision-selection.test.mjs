@@ -119,6 +119,11 @@ test('spatial evidence gaps surface bounded local authoring leads without changi
   assert.equal(regular.exit,optedIn.exit);
   const {authoringResources: fallback, ...regularEvidence} = regular.value;
   assert.deepEqual(evidence,regularEvidence);
+  assert.deepEqual(run(['--evidence-only']), { exit: regular.exit, value: regularEvidence });
+  const malformed = spawnSync(process.execPath,[p,...args,'--evidence-only','true','--evidence-only'],{encoding:'utf8'});
+  assert.equal(malformed.status,1);
+  assert.match(malformed.stderr,/--evidence-only/);
+  assert.throws(() => execFileSync(process.execPath,[p,...args,'--evidence-only','--resources'],{stdio:'pipe'}));
   assert.equal(regular.exit,2);
   assert.equal(fallback.length,2);
   assert.ok(fallback.every(lead=>lead.resource.startsWith('examples/')));

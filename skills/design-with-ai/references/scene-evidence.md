@@ -1,7 +1,73 @@
 # Scene evidence for the existing decision and verification records
 
 Read for applicable spatial evidence at the existing checkpoints, not as an
-art-direction brief. The relationship labels are in `scene-composition.md`.
+art-direction brief. Use the relationship labels below when preparing the existing records.
+
+## Describe the composition honestly
+
+- **SEPARATE_UI:** the machine label for a representation independent of
+  the incumbent scene. It covers both ordinary separate controls and a new
+  scene in which the controls belong to that new world. Say which in the
+  existing reason.
+- **DETACHED_ASSET:** an incumbent object or asset taken out of its original
+  spatial context, such as extracted geometry, an isolated render or an
+  object reused in a new stage.
+- **IN_CONTEXT:** the actual subject carries the task in its original scene.
+  It retains meaningful relationships to independently recognizable
+  surroundings. Framing and the subject itself can change.
+
+These labels describe the relationship to the existing scene, not visual
+merit. A newly authored scene can feel more integrated without claiming
+original-scene reuse. Seeing a prop that could carry a task does not require
+making it an interface. If proposing IN_CONTEXT, verify
+meaningful continuity, readability and real state or control coupling with
+the actual source and representative product states. A frame pasted over a
+panel, a duplicate object or an isolated preview cannot prove that claim.
+Rough or simulated concepts are useful for choosing a direction, not for
+certifying actual product behavior.
+
+## Choose a technique and use actual tools
+
+Use the relevant project renderer, sketch, code, art or other available
+authorized tools according to what would improve the design. Follow actual
+source and lineage if relying on a given asset; an incomplete catalog is not
+proof that a capability does not exist. Don't start a new engine or acquire
+assets to satisfy a quota. If a direction uses new or modified assets,
+verify their own source, fit and runtime cost. For sourced assets preserve
+asset-specific rights and credits, original bytes and conversion lineage.
+Never acquire, execute or publish material beyond authorization.
+
+A scene-facing production decision still accounts for DISPLAY, INTERACTION,
+REVEAL, TRANSITION, ORIENTATION and FRAMING relevant to the request.
+Recording a genuine opportunity (READY/ADAPTABLE) does not compel using it.
+Do not declare it unsuitable merely to keep the current design. For scoped
+camera, motion and spatial work use the applicable real source, control,
+state, accessibility and performance verification below.
+
+## Representation decisions
+
+Compare intended semantic roles with existing roles. Use explicit,
+project-evidenced aliases for different labels of the same role, not
+substring or style matching. Review ambiguous/unlabelled items, assigning
+their supported roles or documenting why they do not apply. If the inventory
+is incomplete, no-match is UNKNOWN. A role match is a design lead, not proof
+that the object is capable of the intended interaction. A scene-purpose
+match can suggest an opportunity even without a shared semantic role.
+
+For every known match choose one disposition with evidence and tradeoffs:
+
+- REUSE: existing primitive or object meets the outcome.
+- AUGMENT: extend or pair it with the minimum meaningful interaction layer.
+- KEEP_SEPARATE_WITH_JUSTIFICATION: a separate representation serves a
+  materially different purpose, density, interaction or accessibility need.
+- NOT_APPLICABLE: the apparent role match or unclassified item is demonstrably
+  irrelevant to this request. A bare assertion does not establish that.
+
+Compare actual scope, product fit, hierarchy, cost, interaction, accessibility
+and responsive behavior. Neither 3D nor 2D is inherently superior. Do not
+force a scene object to be an interface or introduce new assets solely to
+avoid reuse. Avoid redundant representations without erasing genuinely
+useful comparison, different roles or accessible fallback.
 
 ### Structural scene comparison fields
 
