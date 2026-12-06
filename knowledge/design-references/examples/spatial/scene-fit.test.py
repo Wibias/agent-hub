@@ -91,6 +91,29 @@ class SceneFit(unittest.TestCase):
         self.assertAlmostEqual(s["surface_spacing"][0]["distance"], .55, places=5)
         self.assertAlmostEqual(s["hits"]["outer"]["position_world"][0], 4.11, places=5)
 
+    def test_mating_gap_needs_opposing_faces(self):
+        # A is a 0.2-unit thick foot, B a 0.4-unit thick support. Their
+        # nominated mating faces are tested on the same line in both directions.
+        a = box("A", (0, 0, .3), (1, 1, .2))
+        box("B", (0, 0, 0), (2, 2, .4))
+        marker("above", (.1, .12, 1))
+        marker("below", (.1, .12, -1))
+        config = {"sections": [
+            {"name": "forward", "start": "above", "end": "below", "targets": ["A", "B"]},
+            {"name": "reverse", "start": "below", "end": "above", "targets": ["A", "B"]},
+        ]}
+        for offset, expected in ((0, 0), (.3, .3), (-.05, -.05)):
+            with self.subTest(offset=offset):
+                a.location.z = .3 + offset
+                bpy.context.view_layer.update()
+                forward, reverse = fit.inspect(config)["sections"]
+                # The weak original assertion passes all three arrangements.
+                self.assertTrue(all(forward["hits"].values()))
+                length = (Vector(forward["start_world"]) - Vector(forward["end_world"])).length
+                gap = forward["hits"]["B"]["distance"] - (length - reverse["hits"]["A"]["distance"])
+                self.assertAlmostEqual(gap, expected, places=5)
+                self.assertEqual(-.001 <= gap <= .001, offset == 0)
+
     def test_disjoint_intervals_do_not_use_containment_rays(self):
         class UnexpectedTree:
             def overlap(self, _):

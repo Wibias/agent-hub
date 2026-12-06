@@ -186,10 +186,22 @@ Use both FUNCTIONAL_QUALITY and VISUAL_DIRECTION_FIT per state, not a single
 taste number. Inspect whole affected surfaces, adjacent chrome, component
 and asset relationships, repeated motifs and shared-consumer examples.
 For scene-facing work, inspect the chosen treatment in the whole scene.
-Under REUSE, COMPOSITION and MOTION_SPATIAL, judge whether the choice serves
-the outcome. Call out competing surfaces, invented behavior or spectacle
-that harms clarity, whichever technique produced it. A simpler presentation
-can win. Evaluate actual interaction and fallback, not the presence of 3D.
+Under ASSET_CRAFT, COMPOSITION, REUSE and MOTION_SPATIAL, judge the depicted
+world as well as its product interface. Where construction is material to the
+brief, inspect the scene without its UI and use the relevant side, section or
+pose evidence in the existing review. Before reading the rationale, identify
+the weakest apparent relationship (support, joint, opening, access, scale or
+alignment) and what observation could contradict its claimed function. A
+noninteractive prop is not exempt from the function it visibly represents;
+a clearly symbolic prop need not work like a real mechanism. Check whether
+the actual probe distinguishes the failure from a sound assembly. A ray hit,
+an opening in one mesh or a passing browser test does not by itself establish
+contact, access or movement. Mark an unsupported material claim NOT_VERIFIED
+rather than adopting the author's assurance. Use the existing findings for
+observed defects; no new lens or mandatory simulation.
+Call out competing surfaces, invented behavior or spectacle that harms
+clarity, whichever technique produced it. A simpler presentation can win.
+Evaluate actual interaction and fallback, not the presence of 3D.
 When desktop is primary, judge desktop on its own merits: do framing,
 objects, UI and any movement express the same idea from anticipation through
 action and feedback, or were familiar controls only dressed as props? Judge
