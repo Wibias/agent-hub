@@ -5,6 +5,7 @@ import {
   hashP13GrantRequest,
   verifyP13ActivationGrant,
 } from './p13-activation-grant-authority.mjs';
+import { canonicalJson } from '../lib/canonical-json.mjs';
 
 export const P13_EVIDENCE_HEAD = 'bbd29fbe596801fdb7594f45045cb41e9c9b1a5b';
 export const P13_REQUEST_HASH = 'ed31630f9bda1362f42e747a6366d8504d17638b8ba458228db6fec5a2074ce7';
@@ -45,14 +46,6 @@ const UNSIGNED_GRANT_KEYS = Object.freeze([
   'signature_algorithm',
   'target',
 ]);
-
-function canonicalJson(value) {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  if (value && typeof value === 'object') {
-    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
-}
 
 function sha256Canonical(value) {
   return createHash('sha256').update(canonicalJson(value), 'utf8').digest('hex');

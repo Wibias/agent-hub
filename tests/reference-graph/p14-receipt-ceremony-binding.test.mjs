@@ -14,16 +14,9 @@ import {
   recordP14Phase,
 } from '../../reference-graph/p14-receipt.mjs';
 import { hashP13AuthorityDescriptor } from '../../reference-graph/p13-activation-grant-authority.mjs';
+import { canonicalJson } from '../../lib/canonical-json.mjs';
 
 const P13_PATH = 'reference-graph/evidence/p13-activation-grant-authority-evidence.json';
-
-function canonicalJson(value) {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  if (value && typeof value === 'object') {
-    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
-}
 
 function greenReceipt() {
   let receipt = createP14Receipt({
