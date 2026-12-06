@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: 22.18.0
+          node-version-file: '.node-version'
 
       - name: Verify pinned upstream vendor bytes
         if: matrix.os == 'ubuntu-latest'

@@ -50,9 +50,10 @@ test('all documented P17 projection inputs select reference governance',()=>{
  }
 });
 
-test('decision lineage retains both OSes and both supported Node runtimes',()=>{
+test('decision lineage retains both OSes and reads Node from .node-version',()=>{
  const yaml=readFileSync('.github/workflows/verify-dwa-decision-lineage.yml','utf8').replace(/\r\n/g,'\n');
- assert.match(yaml,/matrix:\n\s+node: \[22\.18\.0, 24\]\n\s+os:\n\s+- ubuntu-latest\n\s+- windows-latest/);
- assert.match(yaml,/node-version: \$\{\{ matrix\.node \}\}/);
+ assert.match(yaml,/matrix:\n\s+os:\n\s+- ubuntu-latest\n\s+- windows-latest/);
+ assert.match(yaml,/node-version-file: '\.node-version'/);
+ assert.doesNotMatch(yaml,/node-version:/);
  assert.match(yaml,/needs\.verify\.result/);
 });
