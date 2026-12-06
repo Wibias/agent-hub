@@ -6,7 +6,7 @@
  * model context. Does not call an LLM, install hooks, refresh Git freshness,
  * create projects/candidates, or change SQLite or Codex configuration.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../lib/spawn.mjs';
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, isAbsolute, resolve } from 'node:path';

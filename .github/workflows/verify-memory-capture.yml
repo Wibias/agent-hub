@@ -25,6 +25,9 @@ jobs:
           node-version: '24'
       - name: Test opt-in capture and baseline hook behavior
         run: node scripts/run-ci-suite.mjs memory-capture/confirm-capture
+      - name: Verify native Windows subprocess arguments
+        if: runner.os == 'Windows'
+        run: node --test tests/ci/spawn-wrapper.test.mjs tests/ci/git-real.test.mjs
 
   mixed-intent-preview:
     strategy:
