@@ -50,6 +50,8 @@ jobs:
         with:
           package-manager-cache: false
           node-version: 24
+      - name: Reject drifted design-with-ai proof lookup
+        run: node --test skills/design-with-ai/tests/proof-lookup.test.mjs
       - name: Test public release safety
         run: node --test tests/public-release/verify-public-release.test.mjs
       - name: Test memory ratchet specification
