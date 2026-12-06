@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import { loadRecords,loadPatterns,parseArgs } from './lib.mjs';
 import { selectAuthoringResources,selectDesignDecisions,validateDecisionRequest } from './decision-selection.mjs';
 
-function authoringResources(request) {
+function authoringResources(request,{localOnly=false}={}) {
  const catalog=JSON.parse(readFileSync(new URL('../patterns/spatial-resources.json',import.meta.url),'utf8'));
- return selectAuthoringResources(catalog,request);
+ return selectAuthoringResources(localOnly?catalog.filter(lead=>lead.resource.startsWith('examples/')):catalog,request);
 }
 
 try {
@@ -26,6 +26,10 @@ try {
  }else{
   const result=selectDesignDecisions(loadRecords(),loadPatterns(),request);
   if(args.resources)result.authoringResources=authoringResources(request);
+  else if(result.coverageGaps.length&&['spatial-camera','asset-identity'].includes(request.topic)){
+   const leads=authoringResources({...request,limit:2},{localOnly:true});
+   if(leads.length)result.authoringResources=leads;
+  }
   console.log(JSON.stringify(result,null,2));
   process.exitCode=result.coverageGaps.length?2:0;
  }

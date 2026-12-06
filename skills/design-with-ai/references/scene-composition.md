@@ -141,13 +141,15 @@ inside the face bounds is still a screen-space overlay, not registration.
 A deliberately separate, level utility is fine when clearer; make it read
 as separate rather than claiming the underlying object carries it.
 
-Read the whole working frame, then block out the assembly before detailing
-the asset. Use a meaningful scale cue (threshold, seat, hand or avatar) and
-align the actual mating faces, opening, support and useful reach in a shared
-room or object datum. Shared axes and intentional offsets are choices, not a
-symmetry rule. Trace the load or contact path in a top/side Solid view when a
-shot hides it. If two parts cannot plausibly meet, change the opening, frame,
-wall or furniture along with the prop rather than hiding the join.
+Read the working frame, then block the coupled assembly before detailing or
+duplicating parts. Use a meaningful scale cue (threshold, seat, hand or
+avatar). Derive the opening, support and mating faces from the same room or
+object datum: place an item by its actual underside on the support plane,
+and size or place it between the actual inner faces with intended clearance.
+Derive a moving part from its joint or track, not a separate visual offset.
+Check the critical fit once in the blockout, using top/side Solid view when
+hidden, then adjust the neighbouring geometry rather than hiding the join.
+Shared axes and intentional offsets are choices, not a symmetry rule.
 
 Judge each salient assembly by what it visibly claims, not whether it has
 a UI event. A symbolic or decorative object need not work like a real one.
@@ -165,9 +167,8 @@ For a materially doubtful claim choose the smallest discriminating check:
 Use top/side Solid views or the existing
 [mesh-fit study](../../../knowledge/design-references/examples/spatial/README.md#fit-an-assembly-to-the-room)
 where the rendered frame cannot decide contact, collision or clearance.
-Inspect an untested assembly before repeating a settled probe in a
-whole-scene review. Compare the work view again after correcting the fit.
-Do not infer design quality from a measurement.
+Compare the work view again after correcting the fit. Do not infer design
+quality from a measurement.
 
 For an uncertain work view, compare different camera heights, positions and
 lenses with the same task and comparable on-screen working area. Compare tilt
@@ -194,12 +195,18 @@ uses existing Blender tools, not a new acceptance gate.
 
 ## Pick the lightest medium that can express the idea
 
-Find project-owned renderers and editing sources before assuming the current
-plate or layout is fixed. Test the actual desktop frame early: depth across
-planes, readable silhouette and focal light, eye path, perceived scale and
-real state change. Compare perspective with orthographic or corrected angles
-where it matters. Co-design the underlying geometry and native UI hit areas;
-do not repair a poor view solely by adding a foreground panel.
+Find the editable sources and choose by what is most uncertain. If the
+unresolved question is the world's identity, materials or overall
+composition, start with a visual sketch, reference or an authorized
+generated image. If fit, proportion, reach, projection or motion decides
+the result, start with editable geometry. When both can invalidate the
+idea, spike the tightest spatial relationship and the visual premise, then
+bring them into the same working frame before detailing either. A picture
+can suggest a direction; it cannot establish dimensions or fit.
+
+Test that frame early for depth, focal light, eye path and actual state
+change. Compare camera options when they change the result. Co-design the
+geometry and native hit areas rather than repairing the view with an overlay.
 
 - **Baked/hybrid:** Blender Python can block out and render, with optional
   masks or layers, and export projected surface corners. Project semantic
