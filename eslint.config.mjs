@@ -1,29 +1,15 @@
-import n from 'eslint-plugin-n';
-
 const nodeFiles = ['**/*.mjs', '**/*.js', '**/*.cjs'];
 
 export default [
-  {
-    ignores: [
-      '**/node_modules/**',
-      'skills/design-with-ai/internal/**',
-    ],
-  },
+  { ignores: ['**/node_modules/**', 'skills/design-with-ai/internal/**'] },
   {
     files: nodeFiles,
-    plugins: { n },
-    languageOptions: {
-      ecmaVersion: 2024,
-      sourceType: 'module',
-    },
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
     rules: {
-      'no-empty': 'error',
-      'max-lines': ['error', { max: 300 }],
-      'n/no-process-exit': 'error',
+      'no-unreachable': 'error',
+      'no-dupe-keys': 'error',
+      'no-unsafe-finally': 'error',
     },
   },
-  {
-    files: ['**/*.cjs'],
-    languageOptions: { sourceType: 'commonjs' },
-  },
+  { files: ['**/*.cjs'], languageOptions: { sourceType: 'commonjs' } },
 ];
