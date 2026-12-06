@@ -186,16 +186,15 @@ approval cannot waive broken functionality or accessibility.
 Use both FUNCTIONAL_QUALITY and VISUAL_DIRECTION_FIT per state, not a single
 taste number. Inspect whole affected surfaces, adjacent chrome, component
 and asset relationships, repeated motifs and shared-consumer examples.
-For scene-facing work, inspect the whole work view and the scene without UI
-before opening prior findings, rationale or named repair probes. Choose the
-most consequential untested relationship or task transition that could
-change the verdict; it can be in an untouched supporting assembly. Use the
-side, section, pose or driven task that can disprove the apparent function.
-Then reconcile prior findings against current evidence. A narrow repair
-retest can close that finding, not certify the whole scene. Broaden only
-when the first pass leaves a material risk uncertain; use the existing
-findings and distinguish NOT_VERIFIED from clear. See
-`scene-composition.md` for selecting a geometry probe.
+For scene-facing work, scan the whole work view and the scene without UI
+before opening previous findings. Cover consequential stationary joins as
+well as the moving assembly and task transitions, including untouched parts
+that could invalidate the result. A clear travel path says nothing about a
+support or mounting elsewhere. Use the image when it settles the claim;
+choose the smallest side, section, pose or driven task for each remaining
+material doubt, not a fixed inventory of checks. Then reconcile old findings:
+a repair retest closes that finding, not the whole scene. Distinguish
+NOT_VERIFIED from clear. See `scene-composition.md` for probe selection.
 Call out competing surfaces, invented behavior or spectacle that harms
 clarity, whichever technique produced it. A simpler presentation can win.
 Evaluate actual interaction and fallback, not the presence of 3D.
