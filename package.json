@@ -1,0 +1,13 @@
+{
+  "name": "agent-hub",
+  "private": true,
+  "devDependencies": {
+    "@types/node": "24.10.3",
+    "eslint": "10.16.0",
+    "typescript": "7.0.2"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "check:memory": "tsc -p tsconfig.checkjs.json --pretty false --noEmit"
+  }
+}

@@ -60,7 +60,7 @@ For **AI-generated imagery**, state whether generation is allowed and the constr
 When the project has shared assets or scene-based interfaces, discover its
 existing component, asset and scene authority. Reference its semantic roles,
 scene/anchor IDs, supported interactions and relevant constraints; do not
-maintain a duplicate inventory. Apply the scoped `scene-composition.md`
+maintain a duplicate inventory. Apply the scoped `scene-evidence.md`
 contract before new representations or camera/scene changes. An accepted
 project inventory may seed the task, but verify it against current source and
 render evidence rather than treating it as permanently current.

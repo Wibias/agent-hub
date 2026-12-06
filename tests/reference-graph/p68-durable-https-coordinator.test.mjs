@@ -86,6 +86,8 @@ function httpsResponse(endpoint,tls,options={}) {
 }
 async function init({seed=true}={}) {
   const dir=mkdtempSync(join(tmpdir(),'p68-durable-'));
+  const publicFile=join(dir,'p68-signing-public.pem');
+  writeFileSync(publicFile,signingPem);
   const tls=certs(dir), stateDir=join(dir,'state');
   const {mkdirSync}=await import('node:fs');
   mkdirSync(stateDir, {mode:0o700});
@@ -103,7 +105,6 @@ async function init({seed=true}={}) {
 }
 function worker(env) {
   const publicFile=join(env.dir,'p68-signing-public.pem');
-  writeFileSync(publicFile,signingPem);
   return new Promise((resolve,reject)=>{
     const child=spawn(process.execPath,[
       fixture,env.server.endpoint,join(env.dir,'tls.pem'),

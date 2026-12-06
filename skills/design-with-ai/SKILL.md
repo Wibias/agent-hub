@@ -95,18 +95,17 @@ A bounded repair stays bounded. Broad improvement owns the experience,
 including its visual world. An explicitly requested artwork or scene is a
 real deliverable, not permission to stop after polishing controls.
 
-For open design work, explore in a reversible working area. Bring unresolved
-design choices to the authoring route in `references/reference-library.md` when
-a practical example can help. Implement the strongest in-scope direction
-using project primitives where they fit, then verify actual craft and behavior.
-Release checks and approval locks constrain what can ship, not how to explore.
-See `references/core-design-workflow.md`.
+For an open creative brief, distinguish the reversible study from the
+production decision. In scratch, begin with the moment the experience must
+deliver. Try the action and its visible consequence together. Use
+`references/scene-composition.md` when representation or space is open.
+Choose references and authoring tools for what the study needs. If the
+premise disappoints in use, change it while the work is still cheap.
 
-For open scene work, read `references/scene-composition.md` before choosing
-the direction. In scratch, explore the primary desktop experience as a whole:
-the space, what the person can do there and what visibly changes. Keep
-frequently paired tasks together, and let actual product phases drive any
-change of place. Preserve mobile jobs, not necessarily desktop framing.
+A scratch study does not select or approve a production direction. Follow
+the selected workflow and its evidence requirements before recommendation or
+selection as applicable. Bounded fixes, audits and continuations keep their
+dedicated routes.
 
 When a product brief calls for a short sound cue, use the shared
 [Sound effects reference](../video-production/references/sound-effects.md).
@@ -232,7 +231,7 @@ concrete target evidence or explicit user intent:
 - observed UI labels, error/empty/loading messages, permission/recovery copy or supplied user-research findings that materially affect the resolved interface -> `references/ux-copy-research-evidence.md`; this is not a general copywriting or standalone research skill;
 - long-token/chip/focus/drag/interruption edge case not already resolved by project primitives -> `references/design-guidance.md`;
 - concrete hierarchy, grouping, figure/ground, or visual-salience defect that remains unresolved after inspecting the target -> `references/perceptual-hierarchy.md`; it is a diagnostic, not evidence of usability;
-- material spatial experience (including read-only review), asset/scene development, representation/reuse or camera/scene change -> `references/scene-composition.md`; for a spatial audit load the spatial review in `references/critique-protocol.md` before consulting prior findings; use `references/concept-resume.md` only for unchanged reviewed direction and `references/design-decision-lineage.md` for data-driven reveal consistency;
+- material spatial experience (including read-only review), asset/scene development, representation/reuse or camera/scene change -> `references/scene-composition.md` for open representation; use `references/scene-construction.md` for concrete construction or diagnosis; for a spatial audit load the spatial review in `references/critique-protocol.md` before consulting prior findings; use `references/concept-resume.md` only for unchanged reviewed direction and `references/design-decision-lineage.md` for data-driven reveal consistency;
 - explicit reusable multi-surface design-system/design-contract request -> `references/durable-design-contract.md`.
 
 Do not load `mobile-web.md` and `native-mobile.md` merely because a target is
@@ -315,7 +314,8 @@ not a mandatory reading list. The complete reference inventory follows.
 - `references/design-methods.md`: method selection for new work.
 - `references/concept-resume.md`: same-task continuation of an armed concept.
 - `references/verification-contract.md`: applicable completion gates.
-- `references/scene-composition.md`: spatial ideation, technique and representation choices.
+- `references/scene-composition.md`: open spatial ideation and representation.
+- `references/scene-construction.md`: technique, build and diagnosis.
 - `references/scene-evidence.md`: existing spatial checkpoint and verification record.
 
 <!-- eval:references -->
@@ -345,6 +345,7 @@ not a mandatory reading list. The complete reference inventory follows.
 - references/taste-correction-retention.md -- when to read: explicit approved design-taste correction retention workflow
 - references/premise-challenge.md -- when to read: modifying visible work before production edits, across all risk levels and profiles
 - references/scene-composition.md -- when to read: meaningful new or replacement representation, existing asset/component reuse, spatial/camera/scene change
+- references/scene-construction.md -- when to read: building or diagnosing a concrete spatial relationship or a camera or medium decision that needs a technical study
 - references/scene-evidence.md -- when to read: preparing or verifying an applicable existing source-backed scene decision or shot record
 - references/quality-stack.md -- when to read: improve-existing and final polish phases
 - references/taste-workflow.md -- when to read: direction, restyle, redesign, new surface

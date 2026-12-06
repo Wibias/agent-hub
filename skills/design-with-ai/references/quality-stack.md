@@ -174,7 +174,7 @@ shrinks the subject or scatters the working area. Keep thematic cues that
 earn their role. Fix the most consequential visible weakness in scope and
 reinspect the affected state and the strongest incumbent interaction in the
 same loop; a diagnosis alone is not the requested improvement. For scenes,
-review the whole working frame using `scene-composition.md` before using its
+review the whole working frame before using `scene-construction.md` and its
 same-frame diagnostic to trace a specific cause.
 
 Read the working UI aloud without its decorative frame. Keep the world

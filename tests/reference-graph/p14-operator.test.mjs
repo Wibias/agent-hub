@@ -7,19 +7,12 @@ import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 import { hashP13AuthorityDescriptor } from '../../reference-graph/p13-activation-grant-authority.mjs';
+import { canonicalJson } from '../../lib/canonical-json.mjs';
 
 const CLI = 'reference-graph/cli/p14-authority-enrollment-grant.mjs';
 
 function run(args) {
   return spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
-}
-
-function canonicalJson(value) {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  if (value && typeof value === 'object') {
-    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
 }
 
 function fixture() {

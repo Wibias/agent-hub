@@ -9,6 +9,7 @@ import {
   verifyP14SignedGrant,
 } from '../../reference-graph/p14-authority-enrollment-grant.mjs';
 import { hashP13AuthorityDescriptor } from '../../reference-graph/p13-activation-grant-authority.mjs';
+import { canonicalJson } from '../../lib/canonical-json.mjs';
 
 const P13_PATH = 'reference-graph/evidence/p13-activation-grant-authority-evidence.json';
 
@@ -18,14 +19,6 @@ function p13Evidence() {
 
 function p13EvidenceSha256() {
   return createHash('sha256').update(readFileSync(P13_PATH)).digest('hex');
-}
-
-function canonicalJson(value) {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
-  if (value && typeof value === 'object') {
-    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
 }
 
 test('payload and verification reject P13 evidence drift after enrollment', () => {
