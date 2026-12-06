@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { resolve } from 'node:path';
+import { resolve, join } from 'node:path';
+import { tmpdir } from 'node:os';
 import test from 'node:test';
 import {
   orderProofSources,
@@ -10,16 +11,17 @@ import {
 
 const now = Date.parse('2026-11-22T12:00:00.000Z');
 const promptAt = '2026-11-22T11:59:00.000Z';
-const proof = '/tmp/design-with-ai/iteration-proof.json';
+const product = join(tmpdir(), 'dwa-proof-test-product');
+const proof = join(tmpdir(), 'design-with-ai', 'iteration-proof.json');
 
 function currentProof(overrides = {}) {
   return {
     generator: 'design-with-ai/run-iteration-gate.mjs',
     executedAt: '2026-11-22T11:59:30.000Z',
-    sourceRoot: '/tmp/product',
-    receipt: { path: '/tmp/product/.design-with-ai/receipt.json' },
-    baseline: { path: '/tmp/product/.design-with-ai/baseline.json' },
-    ledger: { path: '/tmp/product/.design-with-ai/findings-ledger.json' },
+    sourceRoot: product,
+    receipt: { path: join(product, '.design-with-ai', 'receipt.json') },
+    baseline: { path: join(product, '.design-with-ai', 'baseline.json') },
+    ledger: { path: join(product, '.design-with-ai', 'findings-ledger.json') },
     ...overrides,
   };
 }
@@ -115,7 +117,7 @@ test('explicit hints outrank scanned files and the gate index', () => {
     anchored: [newer, older],
     hinted: [hint],
   });
-  assert.deepEqual(order, [hint, older, newer, fall, reg]);
+  assert.deepEqual(order, [hint, newer, older, fall, reg]);
   const preIndexOrder = [hint, newer, older, fall];
   assert.equal([...preIndexOrder].reverse()[0], fall);
   assert.notEqual(order[0], fall);
@@ -136,4 +138,22 @@ test('stop tries artifact candidates before older gate commands', () => {
     orderStopCandidates(['gate-old', 'gate-new'], ['hint', 'scan']),
     ['hint', 'scan', 'gate-new', 'gate-old'],
   );
+});
+
+
+test('a duplicate explicit hint stays ahead of scans and newer index entries', () => {
+  const shared = resolve('shared.json');
+  const scan = resolve('scan.json');
+  const recent = resolve('recent.json');
+  const old = resolve('old.json');
+  assert.deepEqual(orderProofSources({
+    registered: [recent, shared, old], anchored: [scan], hinted: [shared],
+  }), [shared, scan, recent, old]);
+});
+
+test('hints are newest first; scanned and index groups retain their newest-first order', () => {
+  const [a, b, c, d, e, f, g, h] = 'a b c d e f g h'.split(' ').map(x => resolve(x));
+  assert.deepEqual(orderProofSources({
+    hinted: [b, a], anchored: [c, d], fallback: [e, f], registered: [g, h],
+  }), [a, b, c, d, e, f, g, h]);
 });

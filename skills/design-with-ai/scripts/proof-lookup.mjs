@@ -53,14 +53,16 @@ export function proofPayloadRejection(proof, { promptAt, now = Date.now() } = {}
 export function orderProofSources({ registered = [], fallback = [], anchored = [], hinted = [] } = {}) {
   const unique = [];
   const seen = new Set();
-  for (const path of [...registered, ...fallback, ...anchored, ...hinted]) {
+  // Hints are recorded oldest first; scans and index entries arrive newest first.
+  // Deduplicate only after ranking so a hint cannot lose its priority.
+  for (const path of [...[...hinted].reverse(), ...anchored, ...fallback, ...registered]) {
     if (typeof path !== 'string' || path.length === 0) continue;
     const key = resolve(path);
     if (seen.has(key)) continue;
     seen.add(key);
     unique.push(key);
   }
-  return unique.reverse();
+  return unique;
 }
 
 export function orderStopCandidates(gateCommands = [], artifactTryOrder = []) {
