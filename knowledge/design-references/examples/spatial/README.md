@@ -221,15 +221,18 @@ python3 control-study.browser.py --chrome /path/to/chromium --captures /tmp/cont
 
 ## Fit an assembly to the room
 
-Start in Solid view while the shapes are still cheap to move. Pick a datum
-shared by the working faces (sill, cabinet carcass, floor or track). Model the
-void and its returns, not just a trim shape on a continuous wall. Place the
-axis/track at the actual joint and include handles, brackets and other parts
-that move with it. For a drawer, inspect the tray, rails and access corridor;
-for a hatch, inspect its opening, hinge seat and approach. Move the adjacent
-architecture when that produces a better assembly. Test again in the
-composed shot; orthographic checks and beautiful renders answer different
-questions.
+Start in Solid view while the shapes are cheap to move. In the assembly's
+local axes, use the support's top face as the seating plane, then calculate
+from each item's lowest point rather than its origin. Use the inner faces of
+the opening for usable width (minus the intended play), not the distance
+between post centers. Place one item and check both faces before duplicating
+it: a shelf can look full while its contents float above it or intersect the
+uprights. For an angled support, use a section along its normal. Model the
+real void and its returns. Place the pivot or track at the joint and include
+attached handles and brackets in the sweep; check approach separately.
+Change the surrounding geometry if it cannot support the intended fit.
+Return to the working shot: neither a static section nor a clear sweep
+certifies the whole assembly.
 
 The optional Blender Python probe reads **evaluated world-space triangles**,
 including modifiers and parent transforms. It moves only an in-memory copy
