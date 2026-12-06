@@ -18,7 +18,7 @@ Never silently broaden a bounded review into an audit. Audit/opportunities remai
 read-only until the user selects work. Apply `premise-challenge.md` before
 executing an authorized visual change. Execution handles one approved plan at a
 time and stops on material drift instead of improvising. For a spatial/camera
-change, use `scene-composition.md` to inventory existing scene affordances,
+change, use the representation guidance in `scene-evidence.md` to inventory existing scene affordances,
 compare shot alternatives, and verify actual transition and interaction states.
 Read-only spatial audits may use the same questions without mutating source.
 

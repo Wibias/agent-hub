@@ -31,9 +31,8 @@ implementation guidance below does not rank art directions.
 After exploring the experience, inspect relevant project primitives and
 real consumers. Prefer reuse, composition or safe extension of an
 established interaction owner when it fits. Do not fork shared behavior
-or abandon accessibility for novelty. Existing layout, styling and
-artwork are not locked unless the project or user actually locks them.
-A new presentation of tested behavior need not copy its old form.
+or abandon accessibility for novelty. Use the existing contract ledger in
+`core-design-workflow.md` for what must survive versus what may change.
 Keep any reuse rationale in the existing decision, not a new inventory.
 
 ## Risk is independent of profile

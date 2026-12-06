@@ -10,12 +10,12 @@ function authoringResources(request,{localOnly=false}={}) {
 
 try {
  const args=parseArgs(process.argv.slice(2));
- const allowed=['topic','state','surface','platform','constraints','limit','resources','resources-only'];
+ const allowed=['topic','state','surface','platform','constraints','limit','resources','resources-only','evidence-only'];
  if(args._.length||Object.keys(args).some(k=>k!=='_'&&!allowed.includes(k)))throw new Error('Unsupported decision query option');
- for(const flag of ['resources','resources-only']){
+ for(const flag of ['resources','resources-only','evidence-only']){
   if(flag in args&&args[flag]!==true)throw new Error('--'+flag+' takes no value');
  }
- if(args.resources&&args['resources-only'])throw new Error('Choose --resources or --resources-only, not both');
+ if(['resources','resources-only','evidence-only'].filter(flag=>args[flag]).length>1)throw new Error('Choose only one of --resources, --resources-only or --evidence-only');
  const only=args['resources-only'];
  const request={topic:args.topic,state:args.state??(only?'any':undefined),surface:args.surface,platform:args.platform,constraints:args.constraints,limit:Number(args.limit??(only?2:6))};
  if(only){
@@ -26,7 +26,7 @@ try {
  }else{
   const result=selectDesignDecisions(loadRecords(),loadPatterns(),request);
   if(args.resources)result.authoringResources=authoringResources(request);
-  else if(result.coverageGaps.length&&['spatial-camera','asset-identity'].includes(request.topic)){
+  else if(!args['evidence-only']&&result.coverageGaps.length&&['spatial-camera','asset-identity'].includes(request.topic)){
    const leads=authoringResources({...request,limit:2},{localOnly:true});
    if(leads.length)result.authoringResources=leads;
   }
