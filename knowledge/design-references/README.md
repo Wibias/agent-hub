@@ -60,7 +60,8 @@ For quick practical exploration, use the same command with `--resources-only`
 and a specific decision topic. It returns short authoring leads, without
 loading the evidence batches. The combined `--resources` continues to attach
 leads without changing eligibility or the coverage-gap exit status of the
-evidence query. The [runnable studies](examples/spatial/README.md) are starting
+evidence query. Use `--evidence-only` for the same decision evidence and exit
+status without automatic technical leads. The [runnable studies](examples/spatial/README.md) are starting
 points for adapting a mechanism, not design templates or verified references.
 
 Candidate batch: candidates/2026-12-02-experience-decisions.jsonl contains

@@ -55,10 +55,11 @@ Start from the user’s job, the product’s character and actual constraints.
 For an open brief, make an early, coherent design bet and test its hardest
 uncertainty in scratch. Use the medium that reveals the idea: sketch,
 composition, code, art, camera, or another suitable project tool. Change
-methods when a prototype exposes a better direction. If a concrete design
-choice is stuck or a useful technique could open it up, try an existing
-project primitive or one runnable lead from the authoring route in
-`reference-library.md` before settling. A familiar solution can win;
+methods when a prototype exposes a better direction. Ask for inspiration
+around the open user or composition question. Consult construction
+references for a concrete option or a feasibility question that could rule
+one out; technical fit is not a reason to choose the premise. See
+`reference-library.md`. A familiar solution can win;
 radical form and the number of resources used are not quality scores.
 
 Choose a direction by how well it works and what it feels like. A workable
@@ -76,16 +77,29 @@ reuse existing records for any applicable gate.
 
 ### 1. Contract ledger
 
-Record every relevant constraint as `LOCKED`, `NEGOTIABLE`, or `UNKNOWN`.
+Use the current `LOCKED`, `NEGOTIABLE`, or `UNKNOWN` classification. In the
+existing ledger, distinguish what the constraint protects and who or what
+binds it; split a rule that mixes an outcome with its current realization.
 
-- Behavior, security, permissions, privacy, data contracts, analytics hooks,
-  accessibility semantics, legal obligations, and recovery behavior are
-  `LOCKED` unless the user explicitly authorizes a change.
-- Stable URLs, navigation labels, content ownership, brand rules, tokens,
-  assets, and shared primitives follow explicit user and project decisions.
-  Existing implementation alone does not make them locked.
-- `UNKNOWN` is not permission. A direction may describe the opportunity, but
-  implementation stops for authority if it requires changing that item.
+- **Function:** Preserve real user tasks, supported states and transitions,
+  accessibility, data/API contracts, analytics and recovery. Trace them to
+  actual behavior; do not infer new capabilities from the design metaphor.
+- **Security and authority:** Preserve permissions, privacy, legal and write
+  boundaries. Never open them under a visual brief.
+- **Binding design:** Respect explicit project or owner decisions in scope
+  (for example a locked arrangement, brand or shared composition). Only
+  the applicable authority can reopen them; a redesign request alone does
+  not repeal a specific lock.
+- **Incumbent implementation:** Layout coordinates, proportions, component
+  boundaries, assets and styling are baseline facts, not locks by themselves.
+  They are negotiable only where the brief opens that dimension.
+
+Name the authority in the existing rationale. Separate behavior tests from
+visual-baseline assertions: a test of exact positions may detect an intended
+visual change, not loss of function, and passing it proves neither behavior
+nor authorization. Report the conflict; do not skip or rebaseline assertions
+without authority. `UNKNOWN` is not permission: resolve any material
+ambiguity before committing to a change that depends on it.
 
 Use `scene-composition.md` for substantive asset, representation or spatial
 choices. Product objects can inform an idea without having to become controls.

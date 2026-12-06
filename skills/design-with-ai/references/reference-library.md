@@ -46,26 +46,13 @@ Choose a relevant topic from containment, hierarchy-reveal, controls,
 asset-identity, motif-distribution, states, responsive, motion, spatial-camera,
 semantic-reuse, accessibility, performance. Specify actual target context:
 web-responsive, native-mobile, native-desktop, interactive-3d or spatial-xr.
-Use a relevant state or any for exploration. Include concrete constraints.
+Use a relevant state or any for exploration. Start with the actual job,
+state and non-negotiable constraints, not a guessed object, layout or camera.
+Use `--evidence-only` if comparing open concepts without automatic technical
+leads. Read references for transferable intent or mechanisms; no example
+prescribes the solution.
 The local supplemental query does not change the existing production
 Graph/host route or satisfy the existing profile sample requirements.
-
-## Authoring resources during exploration (optional)
-
-For an unresolved build choice, try one useful project primitive or runnable
-lead before the direction hardens. A spatial-camera or asset-identity query
-with evidence gaps already returns up to two local studies in
-`authoringResources`; read these even on exit 2. They open a practical route,
-not evidence coverage. Do not repeat the same lookup just to see its leads.
-
-For a technique-only lookup (or when the question has changed), use:
-
-    node knowledge/design-references/scripts/query-decisions.mjs --resources-only --topic spatial-camera --surface operator-control --platform interactive-3d --constraints "support contact, opening and track clearance"
-
-`--resources-only` skips the evidence search; explicit `--resources` includes
-local and pinned upstream leads alongside it even when coverage is complete.
-Paths are relative to `knowledge/design-references/`. Try the mechanism in
-the actual context, not the visual skin. Leave it out if it does not help.
 
 Read positive examples and negative/mixed counterevidence separately.
 Only reviewed, fresh, available, independently reviewed declarations with
@@ -81,6 +68,24 @@ example from an actual reviewed negative. Exit 2 or missing visual evidence
 requires bounded targeted research or an explicit coverage gap. Candidates,
 unavailable sources and unverified visual examples do not fill the gap.
 Never manufacture a reference or promote a candidate for convenience.
+
+## Authoring resources during exploration (optional)
+
+Use a project primitive or runnable lead when a particular direction needs
+construction or when feasibility separates live options. By default a
+spatial-camera or asset-identity evidence gap still returns up to two local
+studies in `authoringResources`; `--evidence-only` omits them without
+changing the evidence, coverage gaps or exit status. These studies are not
+evidence coverage. Do not repeat a lookup that already supplied useful leads.
+
+For a technique-only lookup (or when the question has changed), use:
+
+    node knowledge/design-references/scripts/query-decisions.mjs --resources-only --topic spatial-camera --surface operator-control --platform interactive-3d --constraints "support contact, opening and track clearance"
+
+`--resources-only` skips the evidence search; explicit `--resources` includes
+local and pinned upstream leads alongside it even when coverage is complete.
+Paths are relative to `knowledge/design-references/`. Try the mechanism in
+the actual context, not the visual skin. Leave it out if it does not help.
 
 ## Returning new evidence
 
