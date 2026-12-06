@@ -29,7 +29,7 @@ When a 3D object or canvas conveys an interactive role, verify the same task,
 selection, result and recovery through discoverable semantic controls and
 keyboard/focus handling. The accessible equivalent must stay in state sync;
 no invisible hit-area-only control or forced camera movement for access. Use
-`scene-construction.md` for narrow viewports, reduced motion and unavailable
+`scene-evidence.md` for narrow viewports, reduced motion and unavailable
 renderer fallback. Actual interaction and transition evidence is required.
 
 ## Inputs

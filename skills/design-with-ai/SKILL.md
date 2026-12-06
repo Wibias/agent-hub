@@ -314,7 +314,8 @@ not a mandatory reading list. The complete reference inventory follows.
 - `references/design-methods.md`: method selection for new work.
 - `references/concept-resume.md`: same-task continuation of an armed concept.
 - `references/verification-contract.md`: applicable completion gates.
-- `references/scene-composition.md`: spatial ideation, technique and representation choices.
+- `references/scene-composition.md`: open spatial ideation and representation.
+- `references/scene-construction.md`: technique, build and diagnosis.
 - `references/scene-evidence.md`: existing spatial checkpoint and verification record.
 
 <!-- eval:references -->

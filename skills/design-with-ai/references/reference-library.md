@@ -54,6 +54,21 @@ prescribes the solution.
 The local supplemental query does not change the existing production
 Graph/host route or satisfy the existing profile sample requirements.
 
+Read positive examples and negative/mixed counterevidence separately.
+Only reviewed, fresh, available, independently reviewed declarations with
+appropriate evidence class are eligible; source-text interpretation is
+not inspected visual proof. Exact declared matches are leads, not proof
+of constraint applicability. Existing conditional patterns and their
+reviewed available linked examples remain useful; a pattern counterexample
+is an alternative context, not necessarily poor UX. Never interpret a
+negative decision as a style to reproduce. Inspect the actual source and
+evaluate transfer in the current product. Record what you transfer or
+reject and why in the existing concept comparison. Distinguish no relevant
+example from an actual reviewed negative. Exit 2 or missing visual evidence
+requires bounded targeted research or an explicit coverage gap. Candidates,
+unavailable sources and unverified visual examples do not fill the gap.
+Never manufacture a reference or promote a candidate for convenience.
+
 ## Authoring resources during exploration (optional)
 
 Use a project primitive or runnable lead when a particular direction needs
@@ -71,21 +86,6 @@ For a technique-only lookup (or when the question has changed), use:
 local and pinned upstream leads alongside it even when coverage is complete.
 Paths are relative to `knowledge/design-references/`. Try the mechanism in
 the actual context, not the visual skin. Leave it out if it does not help.
-
-Read positive examples and negative/mixed counterevidence separately.
-Only reviewed, fresh, available, independently reviewed declarations with
-appropriate evidence class are eligible; source-text interpretation is
-not inspected visual proof. Exact declared matches are leads, not proof
-of constraint applicability. Existing conditional patterns and their
-reviewed available linked examples remain useful; a pattern counterexample
-is an alternative context, not necessarily poor UX. Never interpret a
-negative decision as a style to reproduce. Inspect the actual source and
-evaluate transfer in the current product. Record what you transfer or
-reject and why in the existing concept comparison. Distinguish no relevant
-example from an actual reviewed negative. Exit 2 or missing visual evidence
-requires bounded targeted research or an explicit coverage gap. Candidates,
-unavailable sources and unverified visual examples do not fill the gap.
-Never manufacture a reference or promote a candidate for convenience.
 
 ## Returning new evidence
 
