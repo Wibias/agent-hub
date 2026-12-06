@@ -15,6 +15,7 @@ import { discoverNativeSourceRoot, gitRoot } from "./project-source-snapshot.mjs
 import { readTurnContext, classifyPrompt, gateCommand } from "./codex-turn-context.mjs";
 import { inspectPhaseForStop } from "./codex-preedit-guard.mjs";
 import { defaultNativeGateIndexRoot, gateArtifactDirectories, inspectRecentNativeGateProofs } from "./native-gate-proof-index.mjs";
+import { orderProofSources, orderStopCandidates, proofPayloadRejection } from "./proof-lookup.mjs";
 
 const SKILL_PATH = /(?:^|[\\/])design-with-ai[\\/]SKILL\.md/i;
 const EXEC_TOOL = /exec|shell|command|terminal|powershell|bash|functions\.exec/i;
@@ -83,21 +84,8 @@ function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null) {
     if (lstatSync(proofPath).isSymbolicLink()) return reject("INDEX_PROOF_PATH_UNSAFE");
     proof = JSON.parse(readFileSync(proofPath, "utf8"));
   } catch { return reject("INDEX_PROOF_UNREADABLE"); }
-  if (!obj(proof) || proof.generator !== "design-with-ai/run-iteration-gate.mjs" ||
-      !obj(proof.receipt) || !obj(proof.baseline) || !obj(proof.ledger) ||
-      !(typeof proof.sourceRoot === "string" || (proof.sourceRoot===null&&typeof proof.projectRoot==="string")) ||
-      ![proof.receipt.path, proof.baseline.path, proof.ledger.path].every(x =>
-        typeof x === "string" && x.length > 0 && isAbsolute(x)) ||
-      (proof.renderEvidence && (typeof proof.renderEvidence.path !== "string" ||
-        !isAbsolute(proof.renderEvidence.path)))) {
-    return reject("INDEX_PROOF_METADATA_INVALID");
-  }
-  const started = Date.parse(promptAt);
-  const executed = Date.parse(proof.executedAt);
-  if (!Number.isFinite(started) || !Number.isFinite(executed) ||
-      executed < started - 1000 || executed > Date.now() + 60000) {
-    return reject("INDEX_PROOF_OUTSIDE_TURN_TIME");
-  }
+  const payloadRejection = proofPayloadRejection(proof, { promptAt });
+  if (payloadRejection) return reject(payloadRejection);
   const gitMode = proof.sourceRoot === null;
   const rootHint = gitMode ? proof.projectRoot : proof.sourceRoot;
   if (!isAbsolute(rootHint)) return reject("INDEX_PROOF_METADATA_INVALID");
@@ -244,11 +232,8 @@ function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot
       indexed.length ? "INDEX_PROOF_ACCEPTED" :
       (diagnostic.turnScopedDisjoint ? "INDEX_PROOF_ROOT_DISJOINT" : indexEntries.at(-1)?.rejection ?? inspection.status);
   }
-  const unique = [...new Set([...registered, ...fallback, ...anchored, ...hinted]
-    .map(x => resolve(x)))];
-  // Stop evaluates candidates in reverse order: prefer explicit tool
-  // outputs over scanned hints and newer artifacts over older ones.
-  return unique.map(x => inspect(x).options).filter(Boolean);
+  return orderProofSources({ registered, fallback, anchored, hinted })
+    .map(x => inspect(x).options).filter(Boolean);
 }
 
 function latestUser(payload) {
@@ -323,12 +308,10 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
     hints, gateIndexRoot, nativeDiagnostic);
   if (!modifying && !artifactOptions.some(x => hints.includes(x.proof)) &&
       nativeDiagnostic.turnScopedDisjoint !== true) return allow("READ_ONLY_OR_OUT_OF_SCOPE");
-  // Prefer the most recent artifact-backed candidate from this actual turn.
-  // Direct command events remain supported for Git and legacy workflows.
-  const commands = [...report.gateCommands, ...artifactOptions];
+  const commands = orderStopCandidates(report.gateCommands, artifactOptions);
   let proofStatus = commands.length ? "NO_VALID_PROOF" : "NO_GATE_COMMAND";
   let turnScopedDisjoint = nativeDiagnostic.turnScopedDisjoint === true;
-  for (const options of [...commands].reverse()) {
+  for (const options of commands) {
     const sourceRoot = options["source-root"] ??
       discoverNativeSourceRoot({ receipt: options.receipt, ledger: options.ledger });
     if (sourceRoot !== null && !(within(cwd,sourceRoot) || within(sourceRoot,cwd))) {
