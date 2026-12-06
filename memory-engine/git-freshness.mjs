@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../lib/spawn.mjs';
 
 function assertNonEmptyString(value, name) {
   if (typeof value !== 'string' || value.trim().length === 0) {

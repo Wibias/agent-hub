@@ -7,7 +7,7 @@
  *   node scripts/inspect-stack.mjs --all
  * Default focus: current git branch if it is a PR head; else all non-trivial stacks.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync } from "../../../lib/spawn.mjs";
 import { realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";

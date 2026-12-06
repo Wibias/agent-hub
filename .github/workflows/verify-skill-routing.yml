@@ -50,6 +50,8 @@ jobs:
         with:
           package-manager-cache: false
           node-version: 24
+      - name: Reject direct child_process spawn outside lib/spawn.mjs
+        run: node --test tests/ci/spawn-wrapper.test.mjs
       - name: Test public release safety
         run: node --test tests/public-release/verify-public-release.test.mjs
       - name: Test memory ratchet specification
