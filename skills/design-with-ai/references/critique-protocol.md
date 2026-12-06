@@ -194,7 +194,7 @@ support or mounting elsewhere. Use the image when it settles the claim;
 choose the smallest side, section, pose or driven task for each remaining
 material doubt, not a fixed inventory of checks. Then reconcile old findings:
 a repair retest closes that finding, not the whole scene. Distinguish
-NOT_VERIFIED from clear. See `scene-composition.md` for probe selection.
+NOT_VERIFIED from clear. See `scene-construction.md` for probe selection.
 Call out competing surfaces, invented behavior or spectacle that harms
 clarity, whichever technique produced it. A simpler presentation can win.
 Evaluate actual interaction and fallback, not the presence of 3D.

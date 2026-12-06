@@ -14,7 +14,7 @@ and actual render evidence remain authoritative. Do not import universal
 timing bans or a new standalone route.
 
 If the coordinated change includes a camera or a scene-based interaction, use
-`scene-composition.md` for shot/anchor intent, occlusion, static alternatives,
+`scene-construction.md` for shot/anchor intent, occlusion, static alternatives,
 and equivalent accessible interaction before composing the timeline.
 
 ## Cast the moving elements

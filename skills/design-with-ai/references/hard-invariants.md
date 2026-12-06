@@ -39,6 +39,8 @@
     two reads only when matched incumbent evidence resolves the bounded change
     without any of those triggers. Unknown scope does not qualify. This changes
     only source loading, not comparison, approval or verification.
+    Reversible studies can run while gathering evidence, not select or
+    approve the direction before applicable evidence and review.
     Classify external claims with applicability, access and local-validation
     requirements. Never imply access to a paid source or unavailable MCP.
 13. For `redesign-existing deep`, test whether the current organizing idea

@@ -51,7 +51,7 @@ jobs:
           package-manager-cache: false
           node-version: 24
       - name: Test public release safety
-        run: node --test tests/public-release/verify-public-release.test.mjs
+        run: node --test tests/public-release/verify-public-release.test.mjs tests/ci/spawn-wrapper.test.mjs tests/ci/git-real.test.mjs
       - name: Test memory ratchet specification
         run: node --test tests/memory-ratchet/spec.test.mjs
       - name: Test memory ratchet fixture, runner, adapter contract, receipts, core track, and candidate adapters
