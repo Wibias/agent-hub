@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: '22'
+          node-version-file: '.node-version'
       - name: Exact-source, build, read-only selftest and SHA256 report
         shell: pwsh
         run: ./experiments/c9/readonly-rc1/build-windows.ps1

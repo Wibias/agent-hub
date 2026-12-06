@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: '24'
+          node-version-file: '.node-version'
       - name: Validate nonmutating proposal review, strict scope and existing stores
         run: node scripts/run-ci-suite.mjs memory-evidence/decision-preflight
 
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: '24'
+          node-version-file: '.node-version'
       - name: Check UI script and hook parser
         run: >-
           node --check memory-ui/app.js
@@ -61,7 +61,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: '24'
+          node-version-file: '.node-version'
       - name: Verify staged intent, current review and existing proposal ledger
         run: node scripts/run-ci-suite.mjs memory-evidence/review-intent
 
@@ -79,6 +79,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: '24'
+          node-version-file: '.node-version'
       - name: Verify scope-bound WebAuthn signature, UV and counter failures
         run: node scripts/run-ci-suite.mjs memory-evidence/webauthn

@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: 24
+          node-version-file: '.node-version'
       - name: Validate P50 evidence contracts with negative tests
         run: node --test tests/reference-graph/p50-ci-evidence.test.mjs
       - name: Run P49 ephemeral mTLS integration tests

@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: 24
+          node-version-file: '.node-version'
       - id: scope
         run: node scripts/ci-scope.mjs scope
   core:
@@ -49,7 +49,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: 24
+          node-version-file: '.node-version'
       - name: Test public release safety
         run: node --test tests/public-release/verify-public-release.test.mjs tests/ci/spawn-wrapper.test.mjs tests/ci/git-real.test.mjs
       - name: Test memory ratchet specification
@@ -163,7 +163,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: 24
+          node-version-file: '.node-version'
       - name: Test bounded design guidance query
         run: node --test knowledge/design-guidance/tests/*.test.mjs
       - name: Test design foundations refresh contracts
@@ -214,7 +214,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: 24
+          node-version-file: '.node-version'
       - name: Stage repository as canonical agent home
         run: |
           rm -rf "$HOME/.agents"
@@ -301,7 +301,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: 24
+          node-version-file: '.node-version'
       - name: Require all selected checks
         env:
           CI_SCOPE: ${{ toJSON(needs.scope.outputs) }}

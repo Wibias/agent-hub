@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: "24"
+          node-version-file: '.node-version'
       - name: Verify UI, WebAuthn syntax and console regressions
         run: |
           node --check memory-ui/app.js
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false
-          node-version: "24"
+          node-version-file: '.node-version'
       - name: Check syntax and run read-only capture diagnostics tests
         run: |
           node --check memory-engine/memory-capture-diagnostics.mjs
