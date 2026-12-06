@@ -40,12 +40,13 @@ Do not invent a past review or treat an assistant's suggestion as verified.
    task. `DEFER` needs a reason, owner, and next verification step. A user
    request to preserve the UI is a valid constraint, not an excuse to ignore
    accessibility or functional defects.
-4. **Paired review:** After implementation, compare *the same route,
-   viewport band, meaningful state, and task* where possible. Record the
-   actual delta, not just the intended code change. Inspect normal-zoom
-   reading order, first-screen action, responsiveness, state/permission
-   behavior, and potential regressions. An aesthetic shift or green CI
-   alone is not proof the original issue was resolved.
+4. **Paired review:** Compare *the same route, viewport band, state and
+   task* before and after. On a broad or structural review, inspect the
+   ordinary work state and a consequential, denser or recovery branch,
+   not just the repaired control or ideal frame. Follow entry through
+   outcome and return; compare the whole frame at that branch as well as
+   whether it works. Keep material direction regressions open even if the
+   targeted action now passes. A bounded repair need not expand its scope.
 5. **Disposition:** Mark each finding `RESOLVED`, `IMPROVED_BUT_OPEN`,
    `PERSISTS`, `REGRESSED`, `KEEP_JUSTIFIED`, `DEFERRED`, or `UNVERIFIED`.
    `RESOLVED` requires supporting evidence for the stated acceptance
@@ -185,20 +186,16 @@ approval cannot waive broken functionality or accessibility.
 Use both FUNCTIONAL_QUALITY and VISUAL_DIRECTION_FIT per state, not a single
 taste number. Inspect whole affected surfaces, adjacent chrome, component
 and asset relationships, repeated motifs and shared-consumer examples.
-For scene-facing work, inspect the chosen treatment in the whole scene.
-Under ASSET_CRAFT, COMPOSITION, REUSE and MOTION_SPATIAL, judge the depicted
-world as well as its product interface. Where construction is material to the
-brief, inspect the scene without its UI and use the relevant side, section or
-pose evidence in the existing review. Before reading the rationale, identify
-the weakest apparent relationship (support, joint, opening, access, scale or
-alignment) and what observation could contradict its claimed function. A
-noninteractive prop is not exempt from the function it visibly represents;
-a clearly symbolic prop need not work like a real mechanism. Check whether
-the actual probe distinguishes the failure from a sound assembly. A ray hit,
-an opening in one mesh or a passing browser test does not by itself establish
-contact, access or movement. Mark an unsupported material claim NOT_VERIFIED
-rather than adopting the author's assurance. Use the existing findings for
-observed defects; no new lens or mandatory simulation.
+For scene-facing work, inspect the whole work view and the scene without UI
+before opening prior findings, rationale or named repair probes. Choose the
+most consequential untested relationship or task transition that could
+change the verdict; it can be in an untouched supporting assembly. Use the
+side, section, pose or driven task that can disprove the apparent function.
+Then reconcile prior findings against current evidence. A narrow repair
+retest can close that finding, not certify the whole scene. Broaden only
+when the first pass leaves a material risk uncertain; use the existing
+findings and distinguish NOT_VERIFIED from clear. See
+`scene-composition.md` for selecting a geometry probe.
 Call out competing surfaces, invented behavior or spectacle that harms
 clarity, whichever technique produced it. A simpler presentation can win.
 Evaluate actual interaction and fallback, not the presence of 3D.

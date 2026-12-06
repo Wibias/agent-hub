@@ -149,27 +149,25 @@ symmetry rule. Trace the load or contact path in a top/side Solid view when a
 shot hides it. If two parts cannot plausibly meet, change the opening, frame,
 wall or furniture along with the prop rather than hiding the join.
 
-Distinguish product interaction from what the depicted world implies. A
-noninteractive door can still claim to be a working door; an unanimated lamp
-can still claim to be supported. Judge salient props and adjacent architecture
-by that implied purpose, not by whether they have a UI event. Deliberately
-symbolic, impossible or purely decorative forms are fine when the chosen
-world makes that interpretation coherent.
+Judge each salient assembly by what it visibly claims, not whether it has
+a UI event. A symbolic or decorative object need not work like a real one.
+For a materially doubtful claim choose the smallest discriminating check:
 
-For a depicted movable assembly where plausible travel matters, establish its
-pivot/track at the physical joint and inspect mid-travel as well as parked and
-operating poses with surrounding geometry and hardware present. Check the
-destination and access on both sides of an apparent opening, not just a cut in
-one wall. Use the
+- **Attachment/support:** Inspect the actual mating faces and measure their
+  gap or penetration. Two ray hits alone do not establish contact.
+- **Travel:** Use the real joint/track, parked, intermediate and operating
+  poses, and the adjacent hardware and environment.
+- **Access:** Trace approach, clearance and usable standing/reach space on
+  both relevant sides; an opening or a clear sweep proves neither.
+- **Use:** Check what the destination or work surface lets a person do,
+  including the required room or hand space; reach alone is not purpose fit.
+
+Use top/side Solid views or the existing
 [mesh-fit study](../../../knowledge/design-references/examples/spatial/README.md#fit-an-assembly-to-the-room)
-when contact, collision or clearance is uncertain. Derive a probe from the
-claim that could be wrong: e.g. a support gap, obstructed sweep, or blocked
-route. Two ray hits alone do not establish contact; test the mating faces and
-a meaningful distance or pose, and distinguish uninspected from clear.
-Correct the actual fit while still blocking it out; then compare the working
-view and meaningful poses again for composition, material and reach. A
-measurement localizes a problem; it cannot judge whether an offset, silhouette
-or stylized motion works in this world.
+where the rendered frame cannot decide contact, collision or clearance.
+Inspect an untested assembly before repeating a settled probe in a
+whole-scene review. Compare the work view again after correcting the fit.
+Do not infer design quality from a measurement.
 
 For an uncertain work view, compare different camera heights, positions and
 lenses with the same task and comparable on-screen working area. Compare tilt
