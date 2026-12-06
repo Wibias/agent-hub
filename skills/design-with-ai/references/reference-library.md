@@ -52,19 +52,20 @@ Graph/host route or satisfy the existing profile sample requirements.
 
 ## Authoring resources during exploration (optional)
 
-When one design question could benefit from a working example, use the same
-catalog CLI before the direction hardens. For example, from the AgentHub root:
+For an unresolved build choice, try one useful project primitive or runnable
+lead before the direction hardens. A spatial-camera or asset-identity query
+with evidence gaps already returns up to two local studies in
+`authoringResources`; read these even on exit 2. They open a practical route,
+not evidence coverage. Do not repeat the same lookup just to see its leads.
 
-    node knowledge/design-references/scripts/query-decisions.mjs --resources-only --topic controls --surface creation-setup --platform web-responsive --constraints "selection material feedback focus"
+For a technique-only lookup (or when the question has changed), use:
 
-This mode returns a short list of local studies and pinned source references,
-without reading evidence batches or reporting an evidence shortfall. Paths
-are relative to `knowledge/design-references/`. Start with the project's
-existing primitives and the relevant lead. Try the useful mechanism in a
-realistic state, not the example's visual skin. If it does not help, leave it
-out. No need for a new record or a lookup on a clearly understood repair.
-`--resources` still attaches leads to the ordinary evidence query, with
-unchanged coverage requirements and exit status.
+    node knowledge/design-references/scripts/query-decisions.mjs --resources-only --topic spatial-camera --surface operator-control --platform interactive-3d --constraints "support contact, opening and track clearance"
+
+`--resources-only` skips the evidence search; explicit `--resources` includes
+local and pinned upstream leads alongside it even when coverage is complete.
+Paths are relative to `knowledge/design-references/`. Try the mechanism in
+the actual context, not the visual skin. Leave it out if it does not help.
 
 Read positive examples and negative/mixed counterevidence separately.
 Only reviewed, fresh, available, independently reviewed declarations with

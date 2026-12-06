@@ -102,7 +102,7 @@ test('review-batch refuses typed approval without explicit decision inspection',
  }finally{rmSync(dir,{recursive:true,force:true});}
 });
 
-test('spatial authoring leads are opt-in, bounded and do not change evidence coverage', async () => {
+test('spatial evidence gaps surface bounded local authoring leads without changing evidence', async () => {
   const { execFileSync, spawnSync } = await import('node:child_process');
   const { fileURLToPath } = await import('node:url');
   const p = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
@@ -117,7 +117,11 @@ test('spatial authoring leads are opt-in, bounded and do not change evidence cov
   const optedIn = run(['--resources']);
   const { authoringResources, ...evidence } = optedIn.value;
   assert.equal(regular.exit,optedIn.exit);
-  assert.deepEqual(evidence,regular.value);
+  const {authoringResources: fallback, ...regularEvidence} = regular.value;
+  assert.deepEqual(evidence,regularEvidence);
+  assert.equal(regular.exit,2);
+  assert.equal(fallback.length,2);
+  assert.ok(fallback.every(lead=>lead.resource.startsWith('examples/')));
   assert.equal(authoringResources[0].id,'working-view');
   assert.match(authoringResources[0].resource,/^examples\/spatial\//);
   assert.equal(authoringResources.length,2);
@@ -197,4 +201,25 @@ test('hinged and sliding scene assemblies retrieve the optional evaluated-mesh s
     assert.match(readme, /^## Fit an assembly to the room$/m);
     assert.match(readme, /--python scene-fit\.py/);
   }
+});
+
+test('the ordinary workplace query finds fit and camera studies even with no decision records', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  const run = (topic,constraints) => spawnSync(process.execPath,[script,
+    '--topic',topic,'--state','any','--surface','operator-control','--platform','interactive-3d',
+    '--constraints',constraints],{encoding:'utf8'});
+  const spatial = run('spatial-camera','drawer clearance, shelf support and camera projection');
+  assert.equal(spatial.status,2,spatial.stderr);
+  const result = JSON.parse(spatial.stdout);
+  assert.deepEqual(result.decisions,[]);
+  assert.equal(result.requiresTargetedResearch,true);
+  assert.deepEqual(result.authoringResources.map(lead=>lead.id).sort(),[
+    'readable-working-insert','scene-assembly-fit',
+  ]);
+  const asset = run('asset-identity','build asset geometry profile lathe furniture hardware');
+  assert.equal(asset.status,2,asset.stderr);
+  assert.equal(JSON.parse(asset.stdout).authoringResources[0].id,'profile-built-prop');
+  const unrelated = run('containment','ordinary unrelated workflow');
+  assert.equal(unrelated.status,2,unrelated.stderr);
+  assert.ok(!Object.hasOwn(JSON.parse(unrelated.stdout),'authoringResources'));
 });
