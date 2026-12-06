@@ -10,6 +10,7 @@ memory/pending-rules.md
 memory/notes/*
 !memory/notes/.gitkeep
 memory-engine/node_modules/
+/node_modules/
 sync.ffs_lock
 sync.ffs_db.*.ffs_tmp
 skills/.github-delivery-backups/
