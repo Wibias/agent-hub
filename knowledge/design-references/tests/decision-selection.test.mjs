@@ -228,3 +228,23 @@ test('the ordinary workplace query finds fit and camera studies even with no dec
   assert.equal(unrelated.status,2,unrelated.stderr);
   assert.ok(!Object.hasOwn(JSON.parse(unrelated.stdout),'authoringResources'));
 });
+test('open creative lookup finds authoring material without guessing a topic', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  const run = (constraints, extra=[]) => spawnSync(process.execPath,[script,
+    '--surface','operator-control','--platform','interactive-3d',
+    '--constraints',constraints,'--limit','2','--resources-only',...extra],{encoding:'utf8'});
+  for (const [intent,id] of [
+    ['eine zusammenhängende Bildwelt mit Materialfamilien, Lichtstimmung und Silhouette','one-frame-art-direction'],
+    ['ein formgebendes Metallprofil mit Rundung und Wandstärke drehen','profile-built-prop'],
+    ['benannte Kameras aus bestehender Blender-Datei rendern','authored-camera-views'],
+    ['eine Auflage und Baugruppe relativ zum Arbeitsbereich aufbauen','scene-assembly-fit'],
+    ['ein externes GLB mit Texturen und Herkunft in die Szene übernehmen','source-adapt-materials'],
+  ]) {
+    const result = run(intent);
+    assert.equal(result.status,0,result.stderr);
+    const [lead] = JSON.parse(result.stdout).authoringResources;
+    assert.equal(lead.id,id,intent);
+    if(id==='authored-camera-views') assert.equal(lead.resource,'examples/spatial/README.md#render-authored-cameras');
+  }
+  assert.deepEqual(JSON.parse(run('database transaction telemetry').stdout).authoringResources,[]);
+});

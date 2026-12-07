@@ -78,7 +78,9 @@ in the actual desktop view. Clean corner mapping proves geometry, not
 ergonomics. Compare the revised and incumbent working frames for both
 legibility and whether the controls still belong to their objects. Use the
 [camera study](../../../knowledge/design-references/examples/spatial/README.md#camera-and-control-legibility-study)
-when a reframing choice is unclear.
+when a reframing choice is unclear. If the scene already has useful
+viewpoints, render its [named cameras](../../../knowledge/design-references/examples/spatial/README.md#render-authored-cameras)
+instead of rebuilding the example.
 
 When a rendered relationship looks wrong, isolate it at the **same camera,
 crop and exposure**. Follow the apparent key, practicals and bounce into the

@@ -85,14 +85,18 @@ studies in `authoringResources`; `--evidence-only` omits them without
 changing the evidence, coverage gaps or exit status. These studies are not
 evidence coverage. Do not repeat a lookup that already supplied useful leads.
 
-For a technique-only lookup (or when the question has changed), use:
+If you know what needs to read or work but not which technique to use,
+describe that open question without `--topic`:
 
-    node knowledge/design-references/scripts/query-decisions.mjs --resources-only --topic spatial-camera --surface operator-control --platform interactive-3d --constraints "support contact, opening and track clearance"
+    node knowledge/design-references/scripts/query-decisions.mjs --resources-only --surface operator-control --platform interactive-3d --constraints "Make the object silhouettes and material family read as one visual world"
 
-`--resources-only` skips the evidence search; explicit `--resources` includes
-local and pinned upstream leads alongside it even when coverage is complete.
-Paths are relative to `knowledge/design-references/`. Try the mechanism in
-the actual context, not the visual skin. Leave it out if it does not help.
+Add `--topic` to narrow a known technical question. This lexical lookup
+returns no leads if the tags do not match; rephrase the missing capability
+once or use a suitable project primitive. It neither requests broader
+research nor fills an evidence gap. `--resources` adds authoring leads
+to the evidence query. Open the selected path under
+`knowledge/design-references/` (or its pinned upstream URL) and transfer
+only the useful mechanism, not the example's layout or look.
 
 ## Returning new evidence
 

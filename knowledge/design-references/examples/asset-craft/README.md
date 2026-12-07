@@ -35,10 +35,44 @@ centerline in the XZ plane and tube radius. Edit the section or curve to change 
 geometry. Use the same approach for mouldings, bezels, knobs, furniture legs,
 collars and shaped metal shells. Do not copy the lamp's styling into other tasks.
 
-The original comparison was actually rendered in an independent VTK mesh
-preview; individual part closure, winding and positive volume were checked.
-Blender import, PBR rendering and lighting behavior were not tested in that
-environment. No claim is made about product integration or improved model taste.
+Individual part closure, winding and volume were tested in the OBJ study.
+The same profiled parts are used directly as named Blender meshes with full
+PBR materials in the [Tide Archive](#develop-the-whole-frame); the OBJ and MTL
+remain an optional bridge, not a required intermediate format.
+
+## Develop the whole frame
+
+An editable original Blender example: a tide-reading instrument and chart
+share a work face. A cool view beyond a real wall opening gives the room
+depth; a small warm pool puts emphasis on the task. Enamel and bronze recur
+on the instrument, chart holder and lamp at deliberate weights. The dial
+marks and chart typography do different jobs. The lamp uses the exact
+profile-built parts above, assigned to the room's material family.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  --python tide-archive.py -- /scratch/reading.blend --direction reading
+blender -b --factory-startup --disable-autoexec /scratch/reading.blend \
+  --python-exit-code 1 --python ../spatial/camera-study.py -- /scratch/reading-views \
+  --camera "Room" --camera "Working view"
+```
+
+Try `--direction lookout` with a different output file: the exterior and
+window light take more weight while the instrument and chart still belong
+together. The parameter is a demonstration of changing visual emphasis,
+not a library of looks. Move or turn the **Reading station** anchor and its
+pier supports, instrument, chart and lamp follow; the wall does not. The
+child groups use the same work-face origin and can be rearranged without
+recomputing world coordinates. A parent transform preserves relationships,
+not actual contact or clearance; still use the
+[existing mesh checks](../spatial/README.md#fit-an-assembly-to-the-room)
+where a connection or a moving envelope is uncertain.
+
+Try another physical job, material hierarchy or defining silhouette in one
+frame before building a sequence. The technique draws on the pinned
+[Lemo-Opuscar one-place study](https://github.com/lemomo-ai/lemo-opuscar/blob/439b98af08b04400f8fd8a8dd19cd773c0c96532/styles/memphis-diorama/demo/main.js)
+without copying its code, assets or look. The scene is a small art-direction
+study, not a UI template, product prototype or proof of model creativity.
 
 ## Source and adapt an asset
 
@@ -113,3 +147,17 @@ then return to the real task and assess the whole scene. Neither high triangle
 count nor visual complexity is a quality target. A strong stylized shape can
 beat a detailed photorealistic one. Reuse the existing concept comparison and
 review process; no additional required artifact, asset quota or approval.
+
+**Quick path for a trusted local glTF:** For example, Poly Haven's
+[Wooden Stool 02](https://polyhaven.com/a/wooden_stool_02) (Kuutti Siitonen,
+CC0) has a 1K glTF with a companion buffer and three texture images. Keep
+the advertised paths together; check the files against the provider
+manifest. Import with Blender's glTF importer, preserving materials, then
+set the work scene's units, visible orientation and contact height. Give
+the imported hierarchy one empty as a placement parent rather than applying
+placement changes to each mesh. Pack the textures in the *scratch* .blend;
+reopen it and render from a working camera after moving the source files out
+of reach to verify the transfer. Record author, source, license and any
+material adaptations separately, even for CC0. Bring in just the objects
+that help the intended composition; don't install a provider plug-in just
+to use one asset.

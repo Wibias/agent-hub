@@ -49,20 +49,23 @@ const source=r=>({id:r.id,title:r.title,url:r.canonicalUrl,evidenceClass:r.evide
 const tokens=s=>new Set(String(s??'').toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>2));
 const overlap=(a,b)=>[...a].filter(t=>b.has(t)).length;
 export function selectAuthoringResources(resources, request) {
- const query=tokens(request.constraints);
+ const openTopic=request.topic===undefined;
+ const words=s=>new Set(s.toLowerCase().normalize('NFKD').replace(/\p{M}+/gu,'').match(/[\p{L}\p{N}]{3,}/gu)??[]);
+ const query=openTopic?words(request.constraints):tokens(request.constraints);
  return resources
-  .filter(r=>r.topics.includes(request.topic)&&
+  .filter(r=>(openTopic||r.topics.includes(request.topic))&&
    (r.platforms.includes(request.platform)||r.platforms.includes('platform-independent')))
-  .map(r=>({r,score:(r.surfaces.includes(request.surface)?4:0)+
-   overlap(query,tokens(r.tags.join(' ')))*2+
-   (r.platforms.includes(request.platform)?1:0)}))
+  .map(r=>({r,matches:overlap(query,(openTopic?words:tokens)(r.tags.join(' ')))}))
+  .filter(({matches})=>!openTopic||matches>0)
+  .map(({r,matches})=>({r,score:(r.surfaces.includes(request.surface)?(openTopic?1:4):0)+
+   matches*(openTopic?4:2)+(r.platforms.includes(request.platform)?1:0)}))
   .sort((a,b)=>b.score-a.score||a.r.id.localeCompare(b.r.id))
   .slice(0,Math.min(request.limit,4))
   .map(({r})=>({id:r.id,use:r.use,avoid:r.avoid,resource:r.resource}));
 }
 
-export function validateDecisionRequest(request) {
- if(!TOPICS.includes(request.topic)||!CONTEXT_PLATFORMS.includes(request.platform)||!text(request.state)||!text(request.surface)||!text(request.constraints)||!Number.isInteger(request.limit)||request.limit<2||request.limit>12)throw new TypeError('Invalid decision query: topic, state, surface, platform, constraints, limit (2-12) required');
+export function validateDecisionRequest(request,{allowOpenTopic=false}={}) {
+ if((!TOPICS.includes(request.topic)&&!(allowOpenTopic&&request.topic===undefined))||!CONTEXT_PLATFORMS.includes(request.platform)||!text(request.state)||!text(request.surface)||!text(request.constraints)||!Number.isInteger(request.limit)||request.limit<2||request.limit>12)throw new TypeError('Invalid decision query: topic, state, surface, platform, constraints, limit (2-12) required');
 }
 
 export function selectDesignDecisions(records,patterns,request,{now=new Date()}={}) {
