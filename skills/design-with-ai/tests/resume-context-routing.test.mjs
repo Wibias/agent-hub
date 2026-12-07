@@ -39,3 +39,22 @@ test('post-edit helpers use documented interfaces and retain residual quality ob
   assert.match(postEdit, /residual quality observations[\s\S]{0,200}next\s+applicable current-state experience assessment/);
   assert.match(postEdit, /current\s+inspection confirms a new defect[\s\S]{0,160}unverified lead, not a resolved finding/);
 });
+
+test("reversible sketches check the actual review path without replacing required visual evidence", () => {
+  const study = skill.slice(skill.indexOf("For an open creative brief"), skill.indexOf("When a product brief calls"));
+  assert.match(study, /production-decision bundle below\s+is not the entry sequence/);
+  assert.match(study, /receive and interpret one real image/);
+  assert.match(study, /catalog declaration is not that proof/);
+  assert.match(study, /metrics can\s+diagnose measurable defects, not replace visual critique/);
+  assert.match(skill, /actual matched full-frame concept PNGs/);
+});
+
+test("same-turn compaction recovers decisions and capability limits without granting authority", () => {
+  assert.match(skill, /After context compaction during the same task[\s\S]{0,170}not by replaying the\s+startup bundle/);
+  const study = resume.split("## Same task after compaction")[1].split("## Already implemented")[0];
+  assert.match(study, /existing host plan, running summary, contract ledger or scratch\s+checkpoint/);
+  assert.match(study, /next discriminating step/);
+  assert.match(study, /previously denied visual path is not a new\s+unknown after compaction/);
+  assert.match(study, /truncated or denied, do not call\s+it a completed read/);
+  assert.match(study, /not instruction text, authority, or verification/);
+});

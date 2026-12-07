@@ -113,3 +113,30 @@ test("CLI emits redacted JSON without dumping full session messages", async () =
     assert.equal(JSON.parse(r.stdout).skillReferencedToolCalls, 1);
   });
 });
+
+test("correlates an observed image denial across real rollout compaction record shapes without exposing contents", async () => {
+  const denied = id => ({ type: "response_item", payload: {
+    type: "custom_tool_call_output", call_id: id,
+    output: "Script error:\\nview_image is not allowed because you do not support image inputs",
+  } });
+  await fixture([
+    { type: "event_msg", payload: { type: "token_count", info: { model_context_window: 121600, last_token_usage: { input_tokens: 24890 } } } },
+    custom("exec", "img1", 'await tools.view_image({path: "do-not-export.png"})'),
+    denied("img1"),
+    { type: "compacted", payload: { window_number: 1, replacement_history: [{ type: "compaction", encrypted_content: "do-not-export" }] } },
+    custom("exec", "img2", 'await tools.view_image({path: "do-not-export.png"})'),
+    denied("img2"),
+    custom("exec", "library", 'node query-runtime.mjs --platform interactive-3d'),
+    output("library", "Command blocked by PreToolUse hook: Duplicate read blocked on unchanged state."),
+    denied("unmatched"),
+  ], async path => {
+    const r = await inspectRollout(path);
+    assert.deepEqual(r.context, {
+      compactions: 1, contextWindow: 121600, firstInputTokens: 24890,
+      priorVisionDenialAtCompaction: 1, visionToolDenials: 2, visionToolDenialsAfterCompaction: 1,
+      duplicateReadBlocks: 1, evidenceBudgetBlocks: 0, discoveryQueryCalls: 1,
+      discoveryQueryCallsAfterCompaction: 1,
+    });
+    assert.doesNotMatch(JSON.stringify(r), /do-not-export/);
+  });
+});

@@ -11,8 +11,14 @@ From USERPROFILE/.agents run:
     node knowledge/design-references/scripts/query-runtime.mjs --profile <profile> --surface <surface-family> --job "<single job>" --platform <platform> --dimensions <comma-separated-dimensions>
 
 Use the surface taxonomy from
-knowledge/design-references/taxonomy.json. Read the command's JSON output, not
-the full catalog index.
+knowledge/design-references/taxonomy.json. For an open spatial study, use
+`--compact` with the actual `interactive-3d` or `spatial-xr` platform to see
+coverage and exact-platform leads without the generic inventory. Compact output
+keeps full-profile coverage counts, but none of its leads has thereby been
+inspected. Inspect selected original sources rather than loading the full index.
+If no record matches, carry the gap forward; only query another platform when
+you can name a transferable question. This does not lower evidence minimums
+or prevent a cheap reversible study while the gap remains open.
 
 - Exit 0 means the library supplied a complete fresh sample.
 - Exit 2 means the output contains coverage gaps. Research only those gaps.
@@ -48,9 +54,10 @@ semantic-reuse, accessibility, performance. Specify actual target context:
 web-responsive, native-mobile, native-desktop, interactive-3d or spatial-xr.
 Use a relevant state or any for exploration. Start with the actual job,
 state and non-negotiable constraints, not a guessed object, layout or camera.
-Use `--evidence-only` if comparing open concepts without automatic technical
-leads. Read references for transferable intent or mechanisms; no example
-prescribes the solution.
+Use `--evidence-only` for open-concept evidence; the usual automatic
+technical leads do not answer that question. Use a technique lookup once a
+construction or feasibility question needs it. Read references for transferable
+intent or mechanisms; no example prescribes the solution.
 The local supplemental query does not change the existing production
 Graph/host route or satisfy the existing profile sample requirements.
 

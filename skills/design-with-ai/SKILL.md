@@ -48,10 +48,11 @@ record route, then load applicable implementation/verification rules at their
 actual gates. New scope or unresolved direction choices, including explicit asset/scene work
 not covered by the accepted concept, return to the ordinary route.
 This never grants authority or waives final verification.
-For an already implemented same-target PARTIAL, begin with checkpoint-first triage
-in the unarmed post-edit continuation section of `references/concept-resume.md`.
-Do not restart concept exploration or load the full verification contract for a
-read-only status check; load it before applicable edits or completion checks.
+After context compaction during the same task, recover the active study or
+checkpoint as described in `references/concept-resume.md`, not by replaying the
+startup bundle. An already implemented same-target PARTIAL starts with its
+checkpoint-first triage; load verification for applicable edits or checks, not
+a read-only status check.
 For an actual post-edit canonical scope correction, use
 `references/post-edit-acceptance.md` and the existing read-only evidence tools.
 
@@ -96,11 +97,21 @@ including its visual world. An explicitly requested artwork or scene is a
 real deliverable, not permission to stop after polishing controls.
 
 For an open creative brief, distinguish the reversible study from the
-production decision. In scratch, begin with the moment the experience must
-deliver. Try the action and its visible consequence together. Use
-`references/scene-composition.md` when representation or space is open.
-Choose references and authoring tools for what the study needs. If the
-premise disappoints in use, change it while the work is still cheap.
+production decision. In scratch, start with the actual job, constraints and
+one action with its visible consequence. Use `references/scene-composition.md`
+when space or representation is open. The production-decision bundle below
+is not the entry sequence for a reversible sketch. Load construction, exact
+implementation details and checkpoint procedures when they answer an active
+question. Change a weak premise while the study is cheap.
+
+Before committing effort to a method that depends on seeing renders, confirm
+that the active review path can receive and interpret one real image, unless
+that path already worked in this session. A tool name, successful screenshot
+export or catalog declaration is not that proof. If denied, carry the limit
+forward; retry only if the path changes. DOM, geometry and pixel metrics can
+diagnose measurable defects, not replace visual critique. A separate reviewer
+counts only when their own path actually sees the image. Keep the existing
+visual verification limits; do not broaden access or require a model switch.
 
 A scratch study does not select or approve a production direction. Follow
 the selected workflow and its evidence requirements before recommendation or
@@ -142,7 +153,8 @@ underlying design task with the normal route, then load
 ## Non-motion load order
 
 For `audit-surface`, `improve-existing`, `restyle-existing`,
-`redesign-existing`, and `build-product-surface`:
+`redesign-existing`, and `build-product-surface`, read the applicable bundle
+for the decision or edit it governs:
 
 1. load the primary workflow reference;
 2. load `references/core-design-workflow.md`;

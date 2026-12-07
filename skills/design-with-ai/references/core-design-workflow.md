@@ -52,15 +52,15 @@ or navigation require the applicable redesign/authority workflow.
 ## Concept, implementation, verification
 
 Start from the user’s job, the product’s character and actual constraints.
-For an open brief, make an early, coherent design bet and test its hardest
-uncertainty in scratch. Use the medium that reveals the idea: sketch,
-composition, code, art, camera, or another suitable project tool. Change
-methods when a prototype exposes a better direction. Ask for inspiration
-around the open user or composition question. Consult construction
-references for a concrete option or a feasibility question that could rule
-one out; technical fit is not a reason to choose the premise. See
-`reference-library.md`. A familiar solution can win;
-radical form and the number of resources used are not quality scores.
+For an open brief, use the reversible study in SKILL.md to test the hardest
+uncertainty. Prototype only enough of the action and its consequence to judge
+the idea; defer exhaustive adapters, translations and custom tooling unless a
+specific uncertainty depends on them. Reuse an existing preview, projection
+or measurement tool when it answers that question. Ask for inspiration around
+the open user or composition question, and for construction help when assessing
+a concrete option. Technical fit is not a reason to choose the premise. See
+`reference-library.md`. A familiar solution can win; radical form and number
+of resources are not quality scores.
 
 Choose a direction by how well it works and what it feels like. A workable
 control inside a newly illustrated frame is still the old idea if the
