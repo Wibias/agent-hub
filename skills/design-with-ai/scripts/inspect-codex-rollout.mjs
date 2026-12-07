@@ -43,9 +43,19 @@ function processCode(output) {
   return null;
 }
 
+const rawText = (value) => typeof value === "string" ? value : JSON.stringify(value ?? "");
+const nonnegativeInt = (value) => Number.isSafeInteger(value) && value >= 0 ? value : null;
+
 export async function inspectRollout(file) {
   const callIds = new Map();
   const relevant = [];
+  const contextCalls = new Map();
+  const context = {
+    compactions: 0, contextWindow: null, firstInputTokens: null,
+    priorVisionDenialAtCompaction: null, visionToolDenials: 0, visionToolDenialsAfterCompaction: 0,
+    duplicateReadBlocks: 0, evidenceBudgetBlocks: 0, discoveryQueryCalls: 0,
+    discoveryQueryCallsAfterCompaction: 0,
+  };
   const summary = {
     logfile: resolve(file),
     project: null,
@@ -56,6 +66,7 @@ export async function inspectRollout(file) {
     gateInvocationCandidates: 0,
     gateInvocationWithObservedExit: 0,
     evidence: [],
+    context,
     gateExecution: "NOT_OBSERVED_IN_THIS_LOG",
     limitation: "Tool arguments and selected tool-output exit markers are inspected. A text match alone is not proof of file reads or invocation; absence in one log is not proof the gate never ran.",
   };
@@ -70,11 +81,29 @@ export async function inspectRollout(file) {
     if (event.type === "session_meta" && typeof p?.cwd === "string") {
       summary.project = p.cwd;
     }
+    if (event.type === "event_msg" && p?.type === "token_count" && p.info) {
+      context.contextWindow = nonnegativeInt(p.info.model_context_window) ?? context.contextWindow;
+      context.firstInputTokens ??= nonnegativeInt(p.info.last_token_usage?.input_tokens);
+    }
+    if (event.type === "compacted") {
+      context.compactions++;
+      if (context.visionToolDenials > 0) context.priorVisionDenialAtCompaction ??= context.compactions;
+    }
     if (event.type !== "response_item" || !p || typeof p !== "object") continue;
     if (p.type === "function_call" || p.type === "custom_tool_call") {
       summary.totalToolCalls++;
       const args = toolArgumentText(p);
       const name = String(p.name ?? p.recipient ?? "");
+      if (executionTool.test(name)) {
+        const discovery = /(?:query-runtime|query-decisions)\.mjs\b/i.test(args);
+        if (p.call_id) contextCalls.set(p.call_id, { vision: /\bview_image\b/i.test(name + " " + args) });
+        if (discovery) {
+          context.discoveryQueryCalls++;
+          if (context.compactions) context.discoveryQueryCallsAfterCompaction++;
+        }
+      } else if (p.call_id && name === "view_image") {
+        contextCalls.set(p.call_id, { vision: true });
+      }
       const mentionsSkill = skill.test(args);
       const mentionsFile = skillDoc.test(args);
       const mentionsGate = gate.test(args);
@@ -96,10 +125,19 @@ export async function inspectRollout(file) {
         relevant.push(item);
         if (item.callId) callIds.set(item.callId, item);
       }
-    } else if (p.type === "function_call_output") {
+    } else if (p.type === "function_call_output" || p.type === "custom_tool_call_output") {
+      const report = rawText(p.output);
+      const contextCall = contextCalls.get(p.call_id);
+      contextCalls.delete(p.call_id);
+      if (contextCall?.vision && /view_image is not allowed because you do not support image inputs/i.test(report)) {
+        context.visionToolDenials++;
+        if (context.priorVisionDenialAtCompaction !== null) context.visionToolDenialsAfterCompaction++;
+      }
+      if (/Command blocked by PreToolUse hook: Duplicate read blocked on unchanged state/i.test(report)) context.duplicateReadBlocks++;
+      if (/Command blocked by PreToolUse hook: Evidence exploration budget exhausted/i.test(report)) context.evidenceBudgetBlocks++;
       const item = callIds.get(String(p.call_id ?? ""));
       if (!item || !item.gateInvocationCandidate) continue;
-      const code = processCode(typeof p.output === "string" ? p.output : JSON.stringify(p.output ?? ""));
+      const code = processCode(report);
       if (code !== null) {
         item.observedExitCode = code;
         summary.gateInvocationWithObservedExit++;

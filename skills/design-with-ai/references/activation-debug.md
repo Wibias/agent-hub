@@ -181,3 +181,9 @@ in the existing task/PR handoff. No new global telemetry service is required.
   https://developers.openai.com/blog/eval-skills
 - Playwright, *Locators*: user-visible roles/names for robust UI assertions:
   https://playwright.dev/docs/locators
+
+The rollout inspector's `context` counts host compaction records, the first observed
+input size, selected blocked tool calls and library query invocations. It does not
+recover encrypted summaries, validate present capability, or infer a completed
+read from a filename in a command. Compare actual later actions to diagnose
+repetition; a historical image denial says nothing about another model or route.

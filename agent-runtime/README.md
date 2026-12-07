@@ -182,6 +182,7 @@ Inspect the existing watchdog metadata without starting a runtime:
 ```powershell
 node scripts/inspect-agent-runtime.mjs --frontend t3-code --codex-home C:/path/to/test-home
 node scripts/inspect-agent-runtime.mjs --frontend cli --session SESSION_ID --turn TURN_ID
+node scripts/inspect-agent-runtime.mjs --frontend desktop --model EXACT_ROUTE_SLUG --catalog opencodex-catalog.json
 ```
 
 The report exposes only allowlisted counters and status fields. The receipt is
@@ -189,6 +190,17 @@ historical; configuration presence or a prior trust assertion is not evidence
 of current hook trust or active enforcement. Explicit session and turn IDs
 select an existing hashed watchdog state snapshot (not live status). Missing
 or invalid evidence is reported as unknown, never as success.
+
+With `--model`, the inspector matches the exact caller-selected slug in the
+selected Codex home. It defaults to `models_cache.json`; use
+`--catalog opencodex-catalog.json` only if that is the route's known catalog.
+It does not infer a live selection or fall back between catalogs. Modalities and
+context limits are catalog declarations. `imageInputDeclared` is null for
+missing or ambiguous evidence, false for a text-only declaration, and true
+for an image declaration. `liveImageDelivery` is always unverified: tool
+presence and image-detail flags do not prove that the selected frontend,
+provider and agent can perceive an image. Probe the actual route with a
+non-sensitive image when live evidence is needed.
 
 ## DWA Codex-home state
 

@@ -8,6 +8,8 @@ import {
 import { fetchP10QuickCandidatePool } from "../../../reference-graph/p10-runtime-client.mjs";
 import { runP11RuntimeQuery } from "../../../reference-graph/p11-runtime-router.mjs";
 
+import { presentProfileQuery } from "./profile-query-output.mjs";
+
 const args = parseArgs(process.argv.slice(2));
 for (const required of ["surface", "job", "platform", "dimensions"]) {
   if (!args[required]) throw new Error("Missing --" + required);
@@ -64,7 +66,7 @@ if (
     });
 }
 
-const { result } = await runP11RuntimeQuery({
+const { result: profileResult } = await runP11RuntimeQuery({
   records: loadRecords(),
   patterns: loadPatterns(),
   request,
@@ -75,5 +77,6 @@ const { result } = await runP11RuntimeQuery({
   now,
 });
 
+const result = presentProfileQuery(profileResult, args.compact === true);
 console.log(JSON.stringify(result, null, 2));
 process.exitCode = result.coverageGaps.length ? 2 : 0;

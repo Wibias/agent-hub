@@ -3,6 +3,7 @@ import {
   TAXONOMY, loadRecords, loadPatterns, parseArgs,
 } from './lib.mjs';
 import { runP11RuntimeQuery } from '../../../reference-graph/p11-runtime-router.mjs';
+import { presentProfileQuery } from './profile-query-output.mjs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { probeP69InstalledOffHost } from '../../../reference-graph/p69-installed-off-host.mjs';
@@ -54,7 +55,7 @@ export async function runP69BoundQuery({
     usageLogPath:args['usage-log'],
   });
   if (production) {
-    stdout.write(JSON.stringify(production.result, null, 2) + '\n');
+    stdout.write(JSON.stringify(presentProfileQuery(production.result, args.compact === true), null, 2) + '\n');
     if (env.AGENTHUB_P69_DIAGNOSTICS === '1') {
       stderr.write(production.routing.authoritative_source === 'reference-graph'
         ? 'P70_SIGNED_PRODUCTION_CANARY_GRAPH\n'
@@ -79,7 +80,7 @@ export async function runP69BoundQuery({
     recordUsageEnabled: !args['no-record-usage'],
     usageLogPath: args['usage-log'],
   });
-  stdout.write(JSON.stringify(result, null, 2) + '\n');
+  stdout.write(JSON.stringify(presentProfileQuery(result, args.compact === true), null, 2) + '\n');
   return { mode:'legacy', signed_off:check.signed_off,
     exitCode:result.coverageGaps.length ? 2 : 0 };
 }

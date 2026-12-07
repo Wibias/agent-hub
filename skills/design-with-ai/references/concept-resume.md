@@ -56,6 +56,27 @@ Do not start a new exploration merely to repair an existing finding.
    This continuation route does not waive pre-edit review or any final gate.
 
 
+## Same task after compaction
+
+Use the existing host plan, running summary, contract ledger or scratch
+checkpoint already carrying the work; do not start a parallel state file.
+When work changes, keep the current outcome and fixed constraints, direction
+and rationale, evidence and its limits (including the active review path),
+and next discriminating step together in that one record. Link sources and
+current draft artifacts instead of copying them.
+
+On resume, reconcile the record with the actual task and changed inputs.
+Continue the recorded next step if its inputs still hold. Reopen only an
+unresolved decision, a changed source, or normative guidance needed for that
+step and no longer retained. A previously denied visual path is not a new
+unknown after compaction. If tool output was truncated or denied, do not call
+it a completed read: fetch the missing applicable section on its own rather
+than repeat the entire bundle.
+
+This recovers work facts, not instruction text, authority, or verification.
+Keep the full applicable reads and protected handoff where they are required;
+do not infer approval from a summary or change a watchdog's state.
+
 ## Already implemented, unarmed PARTIAL
 
 1. **Checkpoint-first triage (read-only).** Open the current resume record, last
