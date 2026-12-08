@@ -39,7 +39,7 @@ production. For a vague polish request or unclear uncommanded route, read
 
 | Request / command | Owner reference |
 |---|---|
-| Implement explicitly requested motion, including product camera motion: `motion-build` | `references/motion-build.md`, not a motion audit. |
+| Implement explicitly requested motion, including product camera motion: `motion-build <target-or-description>` | `references/motion-build.md`, not a motion audit. |
 | `motion-opportunities` / `motion-audit` / `motion-review` | `references/motion-workflows.md`. |
 | `motion-optimize` / `motion-name` | `references/motion-performance.md` / `references/motion-vocabulary.md` respectively. |
 | `learn-design-taste` | `references/taste-correction-retention.md`, only for explicit persistence. |
