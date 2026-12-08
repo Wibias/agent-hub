@@ -651,9 +651,12 @@ for (const required of ["references/hard-invariants.md","references/standards.md
     throw new Error(`D3 missing internal motion audit resource ${required}`);
 
 const n3 = cases.find((row) => row.id === "N3");
-if (n3.expected_skill !== "design-with-ai" ||
-    !n3.expected_resources?.includes("references/impeccable-routes.md"))
-  throw new Error("N3 must route explicit Impeccable commands into DWA");
+if (n3?.category !== "must-not-trigger" || n3.expected_skill !== null)
+  throw new Error("N3 must keep copy-only settings changes outside design-with-ai");
+const i8 = cases.find((row) => row.id === "I8");
+if (i8?.expected_skill !== "design-with-ai" ||
+    !i8.expected_resources?.includes("references/impeccable-routes.md"))
+  throw new Error("I8 must route explicit Impeccable commands into DWA");
 const n4 = cases.find((row) => row.id === "N4");
 if (n4.expected_skill !== null)
   throw new Error("N4 must keep standalone analytical/report chart generation outside design-with-ai");
