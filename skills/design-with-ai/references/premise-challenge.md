@@ -86,11 +86,10 @@ render proof, a trusted pre-edit timestamp, or an experience verdict.
 
 ## Challenge the solution before polishing it
 
-For a meaningful design choice, identify the premise that most limits the
-experience. Test the alternatives that could actually improve it. Use
-`scene-composition.md` when representation or space is the question, not
-to manufacture a scene candidate or to fill an asset checklist.
-A working primitive or a known scene affordance is an option, not a veto.
+Use the [early working study](scene-composition.md#before-the-direction-settles)
+to challenge the organizing idea while it can change. Apply the formal
+risk-driven comparison and authority requirements below at their existing
+decision boundaries.
 
 For new MEDIUM/HIGH structural choices, use `design-decision-lineage.md` and
 its v2 DIRECTION_SET, independently recorded DIRECTION_DECISION and pre-edit
