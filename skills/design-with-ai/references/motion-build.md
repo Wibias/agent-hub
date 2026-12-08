@@ -12,6 +12,10 @@ shared product motion language rather than one bounded transition. Load
 Load `motion-choreography.md` only when two or more elements must coordinate
 an entrance, exit, layout change or multi-step animation. For a single
 animation, skip that reference and keep the motion-build path lightweight.
+Use `mobile-web.md` only when mobile browser constraints matter. Use the
+applicable `verification-contract.md` sections before claiming completion.
+Measured CPU/GPU/jank diagnosis belongs to `motion-optimize`; construction
+choices are not profiling evidence.
 
 ## Construction sequence
 

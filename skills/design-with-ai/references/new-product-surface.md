@@ -10,7 +10,8 @@
 **Output contract**
 - `core-design-workflow.md` loaded immediately after this workflow reference.
 - Surface classification, contract ledger, purpose brief, content model, route
-  and task model answered before any pixels or code.
+  and task model answered before the production decision; reversible studies
+  can start once the question and relevant constraints are understood.
 - Complete state surface map (entry, loading, empty, success, error, disabled, partial, overflow, narrow, recovery).
 - Anti-slop inventory recorded before implementation: one intended dominant
   title/focal, semantic heading order, declared palette roles, and an intentional
@@ -36,14 +37,15 @@
 - User authority required (new token system, destructive choice, locked constraint change) → stop and ask.
 - Three materially different attempts fail the same gate → report the failing layer and all three attempts; stop.
 
-Route `build-product-surface` here. Default to the deep profile for a
+For an open brief, start with `scene-composition.md`. Return here for the
+applicable product decision or implementation. Default to deep for a
 ship-critical surface.
 
 After this file, load `core-design-workflow.md`, then `source-evidence.md`,
 before conditional intelligence, taste, or external reference work.
 
-1. Load `core-design-workflow.md`, classify the surface, and establish meaning
-   before pixels:
+1. Load `core-design-workflow.md`, classify the surface, and confirm the product model
+   before selecting or implementing a direction:
    - Who uses it, in what context?
    - What job must become easier or clearer, and why does this surface own it?
    - What should it feel like?

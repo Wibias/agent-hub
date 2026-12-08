@@ -1,34 +1,58 @@
-# Composing an interactive experience
+# Compose the experience
+
+Use this entry when the visual or interaction idea is genuinely open, whether
+it is spatial, flat, a new product surface or a reversible study. A bounded
+defect in a sound composition does not need this path.
 
 ## Before the direction settles
 
-Start from the actual task, circumstances, state changes and fixed decisions.
-While the organizing idea is open, try its hardest consequential action
-at working scale in a reversible study. Show the action, its visible result
-and necessary information together with the object and its surroundings.
-Do this before inheriting a layout or investing in geometry, components or
-projection that would make a different arrangement costly, even in scratch
-or State Studio. A rough depicted result can answer a visual question; try
-the interaction when behavior would decide. Preserve the task on smaller
-devices, not necessarily its desktop composition.
+Start with the actual job, circumstances, consequential state changes and
+fixed decisions. Learn enough product behavior to put the right tasks and
+information in the study; inspect the incumbent as evidence, not a template.
+If a constraint could change the idea, resolve it with the project's
+requirements or the Contract Ledger in `core-design-workflow.md`.
 
-Challenge the premise that most limits the experience. If action, information,
-object and setting do not work together, try a materially different relationship
-while change is cheap; do not defend the layout by refining its finish or
-switching camera alone. Fix isolated execution faults at their own level.
-Compare alternatives when they resolve a real choice, not to fill a quota.
-A familiar arrangement or separate accessible control can win on how it works
-and feels, not on how much new geometry or tooling it uses.
+Find the assumption that most limits the design. What should the user be able
+to see, understand or do differently, and what about the organization could
+make that possible? Is the proposed object or environment doing real work,
+or would the same interaction survive unchanged behind a different facade?
+A comparison of two layouts that both assume the same work object, separation
+of tasks or relationship to the setting cannot tell you whether that premise
+is right. Where it matters, change that relationship while it is cheap to try.
+Do not invent a second option to meet a quota; a familiar organization or
+separate accessible control can win on its merits.
 
-Choose the medium by what is uncertain. Use [reference retrieval](reference-library.md#decision-specific-retrieval-mediumhigh)
-for an open design question and [authoring resources](reference-library.md#authoring-resources-during-exploration-optional)
-when construction or feasibility is in question. Borrow a mechanism, not the
-example's organizing idea. When an independent visual read could change a
-material choice, use the [early critique guidance](critique-protocol.md#evidence-linked-independent-experience-review)
-while the study is cheap to revise. The study does not itself constitute
-production selection or approval. Keep the existing evidence and authority
-requirements for recommendation, selection and production edits as applicable.
+Try the consequential action, necessary information and visible result
+together at working scale before inheriting a layout or investing in geometry,
+components or projection that would make a different arrangement costly,
+including in scratch or State Studio. Show how the form and setting contribute,
+not just whether the interaction fires. A rough depicted result can answer a
+visual question; a runnable slice or technical probe can answer a behavior
+or feasibility question. Preserve the job on smaller devices, not necessarily
+the same composition.
 
-For a concrete building or diagnosis question, use `scene-construction.md`.
-Use the [visual evidence distinctions](critique-protocol.md#evidence-linked-independent-experience-review)
-when judging the result, and `scene-evidence.md` at its existing checkpoint.
+Give the idea a product-specific visual identity: relate the visual world,
+type, materials, hierarchy or motion to the task and what should draw
+attention as it changes. Use `taste-workflow.md` when you need to resolve the
+visual language. Change the organizing idea if it fails the brief; fix
+isolated craft faults locally. When an independent visual read could change a
+material choice, use [early critique](critique-protocol.md#image-capability-and-early-critique)
+against the original brief, before providing the author's preferred option.
+A working probe, a beautiful empty scene and an isolated green interaction
+do not establish the quality of the integrated experience.
+
+## Pick resources that can answer the question
+
+Sketch, stage a composition, model, use an available image tool or run a real
+interaction, as useful. `reference-library.md` offers open inspiration,
+evidence and construction leads; none is compulsory just to start a study.
+Borrow a mechanism, not the example's organizing idea. Use
+`scene-construction.md` for specific construction, projection or diagnosis and read
+[image capability and early critique](critique-protocol.md#image-capability-and-early-critique)
+before relying on a visual path. That section is sufficient for an open study,
+not for qualifying a choice or final design. Confirm actual access.
+
+This entry does not qualify a direction or grant production permission. When
+recommendation/selection or a product change triggers the existing evidence,
+comparison and authority requirements, use the matching workflow. Use
+`scene-evidence.md` at its existing checkpoint, not to start sketching.

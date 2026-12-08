@@ -123,6 +123,10 @@ A read-only audit does not need to pretend implementation gates ran.
 
 ## Rendered verification
 
+Before relying on a visual path, apply the actual-image capability check in
+[critique-protocol.md](critique-protocol.md#image-capability-and-early-critique).
+A missing visual path is not a render PASS.
+
 When suitable tooling exists, inspect representative desktop and mobile states.
 Check hierarchy, overflow/clipping, interactive states, focus, contrast,
 responsive transposition, and any affected loading/error/empty state. Screenshots
@@ -853,6 +857,18 @@ protected, verify that the `AgentHub release governance` status check is
 required by the live GitHub ruleset or branch protection.
 
 ## Completion
+
+Ordinary acceptance is local: applicable owner decision, actual risk-required
+independent read-only review, current product tests, matched renders and
+closed findings. It does not require enrollment, protected signatures or
+Windows permission changes unless explicitly requested or independently
+required. Do not downgrade an existing protected policy; report local
+COMPLETE and protected acceptance separately. A PARTIAL or nonzero exit
+requires diagnosing the actual cause and finishing any in-scope repair or
+evidence work without requiring another prompt for an unchanged task. If
+evidence is unavailable, state the verified outcome and exact outstanding
+limitation. On Penpot writes, read back affected objects before claiming
+completion; code-side changes still require normal rendered verification.
 
 Report changed files and material checks. State blocked or unavailable evidence
 plainly. Mechanical green does not convert missing rendered/runtime evidence into

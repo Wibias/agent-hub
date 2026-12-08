@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const skill = read('../SKILL.md');
+const workflows = read('../references/existing-ui-workflows.md');
 const baseline = read('../references/baseline-ui.md');
 const quality = read('../references/quality-stack.md');
 const verification = read('../references/verification-contract.md');
@@ -72,7 +73,7 @@ test("Gitless native root is detected without user prompting and visual anomalie
   assert.match(contract, /findings-ledger\.mjs sync/);
   assert.match(verification, /automatically selects/);
   assert.match(verification, /newly observed/);
-  assert.match(skill, /verification, append newly discovered defects/);
+  assert.match(workflows, /During verification,\s+append newly discovered defects rather than replacing the frozen baseline/);
 });
 
 test("closed visual findings must be reopened when selected-state geometry regresses", () => {

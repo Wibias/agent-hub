@@ -6,9 +6,15 @@ const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const skill = read('../SKILL.md');
 const resume = read('../references/concept-resume.md');
 const invariants = read('../references/hard-invariants.md');
+const study = read('../references/scene-composition.md');
+const critique = read('../references/critique-protocol.md');
+const premise = read('../references/premise-challenge.md');
+
+const entry = skill.split('## Choose the entry')[1].split('## Route other work')[0];
+const route = (label) => entry.split(/\r?\n/).find(row => row.startsWith('| ' + label));
 
 test('same-target post-edit resume triages before loading full verification', () => {
-  assert.match(skill, /same-target PARTIAL[\s\S]{0,280}checkpoint-first triage/);
+  assert.match(route('Exact reviewed'), /same-target PARTIAL[\s\S]*concept-resume\.md` first/);
   const postEdit = resume.match(/## Already implemented, unarmed PARTIAL\r?\n([\s\S]*?)\r?\n## /)?.[1];
   assert.ok(postEdit, 'unarmed route exists');
   const phase = (word) => postEdit.indexOf(word);
@@ -41,20 +47,38 @@ test('post-edit helpers use documented interfaces and retain residual quality ob
 });
 
 test("reversible sketches check the actual review path without replacing required visual evidence", () => {
-  const study = skill.slice(skill.indexOf("For an open creative brief"), skill.indexOf("When a product brief calls"));
-  assert.match(study, /production-decision bundle below\s+is not the entry sequence/);
-  assert.match(study, /receive and interpret one real image/);
-  assert.match(study, /catalog declaration is not that proof/);
-  assert.match(study, /metrics can\s+diagnose measurable defects, not replace visual critique/);
-  assert.match(skill, /actual matched full-frame concept PNGs/);
+  const open = route('Open concept');
+  assert.match(open, /scene-composition\.md` now/);
+  assert.match(open, /not production selection/);
+  assert.doesNotMatch(open, /lineage|verification-contract|provider|receipt/);
+  assert.doesNotMatch(route('Ordinary improvement'), /scene-composition\.md/);
+  assert.match(study, /both assume the same work object[\s\S]*cannot tell you whether that premise/);
+  assert.match(study, /critique-protocol\.md#image-capability-and-early-critique/);
+  const early = critique.split("## Image capability and early critique")[1]
+    .split("## Evidence-linked independent experience review")[0];
+  assert.match(early, /receive and interpret one real image/);
+  assert.match(early, /catalog declaration is not that proof/);
+  assert.match(early, /metrics can\s+diagnose measurable defects, not replace visual critique/);
+  assert.match(premise, /actual matched full-frame concept PNGs/);
+  assert.match(premise, /independent concept review and the pre-edit\s+CLI byte check/);
 });
 
 test("same-turn compaction recovers decisions and capability limits without granting authority", () => {
-  assert.match(skill, /After context compaction during the same task[\s\S]{0,170}not by replaying the\s+startup bundle/);
+  assert.match(route('Exact reviewed'), /same-turn compaction[\s\S]*concept-resume\.md` first[\s\S]*Do not replay discovery/);
   const study = resume.split("## Same task after compaction")[1].split("## Already implemented")[0];
   assert.match(study, /existing host plan, running summary, contract ledger or scratch\s+checkpoint/);
   assert.match(study, /next discriminating step/);
   assert.match(study, /previously denied visual path is not a new\s+unknown after compaction/);
   assert.match(study, /truncated or denied, do not call\s+it a completed read/);
   assert.match(study, /not instruction text, authority, or verification/);
+});
+
+test('standard redesign still requires approval of a named direction before production edits', () => {
+  const section = read('../references/existing-ui-workflows.md')
+    .split(/^## \x60redesign-existing\x60\r?$/m)[1]?.split(/^## /m)[0];
+  const before = section?.split('Before production edits:')[1]?.split(/^\d+\. Build the/m)[0];
+  assert.ok(before, 'redesign pre-edit contract exists');
+  assert.match(before,
+    /^\d+\.\s+Keep the implementation lock \x60CLOSED\x60 until the user approves one named\s+direction from the pre-code redesign packet\./m,
+    'the route-wide lock must not be scoped to deep redesign');
 });

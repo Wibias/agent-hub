@@ -1,7 +1,8 @@
 # Design methods
 
 `design-with-ai` is the sole general router for visible UI work. Load this file
-when a vague look-better request arrives or the user has not chosen a command.
+when a vague look-better request arrives or the uncommanded design route is
+ambiguous, not as setup for clearly open exploration.
 Specialists do not compete for the same surface; the router selects and bounds
 them.
 
@@ -56,13 +57,6 @@ This classification satisfies the competing-skill boundary without turning a
 general polish request into an unrelated specialist task or silently ignoring
 an optional installed candidate.
 
-## Choose tools for the question
-
-Think at the scale of the whole experience before polishing its pieces.
-Use sketches, references, source artwork, prototype code, image tools or
-component work as useful; combine them or switch when the design needs it.
-There is no default “highest quality” method or declaration to file.
-
 ## Look-better default
 
 For look better / polish / improve UI / less AI without an explicit command:
@@ -88,11 +82,9 @@ return its artifact to the visual workflow.
 
 ## Work from the experience
 
-Use `core-design-workflow.md` to shape the concept and carry its decisions
-into production. A reference can answer a visual question without becoming
-an implementation template. Test the deciding part of a design before
-investing in its details. Do not prescribe component or section order
-before you know how the experience should work.
+For an open concept use `scene-composition.md` instead of expanding a polish
+pass. For a known route or the later product decision, apply the selected
+workflow and product contracts.
 
 ## Specialist map
 
