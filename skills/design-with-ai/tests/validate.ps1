@@ -536,43 +536,45 @@ if (Test-Path -Path $regPath) {
         }
     }
     $caseObjects = @($caseLines | ForEach-Object { $_ | ConvertFrom-Json })
-    # The explicit legacy command in N3 is intentionally re-baselined by
-    # AgentHub #404: it no longer routes outside DWA. Keep the prompt identical
-    # and hash-pin the replacement semantics; all other near-misses stay locked.
-    $expectedNearMissPrompts = @{
+    # The explicit legacy command remains locked under I8, outside the canonical
+    # must-not-trigger cases. AgentHub #404 established it as a DWA command.
+    # Preserve its original prompt, owner, references and assertions.
+    $expectedBoundaryPrompts = @{
         N1 = 'add a Redis rate-limit middleware to the API server'
         N2 = 'design the interface for the new quiz engine adapter'
-        N3 = 'impeccable polish src/routes/settings.tsx'
+        N3 = 'Correct the wording on the settings screen. Change only the copy; leave the UI unchanged.'
+        I8 = 'impeccable polish src/routes/settings.tsx'
         N4 = 'Create a standalone matplotlib chart from this CSV for my analysis report'
     }
-    foreach ($id in $expectedNearMissPrompts.Keys) {
+    foreach ($id in $expectedBoundaryPrompts.Keys) {
         $row = @($caseObjects | Where-Object { $_.id -ceq $id }) | Select-Object -First 1
-        $expectedSkill = if ($id -ceq 'N3') { 'design-with-ai' } else { $null }
-        $expectedCategory = if ($id -ceq 'N3') { 'must-trigger' } else { 'must-not-trigger' }
+        $expectedSkill = if ($id -ceq 'I8') { 'design-with-ai' } else { $null }
+        $expectedCategory = if ($id -ceq 'I8') { 'must-trigger' } else { 'must-not-trigger' }
         $skillMatches = if ($null -eq $expectedSkill) {
             $null -eq $row.expected_skill
         } else {
             [string]$row.expected_skill -ceq $expectedSkill
         }
-        Chk "cases.jsonl: near-miss '$id' exact prompt and owner semantics" `
-            ($null -ne $row -and $row.prompt -ceq $expectedNearMissPrompts[$id] -and $row.category -ceq $expectedCategory -and $skillMatches) `
-            "Near-miss '$id' must retain its exact prompt and the versioned owner/category boundary"
+        Chk "cases.jsonl: routing boundary '$id' exact prompt and owner semantics" `
+            ($null -ne $row -and $row.prompt -ceq $expectedBoundaryPrompts[$id] -and $row.category -ceq $expectedCategory -and $skillMatches) `
+            "Routing boundary '$id' must retain its exact prompt and the versioned owner/category boundary"
     }
 
-    $expectedNearMissHashes = @{
+    $expectedBoundaryHashes = @{
         N1 = '43f8b085936bf5459a3c6c9bd7a2139fd6626da72bbba66aa37376fde720747c'
         N2 = 'b92eb1a1b1a99d8409d71fdfd56d9b1cad0fc10e9cfc8942dce260386501336d'
-        N3 = '502ee36534cb86bbf06ba374802a3bf7c7f2467f520f2c336b1ad5188a8004bf'
+        N3 = '9a198c5b29e7d58b88087c7883166e8019e6510c625fbc40872e8632e86e53ae'
+        I8 = '569557d32208d9b89b0346e5df3cb4b34b1770c6c336d7cb970057f513b3e431'
         N4 = '6794d1349c7c99ff422ece74ae92c6f50e943dddf12c252cb3dd035f93ac3801'
     }
-    foreach ($id in $expectedNearMissHashes.Keys) {
+    foreach ($id in $expectedBoundaryHashes.Keys) {
         $line = @($caseLines | Where-Object { ($_ | ConvertFrom-Json).id -ceq $id }) | Select-Object -First 1
         $actualHash = if ($line) {
             [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($line))).ToLowerInvariant()
         } else { '' }
-        Chk "cases.jsonl: near-miss '$id' full semantics hash" `
-            ($actualHash -ceq $expectedNearMissHashes[$id]) `
-            "Near-miss '$id' invocation/resources/assertions/scenario semantics changed; add a new case instead of mutating the retained fixture"
+        Chk "cases.jsonl: routing boundary '$id' full semantics hash" `
+            ($actualHash -ceq $expectedBoundaryHashes[$id]) `
+            "Routing boundary '$id' invocation/resources/assertions/scenario semantics changed; add a new case instead of mutating the retained fixture"
     }
 
     # No A-series or ADV-series IDs

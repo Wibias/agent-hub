@@ -21,7 +21,7 @@ try {
  const only=args['resources-only'];
  const request={topic:args.topic,state:args.state??(only?'any':undefined),surface:args.surface,platform:args.platform,constraints:args.constraints,limit:Number(args.limit??(only?2:6))};
  if(only){
-  validateDecisionRequest(request);
+  validateDecisionRequest(request,{allowOpenTopic:true});
   console.log(JSON.stringify({scope:'AUTHORING_LEADS_NOT_EVIDENCE',
    authoringResources:authoringResources(request).map(lead=>({...lead,
     kind:lead.resource.startsWith('examples/')?'LOCAL_STUDY':'UPSTREAM_REFERENCE'}))},null,2));

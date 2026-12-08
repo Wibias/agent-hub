@@ -67,6 +67,28 @@ renders. The demo binds the coordinates to an uncropped responsive image at its 
 aspect. If you have different camera views, export a plate/anchor pair per view
 and preserve the same product state across changes. The example uses no upstream art.
 
+## Render authored cameras
+
+Only open trusted scenes; disabling auto-execution does not make an arbitrary
+Blender file safe. For a trusted existing scene, use the same camera tool with repeatable
+`--camera` names. This route does not need the example objects or export
+an interface plane:
+
+```sh
+blender -b --factory-startup --disable-autoexec /scratch/project.blend \
+  --python-exit-code 1 --python camera-study.py -- /scratch/views \
+  --camera "Room" --camera "Working view" --max-edge 960
+```
+
+Use a new output directory. It contains numbered PNGs and a camera map in
+`views.json`. The current frame, authored camera optics, lights, materials
+and render engine are used. The input file is not saved. Timeline camera
+bindings and compositor File Output nodes are disabled in memory for these
+stills. An active sequencer with strips or multiview rendering is rejected;
+use a scratch copy for those configurations. Take any viewport-only visibility
+differences or render borders into account when interpreting the result.
+This is a way to compare existing viewpoints, not to pick a camera for you.
+
 ## Camera and control legibility study
 
 The same geometry, material, and lighting can make a good reveal and a poor

@@ -18,9 +18,10 @@ Choose the medium by what is still in doubt. A reference, drawing or image
 study can resolve a visual character. Editable geometry can resolve a
 spatial relationship. Sound, movement or a working interaction can reveal
 an idea that a still cannot. Combine techniques where one leaves the
-decisive question unanswered. The authoring lookup in `reference-library.md`
-can help with a particular technique. An existing example supplies a
-mechanism, with its own assumptions about the product.
+decisive question unanswered. The optional [authoring lookup](reference-library.md#authoring-resources-during-exploration-optional)
+can help with the unresolved effect or relationship without naming a tool
+or object in advance. Use the example's mechanism only where it serves
+the idea; it does not select the composition.
 
 Try the action and look at the result. If replacing the artwork would leave
 the same unsatisfying experience, reconsider what the person acts on, what
