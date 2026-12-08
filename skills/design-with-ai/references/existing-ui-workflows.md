@@ -293,8 +293,9 @@ Before production edits:
    content-to-surface assignment, or both the ordered zone sequence and
    repeated-unit archetype. Cosmetic variants or renamed zones cannot
    override it. A veto keeps the lock closed and reopens the direction.
-10. For deep redesign, keep the implementation lock `CLOSED` until explicit
-    owner approval of one named direction from the pre-code packet. Include
+10. Keep the implementation lock `CLOSED` until the user approves one named
+    direction from the pre-code redesign packet.
+    For deep redesign, include
     route-purpose verdict, content disposition, old and proposed plain
     semantic outlines, topology fingerprints, redesign-delta table, compact
     wireframes, and the explicit similarity-veto result. Use

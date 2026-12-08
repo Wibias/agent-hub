@@ -72,3 +72,13 @@ test("same-turn compaction recovers decisions and capability limits without gran
   assert.match(study, /truncated or denied, do not call\s+it a completed read/);
   assert.match(study, /not instruction text, authority, or verification/);
 });
+
+test('standard redesign still requires approval of a named direction before production edits', () => {
+  const section = read('../references/existing-ui-workflows.md')
+    .split(/^## \x60redesign-existing\x60\r?$/m)[1]?.split(/^## /m)[0];
+  const before = section?.split('Before production edits:')[1]?.split(/^\d+\. Build the/m)[0];
+  assert.ok(before, 'redesign pre-edit contract exists');
+  assert.match(before,
+    /^\d+\.\s+Keep the implementation lock \x60CLOSED\x60 until the user approves one named\s+direction from the pre-code redesign packet\./m,
+    'the route-wide lock must not be scoped to deep redesign');
+});
