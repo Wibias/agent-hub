@@ -147,13 +147,29 @@ not a structural UX improvement by itself. A user-approved design system
 may intentionally repeat its visual language; require concrete evidence
 of harm or a mismatch before challenging that repetition.
 
-## Evidence-linked independent experience review
+## Image capability and early critique
+
+Before committing effort to a method that depends on seeing renders, confirm
+that the active review path can receive and interpret one real image, unless
+that path already worked in this session. A tool name, successful screenshot
+export or catalog declaration is not that proof. If denied, carry the limit
+forward; retry only if the path changes. DOM, geometry and pixel metrics can
+diagnose measurable defects, not replace visual critique. A separate reviewer
+counts only when their own path actually sees the image. Keep the existing
+visual verification limits; do not broaden access or require a model switch.
 
 For an open study, an available fresh read-only reviewer can inspect the
 decisive working moment before a material choice hardens. Ask what fails in
-the premise, not how to polish it. A self-check is not independent; report
+the premise, not how to polish it: could changing the relationship between
+action, information, form and setting better serve the original brief?
+Distinguish that from an execution defect. A self-check is not independent; report
 unavailable independent visual criticism as NOT_VERIFIED. This early use
 adds no approval and does not replace any required review.
+
+## Evidence-linked independent experience review
+
+Apply the image-capability boundary above to each real reviewer. Keep early
+critique distinct from the formal selection and final reviews below.
 
 For LOW risk, inspect the actual scoped render and record the implementer's
 critique without claiming independent certification. For MEDIUM/HIGH risk,

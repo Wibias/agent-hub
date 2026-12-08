@@ -71,7 +71,8 @@ in `durable-findings-ledger.md`. Read or initialize the project-owned
 ledger, import available historic issues, and snapshot the complete in-scope
 history before editing. A reconstructed after-only baseline is not a
 replacement for a persistent earlier finding. Previously justified false
-positives remain in history for regression inspection.
+positives remain in history for regression inspection. During verification,
+append newly discovered defects rather than replacing the frozen baseline.
 
 Freeze that baseline separately from the final receipt, including
 high-priority issues from user feedback and earlier reviews. For standard/deep
@@ -180,6 +181,8 @@ Use only when the current product model is sound. Preserve purpose, IA, routes,
 behaviour and factual copy. Preserve the incumbent identity except where the
 user authorizes its evolution within existing project decisions.
 
+Before the first product edit, load `autonomous-repair-loop.md` to
+implement and verify the chosen direction, not to choose one by ease of repair.
 Before the quality stack:
 
 1. State `PRODUCT MODEL: SOUND | UNCERTAIN | WRONG`. `UNCERTAIN` or `WRONG`
@@ -261,7 +264,9 @@ semiotic world, report `POLISH, NOT RESTYLE` and regenerate the direction.
 ## `redesign-existing`
 
 Use when surface role, structure, IA, content placement, or visual world may be
-wrong. Functional/security contracts remain locked unless explicitly opened.
+wrong. Start an open brief in `scene-composition.md`; use this contract for
+the product decision and edits. The creative brief does not open functional
+or security contracts.
 
 Before production edits:
 
@@ -283,11 +288,20 @@ Before production edits:
    assignment, IA/entry points, macro composition, repeated-unit archetype,
    traversal, primary-action placement, responsive experience, hierarchy, and
    visual semiotics.
-9. Apply the similarity veto from `hard-invariants.md`. A styling-only or
-   topology-only mutation cannot satisfy deep redesign when purpose/content/
-   interaction/visual semiotics remain inherited.
-10. Keep the implementation lock `CLOSED` until the user approves one named
-    direction from the pre-code redesign packet.
+9. Apply the similarity veto mechanically: `RESTYLE, NOT REDESIGN` if
+   incumbent and proposal share either the one-sentence traversal **and**
+   content-to-surface assignment, or both the ordered zone sequence and
+   repeated-unit archetype. Cosmetic variants or renamed zones cannot
+   override it. A veto keeps the lock closed and reopens the direction.
+10. For deep redesign, keep the implementation lock `CLOSED` until explicit
+    owner approval of one named direction from the pre-code packet. Include
+    route-purpose verdict, content disposition, old and proposed plain
+    semantic outlines, topology fingerprints, redesign-delta table, compact
+    wireframes, and the explicit similarity-veto result. Use
+    `design-decision-lineage.md` to bind the exact presented version and reply.
+    General authorization, recommendation, silence, “continue” or resume do
+    not approve a direction. A changed brief or direction invalidates
+    approval; missing display/reply correlation is an implementation hold.
 11. Build the high-consequence representative slice first. Review desktop and
     mobile against the brief; fix a failed premise before polishing.
 12. After the direction survives, inspect a representative integrated render

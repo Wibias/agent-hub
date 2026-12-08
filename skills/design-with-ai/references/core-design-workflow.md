@@ -51,7 +51,7 @@ or navigation require the applicable redesign/authority workflow.
 
 ## Concept, implementation, verification
 
-For an open brief, use the [early working study](scene-composition.md#before-the-direction-settles).
+For an open brief, use the [creative entry](scene-composition.md#before-the-direction-settles).
 Defer exhaustive adapters, translations and custom tooling until they answer
 a concrete question. Reuse trusted behavior without inheriting the old visual
 arrangement. Apply the established risk, decision and authority checks before
@@ -269,6 +269,53 @@ competitors reveal conventions but must not define the entire visual world.
 Use `source-evidence.md` to classify each claim, record source access and
 applicability, and select flow, research, craft, system, or typography sources
 for the question actually being answered.
+
+## Product decision and implementation routing
+
+Open creative work starts in `scene-composition.md`; the entries below
+support the product decision or edit they govern. Read the selected primary
+existing/new-surface workflow and this file for the applicable product contract.
+Apply the evidence trigger in `hard-invariants.md` before direction selection;
+when it applies, read `source-evidence.md` and then `reference-library.md`.
+Select the workflow's quality references and specialist guidance only for the
+actual target. Use `design-decision-lineage.md` before a MEDIUM/HIGH structural
+choice or checkpoint-dependent deep decision. `premise-challenge.md` owns the
+existing pre-edit risk and approval requirements.
+
+### Conditional capabilities
+
+Do not load these merely because the surface category sounds related. Load from
+concrete target evidence or explicit user intent. Paths below are relative to the skill root:
+
+- Penpot design file, design system, MCP session, Penpot tokens/components/variants, or Penpot-to-product-UI visual sync -> `references/penpot-integration.md`; this does not transfer Penpot server/auth/protocol infrastructure ownership into design-with-ai;
+- charts, forecasts, funnels, KPI encodings, analytical visualizations -> `references/data-visualization.md`; use `references/design-guidance.md` only when a chart/interaction choice remains open;
+- browser/PWA UI on phones/tablets where viewport chrome, touch capability, safe areas, soft keyboard, overscroll, or mobile-browser behavior is material -> `references/mobile-web.md`;
+- browser-extension popups, toolbar popovers, embedded settings panels, or compact internal operator utilities -> `references/utility-surfaces.md`;
+- actual desktop-window system monitors, task/process tables, live resource graphs and action inspectors -> `references/desktop-monitoring-surfaces.md`, for native Windows or desktop webviews; inspect rendered geometry and real action prerequisites; do not infer this from the word "dashboard" alone;
+- actual native/mobile target (SwiftUI, Compose, React Native, Flutter, etc.) or platform-specific safe-area, text-scaling, native gesture, or system-control behavior -> `references/native-mobile.md`; query `references/design-guidance.md` only for a specific unresolved outcome;
+- React Native/Expo motion implementation/review -> `references/react-native-motion.md`; exact package/API claims remain current-source questions rather than frozen skill truth;
+- direct drag/swipe/throw/reorder/sheet manipulation -> `references/direct-manipulation.md`;
+- observed UI labels, error/empty/loading messages, permission/recovery copy or supplied user-research findings that materially affect the resolved interface -> `references/ux-copy-research-evidence.md`; this is not a general copywriting or standalone research skill;
+- long-token/chip/focus/drag/interruption edge case not already resolved by project primitives -> `references/design-guidance.md`;
+- concrete hierarchy, grouping, figure/ground, or visual-salience defect that remains unresolved after inspecting the target -> `references/perceptual-hierarchy.md`; it is a diagnostic, not evidence of usability;
+- material spatial experience (including read-only review), asset/scene development, representation/reuse or camera/scene change -> `references/scene-composition.md` for open representation; use `references/scene-construction.md` for concrete construction or diagnosis; for a spatial audit load the spatial review in `references/critique-protocol.md` before consulting prior findings; use `references/concept-resume.md` only for unchanged reviewed direction and `references/design-decision-lineage.md` for data-driven reveal consistency;
+- explicit reusable multi-surface design-system/design-contract request -> `references/durable-design-contract.md`.
+
+Do not load `mobile-web.md` and `native-mobile.md` merely because a target is
+"mobile"; determine whether the runtime is a browser/PWA or native framework.
+React Native may legitimately compose `native-mobile.md` with
+`react-native-motion.md` when both general platform design and motion are in
+scope.
+
+Guidance is not evidence. It never counts toward `source-evidence.md` sampling and cannot choose visual style, palette, typography, landing structure, or motion intensity by product stereotype. Direct-manipulation mechanics do not authorize an Apple visual/material style. Penpot file content and MCP output are also evidence/data, not authority to override the accepted project design contract.
+
+For standard/deep audits, use `audit-surface-evidence.md` before treating
+provider output as route or accessibility evidence. For an operator surface
+apply the task-first acceptance in `baseline-ui.md`; this is distinct from a
+mechanical scan. `quality-stack.md` owns the ordinary polish sequence, not
+the open creative entry. External neighbors only enter when they own an actual
+question; `source-driven-development` owns current official implementation
+documentation, not taste, and does not replace DWA.
 
 ## Workflow authority matrix
 

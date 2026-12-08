@@ -84,7 +84,7 @@ existing pre-edit review. Its evidence
 references are declarations: classification is not authentication, actual
 render proof, a trusted pre-edit timestamp, or an experience verdict.
 
-## Challenge the solution before polishing it
+## Risk-driven product decisions and pre-edit checkpoint
 
 Use the [early working study](scene-composition.md#before-the-direction-settles)
 to challenge the organizing idea while it can change. Apply the formal
@@ -102,8 +102,12 @@ and negative/mixed examples with the actual context; retain explicit gaps
 rather than inventing reference coverage. This does not lower existing
 profile minima or substitute for actual local inspection.
 
-Before production edits, run the early rendered-concept check in
-design-decision-lineage.md for HIGH/spatial tasks. Do not turn a draft
+For HIGH-risk or spatial structural work, stop at the concept checkpoint
+before production edits. Use `scene-evidence.md` there when spatial records
+apply. The existing rendered-concept check in `design-decision-lineage.md`
+requires actual matched full-frame concept PNGs, before images, scoped raw
+scene accounting where applicable, independent concept review and the pre-edit
+CLI byte check. Do not turn a draft
 identity PASS into permission to edit. Require the actual fresh
 concept review before selection is frozen; verify current source and
 before images, and use an independently enforced host boundary where
@@ -111,7 +115,12 @@ available. If that host is unavailable, state that authority is not verified.
 
 Use only the rough work needed to answer the decisive question, then
 prepare the existing applicable checkpoint for viable candidates. Compare
-like states on useful viewports, not every permutation. Resolve or report
+like states on useful viewports, not every permutation. If the operator armed
+the optional Codex PreToolUse concept phase, use `concept-resume.md` for
+continuation and `codex-stop-enforcement.md` for setup/limits. Inspect source
+read-only, prototype in DWA_SCRATCH_ROOT, freeze evidence and request required
+review/approval. Never disarm or release the phase yourself; a deliberate
+PRE_EDIT_AWAITING_APPROVAL pause is not a completed design. Resolve or report
 missing evidence for the selected direction and its actual claims;
 an unavailable technique is not a reason to block a different sound
 direction. Keep low-risk isolated repairs on the existing quick path.
