@@ -96,14 +96,11 @@ A bounded repair stays bounded. Broad improvement owns the experience,
 including its visual world. An explicitly requested artwork or scene is a
 real deliverable, not permission to stop after polishing controls.
 
-For an open creative brief, distinguish the reversible study from the
-production decision. Start in scratch with the actual job, constraints and
-one action with its visible consequence. Before mounting incumbent UI
-components or creating a layout that would settle an open composition,
-test how that action can work in the proposed experience. Use
-`references/scene-composition.md` when space or representation is open.
-The production-decision bundle below is not the entry sequence for a sketch.
-Load construction or implementation details when they answer an active question.
+For an open creative brief, start with the early working study in
+[scene-composition.md](references/scene-composition.md#before-the-direction-settles)
+before a layout or asset settles the direction, including in an isolated
+State Studio draft. Do not load the production-decision bundle just to sketch.
+Bounded fixes, audits and continuations keep their dedicated routes.
 
 Before committing effort to a method that depends on seeing renders, confirm
 that the active review path can receive and interpret one real image, unless
@@ -113,11 +110,6 @@ forward; retry only if the path changes. DOM, geometry and pixel metrics can
 diagnose measurable defects, not replace visual critique. A separate reviewer
 counts only when their own path actually sees the image. Keep the existing
 visual verification limits; do not broaden access or require a model switch.
-
-A scratch study does not select or approve a production direction. Follow
-the selected workflow and its evidence requirements before recommendation or
-selection as applicable. Bounded fixes, audits and continuations keep their
-dedicated routes.
 
 When a product brief calls for a short sound cue, use the shared
 [Sound effects reference](../video-production/references/sound-effects.md).

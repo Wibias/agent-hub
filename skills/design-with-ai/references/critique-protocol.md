@@ -149,6 +149,12 @@ of harm or a mismatch before challenging that repetition.
 
 ## Evidence-linked independent experience review
 
+For an open study, an available fresh read-only reviewer can inspect the
+decisive working moment before a material choice hardens. Ask what fails in
+the premise, not how to polish it. A self-check is not independent; report
+unavailable independent visual criticism as NOT_VERIFIED. This early use
+adds no approval and does not replace any required review.
+
 For LOW risk, inspect the actual scoped render and record the implementer's
 critique without claiming independent certification. For MEDIUM/HIGH risk,
 arrange a fresh read-only reviewer (a separate session/agent or actual human)
@@ -187,7 +193,11 @@ Use both FUNCTIONAL_QUALITY and VISUAL_DIRECTION_FIT per state, not a single
 taste number. Inspect whole affected surfaces, adjacent chrome, component
 and asset relationships, repeated motifs and shared-consumer examples.
 For scene-facing work, scan the whole work view and the scene without UI
-before opening previous findings. Cover consequential stationary joins as
+before opening previous findings. A bare render diagnoses construction;
+an interaction test verifies behavior. Neither substitutes for judging the
+integrated work view. If a camera preference rests on legibility, use or
+attention, compare the relevant objects, information and equivalent working
+states in the actual views. Cover consequential stationary joins as
 well as the moving assembly and task transitions, including untouched parts
 that could invalidate the result. A clear travel path says nothing about a
 support or mounting elsewhere. Use the image when it settles the claim;

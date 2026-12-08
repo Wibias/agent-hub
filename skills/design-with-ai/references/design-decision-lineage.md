@@ -4,6 +4,10 @@ Use this reference when a structural design decision requires a pre-edit checkpo
 
 ## Activation and authority
 
+The [early working study](scene-composition.md#before-the-direction-settles)
+can inform this decision from scratch or State Studio. It is not the
+formal packet, a recorded selection or production authority.
+
 Load after `references/core-design-workflow.md` for non-motion work, or after
 `premise-challenge.md` and applicable spatial inspection for motion work, for:
 - every modifying MEDIUM/HIGH risk structural choice, including quick work and

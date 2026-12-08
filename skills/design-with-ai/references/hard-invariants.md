@@ -43,10 +43,10 @@
     approve the direction before applicable evidence and review.
     Classify external claims with applicability, access and local-validation
     requirements. Never imply access to a paid source or unavailable MCP.
-13. For `redesign-existing deep`, test whether the current organizing idea
-    is getting in the way. Start from the intended experience and fixed
-    contracts, not assumed containers. Reusing an element should be a choice,
-    not a reason to reject a stronger direction.
+13. For `redesign-existing deep`, use the [early working study](scene-composition.md#before-the-direction-settles)
+    to challenge the organizing idea. Start from fixed contracts, not assumed
+    containers; retaining an element is a choice, not a reason to reject a
+    stronger direction.
 14. Do not build private inspiration corpora by scraping galleries or paid
     libraries. Use documented APIs/MCPs when actually connected, permitted
     human browsing, direct product walkthroughs, or a small stratified sample.

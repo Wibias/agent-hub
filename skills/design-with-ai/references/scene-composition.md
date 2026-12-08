@@ -1,38 +1,34 @@
 # Composing an interactive experience
 
-Start with the moment the person came for. Inspect the real task, state changes,
-working conditions and fixed decisions. A previous design shows how the task
-was solved once. When the organizing idea is open, work out what a person
-could perceive and do with the subject itself. What becomes legible or
-possible as a result of their action? That relationship can give the
-composition, interaction and visual identity a common starting point.
+## Before the direction settles
 
-Try the consequential moment in a reversible sketch at its intended scale.
-For an exhibition it might be the transition from noticing an exhibit to
-listening closely. For a repeatedly used tool it might be the instant a
-change becomes clear while the next action stays in reach. Use the actual
-brief to choose the moment. Keep the desktop task intact on smaller devices
-through whatever composition works there.
+Start from the actual task, circumstances, state changes and fixed decisions.
+While the organizing idea is open, try its hardest consequential action
+at working scale in a reversible study. Show the action, its visible result
+and necessary information together with the object and its surroundings.
+Do this before inheriting a layout or investing in geometry, components or
+projection that would make a different arrangement costly, even in scratch
+or State Studio. A rough depicted result can answer a visual question; try
+the interaction when behavior would decide. Preserve the task on smaller
+devices, not necessarily its desktop composition.
 
-Choose the medium by what is still in doubt. A reference, drawing or image
-study can resolve a visual character. Editable geometry can resolve a
-spatial relationship. Sound, movement or a working interaction can reveal
-an idea that a still cannot. Combine techniques where one leaves the
-decisive question unanswered. The optional [authoring lookup](reference-library.md#authoring-resources-during-exploration-optional)
-can help with the unresolved effect or relationship without naming a tool
-or object in advance. Use the example's mechanism only where it serves
-the idea; it does not select the composition.
+Challenge the premise that most limits the experience. If action, information,
+object and setting do not work together, try a materially different relationship
+while change is cheap; do not defend the layout by refining its finish or
+switching camera alone. Fix isolated execution faults at their own level.
+Compare alternatives when they resolve a real choice, not to fill a quota.
+A familiar arrangement or separate accessible control can win on how it works
+and feels, not on how much new geometry or tooling it uses.
 
-Show the working object or control, its information and a visible result in
-the same study as the surrounding space. A room-only view can diagnose the
-room, not the integrated experience. If the working view exposes a weak
-composition, compare a materially different relationship between action,
-information and space rather than another skin or camera on the same layout.
-A familiar arrangement or a deliberately separate accessible control can win
-when it serves the job. Fix finish at the finish level; revisit the organizing
-idea when the fault lies there.
+Choose the medium by what is uncertain. Use [reference retrieval](reference-library.md#decision-specific-retrieval-mediumhigh)
+for an open design question and [authoring resources](reference-library.md#authoring-resources-during-exploration-optional)
+when construction or feasibility is in question. Borrow a mechanism, not the
+example's organizing idea. When an independent visual read could change a
+material choice, use the [early critique guidance](critique-protocol.md#evidence-linked-independent-experience-review)
+while the study is cheap to revise. The study does not itself constitute
+production selection or approval. Keep the existing evidence and authority
+requirements for recommendation, selection and production edits as applicable.
 
-Use `scene-construction.md` when a specific asset, material, viewpoint,
-attachment, control surface or transition needs building or diagnosis.
-Validate the relationships the design actually depicts. For a source-backed
-decision, use `scene-evidence.md` at the applicable existing checkpoint.
+For a concrete building or diagnosis question, use `scene-construction.md`.
+Use the [visual evidence distinctions](critique-protocol.md#evidence-linked-independent-experience-review)
+when judging the result, and `scene-evidence.md` at its existing checkpoint.

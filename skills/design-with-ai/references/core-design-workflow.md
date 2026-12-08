@@ -51,22 +51,11 @@ or navigation require the applicable redesign/authority workflow.
 
 ## Concept, implementation, verification
 
-Start from the user’s job, the product’s character and actual constraints.
-For an open brief, use the reversible study in SKILL.md to test the hardest
-uncertainty. Prototype only enough of the action and its consequence to judge
-the idea; defer exhaustive adapters, translations and custom tooling unless a
-specific uncertainty depends on them. Reuse an existing preview, projection
-or measurement tool when it answers that question. Ask for inspiration around
-the open user or composition question, and for construction help when assessing
-a concrete option. Technical fit is not a reason to choose the premise. See
-`reference-library.md`. A familiar solution can win; radical form and number
-of resources are not quality scores.
-
-Choose a direction by how well it works and what it feels like. A workable
-control inside a newly illustrated frame is still the old idea if the
-experience is unchanged. Reuse trusted behavior without inheriting the
-old visual arrangement. Apply the established risk, decision and authority
-checks before production edits. In the first working integration, exercise a
+For an open brief, use the [early working study](scene-composition.md#before-the-direction-settles).
+Defer exhaustive adapters, translations and custom tooling until they answer
+a concrete question. Reuse trusted behavior without inheriting the old visual
+arrangement. Apply the established risk, decision and authority checks before
+production edits. In the first working integration, exercise a
 real action and a state that could break the chosen composition (for example
 dense data or an edit/correction). If a familiar component fits the behavior
 but breaks the spatial or interaction idea, reuse its underlying behavior and
