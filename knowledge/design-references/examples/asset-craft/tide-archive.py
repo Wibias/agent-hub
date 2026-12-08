@@ -144,7 +144,6 @@ def build(direction):
     mineral_finish(clay, 109, .18, .008)
 
     solid("Floor", None, (0, 0, -.10), (9, 8, .20), cement)
-    # A real opening: jamb, apron, lintel and loose framing, no picture over a wall.
     solid("Window apron", None, (0, 2.67, .39), (8, .42, .78), cement)
     solid("Window lintel", None, (0, 2.67, 3.25), (8, .42, .98), cement)
     solid("Left masonry jamb", None, (-3, 2.67, 1.77), (2, .42, 1.98), cement)
@@ -157,7 +156,6 @@ def build(direction):
         solid("Glazing rail", None, (-.53, 2.55, z), (2.97, .18, .077), black)
     solid("Interior bronze sill", None, (-.53, 2.54, .80), (3.0, .66, .05), brass, .008)
 
-    # Exterior pushed behind the opening: layered horizontal motifs against vertical ribs.
     sea = material("Sea blue", (.038, .18, .24), .55, 0, .48)
     sky = material("Overcast sea horizon", (.16, .37, .49), .6, 0, .8)
     foam = material("Breaking surf", (.30, .58, .62), .6, 0, .25)
@@ -202,7 +200,6 @@ def build(direction):
     mesh("Seat for indicator shaft", lathe([(0, 0), (.037, 0), (.035, .031), (0, .031)]), brass, dial)
     label("Reading scale unit", "TIDE", (-.084, -.14, .154), .064, paper, stage)
     label("Reading sample number", "05", (-.041, .093, .154), .047, paper, stage)
-    # Bronze and clay are repeated selectively, not a material on every surface.
     ledger = empty("Chart holder · mounting frame", desk, (.61, -.08, 0), -7)
     solid("Recessed chart bed", ledger, (0, 0, .027), (1.04, .75, .054), dark)
     solid("Cream chart sheet", ledger, (0, 0, .057), (.87, .62, .006), paper, .001)

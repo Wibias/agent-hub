@@ -73,7 +73,12 @@ def render_named_views(scene, names, out, max_edge):
     for marker in scene.timeline_markers:
         marker.camera = None
     edge = max(r.resolution_x, r.resolution_y)
-    r.resolution_percentage = max(1, min(r.resolution_percentage, 100 * max_edge // edge))
+    percent = min(r.resolution_percentage, 100 * max_edge // edge)
+    if percent < 1:
+        r.resolution_x = max(4, r.resolution_x * max_edge // edge)
+        r.resolution_y = max(4, r.resolution_y * max_edge // edge)
+        percent = 100
+    r.resolution_percentage = percent
     r.image_settings.file_format = "PNG"
     r.use_file_extension = True
     entries = []
