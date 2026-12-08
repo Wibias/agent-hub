@@ -97,12 +97,13 @@ including its visual world. An explicitly requested artwork or scene is a
 real deliverable, not permission to stop after polishing controls.
 
 For an open creative brief, distinguish the reversible study from the
-production decision. In scratch, start with the actual job, constraints and
-one action with its visible consequence. Use `references/scene-composition.md`
-when space or representation is open. The production-decision bundle below
-is not the entry sequence for a reversible sketch. Load construction, exact
-implementation details and checkpoint procedures when they answer an active
-question. Change a weak premise while the study is cheap.
+production decision. Start in scratch with the actual job, constraints and
+one action with its visible consequence. Before mounting incumbent UI
+components or creating a layout that would settle an open composition,
+test how that action can work in the proposed experience. Use
+`references/scene-composition.md` when space or representation is open.
+The production-decision bundle below is not the entry sequence for a sketch.
+Load construction or implementation details when they answer an active question.
 
 Before committing effort to a method that depends on seeing renders, confirm
 that the active review path can receive and interpret one real image, unless
