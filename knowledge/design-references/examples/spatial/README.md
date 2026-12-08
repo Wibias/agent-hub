@@ -39,6 +39,24 @@ with real depth. Don't let invisible controls remain under a mask. A physically
 plausible shot is not automatically a usable interface. Compare an actual frame
 and interactions at realistic size, not only the isolated overlay.
 
+## From a projected study to real state
+
+Try the demo once with a live change, then switch to flat controls and check
+the same selection. For a product, bind the native controls and all visible
+readouts to one existing state and action path, not to values baked into the
+plate. When separate physical surfaces carry the action and its consequence,
+export one corner set for each usable face with the existing exporter and
+apply the same projection helper independently to each. Keep non-projected
+markup in task order; only the layout should change on smaller screens.
+
+Check the first loaded working view with its real labels and a demanding
+state. Use actual focused elements, keyboard or pointer input, and the changed
+readout to check the binding; compare against the bare plate for occlusion
+and registration. If rich content no longer fits, change the usable face,
+its information density or the camera rather than gluing a new form to the
+room. A flat fallback remains useful for setups where the geometry cannot
+support the task.
+
 ## Blender sources and tests
 
 Regenerate the chamber with Blender 4.3 or later (CPU Cycles works; no extensions):

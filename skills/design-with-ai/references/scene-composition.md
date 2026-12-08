@@ -23,12 +23,14 @@ can help with the unresolved effect or relationship without naming a tool
 or object in advance. Use the example's mechanism only where it serves
 the idea; it does not select the composition.
 
-Try the action and look at the result. If replacing the artwork would leave
-the same unsatisfying experience, reconsider what the person acts on, what
-they can see together, or how the result appears. Retain a familiar
-arrangement when it serves repeated use well. A separate accessible control
-can be exactly right. Follow the strongest idea through to a working view
-before detailing its finish.
+Show the working object or control, its information and a visible result in
+the same study as the surrounding space. A room-only view can diagnose the
+room, not the integrated experience. If the working view exposes a weak
+composition, compare a materially different relationship between action,
+information and space rather than another skin or camera on the same layout.
+A familiar arrangement or a deliberately separate accessible control can win
+when it serves the job. Fix finish at the finish level; revisit the organizing
+idea when the fault lies there.
 
 Use `scene-construction.md` when a specific asset, material, viewpoint,
 attachment, control surface or transition needs building or diagnosis.
