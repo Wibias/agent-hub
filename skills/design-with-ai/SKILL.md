@@ -99,8 +99,9 @@ real deliverable, not permission to stop after polishing controls.
 For an open creative brief, start with the early working study in
 [scene-composition.md](references/scene-composition.md#before-the-direction-settles)
 before a layout or asset settles the direction, including in an isolated
-State Studio draft. Do not load the production-decision bundle just to sketch.
-Bounded fixes, audits and continuations keep their dedicated routes.
+State Studio draft. The production-decision bundle below
+is not the entry sequence for a sketch. Bounded fixes, audits and
+continuations keep their dedicated routes.
 
 Before committing effort to a method that depends on seeing renders, confirm
 that the active review path can receive and interpret one real image, unless
