@@ -158,9 +158,10 @@ diagnose measurable defects, not replace visual critique. A separate reviewer
 counts only when their own path actually sees the image. Keep the existing
 visual verification limits; do not broaden access or require a model switch.
 
-For an open study, an available fresh read-only reviewer can inspect the
-decisive working moment before a material choice hardens. Ask what fails in
-the premise, not how to polish it: could changing the relationship between
+For an open study, a fresh read-only reviewer who did not author any compared
+candidate can inspect the decisive working moment before a material choice
+hardens. Ask what fails in the premise, not how to polish it: could changing
+the relationship between
 action, information, form and setting better serve the original brief?
 Distinguish that from an execution defect. A self-check is not independent; report
 unavailable independent visual criticism as NOT_VERIFIED. This early use
