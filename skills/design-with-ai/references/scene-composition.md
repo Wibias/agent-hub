@@ -44,8 +44,13 @@ before sharing the author's preferred option. Combine compatible strengths when
 they serve the job, then inspect the combined working state. If implementation
 worsens the result, revisit the stronger earlier scratch version and recheck
 the work state before continuing.
-A working probe, a beautiful empty scene and an isolated green interaction
-do not establish the quality of the integrated experience.
+
+Before recommending a direction, apply the existing [restraint self-check](critique-protocol.md#pre-emit-self-critique)
+to the rendered working states, including in scratch. Check new treatments
+against the cues already present: if leaving one out costs no meaning,
+recognition, or useful affordance, leave it out and recheck the state. If
+rendered critique is unavailable, share it as an unverified study, not a
+recommendation. Functional checks do not substitute for this critique.
 
 ## Pick resources that can answer the question
 

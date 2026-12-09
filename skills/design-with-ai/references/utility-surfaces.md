@@ -12,7 +12,7 @@ The browser or host application is the visual baseline. A popup should look like
 
 1. **Host fit:** choose light, dark, or adaptive surfaces from the host environment. Do not force a dark dashboard because the category is "technical". Respect `prefers-color-scheme` when the host does.
 2. **Action hierarchy:** identify one primary action. Secondary, destructive, and recovery actions remain visibly lower in weight. Do not repeat equal filled buttons.
-3. **Information-bearing style:** every color, dot, badge, border, and container must identify a state, category, selection, risk, or grouping that the user needs. If removing it changes no decision or recognition, remove it.
+3. **Information-bearing style:** before adding a color, dot, badge, border, or container, identify what the user would understand or recognize less well without it. Start without it if the existing cues already do that job.
 4. **Container discipline:** use the fewest containment layers needed. Prefer section rhythm, separators, and alignment before cards. Do not put cards inside cards.
 5. **Native density:** use the host's practical control scale, readable type, and safe hit areas. Compact does not mean tiny text or icon-only controls without names.
 6. **State grammar:** status needs a stable location and a plain-language value. A colored dot is valid only when the color maps to a real state and the text remains sufficient without it.
