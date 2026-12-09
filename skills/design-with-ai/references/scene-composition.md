@@ -35,9 +35,15 @@ Give the idea a product-specific visual identity: relate the visual world,
 type, materials, hierarchy or motion to the task and what should draw
 attention as it changes. Use `taste-workflow.md` when you need to resolve the
 visual language. Change the organizing idea if it fails the brief; fix
-isolated craft faults locally. When an independent visual read could change a
-material choice, use [early critique](critique-protocol.md#image-capability-and-early-critique)
-against the original brief, before providing the author's preferred option.
+isolated craft faults locally. If a material premise is open or weak, a
+separate context with working visual access can develop a visible alternative
+in authorized scratch from the same brief. Hand off the editable study with
+its render when available. Compare actual working states before choosing. If
+independent input could change that choice, use [early critique](critique-protocol.md#image-capability-and-early-critique)
+before sharing the author's preferred option. Combine compatible strengths when
+they serve the job, then inspect the combined working state. If implementation
+worsens the result, revisit the stronger earlier scratch version and recheck
+the work state before continuing.
 A working probe, a beautiful empty scene and an isolated green interaction
 do not establish the quality of the integrated experience.
 
