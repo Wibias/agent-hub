@@ -148,7 +148,10 @@ export async function startStreamView(manifest, started) {
     error.code="DWA_STREAM_BUDGET";throw error;
   }
   const environment=await installReflectionEnvironment(THREE,renderer,scene,manifest,{baseUrl,
-    loadTexture:url=>exrTexture(url,abortSignal.signal,fetchAsset)});
+    loadTexture:url=>exrTexture(url,abortSignal.signal,fetchAsset)}).catch(error=>{
+    abortSignal.abort();codec?.dispose?.();lampRig.dispose();renderer.dispose();
+    throw error;
+  });
 
   async function load(original,signal,quality) {
     const p=packageVariant(original,quality);
@@ -385,7 +388,7 @@ export async function startStreamView(manifest, started) {
       status.textContent=views.get(id).label+" / "+mode+" budget";
       return true;
     } catch(error) {
-      if(!isClosed) {
+      if(!isClosed && activeRoom===from) {
         camera=original;motion=null;
         try {
           if(stream.resources().room===rail.id)await stream.travel(from);
@@ -396,7 +399,7 @@ export async function startStreamView(manifest, started) {
         } finally {
           paint();renderActions();
         }
-      }
+      } else if(!isClosed) status.textContent=error.message;
       throw error;
     } finally {
       for(const q of gpuQueries)gl.deleteQuery(q);

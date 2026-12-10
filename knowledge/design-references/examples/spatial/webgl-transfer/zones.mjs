@@ -116,7 +116,7 @@ export function probeTargetBytes(target) {
 }
 
 const axisNames = ["x", "y", "z"];
-const boxSource = /* glsl */ `
+const boxSource = `
 varying vec3 dwaProbeWorld;
 vec3 dwaProjectReflection( vec3 direction, vec3 minimum, vec3 maximum, vec3 capture ) {
   // Project from a point inside the volume and soften the projected lobe just outside it.

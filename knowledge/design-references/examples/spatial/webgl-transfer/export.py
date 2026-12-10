@@ -496,9 +496,19 @@ def main():
     if args.partition:
         for entry in maps:
             entry["wireBytes"]=(out/entry["path"]).stat().st_size
-        if args.probe:
-            manifest["environmentMemory"]=dict(width=args.probe,height=args.probe//2,
-                                                   wireBytes=(out/environment).stat().st_size)
+        if environment:
+            if args.probe:
+                width, height = args.probe, args.probe // 2
+            else:
+                image = bpy.data.images.load(str(out / environment), check_existing=False)
+                try:
+                    width, height = image.size
+                    if width < 1 or height < 1:
+                        raise ValueError("Could not read the authored EXR dimensions")
+                finally:
+                    bpy.data.images.remove(image)
+            manifest["environmentMemory"] = dict(width=width, height=height,
+                                                 wireBytes=(out / environment).stat().st_size)
         manifest["partition"] = export_partition(bpy, out, objects, maps, cam, s, args, camera_data, zone_of)
         manifest["scene"] = None
     else:

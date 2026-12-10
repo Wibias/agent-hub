@@ -102,42 +102,53 @@ try {
     report.calls = renderer.info.render.calls;
     report.triangles = renderer.info.render.triangles;
   }
+  async function applyMode(mode) {
+    interactionMode = mode !== "reference";
+    document.querySelector("#rotate").disabled = !interactionMode;
+    batches?.restore(); batches = null;
+    zones?.dispose(); zones = null;
+    handle?.dispose(); handle = null;
+    canvas.hidden = mode === "reference";
+    still.hidden = mode !== "reference";
+    if (mode !== "reference") {
+      lamps?.dispose();
+      lamps = installPracticalLights(THREE, scene, manifest, { rectArea: true, mode });
+      handle = await applyBakedLighting(THREE, gltf.scene, manifest, { baseUrl, loadTexture, mode });
+      if (mode === "baked" && manifest.probes?.length && params.get("probes") !== "global") {
+        zones = await installZoneProbes(THREE, renderer, gltf.scene, manifest, {baseUrl, loadTexture});
+      }
+      if (params.get("batch") !== "off") batches = instanceStaticZones(THREE, gltf.scene);
+      paint();
+    }
+    controls.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
+    report.selected = mode;
+    report.receivers = handle?.receivers ?? 0;
+    report.lightmapTextures = handle?.lightmapTextures ?? 0;
+    report.lightmapBytes = handle?.lightmapBytes ?? 0;
+    report.batches = batches?.batches.length ?? 0;
+    report.replaced = batches?.replaced ?? 0;
+    report.rendererTextures = renderer.info.memory.textures;
+    report.rendererGeometries = renderer.info.memory.geometries;
+    Object.assign(report, payloadEstimate());
+    report.reflectionPmremBytes = (environment.pmremBytes ?? 0) + (zones?.pmremBytes ?? 0);
+    report.gpuTextureLevel0Estimate += report.reflectionPmremBytes;
+    status.textContent = mode === "reference" ? "Cycles reference, original geometry"
+      : (mode === "baked" ? report.receivers + " baked mesh receivers" : "Unbaked PBR")
+        + " · " + report.calls + " draw calls";
+  }
   async function pick(mode) {
+    const previous=report.selected;
     for (const control of controls) control.disabled = true;
     try {
-      interactionMode = mode !== "reference";
-      document.querySelector("#rotate").disabled = !interactionMode;
-      batches?.restore(); batches = null;
-      zones?.dispose(); zones = null;
-      handle?.dispose(); handle = null;
-      canvas.hidden = mode === "reference";
-      still.hidden = mode !== "reference";
       if (mode === "reference") await still.decode();
-      else {
-        lamps?.dispose();
-        lamps = installPracticalLights(THREE, scene, manifest, { rectArea: true, mode });
-        handle = await applyBakedLighting(THREE, gltf.scene, manifest, { baseUrl, loadTexture, mode });
-        if (mode === "baked" && manifest.probes?.length && params.get("probes") !== "global") {
-          zones = await installZoneProbes(THREE, renderer, gltf.scene, manifest, {baseUrl, loadTexture});
+      try { await applyMode(mode); }
+      catch (error) {
+        if (previous && previous !== mode) {
+          try { await applyMode(previous); }
+          catch (restoreError) { throw new AggregateError([error,restoreError],"Display change and restore both failed"); }
         }
-        if (params.get("batch") !== "off") batches = instanceStaticZones(THREE, gltf.scene);
-        paint();
+        throw error;
       }
-      controls.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
-      report.selected = mode;
-      report.receivers = handle?.receivers ?? 0;
-      report.lightmapTextures = handle?.lightmapTextures ?? 0;
-      report.lightmapBytes = handle?.lightmapBytes ?? 0;
-      report.batches = batches?.batches.length ?? 0;
-      report.replaced = batches?.replaced ?? 0;
-      report.rendererTextures = renderer.info.memory.textures;
-      report.rendererGeometries = renderer.info.memory.geometries;
-      Object.assign(report, payloadEstimate());
-      report.reflectionPmremBytes = (environment.pmremBytes ?? 0) + (zones?.pmremBytes ?? 0);
-      report.gpuTextureLevel0Estimate += report.reflectionPmremBytes;
-      status.textContent = mode === "reference" ? "Cycles reference, original geometry"
-        : (mode === "baked" ? report.receivers + " baked mesh receivers" : "Unbaked PBR")
-          + " · " + report.calls + " draw calls";
     } finally { for (const control of controls) control.disabled = control.dataset.mode === "reference" && !manifest.reference; }
   }
   if (manifest.reference) still.src = new URL(manifest.reference, baseUrl).href;
