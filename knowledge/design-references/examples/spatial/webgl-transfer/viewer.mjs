@@ -141,6 +141,7 @@ try {
   }
   async function pick(mode) {
     const previous=report.selected;
+    if (previous === mode) return;
     for (const control of controls) control.disabled = true;
     try {
       if (mode === "reference") await still.decode();
