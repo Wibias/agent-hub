@@ -18,19 +18,11 @@ orchestration artifact, enter goal mode when sustained execution is requested,
 delegate disjoint work to subagents when available, integrate results, verify the
 outcome, and save reusable workflow artifacts.
 
-## Relationship to missing `/ceo`
+## Ownership
 
-Responsibility is split:
-
-| Layer | Owner |
-|---|---|
-| Role resolution, delegation tiers, reviewer retry, merge/accept gate | host worker profiles in `AGENTS.md` (`/ceo` is not installed) |
-| Local workflow artifacts, packet state, dependency ordering, compact receipts | **this skill** |
-
-Use host worker profiles in `AGENTS.md` when the primary need is role-mapped delegation. `/ceo` is not installed in this hub.
-Use this skill when the primary need is a durable artifact, approval gates, multi-track
-parallelism, or reusable recipes. Do not re-implement reviewer retry, merge policy, or
-final acceptance here — keep those decisions in this skill plus host worker profiles. `/ceo` is not installed.
+Delegation rules (when to delegate, briefing, reconciling worker diffs) live in
+`policy/delegation.md`. This skill owns the workflow artifact, packet state,
+dependency ordering, integration, and final acceptance.
 
 This skill works in agents that support skills. Do not claim that a local script can
 call subagent tools unless the current environment exposes such a runner.
@@ -51,11 +43,10 @@ controller.
 
 1. Restate the goal and success criteria.
 2. Create or update a workflow artifact before delegating.
-3. Ask for approval before risky, expensive, external, or destructive steps.
+3. Ask for approval before the actions `references/risk-gates.md` lists under "Ask For Approval" and the ones `AGENTS.md` § Autonomy and action boundaries requires explicit authority for; proceed on the routine, reversible steps risk-gates lists as safe.
 4. Enter goal mode when the user explicitly requests sustained execution or when the task clearly requires multi-turn completion.
 5. Split work into disjoint packets with clear ownership.
-6. When the host exposes worker profiles, follow `AGENTS.md` runtime preflight and delegation authority;
-   this skill only records packet/artifact state.
+6. Before delegating, follow `policy/delegation.md`; this skill records packet and artifact state.
 7. Without a runner, execute packets sequentially as the thinker and label that no
    delegation occurred.
 8. Integrate results explicitly; do not paste raw subagent dumps as the final answer.
@@ -173,10 +164,8 @@ This gate is bounded and optional by risk; do not spawn reviewers for mechanical
 
 ## Execution ownership
 
-Delegation mechanics do not live here. With host worker profiles, follow the `AGENTS.md` runtime contract,
-brief, canary, and sequential thinker fallback. Without a `/ceo` skill, use only runner
-capabilities authorized by the host; if unavailable, execute packets sequentially
-as the thinker. In both cases this skill owns packet ordering and separate result
+Delegation mechanics live in `policy/delegation.md`. Use only runner capabilities the
+host exposes; if none, execute packets sequentially as the thinker. In both cases this skill owns packet ordering and separate result
 artifacts, and never represents sequential execution as delegation.
 If a packet hits HTTP 429 or another rate-limit, stop spawning more web researchers,
 back off, and continue with cached evidence or a smaller sequential fetch. Do not
@@ -307,8 +296,10 @@ Never report workflow persistence after a denied or partial write.
 
 This skill owns orchestration shape, packet state, and integration artifacts.
 Domain skills keep primary ownership of their domain work. For example,
-`vault-research` owns broad external research while this skill may own the
-parallel packet/orchestration layer when explicitly requested. The iterated
+`source-driven-development` owns official-documentation grounding while this
+skill may own the parallel packet/orchestration layer when explicitly
+requested. Broad research has no owning skill; when orchestrated, its packets
+follow `policy/research.md`. The iterated
 control-loop recipe likewise owns only repeated orchestration shape; its actuator
 must route through the relevant domain owner. When another skill plausibly
 competes, read both contracts and record the classification before composing them.

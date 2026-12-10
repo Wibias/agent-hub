@@ -5,8 +5,7 @@ description: >
   deep-research AI. Use when the user wants a research brief, a "deep research prompt",
   a one-paragraph task for a researcher, or asks "what should our researcher look for".
   Produces ONE tight paragraph with full context, numbered sub-questions, and a
-  per-finding output format. Does not run the research itself -- for that, see
-  `vault-research` (this hub has no `deep-research` skill).
+  per-finding output format. Does not run the research itself.
 ---
 
 # Research Prompt
@@ -45,7 +44,7 @@ Goal: turn a vague research need into ONE self-contained paragraph that a resear
 
 ## Executing the prompt
 
-To run the finished prompt, hand it to a researcher or use `vault-research`. This hub has no `deep-research` skill.
+To run the finished prompt, hand it to a researcher or a deep-research tool. No hub skill runs it.
 
 ---
 Source: davidondrej/skills (https://github.com/davidondrej/skills), MIT License. Adapted 2026-07-10.

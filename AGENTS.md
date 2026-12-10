@@ -119,7 +119,7 @@ When blocked, complete any useful safe work that does not depend on the blocker 
 
 ## Research and evidence escalation
 
-Use `vault-research` automatically for requested external research, material current facts, or unresolved uncertainty best settled by external evidence, including hard/high-consequence problems where research materially helps. Prefer local evidence for local problems; `source-driven-development` owns official framework/library lookups and `diagnose` local reproduction. Before research, load `policy/research.md` for exact triggers, ownership and evidence rules.
+Research directly with the available web and fetch tools for requested external research, material current facts, or unresolved uncertainty best settled by external evidence, including hard/high-consequence problems where research materially helps; no skill owns broad research. Prefer local evidence for local problems; `source-driven-development` owns official framework/library lookups and `diagnose` local reproduction. Before research, load `policy/research.md` for exact triggers, ownership and evidence rules.
 
 ---
 
