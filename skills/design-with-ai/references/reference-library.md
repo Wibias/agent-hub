@@ -60,6 +60,17 @@ evidence for the premise. Use `--evidence-only` for open-concept evidence and
 a technique lookup when construction or feasibility needs it. Open only
 the relevant records and linked sources. Read for transferable intent or
 mechanisms; no example prescribes the solution.
+For an open spatial arrangement, query `controls` for direct action on the
+work object and `states` for linked object and readout. For dense work, use
+`hierarchy-reveal` for simultaneous comparison versus inspection, and
+`responsive` when actual data or available space changes the suitable view
+or when the same work moves between devices. Phrase the deciding constraint,
+not a reference name. Treat analogies as leads, not as evidence for unrelated
+tasks with the same topic. When one of these choices remains open, use the
+[spatial decision context](../../../knowledge/design-references/patterns/spatial-decision-examples.md)
+for bounded contrasts from original sources that do not fit the profile
+catalog. Those comparisons do not close a coverage gap by themselves.
+
 The local supplemental query does not change the existing production
 Graph/host route or satisfy the existing profile sample requirements.
 

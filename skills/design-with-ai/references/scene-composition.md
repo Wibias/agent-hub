@@ -13,11 +13,15 @@ If a constraint could change the idea, resolve it with the project's
 requirements or the Contract Ledger in `core-design-workflow.md`.
 
 Find the assumption that would most change what the user sees, understands
-or does. At working scale, put the consequential action, necessary information
-and visible result in the same relevant working state or transition. Do this
-before committing to costly geometry, components or projection, including in
-scratch or State Studio. Preserve the job on smaller devices, not the same
-composition.
+or does. Before layout or object roles settle, work at the scale of use: put
+an actual action, its necessary information and its visible result together.
+Include the states or interactions that could overturn the arrangement, not
+just the easiest demonstration of the main action. For example, a control
+that works with one result may no longer fit when users must compare several
+results while operating it. Study that moment while the layout is still cheap
+to change, including in scratch or State Studio. A local sightline or reach
+improvement is evidence for that relationship, not for the whole workflow.
+Preserve the job on smaller devices, not the same composition.
 
 Test what the arrangement contributes. In the rough working view, remove,
 swap or change the suspect object, grouping or setting while holding the job
@@ -32,9 +36,11 @@ different organization. Framing that changes usable information or action
 can matter. No variant quota: keep a familiar arrangement or separate
 accessible control if it serves the job and the brief better.
 
-Give the idea a product-specific visual identity: relate the visual world,
-type, materials, hierarchy or motion to the task and what should draw
-attention as it changes. Use `taste-workflow.md` when you need to resolve the
+Let the task shape the work object, surroundings and viewpoint together:
+what carries the information, what is acted on, and where does the eye go
+when the state changes? Use those relationships to develop the visual world,
+not to house an already fixed interface. Surroundings can support orientation,
+reading or attention without becoming controls. Use `taste-workflow.md` when you need to resolve the
 visual language. Use [early critique](critique-protocol.md#image-capability-and-early-critique)
 to decide whether the premise needs reopening or the execution needs repair.
 If a material premise is open or weak, a separate context with working visual
@@ -65,8 +71,9 @@ cannot show. No specific tool or rendering technique is required.
 Use `reference-library.md` for a useful analogy, contrast or technique. Before
 choosing a direction, ask about the job and the relationship still in doubt,
 not how to construct an assumed object. Borrow a mechanism, not the example's
-organizing idea. Use `scene-construction.md` for specific construction,
-projection or diagnosis and read
+organizing idea. Use [Scene Construction](scene-construction.md#pick-the-lightest-medium-that-can-express-the-idea)
+for an early editable study when geometry could change the idea, or for
+construction, projection or diagnosis. Read
 [image capability and early critique](critique-protocol.md#image-capability-and-early-critique)
 before relying on a visual path. That section is sufficient for an open study,
 not for qualifying a choice or final design. Confirm actual access.

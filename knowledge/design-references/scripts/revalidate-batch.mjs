@@ -2,7 +2,7 @@
 import { resolve, relative } from "node:path";
 import {
   ROOT,
-  loadRecords,
+  loadDecisionRecords,
   parseArgs,
   readJsonl,
   validateRecord,
@@ -20,7 +20,7 @@ function usage() {
     "  node knowledge/design-references/scripts/revalidate-batch.mjs --apply --review-log <jsonl>",
     "",
     "--plan validates decisions and reports affected records without writing files.",
-    "--apply rewrites only data shards containing revalidated records.",
+    "--apply rewrites only record shards containing revalidated records.",
   ].join("\n");
 }
 
@@ -75,7 +75,7 @@ if (!args["review-log"] || args["review-log"] === true) {
 
 const reviewLog = resolve(String(args["review-log"]));
 const decisions = readJsonl(reviewLog).map(validateRevalidationDecision);
-const records = loadRecords();
+const records = loadDecisionRecords();
 const result = applyRevalidationDecisions(records, decisions);
 validateResult(result.records);
 

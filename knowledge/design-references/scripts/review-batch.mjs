@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import {
   analysisSignature,
   duplicateKey,
-  loadRecords,
+  loadDecisionRecords,
   parseArgs,
   readJsonl,
   validateRecord,
@@ -92,7 +92,7 @@ const records = candidates
     };
   });
 const errors = [];
-const existing = loadRecords().filter(
+const existing = loadDecisionRecords().filter(
   (record) => resolve(record.__file) !== output,
 );
 const existingIds = new Map(existing.map((record) => [record.id, record]));

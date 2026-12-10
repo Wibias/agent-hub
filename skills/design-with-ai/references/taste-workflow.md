@@ -61,6 +61,13 @@ not mandatory components or a prescribed arrangement. Comparable items can
 share geometry; different jobs should not inherit identical visual weight
 merely because a style preset made it convenient.
 
+For spatial work, use the same role-to-treatment pass on the work object,
+its surroundings and the information in the working view. A reading surface
+can use position, orientation and reflected light to signal its job; a status
+change can direct the eye to the affected object instead of to a separate
+banner. On a smaller device, carry forward those priorities and recognizable
+cues in a fitting composition, not the perspective or a decorative crop.
+
 ### Overcorrection check
 
 Compare the inherited/default style with the proposed one and ask whether

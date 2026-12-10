@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -410,4 +410,94 @@ test("pattern review promotes an independently approved candidate", () => {
     .map(JSON.parse);
   assert.equal(reviewed.reviewStatus, "reviewed");
   assert.equal(reviewed.reviewedBy, "pattern-reviewer");
+});
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const shipped = readFileSync(join(root, "decisions", "spatial-reviewed.jsonl"), "utf8")
+  .trim().split(/\r?\n/).map(line => JSON.parse(line));
+const writeRow = (path, row) => writeFileSync(path, JSON.stringify(row) + "\n");
+
+function fixture(t) {
+  const dir = mkdtempSync(join(tmpdir(), "dwa-decision-shards-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  for (const entry of ["scripts", "data", "patterns", "taxonomy.json"]) {
+    cpSync(join(root, entry), join(dir, entry), { recursive: true });
+  }
+  mkdirSync(join(dir, "decisions"));
+  const run = (script, args, expected = 0) => {
+    const result = spawnSync(process.execPath, [join(dir, "scripts", script), ...args],
+      { encoding: "utf8", maxBuffer: 2 * 1024 * 1024 });
+    assert.equal(result.status, expected, result.error?.message || result.stderr || result.stdout);
+    return result;
+  };
+  return { dir, run };
+}
+
+test("decision-only shards stay outside the 600 profile records and go stale in actual retrieval", t => {
+  const { dir, run } = fixture(t);
+  const production = () => JSON.parse(run("validate.mjs", ["--production"]).stdout).counts;
+  const baseline = production();
+  assert.equal(baseline.total, 600);
+  assert.equal(baseline.supplementalDecisionRecords, 0);
+  const snapshot = () => readdirSync(join(dir, "data")).sort()
+    .map(name => readFileSync(join(dir, "data", name)));
+  const profileBytes = snapshot();
+
+  const record = shipped.find(row => row.id === "ref-shapr3d-selection-tool-anchors");
+  assert.ok(record);
+  const shard = join(dir, "decisions", "reviewed.jsonl");
+  const fresh = { ...record, observedAt: today, lastVerifiedAt: today, reviewedAt: today };
+  const query = () => JSON.parse(run("query-decisions.mjs", [
+    "--topic", "controls", "--state", "geometry-selected", "--surface", "creation-setup",
+    "--platform", "interactive-3d", "--constraints", "Move the selected object in the same working view",
+  ], 2).stdout);
+  const included = () => query().decisions.some(row => row.recordId === record.id);
+  const freshness = () => JSON.parse(run("freshness-report.mjs", ["--offline"]).stdout)
+    .records.find(row => row.id === record.id);
+  writeRow(shard, fresh);
+  assert.deepEqual(production(), { ...baseline, supplementalDecisionRecords: 1 });
+  assert.ok(included());
+  assert.equal(freshness()?.staleByPolicy, false);
+
+  writeRow(shard, { ...fresh, observedAt: "2000-01-01", lastVerifiedAt: "2000-01-01", reviewedAt: "2000-01-01" });
+  assert.equal(freshness()?.staleByPolicy, true);
+  assert.equal(included(), false);
+
+  writeRow(shard, fresh);
+  const log = join(dir, "revalidate.jsonl");
+  const decision = {
+    id: record.id, verdict: "stale", verifiedAt: today, verifier: "fixture-verifier",
+    sourceChecked: true, analysisChecked: true, rightsChecked: true,
+    accessStatus: "AVAILABLE", notes: "Fixture: the visual example no longer proves the decision.",
+  };
+  writeRow(log, decision);
+  const plan = JSON.parse(run("revalidate-batch.mjs", ["--plan", "--review-log", log]).stdout);
+  assert.deepEqual(plan.touched_files, ["decisions/reviewed.jsonl"]);
+  assert.ok(included());
+  run("revalidate-batch.mjs", ["--apply", "--review-log", log]);
+  assert.equal(included(), false);
+  assert.equal(freshness()?.reviewStatus, "stale");
+  assert.deepEqual(production(), { ...baseline, supplementalDecisionRecords: 1 });
+  assert.deepEqual(snapshot(), profileBytes);
+});
+
+test("review intake detects an already reviewed decision-only record in another shard", t => {
+  const { dir, run } = fixture(t);
+  const original = shipped[0];
+  const input = join(dir, "candidate.jsonl");
+  const log = join(dir, "review.jsonl");
+  const output = join(dir, "decisions", "reviewed.jsonl");
+  writeRow(input, { ...original, observedAt: today, lastVerifiedAt: today,
+    reviewStatus: "candidate", reviewedBy: null, reviewedAt: null });
+  writeRow(log, {
+    id: original.id, verdict: "approve", reviewedAt: today, reviewer: "fixture-reviewer",
+    sourceChecked: true, rightsChecked: true, duplicateChecked: true, decisionsChecked: true,
+    notes: "Fixture: the visible source and typed decisions were checked.",
+  });
+  const result = JSON.parse(run("review-batch.mjs", ["--input", input, "--review-log", log, "--output", output]).stdout);
+  assert.equal(result.approved, 1);
+  const duplicate = run("review-batch.mjs", [
+    "--input", input, "--review-log", log, "--output", join(dir, "decisions", "other.jsonl"),
+  ], 1);
+  assert.match(duplicate.stderr, /id already exists in the library/);
 });
