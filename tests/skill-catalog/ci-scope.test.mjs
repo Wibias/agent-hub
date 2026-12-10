@@ -56,3 +56,16 @@ test('decision lineage retains both OSes and both supported Node runtimes',()=>{
  assert.match(yaml,/node-version: \$\{\{ matrix\.node \}\}/);
  assert.match(yaml,/needs\.verify\.result/);
 });
+
+test('cleanup-only changes use Release core without unrelated lanes', () => {
+ const cleanup=['scripts/cleanup-agenthub-workflows.mjs','tests/ci/cleanup-agenthub-workflows.test.mjs'];
+ assert.deepEqual(selected(cleanup),[]);
+ assert.deepEqual(selected([...cleanup,'memory-engine/a.mjs']),['memory']);
+ for(const path of ['.github/workflows/cleanup-orphaned-workflows.yml','.github/workflows/verify-skill-routing.yml','scripts/ci-scope.mjs','scripts/run-ci-suite.mjs','skills/github-delivery/scripts/cleanup-orphaned-workflows.mjs','scripts/cleanup-something-else.mjs']){
+  assert.deepEqual(selected([...cleanup,path]),domains);
+ }
+ const scope=Object.fromEntries(domains.map(k=>[k,'false']));
+ const needs=Object.fromEntries(['scope','core','skills','dwa','dwa-unit','memory-foundation','memory-graph','memory-console','memory-capture','memory-evidence','memory-mcp','reference-graph','reference-boundaries','formal'].map(k=>[k,{result:k==='scope'||k==='core'?'success':'skipped'}]));
+ assert.equal(verifyRequired(scope,needs),true);
+ assert.throws(()=>verifyRequired(scope,{...needs,core:{result:'failure'}}));
+});

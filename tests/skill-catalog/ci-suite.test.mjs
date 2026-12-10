@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { resolveSuites } from '../../scripts/run-ci-suite.mjs';
+import { resolveSuites, selectSuiteFiles } from '../../scripts/run-ci-suite.mjs';
 
 test('every configured memory suite is nonempty and invoked exactly once by CI', () => {
   const manifest = JSON.parse(readFileSync('.github/ci/memory-suites.json','utf8'));
@@ -11,7 +11,7 @@ test('every configured memory suite is nonempty and invoked exactly once by CI',
   const uses = [];
   for (const file of readdirSync('.github/workflows').filter(f => f.endsWith('.yml'))) {
     const source = readFileSync(join('.github/workflows',file),'utf8');
-    for (const match of source.matchAll(/node scripts\/run-ci-suite\.mjs (memory-[a-z]+\/[a-z0-9-]+)/g)) uses.push(match[1]);
+    for (const match of source.matchAll(/node scripts\/run-ci-suite\.mjs ((?:memory-[a-z]+\/[a-z0-9-]+[ \t]*)+)/g)) uses.push(...match[1].trim().split(/\s+/));
   }
   assert.deepEqual(uses.sort(), [...suites.keys()].sort());
   for (const files of suites.values()) assert.equal(files.length, new Set(files).size);
@@ -51,4 +51,17 @@ test('every runner job has a timeout and every workflow has a distinct concurren
       if(/^    runs-on:/m.test(job)) assert.match(job,/^    timeout-minutes: [1-9][0-9]*$/m,file+' unbounded job');
     }
   }
+});
+
+test('coalesced CI suites run the sorted union and reject incomplete selections', () => {
+  const suites = new Map([
+    ['capture', ['c.test.mjs', 'shared.test.mjs']],
+    ['evidence', ['a.test.mjs', 'shared.test.mjs']],
+  ]);
+  assert.deepEqual(selectSuiteFiles(suites, ['capture', 'evidence']), [
+    'a.test.mjs', 'c.test.mjs', 'shared.test.mjs',
+  ]);
+  assert.deepEqual(selectSuiteFiles(suites, ['capture']), ['c.test.mjs', 'shared.test.mjs']);
+  assert.throws(() => selectSuiteFiles(suites, []), /at least one/);
+  assert.throws(() => selectSuiteFiles(suites, ['capture', 'missing']), /Unknown test suite/);
 });
