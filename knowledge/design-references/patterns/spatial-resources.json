@@ -118,5 +118,35 @@
     "use": "Block out the joint, opening and support together; sample a real hinged or sliding assembly against evaluated room meshes and take directional sections at suspect joins.",
     "avoid": "Sampled, selected geometry only; never certify continuous clearance, engineering safety or design quality.",
     "resource": "examples/spatial/README.md#fit-an-assembly-to-the-room"
+  },
+  {
+    "id": "stateful-spatial-mechanism",
+    "topics": ["controls", "motion", "accessibility", "responsive", "states"],
+    "platforms": ["interactive-3d"],
+    "surfaces": ["operator-control", "creation-setup", "realtime-multiplayer"],
+    "tags": ["detent", "detented", "lever", "ray-picking", "occlusion", "product state", "mechanical action", "physical consequence", "Rasthebel", "Verdeckung", "räumliche Betätigung", "Darstellungswechsel"],
+    "use": "Prototype a coupled grip, stop and visible outcome with a shared committed action. Compare the spatial and native flat representations on the same working state.",
+    "avoid": "Do not replace accessible or semantically better plain controls with decorative machinery.",
+    "resource": "examples/spatial/README.md#construct-a-stateful-optical-router"
+  },
+  {
+    "id": "blender-webgl-light-transfer",
+    "topics": ["asset-identity", "performance"],
+    "platforms": ["interactive-3d"],
+    "surfaces": ["operator-control", "creation-setup", "realtime-multiplayer", "editorial-experimental"],
+    "tags": ["lightmap", "lightmaps", "radiance", "baked diffuse", "irradiance", "EXR", "UV2", "AgX", "PMREM", "Blender-to-WebGL", "reflection probe", "indirekte Beleuchtung", "Lichttransfer", "live light", "dynamic shadows", "moving contact", "stateful illumination", "dynamisches Licht", "Kontaktschatten", "texel density", "lightmap atlas", "UV gutter", "instancing", "draw calls", "texture compression", "WebP", "box projection", "reflection zones", "Texturspeicher", "Reflexionszonen", "KTX2", "Basis Universal", "Draco", "room streaming", "residency", "LOD", "occlusion", "device budget", "camera rail", "swept coverage", "overlapping probes", "decode memory", "Kamerafahrt", "Speicherbudget"],
+    "use": "Match fixed diffuse, live task lights and moving shadows in Three. For larger rooms validate authored package coverage and retained state, then compare optional atlases, instancing, visibility, overlapping probes and modeled decoder/renderer budgets in matched views and continuous camera travel.",
+    "avoid": "Do not bake a moving part into the receiving illumination or claim pixel parity from a matching camera.",
+    "resource": "examples/spatial/webgl-transfer/README.md"
+  },
+  {
+    "id": "mechanical-hero-assembly",
+    "topics": ["asset-identity", "motion", "spatial-camera"],
+    "platforms": ["interactive-3d", "platform-independent"],
+    "surfaces": ["operator-control", "creation-setup", "editorial-experimental"],
+    "tags": ["hero prop", "mechanical assembly", "clamp", "joint clearance", "hinged platen", "authored UV", "local surface detail", "Funktionsobjekt", "Gelenkachse", "Klemmung", "Materialgrenze", "section loft", "faceted grip", "material bands", "recessed aperture", "masonry courses", "wall opening", "Laibung", "Tiefenstaffelung"],
+    "use": "Start from an editable profiled assembly with actual mating and moving parts; author section profiles, material bands and real wall openings from shared dimensions. Render distinct proportions and finishes.",
+    "avoid": "Do not use the optical instrument or workshop as a reusable visual theme.",
+    "resource": "examples/asset-craft/README.md#build-an-editable-mechanical-hero-assembly"
   }
 ]

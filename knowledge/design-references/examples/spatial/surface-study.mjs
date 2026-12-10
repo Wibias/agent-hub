@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { projectPlane } from './projection.mjs';
+import { measureProjectedFootprint, projectPlane } from './projection.mjs';
 
 /** Measure the same proposed control box at named row/column positions in CSS pixels. */
 export function measureSurface(view, frameWidth, frameHeight, planeWidth, planeHeight, boxWidth, boxHeight) {
@@ -28,13 +28,11 @@ export function measureSurface(view, frameWidth, frameHeight, planeWidth, planeH
         project(x, y), project(x + boxWidth, y),
         project(x + boxWidth, y + boxHeight), project(x, y + boxHeight),
       ];
-      const [[a,b],[c,d],[e,f],[g,h]] = corners;
-      const readingSlope = px(Math.atan2(d - b, c - a) * 180 / Math.PI);
-      const perpendicular = (u, v) => Math.abs((c - a) * (v - b) - (d - b) * (u - a)) / Math.hypot(c - a, d - b);
+      const footprint = measureProjectedFootprint(corners, frameWidth, frameHeight);
       samples.push({
         row, column,
-        readingSlopeDeg: readingSlope,
-        lineSeparationPx: px(Math.min(perpendicular(e, f), perpendicular(g, h))),
+        readingSlopeDeg: px(footprint.readingSlopeDeg),
+        lineSeparationPx: px(footprint.lineSeparationPx),
         cornersPx: corners.map(point => point.map(px)),
       });
     }

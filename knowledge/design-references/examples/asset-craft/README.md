@@ -74,6 +74,55 @@ frame before building a sequence. The technique draws on the pinned
 without copying its code, assets or look. The scene is a small art-direction
 study, not a UI template, product prototype or proof of model creativity.
 
+## Build an editable mechanical hero assembly
+
+**Leaf Gate** extends Tide Archive's editable room, directional lighting and
+profile-based construction into an optical registration object. Its platen,
+hinge and hand clearance determine the working view; leg plates mate with the
+floor. An original narrow-book variation changes the aperture and material
+contrast without replacing the joint or the contact logic. The trade-off is
+between seeing the contact and showing the architectural depth, not between
+more or fewer decorative panels.
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  --python leaf-gate.py -- /scratch/LeafGate.blend
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  --python leaf-gate.py -- /scratch/LeafGate-Book.blend --variant book
+blender -b --factory-startup --disable-autoexec /scratch/LeafGate.blend \
+  --python-exit-code 1 --python ../spatial/camera-study.py -- /scratch/LeafGateViews \
+  --camera Work --camera Room --camera "Hand clearance"
+```
+
+Open the editable assembly at frames 1, 31 and 61 to compare closed, open and
+return poses. The independent hinge and its visible end stops are real scene
+geometry. Use the existing mesh-fit diagnostic if adapting the mating faces
+or construction. The cut profiles are kept in **mechanical_profiles.py**:
+edit the section and rerun instead of sculpting over an unsupported seam.
+Use packed, locally authored texture maps and UVs at useful sampling scales;
+the source does not install a texture library or draw third-party assets.
+
+The specimen, backing and clamp have distinct roughness/contact behavior.
+Preserve separate parts and transform ownership when authoring dynamic work.
+The grip's [section loft](mechanical_profiles.py) supports varying silhouette,
+depth and setback over multiple sections, with an explicit material assignment
+per band and cap. The example uses separate mounting flange, ferrule and
+textured hand-contact cap. The same sections can instead describe a handle,
+latch or formed housing by changing profiles, bands and mounting dimensions.
+
+The standalone [environment profiles](environment_profiles.py) module derives
+wall courses, deep lining and recessed frame sections from one opening datum.
+Pass different aperture dimensions, frame stations and wall thickness to reuse
+the assembly rather than scaling a room as a whole. Its staggered lining keeps
+physical end cuts, a mortar bed and a separate material palette. Linen and Book
+use distinct depths, frame locations, tile sizes and finishes. The native
+Leaf Gate test reads the resulting scene and checks real sight lines through
+the opening, frame bearing on the lining and tile-to-mortar contacts.
+
+The typed static/dynamic roles can feed the [tested GLB and lightmap transfer](../spatial/webgl-transfer/README.md).
+Treat Leaf Gate as a manufacturing and framing technique, not a laboratory
+theme to use for unrelated projects.
+
 ## Source and adapt an asset
 
 First inspect project-owned models, textures and editable scenes. If an asset

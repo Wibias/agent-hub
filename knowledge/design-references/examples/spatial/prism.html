@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prism / Optical bench</title>
+  <link rel="stylesheet" href="./prism.css">
+  <script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/examples/jsm/"}}</script>
+</head>
+<body>
+  <main>
+    <header>
+      <div><h1>Prism</h1><p>Optical bench · route one beam</p></div>
+      <label id="view-label"><input id="flat" type="checkbox"> Use flat controls</label>
+    </header>
+    <div id="view" aria-hidden="true">
+      <span class="room-mark">Laboratory 03 <span>/</span> Beam routing</span>
+      <img id="fallback" src="./reference.png" alt="">
+    </div>
+    <div class="bench-status">
+      <div>
+        <p id="route" role="status" aria-atomic="true"></p>
+        <p id="hint"></p>
+      </div>
+      <fieldset id="destinations"><legend>Receiver</legend><div class="receivers"></div></fieldset>
+    </div>
+    <footer>
+      <label><input id="shield" type="checkbox"> Lower inspection lid</label>
+      <span id="mode"></span>
+    </footer>
+  </main>
+  <script type="module" src="./prism.mjs"></script>
+</body>
+</html>

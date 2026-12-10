@@ -1,0 +1,37 @@
+:root{color-scheme:dark;--sheet:#172423;--ink:#f4ead2;--dim:#b3beb1;--line:#58716a;--gold:#e5bc7b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#101a19;font:16px/1.45 system-ui,sans-serif}
+main{width:min(100%,1440px,max(630px,calc(160svh - 374px)));margin:auto}
+header{display:flex;justify-content:space-between;align-items:end;gap:18px;padding:17px 26px 15px}
+h1{font-size:clamp(34px,5vw,58px);letter-spacing:-.047em;line-height:1;margin:0;font-weight:650}
+p{margin:4px 0 0}
+header p,#hint,#mode{color:var(--dim)}
+#view{position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;background:#425653;isolation:isolate;border-block:1px solid var(--line);}
+#view canvas,#fallback{position:absolute;inset:0;width:100%;height:100%;display:block}
+#view canvas{touch-action:none;cursor:grab}
+#view[data-dragging=true] canvas{cursor:grabbing}
+#view[data-covered=true] canvas{cursor:default}
+#fallback{object-fit:contain}
+.room-mark{position:absolute;z-index:2;pointer-events:none;top:17px;left:25px;background:#172423e8;padding:5px 10px;color:var(--ink);font-size:14px}
+.room-mark span{color:var(--gold);padding-inline:3px}
+.bench-status{display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px;padding:14px 26px;background:var(--sheet)}
+#route{font-size:21px;font-weight:650;margin-top:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-size:13px;font-weight:700;color:var(--dim);margin-bottom:4px}
+.receivers{display:flex;gap:7px;flex-wrap:wrap}
+.receivers label{display:flex;min-height:44px;min-width:75px;align-items:center;gap:6px;border:1px solid var(--line);border-radius:4px;padding:5px 10px;cursor:pointer}
+.receivers label:has(input:checked){border-color:var(--gold);background:#3a382a}
+input{accent-color:var(--gold)}
+input:focus-visible,label:has(input:focus-visible){outline:2px solid #fff3a7;outline-offset:3px}
+footer{display:flex;gap:20px;align-items:center;padding:11px 26px;font-size:14px;border-top:1px solid var(--line)}
+[data-representation=flat] #view{display:none}
+[data-representation=flat] .bench-status{grid-template-columns:1fr;max-width:620px;border-block:1px solid var(--line)}
+[data-representation=flat] #shield,[data-representation=flat] footer label{display:none}
+@media(max-width:620px){
+  header,.bench-status,footer{padding-inline:15px}
+  header{align-items:start}
+  header label{font-size:14px}
+  .receivers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .receivers label{min-width:0}
+}
+[hidden]{display:none!important}.comparison main{width:100%;max-width:none}
