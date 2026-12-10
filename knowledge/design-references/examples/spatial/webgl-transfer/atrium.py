@@ -160,7 +160,6 @@ def build():
         block('Wayfinding enamel plaque',name,(x,3.92,1.55),(2.57,.086,.36),'paper',.027)
         label('Relief bay name',name,title,(x-1.10,3.873,1.49),.19,up=True)
         for side in (-1,1):
-            # The structural frame connects named bays while preserving one walkable floor.
             if side==1 and name!=obs:
                 continue
             linked('I-section pier stem',name,(x+side*2.83,1.82,2.12),(.25,.39,4.24),'black')
@@ -178,7 +177,6 @@ def build():
     block('Plaster ceiling backed by timber joists',index,(0,-2.36,4.59),(17.36,14.4,.28),'lime')
     block('Deep west end masonry',stacks,(-8.59,1.65,2.35),(.31,5.29,4.70),'teal',bake=True)
     block('Deep east end masonry',obs,(8.59,1.65,2.35),(.31,5.29,4.70),'sea',bake=True)
-    # Index station occupies the forward working plane; more private reading bays behind it.
     for i,x in enumerate((-7.55,-5.70,-3.85)):
         block('Chart shelf case',stacks,(x,2.84,.92),(1.54,.48,1.84),'black',.024,True)
         for row in range(5):
@@ -203,7 +201,6 @@ def build():
         x=3.10+i*.18
         linked('Glazed tile at stepped wall base',obs,(x,3.93,.77),(.17,.032,.24),
                'sea' if i%7 else 'clay',.008)
-    # Focal instrument, with machined pivots, dimensional brass rim and physically supported base.
     block('Index station terrazzo foot',index,(0,-.40,.11),(3.86,1.55,.22),'floor',.057,True)
     block('Index station powder coated body',index,(0,-.39,.54),(3.72,1.42,.66),'teal',.063,True)
     block('Index station shaped wood fascia',index,(0,-1.09,.53),(3.49,.11,.44),'oak',.061,True)

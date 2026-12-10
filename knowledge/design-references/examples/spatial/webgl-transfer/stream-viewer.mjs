@@ -212,11 +212,9 @@ export async function startStreamView(manifest, started) {
     preload:params.get("prefetch")!=="off",enforceBudget:params.get("enforce")!=="off",fixedBytes,
     qualityLevels, estimatePackage:(p,quality)=>estimateTransferPackage(packageVariant(p,quality),manifest,{probesEnabled:params.get("probes")!=="global"})});
 
-  async function admitView(id){
+  async function admitViewWithResolutionFallback(id){
     try {return await stream.travel(id);}
     catch(error) {
-      // Preserve coverage. Only retry with a lower drawing resolution when
-      // its concrete saving can clear the tight estimate; never strip a room.
       if(error.code!=="DWA_STREAM_BUDGET"||adaptiveResolution<1||
           params.get("adaptive")==="off")throw error;
       const before=frameReserve().backbuffer;
@@ -304,7 +302,7 @@ export async function startStreamView(manifest, started) {
     const began=performance.now();
     status.textContent="Preparing "+(views.get(id)?.label??id)+"…";
     try {
-      const changed=await admitView(id);
+      const changed=await admitViewWithResolutionFallback(id);
       if(!changed||token!==navigationSerial)return false;
       activeRoom=id;
       camera=createWorkCamera(THREE,{...manifest,camera:views.get(id).camera});
@@ -346,8 +344,7 @@ export async function startStreamView(manifest, started) {
     }
     status.textContent="Preparing "+views.get(id).label+".";
     try {
-      if(!await admitView(rail.id))return false;
-      // Do not move into a sector whose data/lighting/shaders are not ready.
+      if(!await admitViewWithResolutionFallback(rail.id))return false;
       await renderer.compileAsync(scene,camera);
       for(const item of ready) {
         const textures=new Set();

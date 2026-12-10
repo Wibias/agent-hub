@@ -81,11 +81,9 @@ def local_finish(mat, color, roughness, seed, mode):
             x = i/(res-1)
             grain = rng.uniform(-.027, .027)
             if mode == 'grip':
-                # Oval polished contact patch; coarse cast edges remain matte.
                 local = math.exp(-((x-.50)/.29)**2-((y-.61)/.19)**2)
                 grain += .11*local
             else:
-                # A spent contact rim, with a mostly quiet central surface.
                 rim = min(x,y,1-x,1-y)
                 local = max(0,1-rim*14)*(.4+.6*rng.random())
                 grain += .075*local + .012*math.sin(11*x+17*y)
@@ -138,7 +136,6 @@ def work_assembly(parent, width, depth, contrasting):
         solid('Paper line', parent,(-sheet_w*.18,.128-i*.027,.191),
               (sheet_w*(.26+(i%5)*.044),.0025,.0011),ink,.0007)
     tide.label('Specimen heading','F I B R E  /  L 7',(-sheet_w*.37,.221,.191),.044,ink,parent)
-    # The paper itself carries a physical line pattern in a distinct inspection band.
     centre=(sheet_w*.245,.003)
     ink_verts, ink_faces = [], []
     for k in range(3):
@@ -164,7 +161,6 @@ def work_assembly(parent, width, depth, contrasting):
     joint['open_degrees'] = 62
     joint['closed_degrees'] = 0
     joint['axis'] = 'local -X'
-    # Rear hinge spans both frame and fixed bearing housings.
     tide.mesh('Continuous ground shaft',rod((-width*.49,0,0),(width*.49,0,0),.014),steel,parent,(0, hinge_y,hinge_z))
     for x in (-width*.42,width*.42):
         solid('Bearing seated into housing',parent,(x,hinge_y,.187),(.109,.13,.057),bronze,.013)
@@ -193,7 +189,6 @@ def work_assembly(parent, width, depth, contrasting):
                    (rail_x,hinge_y+y,hinge_z+z),bronze,(1,0,0),24)
     round_part('End-of-travel pin',[(0,-.018),(.010,-.018),(.010,.060),(0,.060)],joint,
                (width*.389,-reach,0),steel,(1,0,0),20)
-    # A true grip bridges the moving frame; no mesh crosses the open centre.
     solid('Moving crossbar',joint,(0,-travel+.016,0),(width*.81,.050,.037),steel,.012)
     solid('Compliant paper hold-down',joint,(0,-travel+.016,-.0365),(sheet_w*.87,.031,.023),elastomer,.007)
     for i,x in enumerate((-width*.082,width*.082)):
@@ -302,7 +297,6 @@ def build(variant):
         x=-2.66+(a+b)/2
         solid('Dado fired liner',aperture,(x,-.040,.473+row*.132),
               (b-a,.020,.121),rng.choice(muted if other else clay),.005)
-    # Offset stacks are not the interface: they locate the instrument in an active archive.
     side=actor('Archive drawer bank',None,(-1.92,1.31,0))
     solid('Cabinet case',side,(0,0,.36),(1.10,.88,.72),dark,.026)
     for z in (.19,.35,.51):

@@ -145,7 +145,6 @@ try {
   addEventListener("resize", () => { if (!canvas.hidden && report.selected) paint(); });
   await pick("baked");
   report.readyMs = Math.round(performance.now() - started);
-  // Expose measurements for the opt-in Playwright proof, never product behavior.
   window.transferProof = report;
   window.sampleTransferFrames = async (count = 90) => {
     const timestamps = [], submit = [];

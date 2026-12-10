@@ -107,7 +107,6 @@ try{
   await accessible.focus();await page.keyboard.press("Enter");
   assert.equal((await e(()=>window.dwaStream.state())).values["filter-wheel"],(keyBefore+1)%3);
 
-  // Stall the actual Chart Hall GLB request, withdraw it, then retry with the ordinary loader.
   let notified,unblock, timer;
   const issued=new Promise(ok=>{notified=ok;});
   const hold=new Promise(ok=>{unblock=ok;});

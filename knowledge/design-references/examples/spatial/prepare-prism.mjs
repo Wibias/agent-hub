@@ -11,7 +11,7 @@ const pkg=JSON.parse(await readFile(join(three,'package.json'),'utf8'));
 if (pkg.name !== 'three') throw new Error('The third argument must point to a trusted local Three.js package.');
 const fromWorktree=relative(resolve(here,'../../../..'),out);
 if (fromWorktree===''||(!isAbsolute(fromWorktree)&&fromWorktree!=='..'&&!fromWorktree.startsWith('..'+sep))) throw new Error('Place the browser preview in scratch, outside the source directory.');
-await mkdir(out); // refuse to overwrite prior previews
+await mkdir(out);
 const copy=async (root,name,local=name)=>{
   const d=join(out,local);await mkdir(dirname(d),{recursive:true});await copyFile(join(root,name),d);
 };

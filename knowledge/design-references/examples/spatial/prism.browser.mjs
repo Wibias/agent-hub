@@ -9,7 +9,7 @@ const site=new URL(url);
 if(site.protocol!=='http:'||!['localhost','127.0.0.1','[::1]'].includes(site.hostname))throw Error('Test only a local preview.');
 const {chromium}=await import(pathToFileURL(resolve(playwright)).href);
 const dest=resolve(output);
-await mkdir(dest);  // preserve previous evidence
+await mkdir(dest);
 const browser=await chromium.launch({executablePath:resolve(chrome),headless:true,
   args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errors=[];
@@ -45,7 +45,6 @@ try {
   assert.equal(await displayed(),'A');
   assert.equal(await page.locator('html').getAttribute('data-last-input'),'pointer');
   await page.screenshot({path:join(dest,'desktop.png'),fullPage:true});
-  // Closing the actual opaque 3D lid does not change the product state.
   await native('B').check();
   await page.locator('#shield').check();
   await page.locator('canvas[data-settled=B][data-lid=closed]').waitFor({state:'attached'});

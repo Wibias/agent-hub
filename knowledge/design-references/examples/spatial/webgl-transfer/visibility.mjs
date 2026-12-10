@@ -270,7 +270,7 @@ export function createOcclusionPass(THREE,{hierarchy=true,maxProofs=1536,maxBloc
       return false;
     }
     function hide(entry,sample){if(entry.hide(sample))stats.occluded++;}
-    function walk(entry,node,covered=false){
+    function walkAndRevalidateOccludees(entry,node,covered=false){
       if(!covered&&!proofAvailable())return;
       if(!covered&&node.points){
         stats.groupTests++;
@@ -288,12 +288,10 @@ export function createOcclusionPass(THREE,{hierarchy=true,maxProofs=1536,maxBloc
         }
         return;
       }
-      // A stale/changed member never inherits a proof: every hide validates
-      // its original geometry, world snapshot, current semantic state and layer.
-      for(const child of node.children)walk(entry,child,covered);
+      for(const child of node.children)walkAndRevalidateOccludees(entry,child,covered);
     }
     for(const entry of roots)if(entry.tree)
-      walk(entry,hierarchy?entry.tree:{members:entry.targets});
+      walkAndRevalidateOccludees(entry,hierarchy?entry.tree:{members:entry.targets});
     return stats;
   };
 }

@@ -89,7 +89,6 @@ try{
           const api=window.dwaStream, marks=[0,.17,.36,.53,.73,.92,1], snapshots=[];
           api.animation.pause(clip.packageId,clip.name);
           const moved=await api.move("plate-lab",{checkpoints:marks,onFrame(frame){
-            // Repeat exactly the same deform-free authoring pose across modes.
             const state=api.animation.seek(clip.packageId,clip.name,clip.duration*frame.fraction);
             if(marks.length&&frame.fraction>=marks[0]-1e-8){
               snapshots.push({mark:marks.shift(),phase:state.phase,visibility:api.frameResources().visibilityStats,

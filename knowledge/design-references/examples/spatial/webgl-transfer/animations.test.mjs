@@ -10,8 +10,6 @@ const base=pathToFileURL(resolve(pkg)+"/");
 const THREE=await import(new URL("build/three.module.js",base));
 const {GLTFLoader}=await import(new URL("examples/jsm/loaders/GLTFLoader.js",base));
 
-// Binary glTF with real animator targets, keys, channels, JSON and buffer views.
-// No handwritten Three track or mocked mixer is involved in this fixture.
 async function fixture({duration=2,liftName="Lift"}={}){
   const values=Float32Array.from([0,duration, 0,0,0,4,0,0, 0,0,0,8,0,0, 1,1,1,2,2,2]);
   const json=JSON.stringify({

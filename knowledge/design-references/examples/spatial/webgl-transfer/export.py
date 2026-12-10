@@ -109,7 +109,6 @@ def role(obj):
         if r is not None:
             if r not in {"static", "dynamic", "neutral"}:
                 raise ValueError(f"{obj.name}: invalid dwa_role {r!r}")
-            # A keyed moving receiver cannot use a stationary baked texture.
             return "dynamic" if motion else r
         obj = obj.parent
     return "dynamic" if motion else "neutral"

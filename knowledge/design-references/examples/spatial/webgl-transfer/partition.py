@@ -154,7 +154,6 @@ def export_partition(bpy,out,objects,maps,cam,scene,args,camera_data,zone_of):
         if o.parent and o.parent.type in {"MESH","EMPTY","ARMATURE"} and zone!=zone_of(o.parent):
             raise ValueError(f"{o.name}: don't split a Blender object hierarchy across packages")
         groups[zone].append(o)
-    # A descriptive empty alone does not create a room package.
     groups={key:rows for key,rows in groups.items() if any(o.type not in {"EMPTY","ARMATURE"} for o in rows)}
     if not any(k!="shared" for k in groups):
         raise ValueError("--partition needs authored dwa_zone objects")

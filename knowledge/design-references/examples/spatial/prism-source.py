@@ -207,7 +207,6 @@ for i,(a,name) in enumerate(zip(det,['A','B','C'])):
     empty('Receiver'+name,(xx+.055*math.sin(a),yy-.055*math.cos(a),1.429))
     o=label('Receiver ID '+name,name,(x,y,1.49),.116)
     o.rotation_euler.z=a
-# Engraved task geometry: one inlet and three aligned index rows.
 for i,(a,name) in enumerate(zip(det,['A','B','C'])):
     for j in range(5):
         d=reach+.31+j*.092
@@ -243,7 +242,6 @@ fill=light('Bench fill',(2.9,-2.36,3.1),(0,.45,1.19),255,2.0,'f0ffeb')
 # A permanent live fill keeps engraved and moving parts legible, without baking the same lamp twice.
 fill['dwa_live']=True
 fill['dwa_rt_intensity']=70.0
-# Live bench spot: localized shadow from the moving crank and service lid.
 lamp=light('Bench task spot',(-.95,-.62,2.77),(0,.39,1.11),18,2,'ffd8a6')
 lamp.data.type='SPOT'
 lamp.data.spot_size=math.radians(65)

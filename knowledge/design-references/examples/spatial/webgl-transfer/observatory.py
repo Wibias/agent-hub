@@ -163,7 +163,6 @@ def build(*, dense=False):
         return put(o,z)
 
     def portal(z,x,y,title):
-        # Wide cut-through, deep rectangular jambs, twin skewbacks and a lintel.
         for dx in (-2.34,2.34):
             box(z,'Deep channel jamb',(x+dx,y,1.56),(2.32,.42,3.12),'lime')
             box(z,'Padded plinth foot',(x+math.copysign(1.13,dx),y,.065),(.26,.66,.13),'iron')
@@ -266,7 +265,6 @@ def build(*, dense=False):
     for z in ('chart-hall','plate-lab','meridian'):
         x,y,title,finish=floors[z]
         box(z,'Vitriol enamel wayfinding plate',(x,y+2.15,3.12),(2.37,.092,.35),finish)
-        # Hanging identifiers use two actual yoke straps.
         for dx in (-1.04,1.04):
             prop(z,'Suspended enamel plate yoke',(x+dx,y+2.15,3.69),(.036,.054,1.12),'iron')
         words(z,'Named work area',title.upper(),(x-1.00,y+2.095,3.02),.187)
@@ -342,7 +340,6 @@ def build(*, dense=False):
             lathe(((0,0),(.142,0),(.162,.037),(.142,.088),(.12,.096),(0,.096))),'brass',pos)
         words(inb,'Chronometer etched numeral',str(j+1),(pos[0]-.04,pos[1]-.029,1.272),.11,'iron',False)
 
-    # Transparent archival reticle film, attached to the moving filter assembly.
     film=tide.material('Transparent etched filter scale',(.04,.04,.034),.75)
     film.node_tree.nodes.get('Principled BSDF').inputs['Alpha'].default_value=.99
     pixels=[]
@@ -386,7 +383,6 @@ def build(*, dense=False):
             mesh['dwa_lod_level']=level
             if level==1:
                 mesh.hide_render=True
-    # A fully opaque solid divider supplies a conservative occluder.
     block=box(inb,'Opaque cut-to-size instrument divider',(7.25,8.35,1.15),
               (2.1,.24,2.30),'lime',True,0)
     block.modifiers.clear()

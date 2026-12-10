@@ -67,8 +67,6 @@ def plate(scene, source, name, zone, origin, size, yaw, depth):
 
 
 def add(scene):
-    # A skewed, pitched limestone windbreak defines an inset Chart Hall
-    # cabinet; the back-wall inscriptions stay physically behind its depth.
     masonry=opaque_cuboid(scene,"Ledger recess oblique baffle",CHART,(-8.27,1.96,1.48),
         (1.84,.34,2.97),(0,math.radians(4),math.radians(-14)),"lime")
     # These are inert panels: no pick targets, collider proxies, or live light.

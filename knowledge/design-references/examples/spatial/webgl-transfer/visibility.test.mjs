@@ -121,7 +121,7 @@ test("moving, rotated, incomplete, clipping or transparent blockers cannot make 
   box.geometry.setDrawRange(0, Infinity);
   box.geometry = new THREE.BoxGeometry(3, 3, 0.5);
   const index = box.geometry.index;
-  for (let i = 3; i < 6; i++) index.setX(i, index.getX(i - 3)); // duplicate one triangle, leaving a gap
+  for (let i = 3; i < 6; i++) index.setX(i, index.getX(i - 3));
   assert.equal(createAuthoredVisibility(THREE, root).update(camera, viewport).occluded, 0);
   assert.equal(candidate.visible, true);
 });

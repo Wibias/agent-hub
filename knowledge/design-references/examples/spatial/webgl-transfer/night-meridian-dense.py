@@ -24,7 +24,6 @@ def _finish(label, base, metallic, tide):
     n=2048
     alpha=np.linspace(0,1,n,endpoint=False,dtype=np.float32)
     x,y=alpha[None,:],alpha[:,None]
-    # Large weathered zones, fine ruled marks, and bifurcating oxidized edges.
     grid=np.maximum((x*32)%1>.982,(y*24)%1>.982)
     major=np.maximum((x*8)%1>.992,(y*6)%1>.992)
     patina=.5+.5*np.sin(TAU*(x*1.35+y*.39+.21*np.sin(TAU*y)))
@@ -89,7 +88,6 @@ def _ring(r,half_depth,steps,teeth):
             u=i/nu
             a=TAU*u
             b=TAU*v
-            # Knurling physically belongs to the outer shoulder only.
             knurl=.006*(.30+.70*max(0,math.cos(b))**8)*math.cos(teeth*a)
             camber=.012*math.cos(b*2)+.004*math.sin(b*5)
             rad=r+.046*math.cos(b)+knurl+camber
