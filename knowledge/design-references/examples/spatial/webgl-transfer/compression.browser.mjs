@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { serve } from "./serve.mjs";
 import { partitionPath } from "./residency.mjs";
-import { readFile } from "node:fs/promises";
+import { open, readFile } from "node:fs/promises";
 
 const [bundle, three, playwright, executablePath, explicitPackage] = process.argv.slice(2);
 if (!bundle || !three || !playwright) {
@@ -13,10 +13,29 @@ const manifest=await readFile(resolve(bundle,"lighting.json"),"utf8").then(JSON.
   if(error.code==="ENOENT")return {};
   throw error;
 });
-const packageFile=explicitPackage??manifest.partition?.packages.find(p=>
-  p.compression?.usesKtx2&&manifest.partition.codecs.geometry==="draco")?.path??"scene.glb";
-if(packageFile!=="scene.glb"&&(!partitionPath(packageFile)||!packageFile.endsWith(".glb")))
-  throw Error("Choose a local package GLB from the export");
+const validPackage=path=>path==="scene.glb"||(partitionPath(path)&&path.endsWith(".glb"));
+async function hasBothCodecs(path){
+  if(!validPackage(path))return false;
+  const file=await open(resolve(bundle,path),"r");
+  try{
+    const header=Buffer.alloc(20);
+    const start=await file.read(header,0,20,0);
+    const size=header.readUInt32LE(12);
+    if(start.bytesRead!==20||header.toString("ascii",0,4)!=="glTF"||
+       header.toString("ascii",16,20)!=="JSON"||size>(await file.stat()).size-20)return false;
+    const json=Buffer.alloc(size);
+    const document=await file.read(json,0,size,20);
+    if(document.bytesRead!==size)return false;
+    const required=JSON.parse(json.toString("utf8")).extensionsRequired??[];
+    return required.includes("KHR_texture_basisu")&&required.includes("KHR_draco_mesh_compression");
+  }finally{await file.close();}
+}
+let packageFile;
+for(const path of explicitPackage?[explicitPackage]:manifest.partition?
+    manifest.partition.packages.flatMap(p=>[p.path,p.mobilePath].filter(Boolean)):["scene.glb"]){
+  if(await hasBothCodecs(path)){packageFile=path;break;}
+}
+if(!packageFile)throw Error("Choose an exported package with both required BasisU and Draco extensions");
 const row=manifest.partition?.packages.find(p=>p.path===packageFile||p.mobilePath===packageFile);
 const packageAssets=(row?.mobilePath===packageFile?row.mobileMaterialAssets:row?.materialAssets)??[];
 const { chromium } = await import(pathToFileURL(resolve(playwright)).href);

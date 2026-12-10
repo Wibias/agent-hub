@@ -139,10 +139,11 @@ function attachStaticShader(THREE, material, legacy) {
     const endChunk=THREE.ShaderChunk.lights_fragment_end;
     const indirect=/^\s*RE_IndirectSpecular\(.*\);/m;
     if(!indirect.test(endChunk))throw Error("Three.js indirect specular routing changed.");
-    shader.fragmentShader=shader.fragmentShader.replace(end,endChunk.replace(indirect,call=>
+    const diffuseSafe=endChunk.replace(indirect,call=>
       "\nvec3 dwaBakedDiffuse = reflectedLight.indirectDiffuse;\n"+call+
-      "\nreflectedLight.indirectDiffuse = dwaBakedDiffuse;\n"));
-    if (legacy) shader.fragmentShader = shader.fragmentShader.replace(end, end + "\nreflectedLight.directDiffuse = vec3(0.0);");
+      "\nreflectedLight.indirectDiffuse = dwaBakedDiffuse;\n");
+    shader.fragmentShader=shader.fragmentShader.replace(end,diffuseSafe+
+      (legacy?"\nreflectedLight.directDiffuse = vec3(0.0);":""));
   };
 }
 

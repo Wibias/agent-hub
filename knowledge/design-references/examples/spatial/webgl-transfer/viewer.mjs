@@ -33,7 +33,11 @@ try {
     still.src=new URL(manifest.reference,baseUrl).href;
     referenceButton?.addEventListener("click",showReferenceFallback);
   }
-  function showReferenceFallback(){void showReference().catch(fail);}
+  let referenceRequested=false;
+  function showReferenceFallback(){
+    referenceRequested=true;
+    void showReference().catch(error=>{referenceRequested=false;fail(error);});
+  }
   await new Promise(resolve => requestAnimationFrame(resolve));
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   configureRenderer(THREE, renderer, manifest);
@@ -206,7 +210,7 @@ try {
     return { raf:timestamps.slice(1).map((t,i)=>t-timestamps[i]), submit, gpu,
       renderer:info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) };
   };
-  await pick("baked");
+  if(!referenceRequested)await pick("baked");
   }
 } catch (error) { fail(error); }
 function fail(error) { status.textContent = String(error); console.error(error); }

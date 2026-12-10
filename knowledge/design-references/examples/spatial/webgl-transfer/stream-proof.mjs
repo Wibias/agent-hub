@@ -43,6 +43,10 @@ if (positionals.length !== 5 || !["forward", "reverse", "both"].includes(options
     ![latency, kbps].every(x => Number.isFinite(x) && x >= 0)) {
   throw new Error("Usage: node stream-proof.mjs STREAM_BUNDLE THREE_DIR PLAYWRIGHT_ENTRY CHROME_EXE NEW_EVIDENCE_DIR [--order=forward|reverse|both] [--backend=gpu|software] [--profiles=desktop,desktop-all,mobile,mobile-all] [--frames=32] [--latency-ms=0] [--download-kbps=0]");
 }
+for(const [name,profile] of Object.entries(profiles)){
+  if(profile.occlusion&&selected.includes(profile.budget+"-occlusion-off")&&!selected.includes(name))
+    selected.splice(selected.indexOf(profile.budget+"-occlusion-off"),0,name);
+}
 const manifest = JSON.parse((await readFile(resolve(bundle, "lighting.json"), "utf8")).replace(/^\uFEFF/, ""));
 const { chromium } = await import(pathToFileURL(resolve(entry)).href);
 const software = options.backend === "software";

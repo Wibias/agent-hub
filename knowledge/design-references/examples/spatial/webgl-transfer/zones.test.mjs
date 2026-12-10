@@ -330,3 +330,23 @@ test("spot cutoff is separate from the Three shadow projection, including after 
     {name:"Broken light",type:"POINT",contribution:"baked",color:[1,1,1],intensity:1}]},{mode:"pbr"}),/Invalid authored light/);
   assert.equal(scene.children.length,0);
 });
+
+test("baked PBR keeps multiscattering specular and suppresses direct diffuse only for legacy bundles",async()=>{
+  const {applyBakedLighting}=await import("./lighting.mjs");
+  const source=new THREE.MeshStandardMaterial(), geometry=new THREE.PlaneGeometry();
+  geometry.setAttribute("uv1",geometry.getAttribute("uv").clone());
+  const mesh=new THREE.Mesh(geometry,source);
+  mesh.userData={dwa_role:"static",dwa_lightmap:"bake"};
+  for(const version of [1,2]){
+    const report=await applyBakedLighting(THREE,mesh,{version,camera:{aspect:1},render:{exposure:1},lights:[],
+      maps:[{id:"bake",path:"lightmaps/irradiance-1.exr",channel:1}]},
+      {baseUrl:"http://127.0.0.1/",loadTexture:async()=>new THREE.Texture()});
+    const shader={fragmentShader:"#include <lights_fragment_maps>\n#include <lights_fragment_end>"};
+    mesh.material.onBeforeCompile(shader);
+    assert.match(shader.fragmentShader,/RE_IndirectSpecular\( radiance, iblIrradiance,/);
+    assert.match(shader.fragmentShader,/indirectDiffuse = dwaBakedDiffuse/);
+    assert.equal(shader.fragmentShader.includes("reflectedLight.directDiffuse = vec3(0.0)"),version===1);
+    report.dispose();
+  }
+  geometry.dispose();source.dispose();
+});
