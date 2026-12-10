@@ -57,3 +57,24 @@ export function mountRegistration(corners, frame, observed) {
     return { expected, actual, driftPx: Math.hypot(actual[0] - expected[0], actual[1] - expected[1]) };
   });
 }
+
+/** Screen-space envelope of visible authored surface corners, not a raycast or WCAG verdict. */
+export function measureProjectedFootprint(corners, width, height) {
+  if (!Array.isArray(corners) || corners.length!==4 ||
+      ![width,height].every(x=>Number.isFinite(x)&&x>0) ||
+      !corners.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))) {
+    throw new RangeError('Expected four projected pixel positions and a finite frame');
+  }
+  const perpendicular=(a,b,p)=>{
+    const l=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    if(l<1e-6)return 0;
+    return Math.abs((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]))/l;
+  };
+  const [a,b,c,d]=corners;
+  return {
+    readingSlopeDeg: Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI,
+    lineSeparationPx: Math.min(perpendicular(a,b,c),perpendicular(a,b,d)),
+    crossSeparationPx: Math.min(perpendicular(a,d,b),perpendicular(a,d,c)),
+    clipped: corners.some(([x,y])=>x<0||y<0||x>width||y>height),
+  };
+}

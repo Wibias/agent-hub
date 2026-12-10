@@ -98,6 +98,13 @@ to the evidence query. Open the selected path under
 `knowledge/design-references/` (or its pinned upstream URL) and transfer
 only the useful mechanism, not the example's layout or look.
 
+For a spatial creation question, executable leads include
+[stateful mechanism and responsive projection](../../../knowledge/design-references/examples/spatial/README.md#construct-a-stateful-optical-router),
+[Blender-to-WebGL lighting transfer](../../../knowledge/design-references/examples/spatial/webgl-transfer/README.md),
+and [mechanical hero-asset construction](../../../knowledge/design-references/examples/asset-craft/README.md#build-an-editable-mechanical-hero-assembly).
+Retrieve the technique that resolves the current question; the optical
+demonstrations are not product or style templates.
+
 ## Returning new evidence
 
 New live discoveries enter as candidates. Generate a template with:
@@ -114,4 +121,3 @@ If the catalog is missing, invalid, or has insufficient legitimate coverage,
 record the exact gap and continue with the bounded source-evidence workflow.
 Do not lower profile minimums, include stale records, or replace inspection with
 vendor corpus claims.
-

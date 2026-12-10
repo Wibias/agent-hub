@@ -259,6 +259,67 @@ python3 control-study.browser.py --chrome /path/to/chromium --captures /tmp/cont
 ```
 
 
+## Construct a stateful optical router
+
+Prism is an original work-object study, not a room or widget template. Its grip
+travels on an authored bronze race with stops, a pin and three detents.
+One rotary gesture aligns a reflector with one receiver; the browser shows the
+routed path and illuminates only the active receiver. While travelling, the
+outgoing path is suppressed. The route is a display convention, not a physical
+light-transport simulation. The same selected receiver is available via native
+radios. A projected footprint screens for tiny/clipped handles; it does not
+prove hitability. Picking starts on the nearest visible mesh, so an opaque
+inspection lid can deny the world-space action without denying keyboard use.
+
+From this directory, with already available Blender, Node and local Three.js:
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 \
+  --python prism-source.py -- /scratch/prism
+blender -b --factory-startup --disable-autoexec /scratch/prism/prism.blend \
+  --python-exit-code 1 --python webgl-transfer/export.py -- /scratch/prism-out \
+  --camera Work --reference --width 1152 --size 128 --samples 24 --probe 256 \
+  --receiver "Bench core" --receiver "Inset instrument deck" \
+  --receiver "Concrete floor" --receiver "Rear wall" \
+  --receiver "Retaining kick plate" --receiver "Recess limestone sill" \
+  --receiver "Receiver foot*" --receiver "Receiver body*"
+node prepare-prism.mjs /scratch/prism-out /scratch/prism-preview /trusted/node_modules/three
+python -m http.server 43926 --bind 127.0.0.1 --directory /scratch/prism-preview
+```
+
+Open [the local study](http://127.0.0.1:43926/prism.html), drag the grip, try
+the lid, then use Tab and the radio group's arrow controls. Try a narrow
+window without reselecting. A checked control in the same DOM group retains
+focus across the representation change. If WebGL or the model fails to load,
+native selection still operates. Preview state lasts only for the open page.
+Use distinct output directories and add **--compact** at the end of the source
+command to exercise unequal detents with a shorter race, lever and different
+receiver spacing. **?camera=side** chooses the other authored camera.
+For a matched working-camera render with no UI or simulated beam, use
+**?compare=1&lighting=baked** or **?compare=1&lighting=pbr** at the Blender
+reference's pixel dimensions. Only compare matching camera fits.
+
+Adapt **detented-action.mjs** to a real application action, not the optics
+palette or control count. Its pointer preview is non-authoritative. Commit
+once on a valid stop, resolve refusals in the same state owner, and use
+the same committed result for the moving assembly and the semantic control.
+A continuous adjustment calls for a different state model. Keep DOM
+shortcuts or a flat state view where the scene adds no affordance.
+The Blender archive's axes, handle, moving lid and target anchors can be
+inspected before choosing a control geometry; its rigid parts can still be
+reshaped and separately exported.
+
+The optional local **prism.browser.mjs** probe takes a loopback URL, an
+existing Playwright index.mjs, a Chromium executable and a new capture
+directory. It exercises the real pointer hit and detent, the opaque lid,
+keyboard use, responsive focus/state and both lighting modes. The Browser
+evidence does not certify screen-reader, touch, device or application-level
+integration.
+
+See [Blender to WebGL](webgl-transfer/README.md) for UV, light and renderer
+details and [Leaf Gate](../asset-craft/README.md#build-an-editable-mechanical-hero-assembly)
+for a hinged apparatus in a differently composed scene.
+
 ## Fit an assembly to the room
 
 Start in Solid view while the shapes are cheap to move. In the assembly's

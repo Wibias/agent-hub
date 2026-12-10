@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="data:,">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cycles / WebGL transfer comparison</title>
+  <script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+  <style>
+    *{box-sizing:border-box} body{margin:0;color:#e7e5df;background:#191c1e;font:16px/1.5 system-ui,sans-serif}
+    main{max-width:1180px;margin:auto;padding:20px} header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+    h1{font-size:20px;margin:0 auto 0 0} button{min-height:44px;padding:0 12px;color:inherit;background:#262a2e;border:1px solid #87939a;border-radius:4px;cursor:pointer}
+    button[aria-pressed=true]{color:#10262b;background:#b8e3da;border-color:#b8e3da} button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+    #image,#shot{width:100%;height:auto;display:block;margin:auto;background:#272b2e}
+    #image[hidden],#shot[hidden]{display:none} #status{min-height:24px;color:#b9c9cd}
+  </style>
+</head>
+<body>
+<main>
+<header>
+<h1>Blender / WebGL</h1>
+<button type="button" data-mode="reference" aria-pressed="false">Cycles</button>
+<button type="button" data-mode="pbr" aria-pressed="false">WebGL · PBR</button>
+<button type="button" data-mode="baked" aria-pressed="true">WebGL · lightmaps</button>
+</header>
+<img id="image" alt="Cycles reference under the authored work camera" hidden>
+<canvas id="shot" role="img" aria-label="Interactive renderer under the same work camera"></canvas>
+<p id="status" role="status">Loading scene…</p>
+<fieldset id="interaction" hidden><legend>Scene operation</legend>
+  <button type="button" id="rotate">Advance chart index</button>
+  <output id="detent" aria-live="polite"></output>
+</fieldset>
+<nav id="stream-nav" aria-label="Room viewpoints" hidden></nav>
+<section id="stream-controls" aria-label="Room controls" hidden></section>
+</main>
+<script type="module" src="./viewer.mjs"></script>
+</body>
+</html>
