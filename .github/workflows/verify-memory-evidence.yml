@@ -8,7 +8,7 @@ concurrency:
   group: ci-verify-memory-evidence-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  decision-preflight:
+  verify:
     strategy:
       fail-fast: false
       matrix:
@@ -23,62 +23,7 @@ jobs:
         with:
           package-manager-cache: false
           node-version-file: '.node-version'
-      - name: Validate nonmutating proposal review, strict scope and existing stores
-        run: node scripts/run-ci-suite.mjs memory-evidence/decision-preflight
-
-  intent-visibility:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2022]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          package-manager-cache: false
-          node-version-file: '.node-version'
-      - name: Check UI script and hook parser
-        run: >-
-          node --check memory-ui/app.js
-      - name: Verify intent display and real Codex command blocking
-        run: node scripts/run-ci-suite.mjs memory-evidence/intent-visibility
-
-  review-intent:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2022]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          package-manager-cache: false
-          node-version-file: '.node-version'
-      - name: Verify staged intent, current review and existing proposal ledger
-        run: node scripts/run-ci-suite.mjs memory-evidence/review-intent
-
-  webauthn:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2022]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          package-manager-cache: false
-          node-version-file: '.node-version'
-      - name: Verify scope-bound WebAuthn signature, UV and counter failures
-        run: node scripts/run-ci-suite.mjs memory-evidence/webauthn
+      - name: Check UI script syntax
+        run: node --check memory-ui/app.js
+      - name: Verify proposal review, intent and WebAuthn boundaries
+        run: node scripts/run-ci-suite.mjs memory-evidence/decision-preflight memory-evidence/intent-visibility memory-evidence/review-intent memory-evidence/webauthn

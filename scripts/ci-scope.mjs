@@ -4,6 +4,10 @@ import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
 export const domains = ['skills','dwa','memory','reference','formal'];
+const cleanupOnlyPaths = new Set([
+  'scripts/cleanup-agenthub-workflows.mjs',
+  'tests/ci/cleanup-agenthub-workflows.test.mjs',
+]);
 const full = () => Object.fromEntries(domains.map(k => [k,true]));
 export function classifyPaths(paths) {
   if (!Array.isArray(paths) || !paths.length) return full();
@@ -11,6 +15,7 @@ export function classifyPaths(paths) {
   const add = (...keys) => keys.forEach(k => {result[k]=true;});
   for (const p of paths) {
     if (typeof p!=='string' || !p || p.startsWith('/') || p.includes('\\') || p.split('/').some(x=>!x||x==='.'||x==='..')) return full();
+    if (cleanupOnlyPaths.has(p)) continue;
     if (p === 'knowledge/index.json' || p === 'knowledge/INDEX.md') {add('skills','reference');continue;}
     if (p === 'skills/design-with-ai/references/reference-library.md') {add('skills','dwa','reference');continue;}
     if (p.startsWith('knowledge/design-references/')) {add('skills','dwa','reference');continue;}

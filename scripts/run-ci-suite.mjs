@@ -40,15 +40,24 @@ export function resolveSuites(manifest, cwd = root) {
   return suites;
 }
 
-if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
-  const [name, ...extra] = process.argv.slice(2);
-  if (extra.length) throw Error('Expected exactly one CI suite name or --list');
-  const suites = resolveSuites(JSON.parse(readFileSync(manifestPath, 'utf8')));
-  if (name === '--list') console.log(JSON.stringify(Object.fromEntries(suites), null, 2));
-  else {
+export function selectSuiteFiles(suites, names) {
+  if (!names.length) throw Error('Expected at least one CI suite name');
+  const files = new Set();
+  for (const name of names) {
     if (!suites.has(name)) throw Error('Unknown test suite: ' + name);
-    const files = suites.get(name);
-    console.log(`Running ${name}: ${files.length} test files`);
+    for (const file of suites.get(name)) files.add(file);
+  }
+  return [...files].sort();
+}
+
+if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+  const names = process.argv.slice(2);
+  const suites = resolveSuites(JSON.parse(readFileSync(manifestPath, 'utf8')));
+  if (names.length === 1 && names[0] === '--list') {
+    console.log(JSON.stringify(Object.fromEntries(suites), null, 2));
+  } else {
+    const files = selectSuiteFiles(suites, names);
+    console.log(`Running ${names.join(', ')}: ${files.length} distinct test files`);
     const result = spawnSync(process.execPath, ['--test', ...files], { cwd: root, stdio: 'inherit', windowsHide: true });
     if (result.error) throw result.error;
     process.exitCode = result.status ?? 1;
