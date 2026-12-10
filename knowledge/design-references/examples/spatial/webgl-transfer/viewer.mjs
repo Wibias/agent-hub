@@ -22,21 +22,27 @@ try {
     await (await import("./stream-viewer.mjs")).startStreamView(manifest, started);
   } else {
   const referenceButton=controls.find(button=>button.dataset.mode==="reference");
-  const showReference=async()=>{
-    await still.decode();
-    canvas.hidden=true;still.hidden=false;
-    report.selected="reference";window.transferProof=report;
-    controls.forEach(button=>button.setAttribute("aria-pressed",String(button===referenceButton)));
-    status.textContent="Cycles reference, original geometry";
-  };
+  let referenceRequest=0;
+  let referenceRequested=false;
+  async function showReferenceFallback(){
+    const request=++referenceRequest;
+    referenceRequested=true;
+    try {
+      await still.decode();
+      if(request!==referenceRequest)return;
+      canvas.hidden=true;still.hidden=false;
+      report.selected="reference";window.transferProof=report;
+      controls.forEach(button=>button.setAttribute("aria-pressed",String(button===referenceButton)));
+      status.textContent="Cycles reference, original geometry";
+    } catch(error) {
+      if(request!==referenceRequest)return;
+      referenceRequested=false;
+      fail(error);
+    }
+  }
   if(manifest.reference==="reference.png") {
     still.src=new URL(manifest.reference,baseUrl).href;
     referenceButton?.addEventListener("click",showReferenceFallback);
-  }
-  let referenceRequested=false;
-  function showReferenceFallback(){
-    referenceRequested=true;
-    void showReference().catch(error=>{referenceRequested=false;fail(error);});
   }
   await new Promise(resolve => requestAnimationFrame(resolve));
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -163,6 +169,7 @@ try {
         + " · " + report.calls + " draw calls";
   }
   async function pick(mode) {
+    referenceRequest++;
     const previous=report.selected;
     if (previous === mode) return;
     for (const control of controls) control.disabled = true;

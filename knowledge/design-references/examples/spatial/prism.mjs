@@ -24,13 +24,13 @@ const radios=labels.map((label,i)=>{
   l.append(input,document.createTextNode('Receiver '+label));options.append(l);
   return input;
 });
-function resetModel(initial=1){
-  model=createDetentedAction(detents,{initial,publish:({input})=>{
+function makeModel(positions,initial=1){
+  return createDetentedAction(positions,{initial,publish:({input})=>{
     document.documentElement.dataset.lastInput=input;
     document.documentElement.dataset.commits=String(Number(document.documentElement.dataset.commits??0)+1);
   }});
 }
-resetModel();
+model=makeModel(detents);
 function refresh(){
   radios.forEach((radio,i)=>radio.checked=i===model.selected);
   document.documentElement.dataset.receiver=labels[model.selected];
@@ -92,26 +92,27 @@ async function start(){
     disposeLighting();
     throw error;
   }
-  let camera,ctrl,mirror,lid,grip,incoming,junction,ends,readAngles;
+  let camera,ctrl,mirror,lid,grip,incoming,junction,ends;
   try {
     camera=params.get('camera')==='side'?root.getObjectByName('Side'):light.createWorkCamera(THREE,manifest);
-  if(!camera?.isPerspectiveCamera)throw Error('Missing authored perspective camera');
-  const object=name=>{
-    const o=root.getObjectByName(name);
-    if(!o)throw Error('Missing scene part '+name);
-    return o;
-  };
-  ctrl=object('ControlPivot');mirror=object('MirrorPivot');lid=object('ShieldPivot');
-  grip=object('GripTip');
-  incoming=object('SourcePoint');junction=object('MirrorPoint');
-  ends=labels.map(l=>object('Receiver'+l));
-  readAngles=ctrl.userData.dwa_detents;
-  if(!Array.isArray(readAngles)||readAngles.length!==3)throw Error('Expected three authored detents');
+    if(!camera?.isPerspectiveCamera)throw Error('Missing authored perspective camera');
+    const object=name=>{
+      const o=root.getObjectByName(name);
+      if(!o)throw Error('Missing scene part '+name);
+      return o;
+    };
+    ctrl=object('ControlPivot');mirror=object('MirrorPivot');lid=object('ShieldPivot');
+    grip=object('GripTip');
+    incoming=object('SourcePoint');junction=object('MirrorPoint');
+    ends=labels.map(l=>object('Receiver'+l));
+    const readAngles=ctrl.userData.dwa_detents;
+    if(!Array.isArray(readAngles)||readAngles.length!==3)throw Error('Expected three authored detents');
+    const nextModel=makeModel(readAngles,model.selected);
+    detents=readAngles;model=nextModel;
   } catch(error) {
     disposeLighting();
     throw error;
   }
-  detents=readAngles;resetModel(model.selected);
   const pickables=[];
   root.traverse(o=>{if(o.isMesh&&o.visible)pickables.push(o);});
   const signalColor=[0xffa77e,0xffdb8a,0x9fe5c4];

@@ -140,5 +140,38 @@ try {
   assert.equal(await noMesh.locator('html').getAttribute('data-receiver'),'A');
   assert.equal(await noMesh.locator('canvas').count(),0);
   await noMesh.close();
+  const invalidDetents=await browser.newPage({viewport:{width:1366,height:860}});
+  await invalidDetents.addInitScript(()=>{
+    window.prismContextListenersRemoved=0;
+    const remove=HTMLCanvasElement.prototype.removeEventListener;
+    HTMLCanvasElement.prototype.removeEventListener=function(type,...args){
+      if(type==='webglcontextlost'&&this.dataset.instrument==='prism')window.prismContextListenersRemoved++;
+      return remove.call(this,type,...args);
+    };
+  });
+  await invalidDetents.route('**/vendor/examples/jsm/loaders/GLTFLoader.js',async route=>{
+    const response=await route.fetch();
+    const instrument=await response.text();
+    await route.fulfill({response,body:instrument+`
+      const load = GLTFLoader.prototype.loadAsync;
+      GLTFLoader.prototype.loadAsync = async function (...args) {
+        const gltf = await load.apply(this, args);
+        gltf.scene.getObjectByName('ControlPivot').userData.dwa_detents = [0, 0, 1];
+        return gltf;
+      };
+    `});
+  });
+  const invalidError=invalidDetents.waitForEvent('console',{timeout:90000,predicate:m=>
+    m.text().includes('Detents must be finite, increasing')});
+  await invalidDetents.goto(site.href);
+  await invalidDetents.locator('html[data-scene=fallback]').waitFor({state:'attached',timeout:90000});
+  await invalidError;
+  assert.equal(await invalidDetents.evaluate(()=>window.prismContextListenersRemoved),1,
+    'The failed authored detent initialization must dispose its renderer.');
+  assert.equal(await invalidDetents.locator('#fallback').isVisible(),true);
+  assert.equal(await invalidDetents.locator('canvas').count(),0);
+  await invalidDetents.getByRole('radio',{name:'Receiver C',exact:true}).check();
+  assert.equal(await invalidDetents.locator('html').getAttribute('data-receiver'),'C');
+  await invalidDetents.close();
   console.log('Prism browser: keyboard, responsive focus/state, ray-picked drag, lid suppression, semantic alternative, renderer comparison PASS');
 } finally { await browser.close(); }

@@ -38,6 +38,54 @@ try {
     await page.getByRole("button",{name:"Cycles"}).click();
     await page.waitForFunction(() => window.transferProof?.selected === "reference");
     await page.locator("#image").screenshot({path:resolve(evidence,"blender.png")});
+    const race=await browser.newPage({viewport:{width:1120,height:900}});
+    const releaseGlb=Promise.withResolvers(), releaseBake=Promise.withResolvers();
+    await race.addInitScript(()=>{
+      const decode=HTMLImageElement.prototype.decode;
+      HTMLImageElement.prototype.decode=function(){
+        if(this.id!=="image")return decode.call(this);
+        return new Promise(resolve=>{window.finishReferenceDecode=resolve;});
+      };
+    });
+    const sceneRequest="**/data/"+meta.scene, bakeRequest="**/data/lightmaps/*.exr";
+    await race.route(sceneRequest,async route=>{
+      await releaseGlb.promise;
+      await route.continue();
+    });
+    await race.route(bakeRequest,async route=>{
+      await releaseBake.promise;
+      await route.continue();
+    });
+    try {
+      await Promise.all([race.waitForRequest(sceneRequest),race.goto(preview.url,{waitUntil:"domcontentloaded"})]);
+      await race.locator("[data-mode=reference]").click();
+      await race.waitForFunction(()=>typeof window.finishReferenceDecode==="function");
+      releaseGlb.resolve();
+      await race.waitForFunction(()=>typeof window.sampleTransferFrames==="function");
+      await Promise.all([race.waitForRequest(bakeRequest),race.locator("[data-mode=baked]").click()]);
+      await race.evaluate(async()=>{
+        window.finishReferenceDecode();
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+      });
+      releaseBake.resolve();
+      await race.waitForFunction(()=>window.transferProof?.selected==="baked");
+      assert.equal(await race.locator("#shot").isVisible(),true,"An older reference decode must not hide the selected WebGL canvas.");
+      assert.equal(await race.locator("#image").isVisible(),false);
+      assert.equal(await race.locator("[data-mode=baked]").getAttribute("aria-pressed"),"true");
+      assert.equal(await race.locator("[data-mode=reference]").getAttribute("aria-pressed"),"false");
+    } finally {
+      releaseGlb.resolve();releaseBake.resolve();
+      await race.close();
+    }
+    const noWebGL=await browser.newPage();
+    try {
+      await noWebGL.route(sceneRequest,route=>route.fulfill({status:404}));
+      await noWebGL.goto(preview.url);
+      await noWebGL.locator("[data-mode=reference]").click();
+      await noWebGL.waitForFunction(()=>window.transferProof?.selected==="reference");
+      assert.equal(await noWebGL.locator("#image").isVisible(),true);
+      assert.equal(await noWebGL.locator("#shot").isVisible(),false);
+    } finally { await noWebGL.close(); }
   }
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({baked, environment:meta.environment}, null, 2));
