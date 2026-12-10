@@ -67,7 +67,6 @@ def shell_uv(obj, sx, sy):
 
 
 def local_finish(mat, color, roughness, seed, mode):
-    """Packed texture maps. Constrain local detail to the object it describes."""
     res = 128
     rng = random.Random(seed)
     color_image = bpy.data.images.new(mat.name+' - color', res, res)
@@ -334,7 +333,7 @@ def build(variant):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser=argparse.ArgumentParser(description='Leaf Gate optical registration bench: editable, non-product Asset Craft study.')
     parser.add_argument('out',type=Path,help='New .blend path in a scratch directory')
     parser.add_argument('--variant',choices=['linen','book'],default='linen')
     args=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])

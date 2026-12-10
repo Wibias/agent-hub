@@ -1,25 +1,33 @@
-import {mkdir,readFile,copyFile} from 'node:fs/promises';
-import {resolve,dirname,join} from 'node:path';
+import {mkdir,readFile,copyFile,lstat,realpath} from 'node:fs/promises';
+import {resolve,dirname,join,basename} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isAbsolute,relative,sep} from 'node:path';
 
 const [lightingDir, destination, threeDir] = process.argv.slice(2);
 if (!lightingDir || !destination || !threeDir) throw new Error('Usage: node prepare-prism.mjs <export directory> <new preview directory> <local node_modules/three>');
-const source=resolve(lightingDir),out=resolve(destination),three=resolve(threeDir);
+const source=await realpath(lightingDir),requested=resolve(destination),three=resolve(threeDir);
+const out=join(await realpath(dirname(requested)),basename(requested));
 const here=dirname(fileURLToPath(import.meta.url));
 const pkg=JSON.parse(await readFile(join(three,'package.json'),'utf8'));
 if (pkg.name !== 'three') throw new Error('The third argument must point to a trusted local Three.js package.');
-const fromWorktree=relative(resolve(here,'../../../..'),out);
-if (fromWorktree===''||(!isAbsolute(fromWorktree)&&fromWorktree!=='..'&&!fromWorktree.startsWith('..'+sep))) throw new Error('Place the browser preview in scratch, outside the source directory.');
+function inside(root,path){
+  const rel=relative(root,path);
+  return !isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('..'+sep);
+}
+const worktree=await realpath(resolve(here,'../../../..'));
+if(inside(worktree,out)||inside(source,out)) throw new Error('Place the browser preview in scratch, outside the worktree and export.');
 await mkdir(out);
 const copy=async (root,name,local=name)=>{
-  const d=join(out,local);await mkdir(dirname(d),{recursive:true});await copyFile(join(root,name),d);
+  const input=join(root,name),d=join(out,local);
+  if(root===source&&(!(await lstat(input)).isFile()||!inside(source,await realpath(input)))) {
+    throw new Error('Preview input is not a regular file inside the export: '+name);
+  }
+  await mkdir(dirname(d),{recursive:true});await copyFile(input,d);
 };
 for(const name of ['prism.html','prism.css','prism.mjs','detented-action.mjs','projection.mjs']) await copy(here,name);
 await copy(here,'webgl-transfer/lighting.mjs');
 for(const name of ['scene.glb','lighting.json']) await copy(source,name);
-const manifest=JSON.parse(await readFile(join(source,'lighting.json'),'utf8'));
-// Copy only payload files emitted by this scratch export, not arbitrary supplied paths.
+const manifest=JSON.parse(await readFile(join(out,'lighting.json'),'utf8'));
 for (const part of ['lightmaps','environment']){
   const {readdir}=await import('node:fs/promises');
   const files=await readdir(join(source,part)).catch(e=>{if(e.code==='ENOENT')return [];throw e});

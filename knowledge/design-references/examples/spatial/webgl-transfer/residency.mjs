@@ -232,8 +232,7 @@ export function createResidency(partition,{
     throw error;
   }
   function chooseQuality(ids) {
-    // Start by reusing any useful prefetched package exactly; try a bounded
-    // compact working set before refusing, without replacing anything visible.
+    // Keep the visible working set intact even when the new view needs a compact tier.
     const choose=new Map([...ids].map(id=>[id,entries.get(id)?.quality??preferred]));
     if(!enforceBudget||levels.length===1)return choose;
     const normal=projection(ids,choose);

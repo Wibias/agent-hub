@@ -1,4 +1,3 @@
-"""Lightmap packing invariants without importing Blender."""
 from itertools import combinations
 import unittest
 from atlas import pack, tile_size

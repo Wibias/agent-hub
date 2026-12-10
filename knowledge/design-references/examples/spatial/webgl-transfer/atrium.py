@@ -269,7 +269,7 @@ def build():
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser=argparse.ArgumentParser(description='Fathom Archive: a three-zone editable Blender throughput/transfer fixture.')
     parser.add_argument('out',type=Path,help='New .blend in scratch')
     args=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
     out=args.out.resolve()

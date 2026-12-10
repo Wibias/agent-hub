@@ -385,12 +385,17 @@ export async function startStreamView(manifest, started) {
       status.textContent=views.get(id).label+" / "+mode+" budget";
       return true;
     } catch(error) {
-      // Failed admission or load never advances the physical camera. Drop any
-      // successfully staged route that could not be played.
       if(!isClosed) {
-        if(stream.resources().room===rail.id)await stream.travel(from);
-        camera=original;motion=null;paint();renderActions();
-        status.textContent=error.message;
+        camera=original;motion=null;
+        try {
+          if(stream.resources().room===rail.id)await stream.travel(from);
+          status.textContent=error.message;
+        } catch(restoreError) {
+          status.textContent=error.message+" Could not release the staged route.";
+          throw new AggregateError([error,restoreError],status.textContent);
+        } finally {
+          paint();renderActions();
+        }
       }
       throw error;
     } finally {

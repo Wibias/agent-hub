@@ -466,7 +466,7 @@ def build(*, dense=False):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__)
+    parser=argparse.ArgumentParser(description='Night Meridian | large editable connected observatory transfer fixture.')
     parser.add_argument('out',type=Path,help='New .blend in scratch')
     parser.add_argument("--dense",action="store_true",help="Include the opt-in complex asset and high-resolution texture workload")
     args=parser.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
