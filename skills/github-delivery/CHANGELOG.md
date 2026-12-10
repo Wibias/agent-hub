@@ -2,6 +2,21 @@
 
 All notable changes to `github-delivery` are documented here.
 
+## [1.10.4] - 2026-12-06
+
+### Changed
+
+- Batch workflows (full review, bot fixes, issue research, watch, merge, issue-to-PR) give an item its own subagent when its work is sizeable and keep quick items in the parent, instead of fanning out by item count. Full reviews still get one subagent per PR, and merges still keep one mutation audit per PR. Added eval `E8` for a mixed batch.
+- Removed PR-number history tags from the full-review freshness gate and the gate-helper anti-noise rule. The rules are unchanged; the compatibility anchors in `shared-rules.md` keep their tags.
+
+### Fixed
+
+- Stack inspection, open-work status and repository-context reads now reuse the bounded subprocess policy instead of calling raw `execFileSync`. On Windows, native Git and GitHub CLI executables are resolved without batch-shell fallback; argument boundaries, captured output and failure status are preserved. Added regression tests, including a real Windows PATH batch-shim test in the existing Windows CI job.
+
+### Security
+
+- Allow GitHub-only releases of attested skill and Windows authority assets without installing the isolated npm publisher. npm publishing still requires a passing moderate-or-higher audit and verification of the installed npm, tar, glob and minimatch versions. The existing npm lock remains unchanged; no advisory is suppressed.
+
 ## [1.10.3] - 2026-11-30
 
 ### Changed
