@@ -173,8 +173,6 @@ the implementation succeeded.
 This skill owns version-specific implementation grounding in official
 framework/library/provider sources.
 
-- `vault-research` owns broad cross-source verification, independent
-  production evidence, and practitioner/community research.
 - `read-github` owns read-only understanding of GitHub repository content.
 
 When another installed skill plausibly competes, read both relevant skill

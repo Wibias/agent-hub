@@ -6,7 +6,7 @@ This is an **experimental, standalone diagnostic**, not part of the default Desi
 
 With an explicitly trusted Playwright install and an already running local HTTP server, the probe:
 
-1. Takes a fresh bounded SHA-256 manifest of every regular local file under the declared `--browser-root` (PR #208).
+1. Takes a fresh bounded SHA-256 manifest of every regular local file under the declared `--browser-root`.
 2. Opens the built page at **1440, 768 and 390 px** using separate anonymous Chrome contexts with service workers blocked.
 3. Observes Playwright `response` events from **these probe contexts**, reads each local response's actual body bytes and compares its SHA-256 with the corresponding file from the build manifest. The explicit route's document response maps to its declared `index.html`.
 4. Records redacted metadata, per-viewport screenshot SHA-256, failed/unmatched responses and a count of requests still in flight **after response draining and context close**. A request unfinished at finalization makes the result `INCOMPLETE`, even if earlier response bodies matched. The report metadata omits response bodies, raw remote URLs, query parameters and credentials. **Screenshots are separate image artifacts and can expose secrets or personal data visible in the page. Keep them private and inspect/redact them before sharing.**

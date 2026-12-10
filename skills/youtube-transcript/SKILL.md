@@ -133,9 +133,11 @@ changed. Never report a saved path after a denied or partial write.
 <!-- assertion: save-success-not-claimed -->
 
 `youtube-transcript` owns extracting captions/transcript text from a concrete
-YouTube video. `vault-research` owns broad current research across videos and
-other sources. When both plausibly apply, read both skill contracts, record the
-classification, and compose them without duplicate retrieval.
+YouTube video. Broad research across videos and other sources has no owning
+skill; do it directly under `policy/research.md` and use this skill only for
+the transcripts it needs. When another installed skill plausibly competes, read
+both skill contracts, record the classification, and compose them without
+duplicate retrieval.
 <!-- assertion: competing-skills-opened -->
 <!-- assertion: classification-recorded -->
 <!-- assertion: research-owner-preserved -->

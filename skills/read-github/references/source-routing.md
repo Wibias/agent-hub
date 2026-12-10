@@ -35,7 +35,6 @@ This skill owns read-only repository understanding.
 
 - GitHub mutations, pull requests, reviews, labels, merges, and release delivery belong to `github-delivery`.
 - Implementation decisions that specifically require current official library/framework documentation belong to `source-driven-development`.
-- Broad cross-source current research belongs to `vault-research`.
 
 When a request spans owners, read the competing skill contracts, record the classification, and compose the owners without duplicating retrieval.
 

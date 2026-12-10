@@ -67,7 +67,6 @@ This skill owns read-only GitHub repository understanding.
 
 - `github-delivery` owns GitHub mutations and delivery.
 - `source-driven-development` owns implementation grounding that only needs current official framework/library documentation.
-- `vault-research` owns broad cross-source current research.
 
 When another installed skill plausibly competes, read both relevant skill contracts before acting and record a classification such as `COMPOSE`, `READ-GITHUB`, or the sibling owner in the work or response. Do not duplicate retrieval across owners.
 <!-- assertion: competing-skills-opened -->

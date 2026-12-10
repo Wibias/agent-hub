@@ -19,7 +19,7 @@
       "triggers": [],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "434c19c6d98b73a6c9d9c09230473257e89db8cd2c811aa615c21879ec58445f"
+      "contentHash": "325bb10fad6b6f5d2c28ef0eebdd4c88c82479cf9f7169a7cef184bdb5fb4e66"
     },
     {
       "id": "agents/ai-agent-security",
@@ -162,7 +162,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "d903379538a538e762b6c3dcf3383e0a711d59fbf52bf82e20c735e5d7dd83e9"
+      "contentHash": "2b0e189f2eb41481811faf73e23619d5425961b5079b9da5dd6f0490167d803b"
     },
     {
       "id": "agents/context-engineering",
@@ -661,7 +661,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "070174c347b06dc4167cdd493ea95f116a97f1da2f163ad5713bf51af3f4c2fe"
+      "contentHash": "c99a2446b543ca5f55016f76c6105b19c8d164e41968b24d85b2ae9d6ba50df5"
     },
     {
       "id": "agents/research-prompt",
@@ -670,7 +670,7 @@
       "harness": "agents",
       "scope": "global",
       "name": "research-prompt",
-      "description": "Writes a single-paragraph deep-research brief to hand to a human researcher or a deep-research AI. Use when the user wants a research brief, a \"deep research prompt\", a one-paragraph task for a researcher, or asks \"what should our researcher look for\". Produces ONE tight paragraph with full context, numbered sub-questions, and a per-finding output format. Does not run the research itself -- for that, see `vault-research` (this hub has no `deep-research` skill).",
+      "description": "Writes a single-paragraph deep-research brief to hand to a human researcher or a deep-research AI. Use when the user wants a research brief, a \"deep research prompt\", a one-paragraph task for a researcher, or asks \"what should our researcher look for\". Produces ONE tight paragraph with full context, numbered sub-questions, and a per-finding output format. Does not run the research itself.",
       "tags": [
         "research",
         "prompt"
@@ -682,12 +682,11 @@
         "a one-paragraph task for a researcher",
         "or asks \"what should our researcher look for\". Produces ONE tight paragraph with full context",
         "numbered sub-questions",
-        "and a per-finding output format. Does not run the research itself -- for that",
-        "see `vault-research` (this hub has no `deep-research` skill)"
+        "and a per-finding output format. Does not run the research itself"
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "f5326aca353bc60de16b967890a1c2c2e57957ef4a4d7df0b30748eaf958a630"
+      "contentHash": "42991f380d9369ac257ba8d96553b37dde7eaa976fcaea00e5ad032b6eebb1b7"
     },
     {
       "id": "agents/retrospective",
@@ -852,7 +851,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "6f9d00d01dc3eb54f6b864a7e55c3e438ede6b4040c8a39554c5eb60aa0d43fd"
+      "contentHash": "2c9f31fab1a6edffee7982e20351d2adc42333cfa8438ef554502b35cec6239e"
     },
     {
       "id": "agents/tdd",
@@ -1056,7 +1055,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "c545776ac139973238ceb4d98005e9c403928be969e1bc9899cf85249e586ac0"
+      "contentHash": "f5a35edb9630206db1d2a5eca22b1e62d14a182023e7bb853cfa342e2eddb80a"
     },
     {
       "id": "external/detecting-broken-object-property-level-authorization",
