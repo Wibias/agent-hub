@@ -180,7 +180,7 @@ remain part of the imported engine history and require executable evidence.
 
 Files shared with upstream are copied verbatim from the tagged release, except
 for the intentional local `SKILL.md` overlay and the two orchestration
-invariants in `reference/critique.md` (lines 8-9), restated in plain register
+invariants in `reference/critique.md`, restated in plain register
 with their reason (2026-12-10 prompt audit); re-apply that wording after a sync. AgentHub-only integration files
 have no upstream counterpart and remain under their existing local owners.
 
