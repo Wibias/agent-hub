@@ -26,11 +26,12 @@ existing layouts, components and assets are not locks on their own.
 | `design-spec` / `design-spec handoff` | `references/design-first-prompting.md`; load `references/developer-handoff.md` for an implementation-ready handoff, not for an ordinary prompt. |
 
 A narrow defect, a known solution and an open creative brief are different jobs.
-When the brief is clearly open, begin the creative work after the invariants and
-scene-composition reference; choose further reads for a real design question,
-not because the task may eventually ship. Start from the user's job and what
-must survive, distinguish function from the incumbent layout, and test the
-assumption that would change the design. Neither an isolated preview nor general
+When the brief is clearly open, read the invariants and the scene-composition
+entry before settling on an organizing idea. Read the relevant section
+separately if combined output cuts it off. Start from the user's job and what
+must survive; use that entry to test the assumption that would change the
+design. Choose further reads for a real design question, not because the task
+may eventually ship. Neither an isolated preview nor general
 permission to redesign is authorization to implement a specific direction in
 production. For a vague polish request or unclear uncommanded route, read
 `references/design-methods.md`; vague polish uses `improve-existing standard`.
