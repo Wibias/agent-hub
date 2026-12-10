@@ -35,7 +35,10 @@ try {
   bindLiveShadows(gltf.scene);
   const hemi = new THREE.HemisphereLight("#d9e8ff", "#6e5346", 0.28);
   scene.add(hemi);
-  const environment = await installReflectionEnvironment(THREE, renderer, scene, manifest, { baseUrl, loadTexture });
+  const environment = await installReflectionEnvironment(THREE, renderer, scene, manifest, { baseUrl, loadTexture }).catch(error => {
+    renderer.dispose();
+    throw error;
+  });
   let handle, lamps, zones, batches, interactionMode;
   const control = gltf.scene.getObjectsByProperty("isObject3D", true)
     .find(o => o.userData?.dwa_interact === true);

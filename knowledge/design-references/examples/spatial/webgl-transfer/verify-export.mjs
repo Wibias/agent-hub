@@ -1,4 +1,3 @@
-/** Independently inspect a real transfer bundle without loading a browser. */
 import assert from "node:assert/strict";
 import {packageIndex} from "./residency.mjs";
 import { createHash } from "node:crypto";

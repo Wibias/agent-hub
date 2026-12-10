@@ -80,9 +80,18 @@ async function start(){
   const baseUrl=new URL('./',import.meta.url);
   const loadTexture=url=>new EXRLoader().loadAsync(url);
   light.bindLiveShadows(root);
-  light.installPracticalLights(THREE,scene,manifest,{mode});
-  await light.applyBakedLighting(THREE,scene,manifest,{baseUrl,mode,loadTexture});
-  await light.installReflectionEnvironment(THREE,renderer,scene,manifest,{baseUrl,loadTexture});
+  let lamps,baked,environment;
+  function disposeLighting(){
+    environment?.dispose();baked?.dispose();lamps?.dispose();renderer.dispose();
+  }
+  try {
+    lamps=light.installPracticalLights(THREE,scene,manifest,{mode});
+    baked=await light.applyBakedLighting(THREE,scene,manifest,{baseUrl,mode,loadTexture});
+    environment=await light.installReflectionEnvironment(THREE,renderer,scene,manifest,{baseUrl,loadTexture});
+  } catch(error) {
+    disposeLighting();
+    throw error;
+  }
   const camera=params.get('camera')==='side'?root.getObjectByName('Side'):light.createWorkCamera(THREE,manifest);
   if(!camera?.isPerspectiveCamera)throw Error('Missing authored perspective camera');
   const object=name=>{
@@ -207,7 +216,8 @@ async function start(){
   for(const name of ['pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{if(pointer===e.pointerId){cancel();refresh();}});
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&model.dragging){cancel();refresh();}});
   canvas.addEventListener('webglcontextlost',event=>{
-    event.preventDefault();cancel();runtime=null;canvas.remove();
+    event.preventDefault();cancel();runtime=null;resize.disconnect();
+    cancelAnimationFrame(frame);frame=0;disposeLighting();canvas.remove();
     fallback.hidden=false;document.documentElement.dataset.scene='fallback';refresh();
   });
   view.prepend(canvas);
