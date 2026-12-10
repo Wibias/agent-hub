@@ -92,19 +92,25 @@ async function start(){
     disposeLighting();
     throw error;
   }
-  const camera=params.get('camera')==='side'?root.getObjectByName('Side'):light.createWorkCamera(THREE,manifest);
+  let camera,ctrl,mirror,lid,grip,incoming,junction,ends,readAngles;
+  try {
+    camera=params.get('camera')==='side'?root.getObjectByName('Side'):light.createWorkCamera(THREE,manifest);
   if(!camera?.isPerspectiveCamera)throw Error('Missing authored perspective camera');
   const object=name=>{
     const o=root.getObjectByName(name);
     if(!o)throw Error('Missing scene part '+name);
     return o;
   };
-  const ctrl=object('ControlPivot'), mirror=object('MirrorPivot'), lid=object('ShieldPivot');
-  const grip=object('GripTip');
-  const incoming=object('SourcePoint'), junction=object('MirrorPoint');
-  const ends=labels.map(l=>object('Receiver'+l));
-  const readAngles=ctrl.userData.dwa_detents;
+  ctrl=object('ControlPivot');mirror=object('MirrorPivot');lid=object('ShieldPivot');
+  grip=object('GripTip');
+  incoming=object('SourcePoint');junction=object('MirrorPoint');
+  ends=labels.map(l=>object('Receiver'+l));
+  readAngles=ctrl.userData.dwa_detents;
   if(!Array.isArray(readAngles)||readAngles.length!==3)throw Error('Expected three authored detents');
+  } catch(error) {
+    disposeLighting();
+    throw error;
+  }
   detents=readAngles;resetModel(model.selected);
   const pickables=[];
   root.traverse(o=>{if(o.isMesh&&o.visible)pickables.push(o);});

@@ -42,6 +42,8 @@ export function createMaterialAssetPool({THREE,fetchAsset,loadKtx2,baseUrl,asset
     cancelled(signal);
     if(!Array.isArray(allowedPaths)||allowedPaths.some(path=>!index.has(path)))throw Error("Unknown shared material dependency");
     const allowed=new Set(allowedPaths), leases=new Map(), failures=[];
+    const parseController=new AbortController();
+    const parseSignal=signal?AbortSignal.any([signal,parseController.signal]):parseController.signal;
     function release(){
       const entries=[...leases.values()];leases.clear();
       // Complete leases release in the same frame as the departing package.
@@ -64,9 +66,10 @@ export function createMaterialAssetPool({THREE,fetchAsset,loadKtx2,baseUrl,asset
         parser.loadImageSource=(sourceIndex,decoder)=>{
           const image=parser.json.images[sourceIndex], path=image?.uri;
           if(!allowed.has(path))return original(sourceIndex,decoder);
+          cancelled(parseSignal);
           if(!leases.has(path)){
             const entry={lease:null,pending:null};
-            entry.pending=pool.acquire(path,signal).then(lease=>{entry.lease=lease;return lease;});
+            entry.pending=pool.acquire(path,parseSignal).then(lease=>{entry.lease=lease;return lease;});
             leases.set(path,entry);
           }
           // Never mutate canonical sampler/color state from another package.
@@ -79,12 +82,11 @@ export function createMaterialAssetPool({THREE,fetchAsset,loadKtx2,baseUrl,asset
       },
     });
     loader.register(plugin);
-    let pending;
-    // GLTFLoader constructs parser plug-ins synchronously per call; concurrent
-    // calls may parse asynchronously, but never observe each other's allowlist.
-    try {pending=loader.parseAsync(bytes,new URL("./",baseUrl).href);}
-    finally {loader.unregister(plugin);}
     try {
+      let pending;
+      // Registration is scoped to the synchronous parser construction.
+      try {pending=loader.parseAsync(bytes,new URL("./",baseUrl).href);}
+      finally {loader.unregister(plugin);}
       const gltf=await pending;
       // Three normally substitutes null on decoder errors. Asset failure must
       // not advance the spatial planner into a visibly incomplete new room.
@@ -110,7 +112,13 @@ export function createMaterialAssetPool({THREE,fetchAsset,loadKtx2,baseUrl,asset
         cancelled(signal);
       }
       return {gltf,release};
-    } catch(error){release();throw error;}
+    } catch(error){
+      parseController.abort();
+      const retiring=[...leases.values()].map(entry=>entry.pending);
+      release();
+      await Promise.allSettled(retiring);
+      throw error;
+    }
   }
   return {parse,isManaged:texture=>managed.has(texture?.source),stats:pool.stats};
 }

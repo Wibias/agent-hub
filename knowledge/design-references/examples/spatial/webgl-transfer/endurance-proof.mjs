@@ -110,7 +110,7 @@ try{
   let notified,unblock, timer;
   const issued=new Promise(ok=>{notified=ok;});
   const hold=new Promise(ok=>{unblock=ok;});
-  const pattern=/\/data\/scene-chart-hall(?:-mobile)?\.glb$/;
+  const pattern=/\/data\/(?:scene-chart-hall(?:-mobile)?|mobile-chart-hall)\.glb$/;
   const gate=async route=>{notified(route.request().url());await hold;await route.continue().catch(()=>{});};
   await page.route(pattern,gate);
   const navigation=e(()=>window.dwaStream.travel("chart-hall"));
@@ -158,6 +158,7 @@ try{
   }
   await page.locator("#shot").screenshot({path:resolve(evidence,"plate-warm.png")});
   report.finalGpu=await sample();
+  report.gpuTiming=report.finalGpu.gpu?.length?"sampled":"unavailable";
   report.finalDevice=await monitor();
   report.finalResources=await getResources();
   report.released=await e(()=>{const a=window.dwaStream;a.close();return {

@@ -82,7 +82,7 @@ export async function startStreamView(manifest, started) {
       : p;
   }
   function packageAssets(p){return (p.path===p.mobilePath?p.mobileMaterialAssets:p.materialAssets)??[];}
-  const {views}=packageIndex(partition);
+  const {views,closure}=packageIndex(partition);
   const smallestAspect=Math.min(...[...views.values()].map(view=>view.camera.aspect));
   const rails=partitionRails(partition);
   const streamPartition={...partition,views:[...partition.views,...rails.routeViews]};
@@ -90,12 +90,13 @@ export async function startStreamView(manifest, started) {
   const gl=renderer.getContext(), samples=Math.max(1,gl.getParameter(gl.SAMPLES)||1);
   const bufferBpp=8*(samples>1?samples+1:1);
   const bufferAllowance=Math.floor(limits.bytes*.48);
+  let resizeAllowance=bufferAllowance;
   let adaptiveResolution=1, resolutionDowngrades=0;
   function frameSize(aspect){
     const width=Math.max(16,Math.min(1150,canvas.parentElement.clientWidth-40));
     const height=Math.round(width/aspect);
     const pixelRatio=Math.min(window.devicePixelRatio||1,limits.pixelRatio,
-      Math.sqrt(bufferAllowance/(width*height*bufferBpp)))*adaptiveResolution;
+      Math.sqrt(Math.max(bufferBpp,resizeAllowance)/(width*height*bufferBpp)))*adaptiveResolution;
     return {width,height,pixelRatio,physicalWidth:Math.max(1,Math.floor(width*pixelRatio)),
       physicalHeight:Math.max(1,Math.floor(height*pixelRatio))};
   }
@@ -141,7 +142,8 @@ export async function startStreamView(manifest, started) {
     return estimateRenderMemory({width:frame.physicalWidth,height:frame.physicalHeight,samples,shadowSizes});
   }
   const startupProbe=manifest.environment ? estimateProbeMemory(manifest.environmentMemory) : {bytes:0,decodeBytes:0};
-  const environmentStartupEstimate=Object.values(frameReserve()).reduce((a,b)=>a+b,0)+startupProbe.bytes+startupProbe.decodeBytes;
+  const environmentStartupEstimate=Object.values(frameReserve()).reduce((a,b)=>a+b,0)+
+    startupProbe.bytes+startupProbe.decodeBytes+byteCache.stats().budget;
   if(params.get("enforce")!=="off"&&environmentStartupEstimate>limits.bytes){
     codec?.dispose?.();lampRig.dispose();renderer.dispose();
     const error=Error("Shared environment startup needs a modeled "+environmentStartupEstimate+" bytes.");
@@ -239,7 +241,7 @@ export async function startStreamView(manifest, started) {
   }
   // With the full comparison loaded, never expose controls in rooms outside the visible working view.
   function activeControls(){
-    const allowed=new Set((motion?[motion.from,motion.to]:[activeRoom])
+    const allowed=closure((motion?[motion.from,motion.to]:[activeRoom])
       .flatMap(id=>views.get(id)?.required??[]));
     return new Map([...allControls()].filter(([id])=>allowed.has(scopeDefs.get(id))));
   }
@@ -278,8 +280,11 @@ export async function startStreamView(manifest, started) {
     control.binding.stopTarget(control.object,"quaternion");
     values.set(id,((values.get(id)??0)+1)%3);paint();
     const out=actions.querySelector("[data-state]");
-    if(out)out.textContent=id.replaceAll("-"," ")+": "+(values.get(id)+1)+" of 3";
+    if(out)out.textContent=controlSummary();
     return true;
+  }
+  function controlSummary(){
+    return [...activeControls().keys()].map(id=>id.replaceAll("-"," ")+": "+((values.get(id)??0)+1)+" of 3").join("  ");
   }
   function renderActions(){
     const last=document.activeElement?.dataset.control;
@@ -290,7 +295,7 @@ export async function startStreamView(manifest, started) {
       button.addEventListener("click",()=>step(id));actions.append(button);
     }
     const out=document.createElement("output");out.dataset.state="";out.setAttribute("aria-live","polite");
-    out.textContent=[...activeControls().keys()].map(id=>id.replaceAll("-"," ")+": "+((values.get(id)??0)+1)+" of 3").join("  ");
+    out.textContent=controlSummary();
     actions.append(out);
     if(last && !actions.querySelector("[data-control='"+last+"']"))nav.querySelector("[aria-current=true]")?.focus();
     else if(last)actions.querySelector("[data-control='"+last+"']")?.focus();
@@ -437,14 +442,28 @@ export async function startStreamView(manifest, started) {
   function close(){
     if(isClosed)return;
     cancelAnimationFrame(clipFrame);
-    isClosed=true;removeEventListener("resize",paint);stream.close();byteCache.clear();abortSignal.abort();
-    codec?.dispose?.();environment.dispose();lampRig.dispose();renderer.dispose();
+    isClosed=true;removeEventListener("resize",resize);const settled=stream.close();
+    byteCache.clear();abortSignal.abort();
+    void settled.then(()=>codec?.dispose?.());
+    environment.dispose();lampRig.dispose();renderer.dispose();
   }
-  addEventListener("resize",paint);
+  function resize(){
+    if(params.get("enforce")!=="off"){
+      const memory=stream.resources().memory;
+      resizeAllowance=Math.max(bufferBpp,Math.min(bufferAllowance,limits.bytes-
+        Math.max(memory.totalBytes,memory.transitionBytes??0)+memory.fixed.backbuffer));
+    }
+    paint();
+  }
+  addEventListener("resize",resize);
   document.querySelectorAll("button[data-mode]").forEach(b=>b.hidden=true);
   nav.hidden=actions.hidden=false;
+  canvas.addEventListener("webglcontextlost",e=>{
+    e.preventDefault();status.textContent="WebGL context lost. Reopen this preview to restore rendering.";close();
+  },{once:true});
   try { await travel(partition.initial); }
-  catch(error) {close();throw error;}
+  catch(error) {if(isClosed)return;close();throw error;}
+  if(isClosed)return;
   clipFrame=requestAnimationFrame(tickClips);
   window.dwaStream={
     animation:{
@@ -489,9 +508,6 @@ export async function startStreamView(manifest, started) {
     sample: count=>sampleFrames(renderer,scene,camera,count),
     close,
   };
-  canvas.addEventListener("webglcontextlost",e=>{
-    e.preventDefault();status.textContent="WebGL context lost. Reopen this preview to restore rendering.";close();
-  },{once:true});
   addEventListener("pagehide",e=>{if(!e.persisted)window.dwaStream?.close();},{once:true});
 }
 

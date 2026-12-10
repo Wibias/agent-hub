@@ -128,13 +128,19 @@ def make_uv(obj):
     uv.active_index = idx
     bpy.ops.object.mode_set(mode="EDIT")
     try:
+        bpy.ops.mesh.reveal(select=True)
         bpy.ops.mesh.select_all(action="SELECT")
-        bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.055,
+        result = bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.055,
                                  margin_method="FRACTION", correct_aspect=True)
+        if "FINISHED" not in result:
+            raise RuntimeError(f"{obj.name}: lightmap UV projection did not finish")
     finally:
         bpy.ops.object.mode_set(mode="OBJECT")
         uv.active_index = old_index
         uv[old_render].active_render = True
+    if not any(poly.area>0 and any(uv[idx].uv[i].vector.length_squared>0 for i in poly.loop_indices)
+               for poly in obj.data.polygons):
+        raise ValueError(f"{obj.name}: lightmap UV projection produced no usable face")
     return idx
 
 def save_linear_exr(image, path):
@@ -153,7 +159,7 @@ def save_linear_exr(image, path):
         settings.file_format, settings.color_mode, settings.color_depth, settings.exr_codec = previous
 
 
-def bake(obj, id_, out, args):
+def receiver_size(obj, args):
     if args.texels_per_meter and "dwa_lightmap_size" not in obj:
         evaluated = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
         mesh = evaluated.to_mesh()
@@ -167,6 +173,10 @@ def bake(obj, id_, out, args):
         size = obj.get("dwa_lightmap_size", args.size)
     if type(size) is not int or not 32 <= size <= 1024 or size & (size - 1):
         raise ValueError(f"{obj.name}: dwa_lightmap_size must be a power of two in 32–1024")
+    return size
+
+
+def bake(obj, id_, out, size):
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
@@ -178,17 +188,17 @@ def bake(obj, id_, out, args):
     im = bpy.data.images.new(id_, width=size, height=size,
                              alpha=False, float_buffer=True, is_data=True)
     im.colorspace_settings.name = "Linear Rec.709"
-    original = list(obj.data.materials)
+    original = [(slot,slot.material) for slot in obj.material_slots]
     materials = []
     try:
         if not original:
             obj.data.materials.append(bpy.data.materials.new(id_ + "-default"))
             materials.append(obj.data.materials[0])
         else:
-            for i, mat in enumerate(original):
+            for slot, mat in original:
                 temp = mat.copy() if mat else bpy.data.materials.new(id_ + "-slot")
-                obj.data.materials[i] = temp
                 materials.append(temp)
+                slot.material = temp
         for temp in materials:
             if not temp.use_nodes:
                 temp.use_nodes = True
@@ -210,8 +220,8 @@ def bake(obj, id_, out, args):
         if not original:
             obj.data.materials.clear()
         else:
-            for i, mat in enumerate(original):
-                obj.data.materials[i] = mat
+            for slot, mat in original:
+                slot.material = mat
         for temp in set(materials):
             if temp.users == 0:
                 bpy.data.materials.remove(temp)
@@ -301,7 +311,9 @@ def render_still(s, cam, out, width=None):
     settings.image_settings.file_format = "PNG"
     settings.image_settings.color_mode = "RGB"
     settings.filepath = str(out / "reference.png")
-    bpy.ops.render.render(write_still=True)
+    result=bpy.ops.render.render(write_still=True)
+    if "FINISHED" not in result or not (out/"reference.png").is_file():
+        raise RuntimeError("Reference render did not produce reference.png")
 
 def capture_probe(s, origin, out, width, filename="environment.exr"):
     old_camera = s.camera
@@ -323,7 +335,9 @@ def capture_probe(s, origin, out, width, filename="environment.exr"):
         settings.image_settings.file_format = "OPEN_EXR"
         settings.image_settings.color_mode, settings.image_settings.color_depth = "RGB", "16"
         settings.filepath = str(out / filename)
-        bpy.ops.render.render(write_still=True)
+        result=bpy.ops.render.render(write_still=True)
+        if "FINISHED" not in result or not (out/filename).is_file():
+            raise RuntimeError(f"Reflection capture did not produce {filename}")
     finally:
         s.camera = old_camera
         (settings.resolution_x, settings.resolution_y, settings.resolution_percentage,
@@ -350,6 +364,8 @@ def light_data(obj):
         r.update(shape=d.shape, width=d.size, height=d.size_y if d.shape in {"RECTANGLE", "ELLIPSE"} else d.size)
     if d.type == "SPOT":
         r.update(angle=d.spot_size * .5, softness=d.spot_blend)
+        if d.use_custom_distance:
+            r["distance"] = d.cutoff_distance
     return r
 
 def main():
@@ -373,8 +389,6 @@ def main():
         if alternate.exists() or any(alternate in d.parents or d in alternate.parents or alternate == d for d in directories):
             raise ValueError("Choose separate new comparison directories")
         directories.append(alternate)
-    out.mkdir(parents=True, exist_ok=False)
-    (out / "lightmaps").mkdir()
     s.render.engine = "CYCLES"
     s.cycles.device = "CPU"
     if args.gpu:
@@ -392,9 +406,6 @@ def main():
     s.render.use_sequencer = False
     for marker in s.timeline_markers:
         marker.camera = None
-    if args.reference:
-        render_still(s, cam, out, args.width)
-
     objects = list(bpy.context.view_layer.objects)
     rendered = [o for o in objects if o.type in {"MESH", "CURVE", "FONT", "SURFACE", "META", "VOLUME", "LIGHT"} and not o.hide_render]
     meshes = [o for o in rendered if o.type == "MESH"]
@@ -403,6 +414,15 @@ def main():
         return "neutral" if r == "static" and args.receiver and not any(
             fnmatchcase(mesh.name, pattern) for pattern in args.receiver) else r
     tagged = [(m, export_role(m)) for m in meshes]
+    sizes = {m: receiver_size(m,args) for m,r in tagged if r=="static"}
+    if not sizes:
+        raise ValueError("Mark at least one visible receiving mesh dwa_role='static'")
+    if args.atlas:
+        pack([dict(id=m.name,zone=zone_of(m),size=size) for m,size in sizes.items()],args.atlas,4)
+    out.mkdir(parents=True, exist_ok=False)
+    (out / "lightmaps").mkdir()
+    if args.reference:
+        render_still(s, cam, out, args.width)
     for m, r in tagged:
         m["dwa_role"] = r
         if "dwa_lightmap" in m:
@@ -450,7 +470,7 @@ def main():
             if tag == "static":
                 if not obj.visible_get():
                     raise ValueError(f"Static receiver '{obj.name}' is not visible in active view layer")
-                row = bake(obj, f"irradiance-{i:04d}", out, args)
+                row = bake(obj, f"irradiance-{i:04d}", out, sizes[obj])
                 if args.atlas or args.partition:
                     row["zone"] = zone_of(obj)
                 maps.append(row)
@@ -479,20 +499,22 @@ def main():
                     reference="reference.png" if args.reference else None)
     def write_manifest(target, data):
         (target / "lighting.json").write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    if comparison:
-        comparison.mkdir(parents=True, exist_ok=False)
-        shutil.copytree(out / "lightmaps", comparison / "lightmaps")
-        if environment:
-            shutil.copyfile(out / environment, comparison / environment)
-        glb(comparison, compressed=bool(args.material_webp and not webp_comparison))
-        write_manifest(comparison, {**manifest, "reference": None})
-    if args.atlas:
-        atlas_pages(maps, s.objects, out, args.atlas)
     if probes:
         manifest["probes"] = probes
         transitions = probe_transitions(objects)
         if transitions:
             manifest["probeTransitions"] = transitions
+    if comparison:
+        comparison.mkdir(parents=True, exist_ok=False)
+        shutil.copytree(out / "lightmaps", comparison / "lightmaps")
+        if environment:
+            shutil.copyfile(out / environment, comparison / environment)
+        for probe_data in probes:
+            shutil.copyfile(out/probe_data["path"],comparison/probe_data["path"])
+        glb(comparison, compressed=bool(args.material_webp and not webp_comparison))
+        write_manifest(comparison, {**manifest, "reference": None})
+    if args.atlas:
+        atlas_pages(maps, s.objects, out, args.atlas)
     if args.partition:
         for entry in maps:
             entry["wireBytes"]=(out/entry["path"]).stat().st_size

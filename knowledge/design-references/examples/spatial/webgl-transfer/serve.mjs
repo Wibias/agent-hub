@@ -20,7 +20,7 @@ export async function serve({ bundle, three, port = 0 }) {
       if (req.method !== "GET") throw new Error("unsupported method");
       if (path === "/") { base = here; file = "viewer.html"; }
       else if (/^\/(?:viewer|lighting|zones|stream-viewer|residency|camera-rail|memory|visibility|transfer-loader|material-assets|animations)\.mjs$/.test(path)) { base = here; file = path.slice(1); }
-      else if (/^\/data\/(?:lighting\.json|scene(?:-[a-z0-9][a-z0-9-]{0,40})?\.glb|reference\.png|environment\.exr|probe-[a-z0-9][a-z0-9-]{0,30}\.exr|lightmaps\/(?:irradiance|page)-\d+\.exr)$/.test(path)) {
+      else if (/^\/data\/(?:lighting\.json|(?:scene(?:-[a-z0-9][a-z0-9-]{0,40})?|mobile-[a-z0-9][a-z0-9-]{0,40})\.glb|reference\.png|environment\.exr|probe-[a-z0-9][a-z0-9-]{0,30}\.exr|lightmaps\/(?:irradiance|page)-\d+\.exr)$/.test(path)) {
         base = data; file = path.slice(6);
       } else if (/^\/data\/assets\/[a-f0-9]{64}\.(?:png|ktx2|webp|jpg)$/.test(path)) {
         base = data; file = path.slice(6);
@@ -34,7 +34,9 @@ export async function serve({ bundle, three, port = 0 }) {
       if (!fs.isFile()) throw new Error("not a file");
       res.writeHead(200, { "Content-Type": mime[extname(resolved)], "Content-Length": fs.size,
         "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff" });
-      createReadStream(resolved).on("error", () => res.destroy()).pipe(res);
+      const body=createReadStream(resolved);
+      res.once("close",()=>body.destroy());
+      body.on("error",()=>res.destroy()).pipe(res);
     } catch { res.writeHead(404).end("Not found."); }
   });
   const url = await new Promise((ok, no) => {

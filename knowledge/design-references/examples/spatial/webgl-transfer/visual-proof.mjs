@@ -22,7 +22,7 @@ try {
   // Some browser builds request favicon separately. Avoid conflating it with a shader error.
   await page.route("**/favicon.ico", route => route.fulfill({ status:204 }));
   await page.goto(preview.url);
-  await page.waitForFunction(() => window.transferProof?.selected === "baked", { timeout:45_000 });
+  await page.waitForFunction(() => window.transferProof?.selected === "baked", undefined, { timeout:45_000 });
   const baked = await page.evaluate(() => ({...window.transferProof}));
   assert.ok(baked.receivers >= meta.maps.length);
   assert.ok(baked.calls > 0 && baked.triangles > 0);

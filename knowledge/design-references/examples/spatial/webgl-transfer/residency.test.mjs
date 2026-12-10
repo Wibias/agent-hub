@@ -13,6 +13,10 @@ const abort=()=>new DOMException("Aborted","AbortError");
 test("package dependency closure is ordered, URL safe, and rejects cycles",()=>{
   assert.deepEqual([...packageIndex(manifest()).closure(["a","b"])],["common","a","b"]);
   assert.equal(partitionPath("scene-a-mobile.glb"),true);
+  assert.equal(partitionPath("mobile-a.glb"),true);
+  const collided=manifest();
+  collided.packages[1].mobilePath=collided.packages[2].path;
+  assert.throws(()=>packageIndex(collided),/Duplicate package path/);
   assert.equal(partitionPath("../scene-a.glb"),false);
   assert.equal(partitionPath("https://example.com/scene-a.glb"),false);
   const c=manifest();c.packages[0].depends=["b"];
@@ -290,4 +294,57 @@ test("mixed tiers can avoid duplicate shared assets that would make an all-compa
   assert.deepEqual(r.resources().qualities,{common:"native",b:"native",c:"compact"});
   assert.equal(r.resources().memory.peakBytes,58);
   r.close();
+});
+
+test("resize during the final decode cannot commit an over-budget handoff",async()=>{
+  let fixed=5, complete, entered;
+  const started=new Promise(resolve=>entered=resolve);
+  const r=createResidency(manifest(),{preload:false,enforceBudget:true,
+    budget:{bytes:45,prefetch:0},fixedBytes:()=>({backbuffer:fixed}),
+    estimatePackage:p=>({residentBytes:p.id==="b"?24:p.id==="common"?1:9,decodeBytes:5}),
+    load:async p=>{if(p.id==="b"){entered();await new Promise(resolve=>complete=resolve);}return p.id;},
+    release(){}});
+  await r.travel("a");
+  const pending=r.travel("b");
+  await started;fixed=25;complete();
+  await assert.rejects(pending,{code:"DWA_STREAM_BUDGET"});
+  assert.deepEqual(r.resources().active,["common","a"]);
+  assert.equal(r.resources().overBudget,false);
+  fixed=5;
+  const retry=r.travel("b");await later();complete();
+  assert.equal(await retry,true);
+  await r.close();
+});
+
+test("failed package parse aborts shared acquisitions and waits for a started image decoder",async()=>{
+  const {createMaterialAssetPool}=await import("./material-assets.mjs");
+  const bytes=new Uint8Array([1,2,3]).buffer;
+  const digest=Buffer.from(await crypto.subtle.digest("SHA-256",bytes)).toString("hex");
+  const path="assets/"+digest+".png";
+  let plugin,finish,entered,closed=0;
+  const decoding=new Promise(resolve=>entered=resolve);
+  class Texture {
+    constructor(image){this.image=image;this.source={};}
+    dispose(){}
+  }
+  const pool=createMaterialAssetPool({THREE:{Texture},fetchAsset:async()=>bytes,
+    baseUrl:"http://127.0.0.1/",assets:[{path,bytes:3,decodedBytes:16}],
+    bitmap:()=>new Promise(resolve=>{finish=resolve;entered();})});
+  const loader={register(fn){plugin=fn;},unregister(){},
+    async parseAsync(){
+      const parser={json:{images:[{uri:path}]},loadImageSource(){}};
+      plugin(parser).beforeRoot();
+      parser.loadImageSource(0).catch(()=>{});
+      await decoding;
+      throw Error("geometry decode failed");
+    }};
+  let settled=false;
+  const rejection=assert.rejects(pool.parse(loader,bytes,undefined,[path]),/geometry decode failed/)
+    .then(()=>{settled=true;});
+  await decoding;await later();
+  assert.equal(settled,false);
+  finish({close(){closed++;}});
+  await rejection;
+  assert.equal(closed,1);
+  assert.equal(pool.stats().entries,0);
 });

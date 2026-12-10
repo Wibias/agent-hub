@@ -133,7 +133,7 @@ def work_assembly(parent, width, depth, contrasting):
     for i in range(9):
         solid('Paper line', parent,(-sheet_w*.18,.128-i*.027,.191),
               (sheet_w*(.26+(i%5)*.044),.0025,.0011),ink,.0007)
-    tide.label('Specimen heading','F I B R E  /  L 7',(-sheet_w*.37,.221,.191),.044,ink,parent)
+    tide.label('Specimen heading','F I B R E  /  L 7',(-sheet_w*.37,min(.221,sheet_d/2-.055-.064),.191),.044,ink,parent)
     centre=(sheet_w*.245,.003)
     ink_verts, ink_faces = [], []
     for k in range(3):
@@ -185,7 +185,7 @@ def work_assembly(parent, width, depth, contrasting):
         y,z=pin_at(a,reach)
         round_part('Press-in travel stop',[(0,-.012),(.011,-.012),(.011,.013),(0,.013)],parent,
                    (rail_x,hinge_y+y,hinge_z+z),bronze,(1,0,0),24)
-    round_part('End-of-travel pin',[(0,-.018),(.010,-.018),(.010,.060),(0,.060)],joint,
+    round_part('End-of-travel pin',[(0,-.018),(.010,-.018),(.010,rail_x-width*.389+.013),(0,rail_x-width*.389+.013)],joint,
                (width*.389,-reach,0),steel,(1,0,0),20)
     solid('Moving crossbar',joint,(0,-travel+.016,0),(width*.81,.050,.037),steel,.012)
     solid('Compliant paper hold-down',joint,(0,-travel+.016,-.0365),(sheet_w*.87,.031,.023),elastomer,.007)

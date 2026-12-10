@@ -79,3 +79,20 @@ test("reject an incompatible package before replacing its live binding",async()=
   pose(a.lever,2);
   assert.ok(binding.owns(a.lever));
 });
+
+test("explicit IDs cannot collide with another object's fallback path",()=>{
+  const root=new THREE.Group(), a=new THREE.Object3D(), b=new THREE.Object3D();
+  a.name="Axle";a.userData.dwa_id="Lever";b.name="Lever";root.add(a,b);
+  const clip=(name,node)=>new THREE.AnimationClip(name,1,[
+    new THREE.VectorKeyframeTrack(node+".position",[0,1],[0,0,0,3,0,0])]);
+  const state=createAnimationState(THREE), binding=state.bind("bench",root,[clip("Axle","Axle"),clip("Lever","Lever")]);
+  binding.mount();state.play("bench","Axle");state.play("bench","Lever");
+  assert.equal(state.snapshot().filter(row=>row.playing).length,2);
+  binding.dispose();
+});
+
+test("incompatible content can retry when a staged animation was never mounted",async()=>{
+  const source=await fixture(), alternative=await fixture({liftName:"New lift"}), state=createAnimationState(THREE);
+  state.bind("room",source.gltf.scene,source.gltf.animations).dispose();
+  assert.doesNotThrow(()=>state.bind("room",alternative.gltf.scene,alternative.gltf.animations).dispose());
+});

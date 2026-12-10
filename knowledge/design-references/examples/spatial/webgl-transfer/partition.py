@@ -1,6 +1,6 @@
 """Spatial packages for the existing transfer manifest; no changes to source scenes."""
 from collections import defaultdict
-from package_material_assets import externalize_material_assets
+from package_material_assets import externalize_material_assets, image_reserve
 import json
 import math
 import re
@@ -98,16 +98,7 @@ def profile_cost(path):
             continue
         view=views[image["bufferView"]]
         at=start+view.get("byteOffset",0)
-        if image.get("mimeType")=="image/png":
-            w,h=struct.unpack_from(">II",blob,at+16)
-        elif image.get("mimeType")=="image/ktx2":
-            w,h=struct.unpack_from("<II",blob,at+20)
-        else:
-            # Unknown embedded formats: count a conservative planning allowance,
-            # never claim this is a measured GPU allocation.
-            texture+=max(view["byteLength"]*8,256*256*4)
-            continue
-        texture+=math.ceil(w*h*4*4/3)
+        texture+=image_reserve(image.get("mimeType"),blob[at:at+view["byteLength"]])
     # Each authored instance can need one extra model matrix on CPU and GPU.
     geometry+=64*sum(1 for n in doc.get("nodes",[]) if n.get("extras",{}).get("dwa_instance") is True)
     return dict(geometryBytes=geometry,textureBytes=texture,wireBytes=len(blob))
@@ -127,6 +118,7 @@ def camera_rails(scene, views, groups):
         raise ValueError("dwa_camera_rails needs a JSON array")
     by_id={row["id"]:row for row in views}
     result=[]
+    directions=set()
     for row in rows:
         a,b=row.get("from"),row.get("to")
         seconds=row.get("seconds")
@@ -134,10 +126,23 @@ def camera_rails(scene, views, groups):
         if (a not in by_id or b not in by_id or a==b or any(i not in groups for i in coverage) or
                 not isinstance(seconds,(int,float)) or not 0.15<=seconds<=20):
             raise ValueError("Invalid camera rail endpoints, swept coverage or duration")
+        start,end=by_id[a]["camera"],by_id[b]["camera"]
+        if start["type"]!=end["type"] or start["aspect"]!=end["aspect"]:
+            raise ValueError(f"{a} -> {b}: incompatible camera projection")
+        reversible=row.get("reversible") is not False
+        keys={(a,b),(b,a)} if reversible else {(a,b)}
+        if keys & directions:
+            raise ValueError(f"{a} -> {b}: duplicate camera rail direction")
+        directions.update(keys)
+        points=row.get("waypoints",[])
+        if not isinstance(points,list) or len(points)>32:
+            raise ValueError(f"{a} -> {b}: camera rail needs at most 32 waypoints")
         waypoints=[dict(position=xyz(point["position"]),**(
-            {"target":xyz(point["target"])} if "target" in point else {})) for point in row.get("waypoints",[])]
+            {"target":xyz(point["target"])} if "target" in point else {})) for point in points]
+        if any(point["position"]==point.get("target") for point in waypoints):
+            raise ValueError(f"{a} -> {b}: waypoint target must differ from its position")
         result.append(dict(zip(("from","to"),(a,b)),ms=seconds*1000,coverage=coverage,
-                           waypoints=waypoints,reversible=row.get("reversible") is not False))
+                           waypoints=waypoints,reversible=reversible))
     return result
 
 
@@ -192,6 +197,7 @@ def export_partition(bpy,out,objects,maps,cam,scene,args,camera_data,zone_of):
         seen.add(zone)
     for zone in groups:
         check(zone)
+    rails=camera_rails(scene,views,groups)
     packages=[]
     profiles=[]
     code_options={}
@@ -235,16 +241,17 @@ def export_partition(bpy,out,objects,maps,cam,scene,args,camera_data,zone_of):
         if approved:
             from compression import compress_glb
             if args.mobile_texture_size:
-                mobile=out/f"scene-{zone}-mobile.glb"
+                mobile=out/f"mobile-{zone}.glb"
                 shutil.copyfile(filepath,mobile)
                 mobile_result=compress_glb(mobile, texture_profile=args.ktx_profile,
                     quality=args.ktx_quality,materials=texture_policy(mobile,bpy,args.mobile_texture_size),**encoder_options)
+            row["compression"]=compress_glb(filepath, texture_profile=args.ktx_profile, quality=args.ktx_quality, materials=approved, **encoder_options)
+            if args.mobile_texture_size:
                 if mobile.read_bytes()!=filepath.read_bytes():
                     row["mobilePath"]=mobile.name
                     row["mobileCompression"]=mobile_result
                 else:
                     mobile.unlink()
-            row["compression"]=compress_glb(filepath, texture_profile=args.ktx_profile, quality=args.ktx_quality, materials=approved, **encoder_options)
         profiles.append((row,filepath,"materialAssets"))
         if row.get("mobilePath"):
             profiles.append((row,out/row["mobilePath"],"mobileMaterialAssets"))
@@ -260,8 +267,9 @@ def export_partition(bpy,out,objects,maps,cam,scene,args,camera_data,zone_of):
         if row.get("mobilePath"):
             row["mobileMemory"]=profile_cost(out/row["mobilePath"])
             row["mobileEstimatedBytes"]=row["mobileMemory"]["geometryBytes"]+row["mobileMemory"]["textureBytes"]+sum(lightmap_cost.values())
-    if args.ktx_profile!="off" and not any(p.get("compression",{}).get("usesKtx2") for p in packages):
+    if args.ktx_profile!="off" and not any(p.get(key,{}).get("usesKtx2") for p in packages
+                                               for key in ("compression","mobileCompression")):
         raise ValueError("No compatible explicitly opted-in material color textures were encoded")
-    return dict(version=1, initial=initial, packages=packages, assets=assets, views=views, rails=camera_rails(scene,views,groups),
+    return dict(version=1, initial=initial, packages=packages, assets=assets, views=views, rails=rails,
                 encodeCacheHits=encode_cache.hits if encode_cache else 0,
                 codecs=dict(texture=args.ktx_profile,geometry=args.geometry_compression))

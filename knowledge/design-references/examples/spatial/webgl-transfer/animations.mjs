@@ -25,7 +25,8 @@ export function createAnimationState(THREE) {
       if (!node.parent) throw Error("Authored clip target outside package: " + track.name);
       path.unshift(node.name || "_" + node.parent.children.indexOf(node));
     }
-    const identity = typeof object.userData?.dwa_id === "string" ? [object.userData.dwa_id] : path;
+    const identity = typeof object.userData?.dwa_id === "string"
+      ? ["authored",object.userData.dwa_id] : ["path",...path];
     // Whole properties are intentional conflict units: two separately indexed
     // tracks cannot safely be combined if one also writes the entire channel.
     return {object,key:key.propertyName,id:JSON.stringify([identity,key.objectName,key.objectIndex,key.propertyName])};
@@ -63,7 +64,7 @@ export function createAnimationState(THREE) {
     if (!pkg) {
       pkg={catalog:new Map([...entries].map(([name,value])=>[name,{duration:value.clip.duration,channels:value.channels}])),
         states:new Map([...entries.keys()].map(name=>[name,{phase:0,rate:1,loop:false,playing:false,applied:false}])),
-        binding:null};
+        binding:null, mounted:false, pending:0};
       packages.set(id,pkg);
     } else {
       if (entries.size!==pkg.catalog.size || [...entries].some(([name,{channels}])=>{
@@ -71,6 +72,7 @@ export function createAnimationState(THREE) {
         return !prior||prior.channels.size!==channels.size||[...channels].some(key=>!prior.channels.has(key));
       })) throw Error("Animation variants must preserve authored clip names and target channels: " + id);
     }
+    pkg.pending++;
     let mixer=null, disposed=false;
     const binding={
       entries,targets,
@@ -78,7 +80,7 @@ export function createAnimationState(THREE) {
         if(disposed)throw Error("Disposed animation binding");
         if(pkg.binding===binding)return;
         pkg.binding?.unmount();
-        pkg.binding=binding;
+        pkg.binding=binding;pkg.mounted=true;
         for(const [name,entry] of entries)pkg.catalog.get(name).duration=entry.clip.duration;
         binding.pose();
       },
@@ -92,6 +94,7 @@ export function createAnimationState(THREE) {
       dispose(){
         if(disposed)return;
         binding.unmount();disposed=true;
+        if(--pkg.pending===0&&!pkg.mounted)packages.delete(id);
         entries.clear();targets.clear();
       },
       owns(object, property){

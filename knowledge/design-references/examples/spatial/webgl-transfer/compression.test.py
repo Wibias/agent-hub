@@ -45,6 +45,8 @@ def fixture(file):
         for name, i in [("Oak", wood), ("Signage", sign), ("Glass", glass), ("Rim", part), ("Unselected", part)]
     ]
     doc["materials"][0]["normalTexture"] = {"index": sign}
+    doc["accessors"]=[dict(bufferView=len(doc["bufferViews"]),count=4,componentType=5126,type="SCALAR")]
+    doc["bufferViews"].append(dict(buffer=0,byteOffset=len(blob),byteLength=16))
     blob.extend(b"preserved-binary")
     doc["buffers"][0]["byteLength"] = len(blob)
     file.write_bytes(_glb_bytes(doc, blob))
@@ -110,7 +112,8 @@ def main():
             assert doc["samplers"][doc["textures"][0]["sampler"]]["minFilter"] == 9729
             assert doc["images"][0]["mimeType"] == "image/ktx2" and _check_ktx(embedded(doc, blob, 0)) == (32, 32, 1)
             assert all(embedded(doc, blob, i) == embedded(old_doc, old_blob, i) for i in [1, 2, 3])
-            assert blob.endswith(b"preserved-binary")
+            view=doc["bufferViews"][doc["accessors"][0]["bufferView"]]
+            assert blob[view["byteOffset"]:view["byteOffset"]+view["byteLength"]]==b"preserved-binary"
             assert {r["reason"] for r in report["skipped"]} >= {"non-opaque-or-invalid-pixels", "protected-or-shared-image"}
             print(profile, report)
 

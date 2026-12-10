@@ -1,4 +1,5 @@
-import { preserveOpaqueTransfer } from "./lighting.mjs";
+import { preserveOpaqueTransfer, probeTargetBytes } from "./lighting.mjs";
+export { probeTargetBytes } from "./lighting.mjs";
 
 // Optional production helpers. The caller owns zone layout, assets and lifetime.
 function ancestry(object, stop) {
@@ -66,9 +67,11 @@ export function instanceStaticZones(THREE, root, { minimum = 3, animatedObjects 
     groups.set(key, group);
   });
   let replaced = 0;
+  try {
   for (const { zone, mesh, members } of groups.values()) {
     if (members.length < minimum) continue;
     const batch = new THREE.InstancedMesh(mesh.geometry, mesh.material, members.length);
+    batches.push({ batch, members });
     batch.name = "Static instances / " + zone.name + " / " + mesh.name;
     batch.layers.mask = mesh.layers.mask;
     batch.renderOrder = mesh.renderOrder;
@@ -80,12 +83,14 @@ export function instanceStaticZones(THREE, root, { minimum = 3, animatedObjects 
     batch.computeBoundingSphere();
     zone.add(batch);
     for (const { mesh: original } of members) original.removeFromParent();
-    batches.push({ batch, members });
     replaced += members.length;
   }
-  return {
-    batches: batches.map(({ batch }) => batch), replaced,
-    restore() {
+  } catch(error) {
+    restore();
+    throw error;
+  }
+  return {batches:batches.map(({batch})=>batch),replaced,restore};
+  function restore() {
       const byParent = new Map();
       for (const { batch, members } of batches.splice(0)) {
         batch.removeFromParent();
@@ -98,21 +103,13 @@ export function instanceStaticZones(THREE, root, { minimum = 3, animatedObjects 
       }
       for (const [parent, members] of byParent) {
         for (const { mesh, index } of members.sort((a, b) => a.index - b.index)) {
+          if(mesh.parent===parent)continue;
           parent.add(mesh);
           parent.children.pop();
           parent.children.splice(index, 0, mesh);
         }
       }
-    },
-  };
-}
-
-// Cube PMREM uses six half-float faces at every authored mip, not one RGBA plane.
-export function probeTargetBytes(target) {
-  const levels = target.texture.mipmaps ?? [];
-  if (target.texture.isCubeTexture)
-    return 6 * 8 * (levels.length ? levels.reduce((n, m) => n + m.width * m.height, 0) : target.width * target.height);
-  return target.width * target.height * 8;
+  }
 }
 
 const axisNames = ["x", "y", "z"];
@@ -161,9 +158,10 @@ function boxUniforms(THREE, bounds, prefix) {
 }
 
 function installShader(THREE, clone, source, values, declarations, signature, specular, irradiance, functions = "") {
+  const compile=clone.onBeforeCompile;
   clone.customProgramCacheKey = () => source.customProgramCacheKey() + "/dwa-probes-v3/" + signature;
   clone.onBeforeCompile = function(shader, renderer) {
-    source.onBeforeCompile.call(this, shader, renderer);
+    compile.call(this, shader, renderer);
     const block = "#include <envmap_physical_pars_fragment>", world = "#include <worldpos_vertex>";
     const environment = THREE.ShaderChunk.envmap_physical_pars_fragment;
     const spec = "return envMapColor.rgb * envMapIntensity;";
@@ -177,6 +175,7 @@ function installShader(THREE, clone, source, values, declarations, signature, sp
     shader.fragmentShader = shader.fragmentShader.replace(block, boxSource + declarations + functions +
       environment.replace(spec, specular).replace(diffuse, irradiance));
   };
+  preserveOpaqueTransfer(THREE,source,clone);
 }
 
 function probeClone(THREE, source, texture, intensity) {
@@ -185,10 +184,11 @@ function probeClone(THREE, source, texture, intensity) {
   if (intensity !== undefined && (!Number.isFinite(intensity) || intensity < 0))
     throw new RangeError("Invalid zone reflection intensity.");
   const clone = source.clone();
-  preserveOpaqueTransfer(THREE,source,clone);
+  const compile=source.onBeforeCompile;
   clone.envMap = texture;
   if (intensity !== undefined) clone.envMapIntensity = intensity;
-  clone.onBeforeCompile = function(shader, renderer) { source.onBeforeCompile.call(this, shader, renderer); };
+  clone.onBeforeCompile = function(shader, renderer) { compile.call(this, shader, renderer); };
+  preserveOpaqueTransfer(THREE,source,clone);
   clone.customProgramCacheKey = () => source.customProgramCacheKey();
   return clone;
 }
@@ -279,7 +279,7 @@ return ${specular?"":"PI * "}dwaSum;`;
   }
   const signature=JSON.stringify([geometry.map(g=>Boolean(g.box)),
     transitions.map(({from,to,axis})=>[indices.get(from),indices.get(to),axis])]);
-  installShader(THREE, clone, source, values, declarations, signature, weightedSample(true), weightedSample(false), weight);
+  installShader(THREE, clone, source, values, declarations, signature, weightedSample(true), "return PI * envMapColor.rgb * envMapIntensity;", weight);
   return clone;
 }
 
@@ -335,7 +335,7 @@ export async function installZoneProbes(THREE, renderer, root, manifest, { loadT
     if (!tagged || !tagged.userData.dwa_zone) return;
     const zone = tagged.userData.dwa_zone;
     const definition = definitions.get(zone);
-    if (!definition) throw new Error("Missing authored probe for zone " + zone);
+    if (!definition) return;
     const dynamic = parents.some(node => node.userData.dwa_role === "dynamic");
     if (dynamic && tagged !== mesh && groups.get(zone).members.length === 1) return;
     const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];

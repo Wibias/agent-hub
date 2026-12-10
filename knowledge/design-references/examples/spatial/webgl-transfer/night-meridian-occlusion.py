@@ -69,16 +69,18 @@ def plate(scene, source, name, zone, origin, size, yaw, depth):
 def add(scene):
     masonry=opaque_cuboid(scene,"Ledger recess oblique baffle",CHART,(-8.27,1.96,1.48),
         (1.84,.34,2.97),(0,math.radians(4),math.radians(-14)),"lime")
+    added=[masonry]
     # These are inert panels: no pick targets, collider proxies, or live light.
     for index,(x,y,z,dx,dz) in enumerate((
         (-8.58,2.88,1.67,.43,.48),(-8.14,2.93,1.67,.37,.45),
         (-8.39,3.05,1.09,.78,.39),(-7.35,2.98,1.24,.58,.76))):
-        plate(scene,CHART_SOURCE,"Ledger recess atlas "+str(index+1),CHART,(x,y,z),(dx,dz),-.09,1-index*.08)
+        added.append(plate(scene,CHART_SOURCE,"Ledger recess atlas "+str(index+1),CHART,(x,y,z),(dx,dz),-.09,1-index*.08))
 
     # A genuine animated, single rigid drawer/shutter; its position moves
     # away from the adjacent authored rail. A finite track is the only writer.
     shutter=opaque_cuboid(scene,"Survey store sliding shutter",BAY,(5.97,6.43,1.43),
         (2.08,.29,2.83),(0,0,math.radians(7)),"blue",moving=True)
+    added.append(shutter)
     for frame,x in ((1,5.97),(16,5.97),(43,4.68),(62,4.68),(89,5.97),(105,5.97)):
         shutter.location.x=x
         shutter.keyframe_insert(data_path="location",frame=frame,group="Horizontal shutter guide")
@@ -88,9 +90,9 @@ def add(scene):
     for index,(x,y,z,dx,dz) in enumerate((
         (6.15,7.66,1.77,.34,.48),(6.31,7.33,1.71,.32,.50),
         (6.15,7.48,1.12,.64,.41),(6.77,7.38,1.22,.64,.69))):
-        plate(scene,BAY_SOURCE,"Survey recess atlas "+str(index+1),BAY,(x,y,z),(dx,dz),.07,1-index*.09)
+        added.append(plate(scene,BAY_SOURCE,"Survey recess atlas "+str(index+1),BAY,(x,y,z),(dx,dz),.07,1-index*.09))
     scene.frame_set(1)
-    return masonry,shutter
+    return added
 
 
 def main():
@@ -101,21 +103,23 @@ def main():
     dest=args.out.resolve()
     if bpy.app.autoexec_fail or bpy.context.preferences.filepaths.use_scripts_auto_execute:
         parser.error("Use --disable-autoexec.")
-    if dest.exists() or dest.suffix.lower()!=".blend":
+    sidecar=dest.with_suffix(".json")
+    if dest.exists() or sidecar.exists() or dest.suffix.lower()!=".blend":
         parser.error("Choose an unused .blend path.")
     if any(name not in scene.objects for name in (CHART_SOURCE,BAY_SOURCE)):
         parser.error("Open a Night Meridian --dense source first.")
-    add(scene)
+    added=add(scene)
     dest.parent.mkdir(parents=True,exist_ok=True)
     objects={}
-    for obj in scene.objects:
-        if not (obj.name.startswith(("Ledger recess ", "Survey recess ", "Survey store "))):
-            continue
+    for obj in added:
         obj.data.calc_loop_triangles()
         objects[obj.name]={"triangles":len(obj.data.loop_triangles),"zone":obj["dwa_zone"],
                            "blocker":bool(obj.get("dwa_occluder")),"target":bool(obj.get("dwa_occludee"))}
-    dest.with_suffix(".json").write_text(json.dumps(objects,indent=2)+"\n",encoding="utf-8")
-    bpy.ops.wm.save_as_mainfile(filepath=str(dest))
+    metadata=json.dumps(objects,indent=2)+"\n"
+    if "FINISHED" not in bpy.ops.wm.save_as_mainfile(filepath=str(dest)) or not dest.is_file():
+        raise RuntimeError(f"Could not save {dest}")
+    with sidecar.open("x",encoding="utf-8") as handle:
+        handle.write(metadata)
 
 
 if __name__=="__main__":

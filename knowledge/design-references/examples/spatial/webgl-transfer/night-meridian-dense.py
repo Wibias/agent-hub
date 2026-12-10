@@ -78,10 +78,9 @@ def _ring(r,half_depth,steps,teeth):
     nu,nv=steps
     vertices=[]
     faces=[]
-    coords=[]
-    for j in range(nv+1):
+    for j in range(nv):
         v=j/nv
-        for i in range(nu+1):
+        for i in range(nu):
             u=i/nu
             a=TAU*u
             b=TAU*v
@@ -89,13 +88,13 @@ def _ring(r,half_depth,steps,teeth):
             camber=.012*math.cos(b*2)+.004*math.sin(b*5)
             rad=r+.046*math.cos(b)+knurl+camber
             vertices.append((rad*math.cos(a),-half_depth*math.sin(b),rad*math.sin(a)))
-            coords.append((u,v))
-    stride=nu+1
+    uv_loops=[]
     for j in range(nv):
         for i in range(nu):
-            at=j*stride+i
-            faces.append((at,at+1,at+stride+1,at+stride))
-    return (vertices,faces),coords
+            face=((j,i),(j,i+1),(j+1,i+1),(j+1,i))
+            faces.append(tuple((v%nv)*nu+u%nu for v,u in face))
+            uv_loops.extend((u/nu,v/nv) for v,u in face)
+    return (vertices,faces),uv_loops
 
 
 def _skinned(tide,put,zone,name,form,material,origin):
@@ -103,7 +102,7 @@ def _skinned(tide,put,zone,name,form,material,origin):
     mesh=put(tide.mesh(name,geometry,material,None,origin),zone)
     layer=mesh.data.uv_layers.new(name='Calibrated face UV')
     for loop in mesh.data.loops:
-        layer.data[loop.index].uv=coords[loop.vertex_index]
+        layer.data[loop.index].uv=coords[loop.index if len(coords)==len(mesh.data.loops) else loop.vertex_index]
     for face in mesh.data.polygons:
         face.use_smooth=True
     return mesh

@@ -8,14 +8,49 @@ from compression import _glb, _glb_bytes, _padded
 EXT={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/ktx2":"ktx2"}
 
 
+def raster_dimensions(mime,payload):
+    if mime=="image/jpeg" and payload.startswith(b"\xff\xd8"):
+        at=2
+        while at<len(payload) and payload[at]==255:
+            while at<len(payload) and payload[at]==255:
+                at+=1
+            if at>=len(payload):
+                break
+            marker=payload[at]
+            at+=1
+            if marker in (0xDA,0xD9) or at+2>len(payload):
+                break
+            size=int.from_bytes(payload[at:at+2],"big")
+            if size<2 or at+size>len(payload):
+                break
+            if marker in (0xC0,0xC1,0xC2,0xC3,0xC5,0xC6,0xC7,0xC9,0xCA,0xCB,0xCD,0xCE,0xCF) and size>=8:
+                h,w=struct.unpack_from(">HH",payload,at+3)
+                return w,h
+            at+=size
+    if mime=="image/webp" and len(payload)>=25 and payload[:4]==b"RIFF" and payload[8:12]==b"WEBP":
+        kind=payload[12:16]
+        if kind==b"VP8X" and len(payload)>=30:
+            return 1+int.from_bytes(payload[24:27],"little"),1+int.from_bytes(payload[27:30],"little")
+        if kind==b"VP8L" and payload[20]==0x2F:
+            packed=int.from_bytes(payload[21:25],"little")
+            return 1+(packed & 0x3FFF),1+((packed>>14) & 0x3FFF)
+        if kind==b"VP8 " and len(payload)>=30 and payload[23:26]==b"\x9d\x01\x2a":
+            return tuple(side & 0x3FFF for side in struct.unpack_from("<HH",payload,26))
+    return None
+
+
 def image_reserve(mime,payload):
-    # Unknown JPEG/WebP dimensions retain the conservative original estimate.
     if mime=="image/png" and len(payload)>=24:
         w,h=struct.unpack_from(">II",payload,16)
     elif mime=="image/ktx2" and len(payload)>=28:
         w,h=struct.unpack_from("<II",payload,20)
     else:
-        return max(len(payload)*8,256*256*4)
+        dimensions=raster_dimensions(mime,payload)
+        if dimensions is None:
+            if mime in ("image/jpeg","image/webp"):
+                raise ValueError(f"Missing dimensions for {mime} material input")
+            return max(len(payload)*8,256*256*4)
+        w,h=dimensions
     if not (1<=w<=16384 and 1<=h<=16384):
         raise ValueError(f"Unbounded shared material input dimensions: {w}x{h}")
     return math.ceil(w*h*4*4/3)

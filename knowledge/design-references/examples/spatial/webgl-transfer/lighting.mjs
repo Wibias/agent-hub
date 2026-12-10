@@ -1,12 +1,13 @@
 /** Install the Blender export without replacing PBR materials or introducing a Three dependency. */
 
-const opaqueTransferShaders=new WeakSet();
+const opaqueTransferShaders=new WeakMap();
 // Only the engine default or one of our position/alpha-preserving edits qualify.
 export function transferPreservesOpaque(THREE, material) {
-  return material?.onBeforeCompile===THREE.Material.prototype.onBeforeCompile||opaqueTransferShaders.has(material);
+  return material?.onBeforeCompile===THREE.Material.prototype.onBeforeCompile||
+    (opaqueTransferShaders.has(material)&&opaqueTransferShaders.get(material)===material.onBeforeCompile);
 }
 export function preserveOpaqueTransfer(THREE, source, copy) {
-  if(transferPreservesOpaque(THREE,source))opaqueTransferShaders.add(copy);
+  if(transferPreservesOpaque(THREE,source))opaqueTransferShaders.set(copy,copy.onBeforeCompile);
 }
 
 const uvAttributes = [ "uv", "uv1", "uv2", "uv3" ];
@@ -29,7 +30,8 @@ function validated(manifest) {
   if (manifest.version === 2) for (const lamp of manifest.lights) {
     if (!["baked", "live"].includes(lamp.contribution) ||
         (lamp.shadowRange !== undefined && (lamp.contribution !== "live" || lamp.type !== "SPOT" ||
-          !Number.isFinite(lamp.shadowRange) || lamp.shadowRange <= .1))) {
+          !Number.isFinite(lamp.shadowRange) || lamp.shadowRange <= .1)) ||
+        (lamp.distance !== undefined && (lamp.type !== "SPOT" || !Number.isFinite(lamp.distance) || lamp.distance <= 0))) {
       throw new Error("Invalid live lighting partition or shadow volume.");
     }
   }
@@ -76,12 +78,18 @@ export function createWorkCamera(THREE, manifest) {
 export function installPracticalLights(THREE, scene, manifest, { rectArea = false, mode = "baked", shadowSize = 1024 } = {}) {
   if (![256,512,1024,2048].includes(shadowSize)) throw Error("Invalid shadow budget");
   if (!["pbr", "baked"].includes(mode)) throw new Error("Expected pbr or baked lighting mode.");
-  const lights = validated(manifest).lights.filter(d =>
-    manifest.version === 1 || mode === "pbr" || d.contribution === "live").map(d => {
+  const rows=validated(manifest).lights.filter(d =>
+    manifest.version === 1 || mode === "pbr" || d.contribution === "live");
+  const vector=value=>Array.isArray(value)&&value.length===3&&value.every(Number.isFinite);
+  for(const d of rows) {
+    if(!vector(d.position)||!vector(d.color)||!vector(d.target)||!Number.isFinite(d.intensity))
+      throw Error("Invalid authored light: "+d.name);
+  }
+  const lights = rows.map(d => {
     const color = new THREE.Color().fromArray(d.color);
     let lamp;
     if (d.type === "SUN") lamp = new THREE.DirectionalLight(color, d.intensity);
-    else if (d.type === "SPOT") lamp = new THREE.SpotLight(color, d.intensity, 0, d.angle, d.softness, 2);
+    else if (d.type === "SPOT") lamp = new THREE.SpotLight(color, d.intensity, d.distance ?? d.shadowRange ?? 0, d.angle, d.softness, 2);
     else if (d.type === "AREA" && rectArea) {
       // The caller must initialize RectAreaLightUniformsLib and calibrate intensity.
       lamp = new THREE.RectAreaLight(color, d.intensity, d.width, d.height);
@@ -90,25 +98,33 @@ export function installPracticalLights(THREE, scene, manifest, { rectArea = fals
     lamp.position.fromArray(d.position);
     if (lamp.target) {
       lamp.target.position.fromArray(d.target);
-      scene.add(lamp.target);
     }
     if (lamp.isRectAreaLight) lamp.lookAt(new THREE.Vector3().fromArray(d.target));
     if (d.shadowRange !== undefined) {
-      lamp.distance = d.shadowRange;
       lamp.castShadow = true;
       lamp.shadow.mapSize.set(shadowSize, shadowSize);
       lamp.shadow.camera.near = .1;
       lamp.shadow.camera.far = d.shadowRange;
+      if(d.distance!==undefined&&d.distance!==d.shadowRange){
+        const {shadow}=lamp;
+        // Three otherwise uses the light cutoff as the shadow camera's far plane.
+        const shadowLight=Object.create(lamp,{distance:{value:d.shadowRange}});
+        const update=shadow.updateMatrices.bind(shadow);
+        shadow.updateMatrices=()=>update(shadowLight);
+      }
       lamp.shadow.normalBias = .008;
       lamp.shadow.bias = -.00012;
     }
-    scene.add(lamp);
     return lamp;
   });
-  return { lights, dispose: () => { for (const lamp of lights) { lamp.target?.removeFromParent(); lamp.removeFromParent(); lamp.dispose?.(); } } };
+  const dispose=()=>{ for(const lamp of lights){lamp.target?.removeFromParent();lamp.removeFromParent();lamp.dispose?.();} };
+  try {
+    for(const lamp of lights){if(lamp.target)scene.add(lamp.target);scene.add(lamp);}
+  } catch(error){dispose();throw error;}
+  return {lights,dispose};
 }
 
-function attachStaticShader(material, legacy) {
+function attachStaticShader(THREE, material, legacy) {
   material.customProgramCacheKey = () => "dwa-transfer-static-diffuse/" + (legacy ? "v1" : "v2");
   material.onBeforeCompile = shader => {
     const start = "#include <lights_fragment_maps>";
@@ -119,7 +135,13 @@ function attachStaticShader(material, legacy) {
     shader.fragmentShader = shader.fragmentShader
       // Ambient/IBL diffuse is already in the bake. Preserve live direct light,
       // including its shadow factor, and environment specular.
-      .replace(start, "irradiance = vec3(0.0);\n" + start + "\niblIrradiance = vec3(0.0);");
+      .replace(start, "irradiance = vec3(0.0);\n" + start);
+    const endChunk=THREE.ShaderChunk.lights_fragment_end;
+    const indirect=/^\s*RE_IndirectSpecular\(.*\);/m;
+    if(!indirect.test(endChunk))throw Error("Three.js indirect specular routing changed.");
+    shader.fragmentShader=shader.fragmentShader.replace(end,endChunk.replace(indirect,call=>
+      "\nvec3 dwaBakedDiffuse = reflectedLight.indirectDiffuse;\n"+call+
+      "\nreflectedLight.indirectDiffuse = dwaBakedDiffuse;\n"));
     if (legacy) shader.fragmentShader = shader.fragmentShader.replace(end, end + "\nreflectedLight.directDiffuse = vec3(0.0);");
   };
 }
@@ -216,7 +238,7 @@ export async function applyBakedLighting(THREE, root, manifest, {
         bound.lightMapIntensity = gain;
         // The Cycles bake already carries geometry occlusion. Do not apply a second AO.
         bound.aoMap = null;
-        attachStaticShader(bound, manifest.version === 1);
+        attachStaticShader(THREE, bound, manifest.version === 1);
         preserveOpaqueTransfer(THREE,material,bound);
         variants.set(key, bound);
         return bound;
@@ -258,13 +280,7 @@ export async function installReflectionEnvironment(THREE, renderer, scene, manif
   scene.environment = target.texture;
   scene.environmentRotation.y = rotation;
   scene.environmentIntensity = intensity;
-  let pmremBytes=target.width*target.height*8;
-  if (target.texture.isCubeTexture) {
-    pmremBytes*=6;
-    for(let edge=target.width;edge>1;){
-      edge=Math.floor(edge/2);pmremBytes+=edge*edge*8*6;
-    }
-  }
+  const pmremBytes=probeTargetBytes(target);
   return { pmremBytes, dispose() {
     if (scene.environment === target.texture) {
       scene.environment = previous.environment;
@@ -273,4 +289,12 @@ export async function installReflectionEnvironment(THREE, renderer, scene, manif
     }
     target.dispose();
   } };
+}
+
+// Cube PMREM uses six half-float faces at every authored mip, not one RGBA plane.
+export function probeTargetBytes(target) {
+  const levels = target.texture.mipmaps ?? [];
+  if (target.texture.isCubeTexture)
+    return 6 * 8 * (levels.length ? levels.reduce((n, m) => n + m.width * m.height, 0) : target.width * target.height);
+  return target.width * target.height * 8;
 }

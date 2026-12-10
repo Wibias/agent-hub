@@ -460,9 +460,10 @@ def compress_glb(path, *, texture_profile="off", quality=85, max_size=None,
     doc["buffers"][0]["byteLength"] = len(compact)
     final = _glb_bytes(doc, compact)
     temporary = path.with_suffix(path.suffix + ".ktx-staging")
-    with temporary.open("xb") as handle:
-        handle.write(final)
+    handle=temporary.open("xb")
     try:
+        with handle:
+            handle.write(final)
         temporary.replace(path)
     finally:
         temporary.unlink(missing_ok=True)

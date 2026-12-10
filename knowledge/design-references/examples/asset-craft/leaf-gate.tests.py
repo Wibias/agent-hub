@@ -51,6 +51,16 @@ class LeafGateFit(unittest.TestCase):
         pin = s.objects['End-of-travel pin']
         stops = [o for o in s.objects if o.name.startswith('Press-in travel stop')]
         self.assertEqual(len(stops), 2)
+        guides = [o for o in s.objects if o.name.startswith('Arcuate guide cheek')]
+        self.assertEqual(len(guides),2)
+        inv=self.joint.parent.matrix_world.inverted()
+        def axial_span(o):
+            coords=[(inv @ v).x for v in vertices(o)]
+            return min(coords),max(coords)
+        pin_lo,pin_hi=axial_span(pin)
+        for fixed in stops+guides:
+            fixed_lo,fixed_hi=axial_span(fixed)
+            self.assertGreater(min(pin_hi,fixed_hi)-max(pin_lo,fixed_lo),.008,fixed.name)
         radii = []
         for f in (1, 10, 20, 31):
             s.frame_set(f)
@@ -65,6 +75,15 @@ class LeafGateFit(unittest.TestCase):
                 self.assertGreaterEqual(distance,.021-1e-4)
                 self.assertLess(distance,.022)
         self.assertAlmostEqual(max(radii),min(radii),places=5)
+
+    def test_heading_inside_specimen_sheet(self):
+        inv=self.joint.parent.matrix_world.inverted()
+        sheet=[inv @ v for v in vertices(self.scene.objects['Specimen sheet'])]
+        text=self.scene.objects['Specimen heading'].evaluated_get(bpy.context.evaluated_depsgraph_get())
+        corners=[inv @ text.matrix_world @ Vector(corner) for corner in text.bound_box]
+        for axis in (0,1):
+            self.assertLessEqual(max(v[axis] for v in corners),max(v[axis] for v in sheet))
+            self.assertGreaterEqual(min(v[axis] for v in corners),min(v[axis] for v in sheet))
 
     def test_support_foot_bears_on_plate_and_floor(self):
         floor_z = max(v.z for v in vertices(self.scene.objects['Limecrete floor']))

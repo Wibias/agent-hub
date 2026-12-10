@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {packageIndex} from "./residency.mjs";
+import {partitionRails} from "./camera-rail.mjs";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -15,6 +16,7 @@ const maps = new Map(meta.maps.map(m => [m.id, m]));
 assert.equal(maps.size, meta.maps.length);
 assert.ok(maps.size);
 const list=meta.partition?[...packageIndex(meta.partition).index.values()]:[{id:"main",path:"scene.glb",maps:[...maps.keys()]}];
+if (meta.partition) partitionRails(meta.partition);
 let glbBytes=0, staticCount=0, dynamicCount=0, animationClips=0;
 const seenMaps=new Set(), controlIds=new Set(), materialImages=[], packages=[];
 const assets=new Map(), nativeAssets=new Set();
@@ -139,16 +141,17 @@ for (const row of meta.maps) {
       rect[2] <= a || rect[0] >= c || rect[3] <= b || rect[1] >= d, "Atlas gutters overlap");
     previous.push(rect); rectangles.set(row.path, previous);
   } else if (row.size) assert.ok(parsed.width === row.size && parsed.height === row.size);
-  // EXRLoader default HalfFloat. Capture the count of positive finite red samples,
+  // EXRLoader default HalfFloat. Capture the count of positive finite RGB texels,
   // not file size or manifest flags as a proxy for a successful bake.
   let lit = 0;
   for (let j = y; j < y + height; j++) for (let i = x; i < x + width; i++) {
-    const half = parsed.data[(j * parsed.width + i) * 4];
-    if (half > 0 && half < 0x7c00) lit++;
+    let anyLit=false;
     for (let c=0;c<3;c++) {
       const sample = parsed.data[(j * parsed.width + i) * 4 + c];
+      if(sample > 0 && sample < 0x7c00) anyLit=true;
       if(sample > 0x3c00 && sample < 0x7c00) rgbSamplesAboveOne++;
     }
+    if(anyLit)lit++;
   }
   lumaSamples.push({ object: row.object, lit, texels: width * height });
 }

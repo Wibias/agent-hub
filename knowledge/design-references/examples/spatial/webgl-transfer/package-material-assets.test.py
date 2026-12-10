@@ -2,7 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 from compression import _glb, _glb_bytes
-from package_material_assets import externalize_material_assets
+from package_material_assets import externalize_material_assets, image_reserve
+from partition import profile_cost
+import struct
 
 def glb(tmp,name,color,sampler=9729):
     pixel=b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x40\x00\x00\x00\x40"+bytes([color])*40
@@ -36,13 +38,28 @@ class MaterialAssets(unittest.TestCase):
             self.assertEqual((tmp/path).read_bytes(),source)
             self.assertEqual(assets[0]["decodedBytes"],2*21846)
             self.assertEqual(unique.read_bytes(),original)
-            for x in (p,q):
+            for x,filter_ in ((p,9729),(q,9728)):
                 doc,buf=_glb(x.read_bytes())
+                self.assertEqual(doc["samplers"][doc["textures"][0]["sampler"]]["magFilter"],filter_)
                 self.assertEqual(doc["images"][0]["uri"],path)
                 self.assertNotIn("bufferView",doc["images"][0])
                 self.assertEqual(doc["accessors"][0]["bufferView"],1)
                 self.assertEqual(buf[doc["bufferViews"][1]["byteOffset"]:][:8],b"geomvary")
                 self.assertLess(len(buf),len(source))
+
+    def test_shared_and_embedded_rasters_charge_dimensions_not_wire_bytes(self):
+        jpeg=bytes.fromhex("ffd8ffc0000b080800080001011100ffd9")
+        webp=b"RIFF"+struct.pack("<I",22)+b"WEBPVP8X"+struct.pack("<I",10)+bytes(4)+bytes.fromhex("ff0700ff0700")
+        expected=22_369_622
+        with tempfile.TemporaryDirectory() as t:
+            for mime,data in (("image/jpeg",jpeg),("image/webp",webp)):
+                self.assertEqual(image_reserve(mime,data),expected)
+                p=Path(t)/"raster.glb"
+                doc={"asset":{"version":"2.0"},"buffers":[{"byteLength":len(data)}],
+                     "bufferViews":[{"buffer":0,"byteLength":len(data)}],
+                     "images":[{"bufferView":0,"mimeType":mime}]}
+                p.write_bytes(_glb_bytes(doc,data))
+                self.assertEqual(profile_cost(p)["textureBytes"],expected)
 
     def test_does_not_extract_same_room_across_profiles(self):
         with tempfile.TemporaryDirectory() as t:

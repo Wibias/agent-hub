@@ -5,7 +5,10 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { serve } from "./serve.mjs";
 
-const [tiles, atlas, three, entry, chrome, evidence, backend = "gpu", webp, order = "forward"] = process.argv.slice(2);
+const [tiles, atlas, three, entry, chrome, evidence, backend = "gpu", extra, explicitOrder] = process.argv.slice(2);
+const orderOnly=explicitOrder===undefined&&["forward","reverse"].includes(extra);
+const order=orderOnly?extra:explicitOrder??"forward";
+const webp=orderOnly?undefined:extra;
 if (!evidence || !["gpu","software"].includes(backend) || !["forward","reverse"].includes(order)) throw new Error(
   "Usage: node scale-proof.mjs TILES ATLAS THREE_DIR PLAYWRIGHT_ENTRY CHROME_EXE NEW_EVIDENCE_DIR [gpu|software] [WEBP_BUNDLE] [forward|reverse]");
 const {chromium} = await import(pathToFileURL(resolve(entry)).href);

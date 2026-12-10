@@ -29,6 +29,8 @@ const profiles = Object.freeze({
   "mobile-all": { budget: "mobile", all: true },
   "desktop-cache": {budget:"desktop",cache:true},
   "mobile-cache": {budget:"mobile",cache:true},
+  "desktop-occlusion-on": {budget:"desktop",occlusion:true},
+  "mobile-occlusion-on": {budget:"mobile",occlusion:true},
   "desktop-unoptimized": { budget: "desktop", ablate: "all" },
   "mobile-unoptimized": { budget: "mobile", ablate: "all" },
   ...Object.fromEntries(["desktop", "mobile"].flatMap(budget =>
@@ -90,6 +92,7 @@ function queryFor(profile) {
   const p = new URLSearchParams({ budget: profile.budget });
   if (profile.noPrefetch) p.set("prefetch", "off");
   if (profile.cache) p.set("cache","on");
+  if (profile.occlusion) p.set("occlusion","hierarchy");
   if (profile.all) p.set("all", "1");
   if (profile.ablate) for (const [k,v] of Object.entries({ lod: "off", occlusion: "off", batch: "off", probes: "global" })) {
     if (profile.ablate === "all" || profile.ablate === k) p.set(k,v);
@@ -330,7 +333,7 @@ async function cancelProbe(url, profile, result) {
     let heldRequest;
     const continuationFailures = [];
     const gate = new Promise(resolve => { unblock = resolve; });
-    const asset = new RegExp("/data/scene-" + target + "(?:-mobile)?\\.glb(?:\\?|$)");
+    const asset = new RegExp("/data/(?:scene-" + target + "(?:-mobile)?|mobile-" + target + ")\\.glb(?:\\?|$)");
     let resolveStarted;
     const started = new Promise(resolve => { resolveStarted = resolve; });
     const handler = async route => {
@@ -398,10 +401,11 @@ try {
   try {
     const page = await pixelContext.newPage();
     for (const order of ["forward", "reverse"]) for (const budget of ["desktop", "mobile"]) {
-      const base = order + "-" + budget;
-      const streamed = report.runs[base];
-      if (!streamed?.residency) continue;
       for (const other of selected.filter(name => profiles[name].budget === budget && name !== budget)) {
+        const baseline=profiles[other].ablate==="occlusion"?budget+"-occlusion-on":budget;
+        const base=order+"-"+baseline;
+        const streamed=report.runs[base];
+        if(!streamed?.residency)continue;
         const key = order + "-" + other, candidate = report.runs[key];
         if (!candidate?.residency) continue;
         const proof = report.comparisons[key] = { against: base, pixels: [] };

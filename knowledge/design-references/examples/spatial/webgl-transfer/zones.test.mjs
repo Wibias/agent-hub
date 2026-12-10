@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
-import { createZoneProbeMaterial, instanceStaticZones } from "./zones.mjs";
+import { createZoneProbeMaterial, installZoneProbes, instanceStaticZones } from "./zones.mjs";
 
 const packagePath = process.env.THREE_PACKAGE_DIR;
 if (!packagePath) throw new Error("Set THREE_PACKAGE_DIR to the installed Three.js package directory.");
@@ -241,9 +241,12 @@ test("real WebGL: local PMREM projections and transitions, plus pixel-stable ins
           ],
         }, {baseUrl:location.href,loadTexture(url){
           const palette={sw:[.45,.015,.015,1],se:[.015,.45,.015,1],nw:[.015,.015,.45,1],ne:[.45,.45,.45,1]};
-          const id=url.match(/probe-(..).exr$/)[1], size=id==="sw"?128:64;
+          const id=url.match(/probe-(..).exr$/)[1], size=id==="sw"?2048:64;
           const values=new Float32Array(size * (size/2) * 4);
-          for(let j=0;j<values.length;j+=4)values.set(palette[id],j);
+          for(let j=0;j<values.length;j+=4){
+            values.set(palette[id],j);
+            if(id==="sw")values[j]*=1+.08*Math.sin((j/4%size)*Math.PI*24/size);
+          }
           const tex=new T.DataTexture(values,size,size/2,T.RGBAFormat,T.FloatType);
           tex.needsUpdate=true;
           return tex;
@@ -278,7 +281,7 @@ test("real WebGL: local PMREM projections and transitions, plus pixel-stable ins
       assert.ok(ramp.every(([r, b], i) => i === 0 || (r <= ramp[i - 1][0] && b >= ramp[i - 1][1])), JSON.stringify(ramp));
       assert.ok(ramp[2].every((n, i) => Math.abs(n - ramp[3][i]) <= 10), JSON.stringify(ramp));
       // Three allocates at least 256² per face, even with small EXRs.
-      assert.equal(pmremBytes, 4 * 6 * 8 * (256 ** 2 + 128 ** 2 + 64 ** 2 + 32 ** 2 + 16 ** 2 + 8 ** 2));
+      assert.equal(pmremBytes, 6 * 8 * (512 ** 2 + 4*(256 ** 2 + 128 ** 2 + 64 ** 2 + 32 ** 2 + 16 ** 2 + 8 ** 2)));
       const [r,g,b] = sweep[0];
       assert.ok(r > g + 75 && r > b + 75, JSON.stringify(sweep[0]));
       assert.ok(Math.max(...sweep[20].slice(0,3)) - Math.min(...sweep[20].slice(0,3)) < 8, JSON.stringify(sweep[20]));
@@ -290,3 +293,40 @@ test("real WebGL: local PMREM projections and transitions, plus pixel-stable ins
       context.diagnostic("Four-way overlap, continuous 41-frame move and pan: largest channel step "+maxFrameStep+"/255.");
     } finally { await browser.close(); }
   });
+
+test("a local probe in another room does not prevent the global fallback",async()=>{
+  const root=new THREE.Group(), east=new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial());
+  east.userData.dwa_zone="east";root.add(east);
+  const handle=await installZoneProbes(THREE,null,root,
+    {probes:[{zone:"west",path:"probe-west.exr",position:[0,0,0]}]},
+    {baseUrl:"http://127.0.0.1/",loadTexture(){throw Error("unnecessary probe load");}});
+  assert.equal(handle.receivers,0);
+  handle.dispose();east.geometry.dispose();east.material.dispose();
+});
+
+test("a material only retains its opacity proof while its tested shader is installed", async()=>{
+  const {transferPreservesOpaque,preserveOpaqueTransfer}=await import("./lighting.mjs");
+  const source=new THREE.MeshStandardMaterial(), copy=source.clone();
+  copy.onBeforeCompile=()=>{};
+  preserveOpaqueTransfer(THREE,source,copy);
+  assert.equal(transferPreservesOpaque(THREE,copy),true);
+  copy.onBeforeCompile=()=>{throw Error("different shader");};
+  assert.equal(transferPreservesOpaque(THREE,copy),false);
+  copy.dispose();source.dispose();
+});
+
+test("spot cutoff is separate from the Three shadow projection, including after update",async()=>{
+  const {installPracticalLights}=await import("./lighting.mjs");
+  const scene=new THREE.Scene();
+  const spot={name:"Bench spot",type:"SPOT",position:[0,0,1],target:[0,0,0],color:[1,1,1],
+    intensity:10,contribution:"live",distance:3,shadowRange:8,angle:.5,softness:.2};
+  const manifest={version:2,maps:[],camera:{aspect:1},render:{exposure:1},lights:[spot]};
+  const rig=installPracticalLights(THREE,scene,manifest);
+  scene.updateMatrixWorld(true);
+  const lamp=rig.lights[0];lamp.shadow.updateMatrices(lamp);
+  assert.equal(lamp.distance,3);assert.equal(lamp.shadow.camera.far,8);
+  rig.dispose();assert.equal(scene.children.length,0);
+  assert.throws(()=>installPracticalLights(THREE,scene,{...manifest,lights:[spot,
+    {name:"Broken light",type:"POINT",contribution:"baked",color:[1,1,1],intensity:1}]},{mode:"pbr"}),/Invalid authored light/);
+  assert.equal(scene.children.length,0);
+});

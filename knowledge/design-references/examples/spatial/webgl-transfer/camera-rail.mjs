@@ -6,10 +6,12 @@ export function partitionRails(partition) {
   const packages = new Set(partition.packages.map(row => row.id));
   const map = new Map(), routeViews = [];
   if (partition.rails !== undefined && !Array.isArray(partition.rails)) throw Error("Invalid camera rails");
-  for (const [index, rail] of (partition.rails ?? []).entries()) {
+  let routeIndex=0;
+  for (const rail of partition.rails ?? []) {
     const from = views.get(rail.from), to = views.get(rail.to);
-    const id = "rail-internal-" + index;
-    if (!from || !to || from === to || views.has(id) || from.camera.type !== to.camera.type ||
+    let id;
+    do { id = "rail-internal-" + routeIndex++; } while (views.has(id));
+    if (!from || !to || from === to || from.camera.type !== to.camera.type ||
         from.camera.aspect !== to.camera.aspect ||
         !Number.isFinite(rail.ms) || rail.ms < 150 || rail.ms > 20_000 ||
         !Array.isArray(rail.coverage) || rail.coverage.some(key => !packages.has(key)) ||
@@ -50,7 +52,8 @@ export function createRailMotion(THREE, from, to, {waypoints, forward}) {
     const lengths=spline.getLengths();
     const raw=(index+1)/(keys.length-1)*(lengths.length-1), i=Math.floor(raw);
     const travelled=THREE.MathUtils.lerp(lengths[i],lengths[i+1]??lengths[i],raw-i);
-    orientations.push({t:length>1e-8?travelled/length:(index+1)/(keys.length-1),q:c.quaternion.clone()});
+    const t=length>1e-8?travelled/length:(index+1)/(keys.length-1);
+    if(t>orientations.at(-1).t&&t<1)orientations.push({t,q:c.quaternion.clone()});
   }
   orientations.push({t:1,q:routeEnd.quaternion.clone()});
   return (camera,fraction)=>{

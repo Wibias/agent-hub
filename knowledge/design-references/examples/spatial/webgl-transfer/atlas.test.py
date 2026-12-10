@@ -7,6 +7,7 @@ class AtlasTest(unittest.TestCase):
     def test_world_density_with_bounds(self):
         for area, expected in [(0, 32), (1, 32), (4, 64), (30, 128), (500, 128)]:
             self.assertEqual(tile_size(area, 20, 128), expected)
+        self.assertEqual(tile_size(4,1e308,128),128)
         for area in (-1, float("nan")):
             with self.assertRaises(ValueError):
                 tile_size(area, 20, 128)

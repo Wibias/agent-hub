@@ -26,7 +26,7 @@ export function createByteCache(maxBytes) {
 }
 
 const idPattern = /^[a-z0-9][a-z0-9-]{0,40}$/;
-const pathPattern = /^(scene-[a-z0-9][a-z0-9-]{0,40}(?:-mobile)?\.glb|lightmaps\/(?:irradiance|page)-\d+\.exr|probe-[a-z0-9][a-z0-9-]{0,40}\.exr|environment\.exr)$/;
+const pathPattern = /^((?:scene|mobile)-[a-z0-9][a-z0-9-]{0,40}\.glb|lightmaps\/(?:irradiance|page)-\d+\.exr|probe-[a-z0-9][a-z0-9-]{0,40}\.exr|environment\.exr)$/;
 export const partitionPath = path => typeof path === "string" && pathPattern.test(path);
 export const budgets = Object.freeze({
   desktop:Object.freeze({bytes:96*2**20, prefetch:2, pixelRatio:2}),
@@ -36,13 +36,17 @@ function validId(id) { return typeof id==="string" && idPattern.test(id); }
 export function packageIndex(partition) {
   if (partition?.version!==1 || !Array.isArray(partition.packages) || !partition.packages.length ||
       !Array.isArray(partition.views) || !partition.views.length) throw Error("Invalid partition");
-  const index=new Map(), views=new Map();
+  const index=new Map(), views=new Map(), paths=new Set();
   for(const p of partition.packages) {
     if(!validId(p.id)||index.has(p.id)||!partitionPath(p.path)||!p.path.endsWith(".glb")||
        (p.mobilePath!==undefined && (!partitionPath(p.mobilePath)||!p.mobilePath.endsWith(".glb")))||
        !Number.isSafeInteger(p.estimatedBytes)||p.estimatedBytes<0||
        !Array.isArray(p.depends)||!Array.isArray(p.maps)||
        p.maps.some(m=>!validId(m))) throw Error("Invalid package");
+    for (const path of [p.path,p.mobilePath].filter(Boolean)) {
+      if(paths.has(path))throw Error('Duplicate package path: '+path);
+      paths.add(path);
+    }
     index.set(p.id,p);
   }
   function closure(ids) {
@@ -73,9 +77,12 @@ export function packageIndex(partition) {
 export function leasePool(load, dispose, bytes=()=>0, {waitForRetire=false}={}) {
   const entries=new Map();
   let loads=0, releases=0;
+  const retiring=new Map();
   const abortError=()=>new DOMException("Aborted","AbortError");
   function acquire(key,signal) {
     if(signal?.aborted) return Promise.reject(abortError());
+    const previous=retiring.get(key);
+    if(previous)return previous.then(()=>acquire(key,signal));
     let current=entries.get(key);
     if(!current) {
       const controller=new AbortController();
@@ -96,7 +103,14 @@ export function leasePool(load, dispose, bytes=()=>0, {waitForRetire=false}={}) 
       released=true;
       if(--e.refs===0) {
         if(entries.get(key)===e)entries.delete(key);
-        if(e.ready)dispose(e.value); else e.controller.abort();
+        if(e.ready)dispose(e.value);
+        else {
+          if(waitForRetire) {
+            const retired=e.promise.then(()=>{},()=>{}).finally(()=>retiring.delete(key));
+            retiring.set(key,retired);
+          }
+          e.controller.abort();
+        }
         releases++;
       }
     };
@@ -328,6 +342,8 @@ export function createResidency(partition,{
       admit(overlap);
       for(const id of required)if(entries.has(id)&&entries.get(id).quality!==planned.get(id))evict(id);
       await Promise.all([...required].map(ensure));
+      if(token!==generation||closed)return false;
+      admit(overlap);
     } catch(error) {
       if(token!==generation||closed)return false;
       staging=false;
@@ -366,6 +382,10 @@ export function createResidency(partition,{
         qualities:Object.fromEntries(resident.map(id=>[id,entries.get(id).quality])),
         estimatedBytes:sum(resident),budget:budget.bytes,overBudget:working.overBudget,memory:working,...metrics};
     },
-    close(){closed=true;generation++;staging=false; retain(new Set());current=new Set();desired=new Set();target=new Set();planned.clear();room=null;},
+    close(){
+      const settling=new Set([decoderTail,...[...running,...entries.values()].map(item=>item.promise)]);
+      closed=true;generation++;staging=false;retain(new Set());current=new Set();desired=new Set();target=new Set();planned.clear();room=null;
+      return Promise.allSettled(settling);
+    },
   };
 }

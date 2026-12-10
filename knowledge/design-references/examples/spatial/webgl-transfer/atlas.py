@@ -7,6 +7,8 @@ def tile_size(area, density, limit):
     if not math.isfinite(area) or area < 0 or not math.isfinite(density) or density <= 0:
         raise ValueError("Invalid area or lightmap density")
     side = math.sqrt(area) * density
+    if side >= limit:
+        return limit
     return min(limit, max(32, 2 ** math.ceil(math.log2(max(1, side)))))
 
 

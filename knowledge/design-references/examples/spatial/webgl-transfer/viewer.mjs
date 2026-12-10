@@ -21,6 +21,19 @@ try {
   if (manifest.partition) {
     await (await import("./stream-viewer.mjs")).startStreamView(manifest, started);
   } else {
+  const referenceButton=controls.find(button=>button.dataset.mode==="reference");
+  const showReference=async()=>{
+    await still.decode();
+    canvas.hidden=true;still.hidden=false;
+    report.selected="reference";window.transferProof=report;
+    controls.forEach(button=>button.setAttribute("aria-pressed",String(button===referenceButton)));
+    status.textContent="Cycles reference, original geometry";
+  };
+  if(manifest.reference==="reference.png") {
+    still.src=new URL(manifest.reference,baseUrl).href;
+    referenceButton?.addEventListener("click",showReferenceFallback);
+  }
+  function showReferenceFallback(){void showReference().catch(fail);}
   await new Promise(resolve => requestAnimationFrame(resolve));
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   configureRenderer(THREE, renderer, manifest);
@@ -28,7 +41,11 @@ try {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#272b2e");
   const camera = createWorkCamera(THREE, manifest);
-  const gltf = await new GLTFLoader().loadAsync(new URL(manifest.scene, baseUrl).href);
+  const gltf = await new GLTFLoader().loadAsync(new URL(manifest.scene, baseUrl).href).catch(error=>{
+    renderer.dispose();
+    for(const button of controls)if(button!==referenceButton)button.disabled=true;
+    throw error;
+  });
   scene.add(gltf.scene);
   const exr = new EXRLoader(), loadTexture = url => exr.loadAsync(url);
   RectAreaLightUniformsLib.init();
@@ -125,6 +142,8 @@ try {
     }
     controls.forEach(button => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
     report.selected = mode;
+    report.readyMs ??= Math.round(performance.now()-started);
+    window.transferProof=report;
     report.receivers = handle?.receivers ?? 0;
     report.lightmapTextures = handle?.lightmapTextures ?? 0;
     report.lightmapBytes = handle?.lightmapBytes ?? 0;
@@ -155,12 +174,9 @@ try {
       }
     } finally { for (const control of controls) control.disabled = control.dataset.mode === "reference" && !manifest.reference; }
   }
-  if (manifest.reference) still.src = new URL(manifest.reference, baseUrl).href;
+  referenceButton?.removeEventListener("click",showReferenceFallback);
   controls.forEach(btn => btn.addEventListener("click", () => pick(btn.dataset.mode).catch(fail)));
   addEventListener("resize", () => { if (!canvas.hidden && report.selected) paint(); });
-  await pick("baked");
-  report.readyMs = Math.round(performance.now() - started);
-  window.transferProof = report;
   window.sampleTransferFrames = async (count = 90) => {
     const timestamps = [], submit = [];
     const gl = renderer.getContext();
@@ -190,6 +206,7 @@ try {
     return { raf:timestamps.slice(1).map((t,i)=>t-timestamps[i]), submit, gpu,
       renderer:info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) };
   };
+  await pick("baked");
   }
 } catch (error) { fail(error); }
 function fail(error) { status.textContent = String(error); console.error(error); }
