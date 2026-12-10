@@ -160,12 +160,14 @@ visual verification limits; do not broaden access or require a model switch.
 
 For an open study, a fresh read-only reviewer who did not author any compared
 candidate can inspect the decisive working moment before a material choice
-hardens. Ask what fails in the premise, not how to polish it: could changing
-the relationship between
-action, information, form and setting better serve the original brief?
-Distinguish that from an execution defect. A self-check is not independent; report
-unavailable independent visual criticism as NOT_VERIFIED. This early use
-adds no approval and does not replace any required review.
+hardens. Name what the user cannot see, understand or do in the shown state,
+and whether executing the same arrangement well would fix it. If yes, repair
+the execution. If the limitation follows from the organization itself, return
+to the relationship test in [scene composition](scene-composition.md#before-the-direction-settles)
+rather than polishing it. If the medium cannot answer, report the uncertainty,
+not a verdict. A self-check is not independent; report unavailable independent
+visual criticism as NOT_VERIFIED. This early use adds no approval and does not
+replace any required review.
 
 ## Evidence-linked independent experience review
 

@@ -54,10 +54,12 @@ semantic-reuse, accessibility, performance. Specify actual target context:
 web-responsive, native-mobile, native-desktop, interactive-3d or spatial-xr.
 Use a relevant state or any for exploration. Start with the actual job,
 state and non-negotiable constraints, not a guessed object, layout or camera.
-Use `--evidence-only` for open-concept evidence; the usual automatic
-technical leads do not answer that question. Use a technique lookup once a
-construction or feasibility question needs it. Read references for transferable
-intent or mechanisms; no example prescribes the solution.
+While the organization is open, look for a contrast that tests what the
+arrangement must let the user see or do; a technically relevant lead is not
+evidence for the premise. Use `--evidence-only` for open-concept evidence and
+a technique lookup when construction or feasibility needs it. Open only
+the relevant records and linked sources. Read for transferable intent or
+mechanisms; no example prescribes the solution.
 The local supplemental query does not change the existing production
 Graph/host route or satisfy the existing profile sample requirements.
 
