@@ -1,0 +1,59 @@
+name: Clean orphaned AgentHub workflow runs
+
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Permanently delete up to 25 verified orphan workflow runs
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agenthub-orphan-workflow-cleanup
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.repository == 'Wibias/agent-hub' && github.ref == 'refs/heads/main' && !inputs.apply
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Preview cleanup without deleting runs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/cleanup-agenthub-workflows.mjs preview
+
+  cleanup:
+    if: github.repository == 'Wibias/agent-hub' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.apply
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Delete verified orphan workflow runs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/cleanup-agenthub-workflows.mjs apply
