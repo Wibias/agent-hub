@@ -1,4 +1,3 @@
-/** Optional packaged entry to the existing comparison viewer. */
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { EXRLoader } from "three/addons/loaders/EXRLoader.js";
@@ -121,7 +120,6 @@ export async function startStreamView(manifest, started) {
   const maps=new Map(manifest.maps.map(m=>[m.id,m]));
   let camera, firstFrameMs, navigationMs=0, navigationSerial=0, visibilityStats;
   const occlusionMode=params.get("occlusion");
-  // Visibility work is a measured scene choice, not a generic speed guarantee.
   const occlusionEnabled=["hierarchy","on","flat"].includes(occlusionMode);
   const occlusionPass=createOcclusionPass(THREE,{hierarchy:occlusionMode!=="flat"});
   let activeRoom, motion=null, moveInProgress=false, cutInProgress=false, renderSize, isClosed=false;
@@ -171,7 +169,6 @@ export async function startStreamView(manifest, started) {
         zones=await installZoneProbes(THREE,renderer,model,manifest,{baseUrl,acquireProbe:url=>probePool.acquire(url,signal)});
       }
       isAbort(signal);
-      // Authored LOD groups are identified before batching; do not mark either level as instance candidates.
       if(params.get("batch")!=="off")instances=instanceStaticZones(THREE,model,{animatedObjects});
       visibility=createAuthoredVisibility(THREE,model,{lod:params.get("lod")!=="off",occlusion:occlusionEnabled,animatedObjects});
       const controls=new Map(), ownedIds=[];

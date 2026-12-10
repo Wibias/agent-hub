@@ -311,7 +311,7 @@ async function pixelDelta(page, left, right) {
 
 async function cancelProbe(url, profile, result) {
   const context = await browser.newContext();
-  let unblock = () => {}, reversion;
+  let unblock = () => {};
   try {
     const page = await context.newPage();
     await configure(page);
@@ -327,18 +327,21 @@ async function cancelProbe(url, profile, result) {
     }
     const target = destination();
     assert.ok(target, "Expected a nonresident destination");
-    let held;
+    let heldRequest;
+    const continuationFailures = [];
     const gate = new Promise(resolve => { unblock = resolve; });
     const asset = new RegExp("/data/scene-" + target + "(?:-mobile)?\\.glb(?:\\?|$)");
     let resolveStarted;
     const started = new Promise(resolve => { resolveStarted = resolve; });
     const handler = async route => {
-      if (!held) {
-        held = new URL(route.request().url()).pathname;
-        resolveStarted(held);
+      const request = route.request();
+      if (!heldRequest) {
+        heldRequest = request;
+        resolveStarted(new URL(request.url()).pathname);
         await gate;
       }
-      await route.continue().catch(() => {}); // The viewer may already have canceled the request.
+      try { await route.continue(); }
+      catch (error) { continuationFailures.push({ request, error }); }
     };
     await page.route(asset, handler);
     const pending = travel(page, target).then(value => ({ value }), error => ({ error: String(error) }));
@@ -346,18 +349,26 @@ async function cancelProbe(url, profile, result) {
     const heldPath = await Promise.race([started, new Promise((_, reject) =>
       wait.addEventListener("abort", () => reject(new Error("No nonresident asset request intercepted")), { once: true }))]);
     // Call while the nonresident request is held, not after its natural completion.
-    reversion = travel(page, begin.state.room).then(value => ({ value }), error => ({ error: String(error) }));
-    await page.waitForFunction(count => window.dwaStream.resources().aborted > count, begin.resources.aborted, { timeout });
+    assert.equal(await page.evaluate(() => window.dwaStream.cancelLoad()), true,
+      "The held load must be cancellable");
     unblock();
-    const [abandoned, recovered] = await Promise.all([pending, reversion]);
+    const abandoned = await pending;
+    await page.unrouteAll({ behavior: "wait" });
+    for (const { request, error } of continuationFailures) {
+      if (request !== heldRequest || request.failure()?.errorText !== "net::ERR_ABORTED") throw error;
+    }
     const end = await snapshot(page);
     Object.assign(result, { startRoom: begin.state.room, target, heldPath, abandoned, before: begin.resources,
-      after: end.resources, finalRoom: end.state.room, recovered });
-    assert.ok(!recovered.error && !abandoned.error, "Superseded travel must settle cleanly");
+      after: end.resources, finalRoom: end.state.room });
+    assert.ok(!abandoned.error, "Canceled travel must settle cleanly");
     assert.equal(end.state.room, begin.state.room, "Superseded navigation must not steal the camera");
     assert.ok(!(end.resources.resident ?? end.resources.active).includes(target),
       "Canceled far zone must not attach");
     assert.ok(end.resources.aborted > begin.resources.aborted, "Viewer must record canceled in-flight load");
+    const retryMs = await travel(page, target);
+    const retriedRoom = (await getState(page)).room;
+    assert.equal(retriedRoom, target, "A fresh request must reach the previously canceled room");
+    result.recovered = { room: retriedRoom, ms: retryMs };
   } finally { unblock(); await context.close(); }
 }
 

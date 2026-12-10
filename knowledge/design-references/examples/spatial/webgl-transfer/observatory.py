@@ -1,4 +1,3 @@
-"""Night Meridian | large editable connected observatory transfer fixture."""
 import argparse
 import importlib.util
 import json
@@ -221,8 +220,6 @@ def build(*, dense=False):
         if zone in {'meridian','plate-lab'}:
             lamp['dwa_shadow']=True
 
-    # Functionally distinct surroundings, same formal vocabulary. Reuse shelving
-    # joints and fasteners while changing purposes and arrangement.
     for z in ('chart-hall','specimen','instrument-bay'):
         x,y,_title,_finish=floors[z]
         for i in range(4):

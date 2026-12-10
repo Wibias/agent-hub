@@ -263,7 +263,6 @@ export function createResidency(partition,{
       }
       if(best>budget.bytes)return best<normal?compact:choose;
     }
-    // Stable package/dependency order limits fidelity loss when there is headroom.
     for(const id of adaptable){
       const fallback=compact.get(id);
       for(const quality of levels){

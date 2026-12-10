@@ -154,7 +154,10 @@ for (const row of meta.maps) {
   lumaSamples.push({ object: row.object, lit, texels: width * height });
 }
 assert.ok(lumaSamples.some(q => q.lit > q.texels / 16), "Bake resulted in valid irradiance, not only black data");
-if (meta.environment) transferBytes += (await readFile(resolve(folder, meta.environment))).length;
+if (meta.environment != null) {
+  assert.equal(meta.environment, "environment.exr", "Expected the exported environment filename");
+  transferBytes += (await readFile(resolve(folder, meta.environment))).length;
+}
 for (const p of meta.probes ?? []) {
   assert.match(p.path, /^probe-[a-z0-9][a-z0-9-]{0,30}\.exr$/);
   transferBytes += (await readFile(resolve(folder, p.path))).length;

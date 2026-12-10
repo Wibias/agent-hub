@@ -1,4 +1,3 @@
-"""Opt-in Night Meridian dense fixture: calibrated brass and engraved atlas stations."""
 import math
 import bpy
 import numpy as np
@@ -60,8 +59,6 @@ def _grid(steps, size, style):
         for i in range(nu+1):
             u=i/nu
             p,q=(u-.5)*2,(v-.5)*2
-            # Quarterwave instrument plate uses analytic crater shoulders;
-            # southern atlas uses converging curving contours around two peaks.
             if style=='spectral':
                 rr=math.hypot(p*.95,q*.78)
                 depth=.110*math.exp(-5*rr**2)+.012*math.sin(66*rr)

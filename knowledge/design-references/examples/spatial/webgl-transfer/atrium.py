@@ -1,4 +1,3 @@
-"""Fathom Archive: a three-zone editable Blender throughput/transfer fixture."""
 import argparse
 import importlib.util
 import math
@@ -45,8 +44,7 @@ def build():
         'pane':tide.material('High window condenser',(.52,.72,.90),.72,0,1.3),
         'lamp':tide.material('Milk glass below brass hood',(.9,.68,.39),.52,0,2.1),
     }
-    # Small, original packed terrazzo atlas. Chips vary in size, colour and
-    # position. Per-metre UVs keep chip scale constant across the three bays.
+    # Per-metre UVs keep chip scale constant across the three bays.
     rng=random.Random(761)
     edge=256
     rgb=[(.44,.46,.43)]*(edge*edge)

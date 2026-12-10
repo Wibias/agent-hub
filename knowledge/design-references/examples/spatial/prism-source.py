@@ -107,7 +107,6 @@ def label(name,value,loc,size,m=chalk,wall=False):
     o.location=loc
     if wall:o.rotation_euler.x=math.pi/2
     o.data.materials.append(m)
-    # Convert the built-in type to edit-friendly vectors that export as a mesh.
     bpy.ops.object.select_all(action='DESELECT');o.select_set(True);bpy.context.view_layer.objects.active=o
     bpy.ops.object.convert(target='MESH')
     bpy.context.object['dwa_role']='static'
@@ -125,8 +124,6 @@ def light(name,at,to,w,size,h):
     o.rotation_euler=(Vector(to)-o.location).to_track_quat('-Z','Y').to_euler()
     return o
 
-# Architecture stays subordinate to the instrument: clean bench inset, depth behind it,
-# an etched metal datum and oversized window reveal for diffuse side light.
 box('Concrete floor',(0,1,-.12),(11,12,.24),plaster)
 box('Rear wall',(0,3.8,1.8),(10,.25,3.6),plaster)
 box('Retaining kick plate',(0,3.62,.36),(9,.18,.72),jade)
@@ -171,7 +168,6 @@ for i,a in enumerate(det):
     x,y=-reach*math.sin(a),reach*math.cos(a)-.08
     cylinder('Spring-detent seat '+str(i),(x,y,1.187),.066,.015,pitch,.004)
     cylinder('Index pip '+str(i),(-(reach+.175)*math.sin(a),(reach+.175)*math.cos(a)-.08,1.104),.037,.018,signal[i],.006)
-# Axle, crank and hand grip share one rotation; no independent visual offset.
 attach(cylinder('Moving hub',(0,0,.15),.145,.15,jade,.022,'dynamic'),root)
 attach(rod('Movable crank',(0,0,.144),(0,reach,.144),.064,alum,'dynamic'),root)
 attach(cylinder('Moving guide pin',(0,reach,.082),.042,.16,bronze,.009,'dynamic'),root)

@@ -1,4 +1,3 @@
-"""Leaf Gate optical registration bench: editable, non-product Asset Craft study."""
 import argparse
 import importlib.util
 import math
@@ -274,16 +273,12 @@ def build(variant):
     solid('Recessed low horizontal glazing bar',aperture,((left+right)/2,reveal.frame_at,1.85),
           (right-left-2*reveal.lining,.036,.027),steel,.003)
     solid('Diffuse sky plane beyond real opening',None,(0,3.55,3.16),(7,.05,4.27),fog,.004)
-    # Low rooftop volumes sit on one continuous exterior slab; their heights
-    # soften into the blue light rather than cluttering the specimen silhouette.
     roof=tide.material('Weathered zinc beyond the clerestory',(.22,.31,.36),.79)
     solid('Exterior continuous parapet',None,(0,3.04,1.61),(6,.29,.71),roof,.011)
     for i,h in enumerate((.71,.56,.63,.36)):
         x=-2.21+i*1.24
         solid('Seated roof volume',None,(x,3.13,1.95+h/2),(1.24,.49,h),roof,.012)
         solid('Rooftop coping',None,(x,3.10,1.96+h),(1.25,.55,.045),chalk,.008)
-    # Matte mortar and fired faces establish scale without tying the technique to
-    # a particular tile, room theme or repetition count.
     mortar = tide.material('Dado mortar',(.13,.092,.068),.89)
     clay = [accent,tide.material('Fired sienna',(.33,.107,.057),.48),
             tide.material('Fired iron',(.25,.079,.049),.55)]
