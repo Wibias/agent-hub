@@ -65,7 +65,8 @@ jobs:
           if (process.argv[4] === 'monitor') {
             const result = inspectOnlineResult(registry, output, code);
             for (const row of result.drift) {
-              console.log(`::warning::Upstream review outstanding: ${row.id} ${row.reviewed} -> ${row.head} (${row.status})`);
+              const engine = row.engineTag && row.engineTag !== row.reviewedEngineTag ? `; engine tag ${row.reviewedEngineTag} -> ${row.engineTag}` : '';
+              console.log(`::warning::Upstream review outstanding: ${row.id} ${row.reviewed} -> ${row.head} (${row.status})${engine}`);
             }
             console.log('PASS: live monitor integrity;', result.sources, 'sources checked;', result.drift.length, 'unreviewed drift findings;', result.pending, 'pending adoptions. Registry unchanged; no adoption approval implied.');
           } else {
