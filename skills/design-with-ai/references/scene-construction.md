@@ -2,6 +2,53 @@
 
 Use the sections that apply to the chosen medium or the observed defect. A rough fit or camera trial can also settle a question during exploration.
 
+## Develop the room as a place
+
+Use this during open spatial exploration when the setting contributes to the
+experience, not for every screen or repair. A room has a job beyond carrying
+the interface. From the activity and intended experience, decide where someone
+arrives or works, what needs light or shelter there, and what would accumulate
+within reach. Block the enclosure, openings, floor/ceiling heights and key
+volumes around those relationships. Use familiar dimensions to set scale; move
+an opening, work surface or camera to shape foreground, working depth and the
+view beyond. Leave quiet space where reading or attention needs it, not a series
+of bays sized to a UI already decided.
+
+Design light with the architecture. Try changing where light enters, where it
+lands and what the surroundings return to the subject. Judge the shadow direction,
+reflected light and separation of the main object from the room in the actual work
+view. A visible source can explain the light; an intentional stylized source or
+fill can still serve the shot. Move the source or change the surfaces it lights
+before using overall exposure to solve a local hierarchy problem.
+
+Build individual assets and finishes from what happens there. For example, in a
+print workshop the ink, rollers, working plate and drying rack should explain the
+prints and where repeated contact burnishes a handle. Show those relationships
+with placement, supports, material boundaries and traces of use instead of
+scattering generic props or adding global wear. Use a material family for
+coherence and vary finish by part and use. Spend detail on a silhouette, joint,
+or close surface the working views can actually reveal.
+
+If Blender suits the question, an available authorized Blender MCP connection can
+inspect the scene, run authored Blender Python where useful, and show the actual
+camera view after edits. Direct Blender editing or a local Python render can do
+the same work without MCP; use another suitable medium when it answers the question. An authorized image generator can supply a specific image or colour
+texture on an authored asset. Place it in the scene and inspect its scale and
+lighting with its surroundings; it is not evidence of geometry or interaction.
+
+Use the whole working frame to revise the arrangement, and take a targeted close
+view when a material, placement or connection changes what the whole scene can
+credibly show. Return to the work view after each useful adjustment. When
+integrating, compare the authored view with the real product state from a matching
+view where practical: preserve the important silhouette, material/light hierarchy
+and boundaries at the handoff from rendered object to live content. Change the
+room, camera or UI together if one breaks that result. Keep separate semantic UI
+when it is clearer. A rendered setting can stay intact around an object that
+alone needs to respond. An image cannot verify the live state or hit area.
+
+Use the existing [authoring resources](reference-library.md#authoring-resources-during-exploration-optional)
+for a technique that answers the current question.
+
 ## Camera as an interface primitive
 
 Before production edits, for a camera/scene transition, compare a direct
