@@ -43,13 +43,14 @@
       "id": "impeccable",
       "repository": "pbakaus/impeccable",
       "reviewedCommit": "fd00b34ef636a3b69b82e500b18370664dc9274e",
-      "scope": ".agents/skills/impeccable/",
+      "scope": "whole repository",
       "decision": "update-pending",
       "localPin": "acb4cfe14470b1fdf51e855431af618d936b7db8",
       "integrationOwner": "design-with-ai",
       "reviewedAt": "2026-12-05",
       "reviewEvidence": "docs/upstream-reviews/2026-12-05-pr493-drift.md",
-      "activeEngineVersion": "0.1.36"
+      "activeEngineVersion": "0.1.36",
+      "reviewedEngineTag": "engine-v0.1.36@a7b3e560ab47fe91617efe13823997d2c7617abf"
     }
   ],
   "referenceSources": [

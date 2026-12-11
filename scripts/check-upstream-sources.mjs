@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { directoryScopeFor, hasScopedChanges } from './lib/upstream-scope-diff.mjs';
+import { directoryScopeFor, hasScopedChanges, readLatestEngineTag } from './lib/upstream-scope-diff.mjs';
 import { classifyUpstreamStatus, needsUpstreamAction, validateUpstreamIntegration } from './lib/upstream-status.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -84,8 +84,8 @@ function validate(registry) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(source.reviewedAt)) {
       fail(`reference ${source.id}: reviewedAt must use YYYY-MM-DD`);
     }
-    if (source.localPin != null || source.integrationOwner != null) {
-      fail(`reference ${source.id}: references cannot claim local pins or skill ownership`);
+    if (source.localPin != null || source.integrationOwner != null || source.reviewedEngineTag !== undefined) {
+      fail(`reference ${source.id}: references cannot claim local pins, engine tags or skill ownership`);
     }
   }
   return registry;
@@ -101,10 +101,11 @@ try {
 }
 
 function adoptionStatus(source) {
+  const engine = source.reviewedEngineTag ? ` engineTag=${source.reviewedEngineTag}` : '';
   if (source.decision === 'update-pending') {
-    return `PENDING ${source.id} reviewed=${source.reviewedCommit} local=${source.localPin} scope=${source.scope}`;
+    return `PENDING ${source.id} reviewed=${source.reviewedCommit} local=${source.localPin} scope=${source.scope}${engine}`;
   }
-  return `RECORDED ${source.id} ${source.reviewedCommit} decision=${source.decision} scope=${source.scope}`;
+  return `RECORDED ${source.id} ${source.reviewedCommit} decision=${source.decision} scope=${source.scope}${engine}`;
 }
 
 if (offline) {
@@ -124,6 +125,8 @@ for (const { source, referenceOnly } of watched) {
   const remote = `https://github.com/${source.repository}.git`;
   const result = spawnSync('git', ['ls-remote', remote, 'HEAD'], {
     encoding: 'utf8',
+    timeout: 120_000,
+    maxBuffer: 1_048_576,
     windowsHide: true,
   });
 
@@ -135,7 +138,15 @@ for (const { source, referenceOnly } of watched) {
   const head = result.stdout.trim().split(/\s+/)[0];
   if (!/^[0-9a-f]{40}$/.test(head)) fail(`${source.id}: could not parse remote HEAD`);
 
-  const advanced = head !== source.reviewedCommit;
+  let engineTag;
+  if (source.reviewedEngineTag) {
+    try {
+      engineTag = readLatestEngineTag(remote);
+    } catch (error) {
+      fail(`${source.id}: engine tag check failed: ${error.message}`);
+    }
+  }
+  const advanced = head !== source.reviewedCommit || engineTag !== source.reviewedEngineTag;
   const scopedDirectory = directoryScopeFor(source);
   let scopedChanges = null;
   if (advanced && scopedDirectory) {
@@ -165,7 +176,8 @@ for (const { source, referenceOnly } of watched) {
   // SCOPE_CHANGED requires relevance review. REVIEW means the prose-only scope
   // is not machine-comparable. Neither status claims adoption is necessary.
   const label = referenceOnly ? `REFERENCE_${status}` : status;
-  console.log(`${label} ${details}${local}`);
+  const engine = engineTag ? ` engineTag=${engineTag}` : '';
+  console.log(`${label} ${details}${local}${engine}`);
   if (needsUpstreamAction(status)) findings += 1;
 }
 

@@ -53,7 +53,8 @@ test('upstream update check tracks the five canonical sources and decisions', ()
   assert.equal(pstack.localPin, '4d5593ed7f5d978ab643800443aad3d8c131d289');
 
   const impeccable = registry.sources.find((source) => source.id === 'impeccable');
-  assert.equal(impeccable.scope, '.agents/skills/impeccable/');
+  assert.equal(impeccable.scope, 'whole repository');
+  assert.equal(impeccable.reviewedEngineTag, 'engine-v0.1.36@a7b3e560ab47fe91617efe13823997d2c7617abf');
   assert.equal(impeccable.localPin, 'acb4cfe14470b1fdf51e855431af618d936b7db8');
   assert.equal(impeccable.integrationOwner, 'design-with-ai');
   assert.equal(impeccable.activeEngineVersion, '0.1.36');
@@ -121,21 +122,21 @@ test('integrated Impeccable engine pin remains unqualified until executable veri
   assert.equal(existsSync(resolve('skills/impeccable/SKILL.md')), false);
 });
 
-test('reviewed engine 0.1.36 manifest and launcher files retain tagged Git blob provenance', () => {
+test('reviewed engine 0.1.36 manifest and locally adapted launchers retain recorded Git blob provenance', () => {
   const expected = new Map([
     ['agents/impeccable_finish_reviewer.toml', '40d58d11818cde624baad91316a637e553f09f67'],
     ['reference/degraded/finish-reviewer.md', 'b2cc1cceaa3f0692541ea2ac51d4d8a0107a8fac'],
     ['reference/overdrive.md', '4ac7f17fc7d3a96a08e12d6e915e2108b8fedda5'],
     ['scripts/VERSION', '072d0fa39eff9ab273473c58a470ea860a9e0117'],
     ['scripts/engine-checksums.txt', '218fe9780b1b55454b26d3725f554079af31881f'],
-    ['scripts/impeccable', '5e6217e90ecf4ebabd2ec69c80a80493a863c9fa'],
-    ['scripts/impeccable.cmd', 'ad1f899f693e794909297096bfde39b68e9fc9ff'],
+    ['scripts/impeccable', '067a49de046187f08b7827154525262cc84894c8'],
+    ['scripts/impeccable.cmd', '61db5af5fee082bdcf3cea34b17000a02dcf144a'],
     ['scripts/live-browser.js', '4ab37e343e4f330106f101a2143f4f8d219110e1'],
     ['scripts/command-metadata.json', '4686bb6deea643493198bff1369bc2958b3909a7'],
   ]);
   for (const [relative, sha] of expected) {
     const path = 'skills/design-with-ai/internal/impeccable/' + relative;
-    assert.equal(git('hash-object', path), sha, path + ' must match pinned-release provenance');
+    assert.equal(git('hash-object', path), sha, path + ' must match recorded release or local-adaptation provenance');
   }
   assert.match(git('ls-tree', 'HEAD', 'skills/design-with-ai/internal/impeccable/scripts/impeccable'), /^100755 blob /);
 });

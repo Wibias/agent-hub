@@ -1,6 +1,38 @@
 import assert from 'node:assert/strict';
-import { classifyUpstreamStatus } from './upstream-status.mjs';
+import { classifyUpstreamStatus, isEngineTag, validateUpstreamIntegration } from './upstream-status.mjs';
 import { directoryScopeFor } from './upstream-scope-diff.mjs';
+
+// The initial tag baseline restores monitoring of the already reviewed 0.1.36
+// release, not approval of a newly observed upstream tag. Any other registry
+// change (including a later baseline change) retains strict freshness checks.
+export function isMonitoringOnlyRegistryChange(previous, next) {
+  try {
+    assert.deepEqual(previous, next);
+    return true;
+  } catch {
+    // Only the exact historical scope expansion and release identity may differ.
+  }
+  if (previous?.schemaVersion !== 2 || !Array.isArray(previous.sources)) return false;
+  const matching = previous.sources.filter(source => source?.id === 'impeccable');
+  if (matching.length !== 1) return false;
+  const source = matching[0];
+  if (source.repository !== 'pbakaus/impeccable' ||
+      source.scope !== '.agents/skills/impeccable/' ||
+      source.integrationOwner !== 'design-with-ai' ||
+      source.activeEngineVersion !== '0.1.36' ||
+      source.decision !== 'update-pending' ||
+      Object.hasOwn(source, 'reviewedEngineTag')) return false;
+  const expected = structuredClone(previous);
+  const expanded = expected.sources.find(source => source.id === 'impeccable');
+  expanded.scope = 'whole repository';
+  expanded.reviewedEngineTag = 'engine-v0.1.36@a7b3e560ab47fe91617efe13823997d2c7617abf';
+  try {
+    assert.deepEqual(expected, next);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function inspectOnlineResult(registry, stdout, exitCode) {
   const watched = [...registry.sources.map(source => ({ source, reference: false })),
@@ -10,19 +42,21 @@ export function inspectOnlineResult(registry, stdout, exitCode) {
   let pending = 0;
   const drift = [];
   for (const [i, { source, reference }] of watched.entries()) {
-    const match = lines[i].match(/^(\S+) (\S+) (\S+) reviewed=([0-9a-f]{40}) head=([0-9a-f]{40}) scope=(.*?) evidence=(\S+) adoption=(\S+)(?: owner=(\S+))?(?: local=([0-9a-f]{40}))?$/);
+    const match = lines[i].match(/^(\S+) (\S+) (\S+) reviewed=([0-9a-f]{40}) head=([0-9a-f]{40}) scope=(.*?) evidence=(\S+) adoption=(\S+)(?: owner=(\S+))?(?: local=([0-9a-f]{40}))?(?: engineTag=(\S+))?$/);
     assert.ok(match, 'malformed monitor row: ' + source.id);
-    const [, label, id, repository, reviewed, head, scope, evidence, decision, owner, local] = match;
+    const [, label, id, repository, reviewed, head, scope, evidence, decision, owner, local, engineTag] = match;
     assert.deepEqual([id, repository, reviewed, scope, decision, owner, local],
       [source.id, source.repository, source.reviewedCommit, source.scope, source.decision, source.integrationOwner, source.localPin], 'registry mismatch: ' + source.id);
-    const advanced = head !== reviewed;
+    validateUpstreamIntegration(source);
+    assert.ok(source.reviewedEngineTag === undefined ? engineTag === undefined : isEngineTag(engineTag), 'missing, invalid or unexpected engine tag: ' + id);
+    const advanced = head !== reviewed || engineTag !== source.reviewedEngineTag;
     const directory = directoryScopeFor(source);
     const validEvidence = !advanced ? ['same-head'] : directory ? ['scope-changed', 'scope-unchanged'] : ['unscoped'];
     assert.ok(validEvidence.includes(evidence), 'contradictory monitor evidence: ' + id);
     const scopedChanges = evidence === 'scope-changed' ? true : evidence === 'scope-unchanged' ? false : null;
     const status = classifyUpstreamStatus({ advanced, scopedChanges, decision });
     assert.equal(label, (reference ? 'REFERENCE_' : '') + status, 'monitor classification mismatch: ' + id);
-    if (status === 'REVIEW' || status === 'SCOPE_CHANGED') drift.push({ id, status, reviewed, head });
+    if (status === 'REVIEW' || status === 'SCOPE_CHANGED') drift.push({ id, status, reviewed, head, ...(engineTag ? { reviewedEngineTag: source.reviewedEngineTag, engineTag } : {}) });
     if (status === 'PENDING') {
       assert.ok(!reference && /^[0-9a-f]{40}$/.test(source.localPin ?? ''), 'pending adoption without exact pin: ' + id);
       pending++;

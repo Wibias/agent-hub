@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { inspectOnlineResult, verifyOnlineResult } from '../../scripts/lib/upstream-online-result.mjs';
+import { inspectOnlineResult, verifyOnlineResult, isMonitoringOnlyRegistryChange } from '../../scripts/lib/upstream-online-result.mjs';
 
 const a = 'a'.repeat(40), b = 'b'.repeat(40), c = 'c'.repeat(40);
 const source = { id: 'vendor', repository: 'owner/vendor', reviewedCommit: a, scope: 'skill/', decision: 'update-pending', localPin: b };
@@ -41,4 +41,65 @@ test('monitor integrity exposes drift but rejects corrupt, incomplete or contrad
   assert.throws(() => inspectOnlineResult(registry, output(pending, changed.replace('scope-changed', 'scope-unchanged')), 1), /classification mismatch/);
   assert.throws(() => inspectOnlineResult(registry, output(pending.replace('local=' + b, 'local=' + c), changed), 1), /registry mismatch/);
   assert.throws(() => verifyOnlineResult(registry, output(pending, changed), 1), /unexpected relevant upstream drift/);
+});
+
+
+test('Impeccable branch and detached engine-tag drift cannot be masked by a pending adoption', () => {
+  const tag = 'engine-v0.1.38@' + a;
+  const impeccable = { id: 'impeccable', repository: 'pbakaus/impeccable', reviewedCommit: a,
+    scope: 'whole repository', decision: 'update-pending', integrationOwner: 'design-with-ai',
+    localPin: b, reviewedEngineTag: tag };
+  const reg = { sources: [impeccable] };
+  const row = (status, head, evidence, engineTag) => `${status} impeccable pbakaus/impeccable reviewed=${a} head=${head} scope=whole repository evidence=${evidence} adoption=update-pending owner=design-with-ai local=${b} engineTag=${engineTag}`;
+  assert.deepEqual(verifyOnlineResult(reg, row('PENDING', a, 'same-head', tag), 1), { sources: 1, pending: 1 });
+  for (const [head, next] of [[c, tag], [a, 'engine-v0.1.39@' + c], [a, 'engine-v0.1.38@' + c]]) {
+    const result = inspectOnlineResult(reg, row('REVIEW', head, 'unscoped', next), 1);
+    assert.equal(result.drift.length, 1);
+    assert.equal(result.drift[0].engineTag, next);
+    assert.throws(() => verifyOnlineResult(reg, row('REVIEW', head, 'unscoped', next), 1), /unexpected relevant upstream drift/);
+    assert.throws(() => inspectOnlineResult(reg, row('PENDING', head, 'same-head', next), 1));
+  }
+  assert.throws(() => inspectOnlineResult(reg, row('PENDING', a, 'same-head', tag).replace(/ engineTag=.*$/, ''), 1), /engine tag/);
+  assert.throws(() => inspectOnlineResult(reg, row('PENDING', a, 'same-head', 'bad'), 1), /engine tag/);
+  assert.throws(() => inspectOnlineResult(registry, output(pending + ' engineTag=' + tag), 1), /engine tag/);
+});
+
+
+test('only the initial exact Impeccable monitoring expansion retains monitor mode', () => {
+  const previous = {
+    schemaVersion: 2,
+    reviewedAt: '2026-12-05',
+    sources: [source, {
+      id: 'impeccable', repository: 'pbakaus/impeccable',
+      scope: '.agents/skills/impeccable/', decision: 'update-pending',
+      integrationOwner: 'design-with-ai', activeEngineVersion: '0.1.36',
+      reviewedCommit: a, localPin: b,
+    }],
+    referenceSources: [ref],
+  };
+  const migrated = structuredClone(previous);
+  migrated.sources[1].scope = 'whole repository';
+  migrated.sources[1].reviewedEngineTag = 'engine-v0.1.36@a7b3e560ab47fe91617efe13823997d2c7617abf';
+  assert.equal(isMonitoringOnlyRegistryChange(previous, previous), true);
+  assert.equal(isMonitoringOnlyRegistryChange(previous, migrated), true);
+  for (const change of [
+    next => { next.sources[1].reviewedCommit = c; },
+    next => { next.sources[1].localPin = c; },
+    next => { next.sources[1].activeEngineVersion = '0.1.43'; },
+    next => { next.sources[1].decision = 'current'; },
+    next => { next.sources[1].reviewedEngineTag = 'engine-v0.1.43@' + c; },
+    next => { next.sources[1].reviewedEngineTag = 'engine-v0.1.36@' + c; },
+    next => { next.sources[1].scope = 'other/'; },
+    next => { next.referenceSources[0].reviewedCommit = c; },
+    next => { next.sources.pop(); },
+    next => { next.reviewedAt = '2026-12-11'; },
+  ]) {
+    const next = structuredClone(migrated);
+    change(next);
+    assert.equal(isMonitoringOnlyRegistryChange(previous, next), false);
+  }
+  const advanced = structuredClone(migrated);
+  advanced.sources[1].reviewedEngineTag = 'engine-v0.1.43@' + c;
+  assert.equal(isMonitoringOnlyRegistryChange(migrated, advanced), false);
+  assert.equal(isMonitoringOnlyRegistryChange(migrated, previous), false);
 });
