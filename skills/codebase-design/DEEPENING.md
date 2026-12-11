@@ -29,6 +29,25 @@ Third-party services (Stripe, Twilio, etc.) you don't control. The deepened modu
 - **One adapter means a hypothetical seam. Two adapters means a real one.** Don't introduce a port unless at least two adapters are justified (typically production + test). A single-adapter seam is just indirection.
 - **Internal seams vs external seams.** A deep module can have internal seams (private to its implementation, used by its own tests) as well as the external seam at its interface. Don't expose internal seams through the interface just because tests use them.
 
+### TypeScript dependency boundaries
+
+When checking entrypoint or layer boundaries, include type-only imports as
+source dependencies. A type import into a private implementation still couples
+the caller to that implementation. Separately classify runtime dependency
+cycles in the graph of runtime edges, excluding erased type-only imports. A
+source cycle that disappears from that graph is not a runtime cycle, but it can
+still violate an independent architecture rule.
+
+When a project uses dependency-cruiser, enable pre-compilation TypeScript
+edges (`tsPreCompilationDeps`) and check that its runtime-cycle rule excludes
+only the intended type-only edges. Verify a legal public import passes, a
+forbidden private `import type` fails, a cycle with an erased edge does not
+trigger the runtime-only rule, and a real runtime cycle fails. A scan
+of zero modules is inconclusive; check supported compiler versions and actual
+input scope. Do not install a boundary tool solely to satisfy this guidance.
+
+Source: [upstream TypeScript boundary correction](https://github.com/mattpocock/skills/blob/de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e/skills/in-progress/setup-ts-deep-modules/dependency-cruiser.config.cjs).
+
 ## Testing strategy: replace, don't layer
 
 - Old unit tests on shallow modules become waste once tests at the deepened module's interface exist — delete them.

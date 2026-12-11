@@ -122,6 +122,28 @@ wrap, and can you tell a real typographic choice from a missing-font
 fallback? Keep expressiveness where the product earns it. Do not silently
 restyle user-authored text to match the surrounding controls.
 
+## Script-aware typography and generated previews
+
+For a supported Chinese locale, distinguish `zh-Hant` (traditional) from
+`zh-Hans` (simplified). Respect the actual product locale and an explicit script
+subtag before inferring from text or region; shared Han characters alone do not
+identify the script. Do not treat Japanese or Korean text as Chinese. Use
+available script-appropriate glyphs and fallback faces; for example, already
+licensed Noto Sans TC or SC may be suitable, not a mandatory font choice.
+Set the actual language on the document or relevant content. Compare real
+localized strings, glyph variants, mixed-script labels and wrapping at the
+working viewport after fonts load. Do not infer native locale readiness from
+Latin specimens or synthetic IME events alone.
+
+When a preview uses a font name from project or user data, prefer a DOM style
+property (`element.style.fontFamily`) and `textContent` for its label. For a
+serialized HTML preview, use a context-safe serializer or validated individual
+font-family tokens and trusted fallbacks; HTML escaping alone is not a CSS
+serializer. Never interpolate unchecked font names into HTML attributes or raw
+`<style>` blocks. If changing such a generator, verify valid multiword and
+non-Latin names and a rejected style-boundary escape in the generated document.
+This guidance adapts the [UI/UX Pro Max source review](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/compare/81926e821c58e2fd2072db285ff21ae68c19d01f...9b553f6f9ae69c4fa6d9cbeccc97f96d4c229d87); it does not import its Python tooling.
+
 ## Tabular Numbers
 
 When numbers update dynamically (counters, prices, timers, table columns), use tabular-nums to make all digits equal width. This prevents layout shift as values change.

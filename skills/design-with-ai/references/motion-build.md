@@ -113,6 +113,19 @@ leaks, offscreen loops, or long-session degradation belong to `motion-optimize`
 and require live profiling. Do not claim a runtime root cause from source style
 alone.
 
+For reversible controls with consequential motion, exercise a reversal around
+30% and 70% of the transition, then rapid alternating inputs and a third target
+before the second settles. Inspect the actual presentation values (for example,
+computed transform and opacity across frames) for discontinuities. Confirm the
+last accepted input owns the state, and cancel stale timers or completion
+callbacks rather than blocking new input. For overlays, check Escape, focus
+return and the intended pointer behavior while closing; do not remove modal
+protection while the modal is logically active. Repeat with reduced motion.
+Use the existing component's lifecycle and accessibility contract, not a
+universal animation recipe. Record what was exercised and what still needs
+physical-device verification.
+Source: [Emil interrupt-ui](https://github.com/emilkowalski/skills/blob/8191efe18fc813cc77854c0b7dc10960d18130fa/skills/interrupt-ui/SKILL.md).
+
 ### Paired motion evidence, when capture tooling is available
 
 For consequential or disputed web motion, capture the **same** URL, viewport,

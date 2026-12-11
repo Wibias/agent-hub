@@ -148,5 +148,105 @@
     "use": "Start from an editable profiled assembly with actual mating and moving parts; author section profiles, material bands and real wall openings from shared dimensions. Render distinct proportions and finishes.",
     "avoid": "Do not use the optical instrument or workshop as a reusable visual theme.",
     "resource": "examples/asset-craft/README.md#build-an-editable-mechanical-hero-assembly"
+  },
+  {
+    "id": "mengto-align-diagonal-guides",
+    "topics": ["responsive", "motif-distribution"],
+    "platforms": ["web-responsive"],
+    "surfaces": ["editorial-experimental", "creation-setup"],
+    "tags": ["diagonal", "guides", "rails", "SVG", "grid", "responsive", "alignment", "content edges", "Leitlinien", "Raster"],
+    "use": "Reference the technique: tie a few SVG guide endpoints to the actual responsive content grid; verify endpoint contact after resize, font load and zoom.",
+    "avoid": "Avoid decorative grids without a visual job. Keep guides out of focus and pointer handling; collapse when crowded and honor reduced motion.",
+    "resource": "https://github.com/MengTo/skills/blob/2f8cb46167bec49ee3c4a6ca37972fc065b6b47e/agent-skills/web-design/align-diagonal-guides/SKILL.md"
+  },
+  {
+    "id": "mengto-project-scan-ui",
+    "topics": ["hierarchy-reveal", "motion", "spatial-camera"],
+    "platforms": ["web-responsive", "interactive-3d"],
+    "surfaces": ["editorial-experimental", "creation-setup", "realtime-multiplayer"],
+    "tags": ["optical", "scan", "laser", "emitter", "projection", "reveal", "shared clock", "mask", "beam", "choreography", "Projektionslicht"],
+    "use": "Reference the technique: one timebase drives the projected emitter, measured reveal edge and text. Verify the last frames, layout changes, hold/cancel and the settled state.",
+    "avoid": "Do not obscure routine work or invent a state to justify a reveal. Keep semantic controls usable and offer a settled reduced-motion path.",
+    "resource": "https://github.com/MengTo/skills/blob/2f8cb46167bec49ee3c4a6ca37972fc065b6b47e/agent-skills/web-design/project-scan-ui/SKILL.md"
+  },
+  {
+    "id": "mengto-rain-on-controls",
+    "topics": ["motion", "asset-identity"],
+    "platforms": ["web-responsive", "interactive-3d"],
+    "surfaces": ["editorial-experimental", "realtime-multiplayer"],
+    "tags": ["rain", "streak", "droplet", "impact", "rivulet", "curved", "rim", "water contact", "collision", "Regen", "Tropfen"],
+    "use": "Reference the technique: derive the impact, bead and drainage from the same falling streak and actual visible control geometry, including transforms.",
+    "avoid": "Only for a purposeful wet scene. Preserve readable and clickable controls, remove duplicate rain, and stop or settle the effect when dry or reduced motion is requested.",
+    "resource": "https://github.com/MengTo/skills/blob/2f8cb46167bec49ee3c4a6ca37972fc065b6b47e/agent-skills/web-design/rain-on-controls/SKILL.md"
+  },
+  {
+    "id": "mengto-refract-rain-glass",
+    "topics": ["asset-identity", "controls", "spatial-camera"],
+    "platforms": ["web-responsive", "interactive-3d"],
+    "surfaces": ["editorial-experimental", "creation-setup", "realtime-multiplayer"],
+    "tags": ["glass", "refraction", "lens", "bevel", "optical", "shader", "wet", "chromatic", "scene texture", "Lichtbrechung", "Glas"],
+    "use": "Reference the technique: sample a separate rendered scene texture through a material lens; keep sharp native labels and focus above the optical pass.",
+    "avoid": "Do not use glass as a default skin. Retain the same controls and state without WebGL; verify contrast, geometry registration and a meaningful material role.",
+    "resource": "https://github.com/MengTo/skills/blob/2f8cb46167bec49ee3c4a6ca37972fc065b6b47e/agent-skills/web-design/refract-rain-glass/SKILL.md"
+  },
+  {
+    "id": "mengto-render-depth-snow",
+    "topics": ["asset-identity", "motion", "spatial-camera"],
+    "platforms": ["web-responsive", "interactive-3d"],
+    "surfaces": ["editorial-experimental", "realtime-multiplayer"],
+    "tags": ["snow", "ice", "flakes", "wind", "bokeh", "shutter", "depth buffer", "particle", "Schnee", "Tiefenschärfe"],
+    "use": "Reference the technique: seed depth-aware particles, preserve occlusion against the subject, and derive blur from continuous movement rather than frame-dependent random streaks.",
+    "avoid": "Do not apply weather to unrelated products. Bound overdraw, freeze or omit it for reduced motion, and dispose the scene resources.",
+    "resource": "https://github.com/MengTo/skills/blob/2f8cb46167bec49ee3c4a6ca37972fc065b6b47e/agent-skills/web-design/render-depth-snow/SKILL.md"
+  },
+  {
+    "id": "mengto-3d-floorplan-intro",
+    "topics": ["spatial-camera", "hierarchy-reveal", "asset-identity"],
+    "platforms": ["interactive-3d"],
+    "surfaces": ["editorial-experimental", "creation-setup"],
+    "tags": ["floorplan", "blueprint", "archival", "world coordinates", "footprint", "plan-to-scene", "origami hinge", "Grundriss", "Raumplan"],
+    "use": "Reference the technique: derive the plan footprint and constructed geometry from the same world coordinates; inspect registered walls and furniture from plan and working views. Use an intro only if it serves orientation.",
+    "avoid": "Do not force a cinematic loader or hide task controls behind it. Keep a direct entry and reduced-motion path; confirm the constructed geometry rather than trusting a matching illustration.",
+    "resource": "https://github.com/MengTo/skills/blob/05c9baf082f31086c43b7d1d4824bba89c2974b4/agent-skills/3d/3d-floorplan-intro/SKILL.md"
+  },
+  {
+    "id": "mengto-scroll-3d-scene-tour",
+    "topics": ["spatial-camera", "motion"],
+    "platforms": ["interactive-3d", "web-responsive"],
+    "surfaces": ["editorial-experimental"],
+    "tags": ["scroll tour", "chapters", "waypoints", "free orbit", "focal length", "camera rail", "Catmull-Rom", "Kamerapfade", "Kapitel"],
+    "use": "Reference the technique: author camera waypoints against the real scene and map them to native document scroll; hand off continuously to free orbit when the user chooses it.",
+    "avoid": "Do not turn a single-screen working tool into a chapter tour; check focus, keyboard navigation, clamping, reduced motion and uninterrupted task access.",
+    "resource": "https://github.com/MengTo/skills/blob/05c9baf082f31086c43b7d1d4824bba89c2974b4/agent-skills/3d/scroll-3d-scene-tour/SKILL.md"
+  },
+  {
+    "id": "mengto-black-liquid-glass",
+    "topics": ["controls", "asset-identity", "motion"],
+    "platforms": ["interactive-3d", "web-responsive"],
+    "surfaces": ["editorial-experimental", "creation-setup"],
+    "tags": ["liquid glass", "scene texture", "signed distance", "bevel normal", "rim", "popover", "segment", "chromatic", "DOM bounds", "WebGL lens", "Brechung"],
+    "use": "Reference the technique: register the shader lens and HTML control to the same bounds and transition progress; sample the rendered scene to light the bevel while semantic labels, focus and hit areas stay sharp.",
+    "avoid": "Use only for an earned material role. Preserve contrast, keyboard behavior and the flat fallback; avoid copying the near-black visual skin.",
+    "resource": "https://github.com/MengTo/skills/blob/05c9baf082f31086c43b7d1d4824bba89c2974b4/agent-skills/ui/black-liquid-glass/SKILL.md"
+  },
+  {
+    "id": "mengto-light-shallow-focus-groves",
+    "topics": ["asset-identity", "spatial-camera"],
+    "platforms": ["interactive-3d"],
+    "surfaces": ["editorial-experimental", "creation-setup"],
+    "tags": ["canopy", "sightlines", "sun shaft", "shadow map", "scattering", "transmittance", "depth bands", "god rays", "mist", "Lichtstrahlen", "Nebel"],
+    "use": "Reference the technique: establish real gaps and occluders for light, then use scene depth and light-space visibility to bound scattering; inspect subject legibility across viewpoints.",
+    "avoid": "Do not add volumetric haze merely for realism. Keep working text and controls sharp and visible, and bound rendering cost on target hardware.",
+    "resource": "https://github.com/MengTo/skills/blob/05c9baf082f31086c43b7d1d4824bba89c2974b4/agent-skills/3d/light-shallow-focus-groves/SKILL.md"
+  },
+  {
+    "id": "mengto-sculpt-wax-seals",
+    "topics": ["asset-identity"],
+    "platforms": ["interactive-3d"],
+    "surfaces": ["editorial-experimental"],
+    "tags": ["wax seal", "impression mask", "closed geometry", "rolled lip", "translucency", "thickness", "incised", "Siegel", "Wachs"],
+    "use": "Reference the technique: translate an approved mark into a registered impression map, raised lip and closed material volume; compare light through thick and thin regions and inspect the silhouette under orbit.",
+    "avoid": "Do not reuse the seal as a default motif. Validate actual geometry and material role at working size; retain the semantic title or plain fallback.",
+    "resource": "https://github.com/MengTo/skills/blob/05c9baf082f31086c43b7d1d4824bba89c2974b4/agent-skills/3d/sculpt-wax-seals/SKILL.md"
   }
 ]
