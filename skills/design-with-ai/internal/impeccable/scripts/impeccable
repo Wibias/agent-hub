@@ -112,7 +112,11 @@ manifest="$dir/engine-checksums.txt"
 : "${IMPECCABLE_SELF:=$0}"
 export IMPECCABLE_SKILL_DIR IMPECCABLE_SELF
 
-if [ -n "${IMPECCABLE_BIN:-}" ] && [ -x "${IMPECCABLE_BIN}" ]; then
+if [ -n "${IMPECCABLE_BIN:-}" ]; then
+  if [ ! -f "${IMPECCABLE_BIN}" ] || [ ! -x "${IMPECCABLE_BIN}" ]; then
+    echo "impeccable: IMPECCABLE_BIN is not an executable file; refusing to fall back" >&2
+    exit 127
+  fi
   exec "${IMPECCABLE_BIN}" "$@"
 fi
 

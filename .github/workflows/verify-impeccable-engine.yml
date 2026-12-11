@@ -6,6 +6,7 @@ on:
       - 'skills/impeccable/**'
       - 'skills/design-with-ai/internal/impeccable/**'
       - 'skills/design-with-ai/tests/impeccable-engine-rust-live-native.test.mjs'
+      - 'skills/design-with-ai/tests/impeccable-launcher-override.test.mjs'
       - '.github/workflows/verify-impeccable-engine.yml'
   workflow_dispatch:
 
@@ -34,7 +35,7 @@ jobs:
         run: node --test skills/design-with-ai/tests/impeccable-live-smoke.test.mjs
 
       - name: Validate exact upstream engine release checksum pins
-        run: node --test skills/design-with-ai/tests/impeccable-engine-release-pin.test.mjs
+        run: node --test skills/design-with-ai/tests/impeccable-engine-release-pin.test.mjs skills/design-with-ai/tests/impeccable-launcher-override.test.mjs
 
       - name: Verify release-pinned Windows launcher and checksum refusal
         shell: pwsh
@@ -129,7 +130,7 @@ jobs:
           package-manager-cache: false
           node-version-file: '.node-version'
       - name: Verify source-locked official asset digests
-        run: node --test skills/design-with-ai/tests/impeccable-engine-release-pin.test.mjs
+        run: node --test skills/design-with-ai/tests/impeccable-engine-release-pin.test.mjs skills/design-with-ai/tests/impeccable-launcher-override.test.mjs
       - name: Launch verified Linux x64 engine and reject a tampered manifest
         shell: bash
         run: |

@@ -1,5 +1,17 @@
 # Impeccable engine 0.1.36 candidate (2026-12-05)
 
+Local launcher adaptation (2026-12-11): selectively adopt the explicit
+`IMPECCABLE_BIN` fail-closed behavior from upstream `skill-v4.13.8`
+(`246123e2cff965b81ae1faafcacd793fb3fea470`) without importing plugin hook
+installation, trust, or removal logic. The original 0.1.36 launcher blobs
+`5e6217e90ecf4ebabd2ec69c80a80493a863c9fa` (POSIX) and
+`ad1f899f693e794909297096bfde39b68e9fc9ff` (Windows) now have explicitly adapted
+local blobs `067a49de046187f08b7827154525262cc84894c8` and
+`61db5af5fee082bdcf3cea34b17000a02dcf144a` respectively. The release manifest
+and active engine pin remain unchanged. This is not qualification of 0.1.42
+or a new hook authority. Linux launcher regression tests reproduce the prior
+failure and pass after adaptation; Windows runtime evidence remains required.
+
 Active engine version: `0.1.36`. Official `engine-v0.1.36` resolves to
 `a0be9b89757255af91a8fdde409fff14c8f60c9c`. The matched stable
 `skill-v4.13.2` resolves to `179c3919db60d1b097268e241c96cd198698a929`.
