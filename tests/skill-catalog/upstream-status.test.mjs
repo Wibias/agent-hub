@@ -44,6 +44,7 @@ test('Impeccable is always a DWA upstream and cannot be dismissed as irrelevant'
   const good = {
     id: 'impeccable', repository: 'pbakaus/impeccable',
     integrationOwner: 'design-with-ai', decision: 'update-pending',
+    scope: 'whole repository', reviewedEngineTag: 'engine-v0.1.38@' + 'a'.repeat(40),
   };
   assert.doesNotThrow(() => validateUpstreamIntegration(good));
   assert.doesNotThrow(() => validateUpstreamIntegration({ ...good, decision: 'current' }));
@@ -56,4 +57,18 @@ test('Impeccable is always a DWA upstream and cannot be dismissed as irrelevant'
     assert.throws(() => validateUpstreamIntegration(invalid), /owned by design-with-ai/);
   }
   assert.doesNotThrow(() => validateUpstreamIntegration({ id: 'emil' }));
+});
+
+
+test('Impeccable refuses an incomplete source scope or missing release-ref evidence', () => {
+  const source = {
+    id: 'impeccable', repository: 'pbakaus/impeccable',
+    integrationOwner: 'design-with-ai', decision: 'update-pending',
+    scope: 'whole repository', reviewedEngineTag: 'engine-v0.1.38@' + 'a'.repeat(40),
+  };
+  assert.doesNotThrow(() => validateUpstreamIntegration(source));
+  assert.throws(() => validateUpstreamIntegration({ ...source, scope: '.agents/skills/impeccable/' }), /whole repository/);
+  assert.throws(() => validateUpstreamIntegration({ ...source, reviewedEngineTag: undefined }), /engine tag/);
+  assert.throws(() => validateUpstreamIntegration({ ...source, reviewedEngineTag: 'engine-v0.1.38@abc' }), /engine tag/);
+  assert.throws(() => validateUpstreamIntegration({ id: 'emil', reviewedEngineTag: source.reviewedEngineTag }), /engine tag/);
 });

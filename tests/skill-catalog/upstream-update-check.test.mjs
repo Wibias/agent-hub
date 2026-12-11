@@ -53,7 +53,8 @@ test('upstream update check tracks the five canonical sources and decisions', ()
   assert.equal(pstack.localPin, '4d5593ed7f5d978ab643800443aad3d8c131d289');
 
   const impeccable = registry.sources.find((source) => source.id === 'impeccable');
-  assert.equal(impeccable.scope, '.agents/skills/impeccable/');
+  assert.equal(impeccable.scope, 'whole repository');
+  assert.equal(impeccable.reviewedEngineTag, 'engine-v0.1.36@a7b3e560ab47fe91617efe13823997d2c7617abf');
   assert.equal(impeccable.localPin, 'acb4cfe14470b1fdf51e855431af618d936b7db8');
   assert.equal(impeccable.integrationOwner, 'design-with-ai');
   assert.equal(impeccable.activeEngineVersion, '0.1.36');
