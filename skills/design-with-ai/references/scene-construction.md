@@ -98,18 +98,33 @@ uses existing Blender tools, not a new acceptance gate.
 
 ## Pick the lightest medium that can express the idea
 
-Find the editable sources and choose by what is most uncertain. If the
-unresolved question is the world's identity, materials or overall
-composition, start with a visual sketch, reference or an authorized
-generated image. If fit, proportion, reach, projection or motion decides
-the result, start with editable geometry. When both can invalidate the
-idea, spike the tightest spatial relationship and the visual premise, then
-bring them into the same working frame before detailing either. A picture
-can suggest a direction; it cannot establish dimensions or fit.
+Find the existing editable sources relevant to the task and choose by what
+is most uncertain. If the unresolved question is the world's identity,
+materials or overall composition, start with a visual sketch, reference
+or an authorized generated image. If fit, proportion, reach, projection or
+motion decides the result, start with editable geometry. A picture can
+suggest a direction; it cannot establish dimensions or fit.
 
-Test that frame early for depth, focal light, eye path and actual state
-change. Compare camera options when they change the result. Co-design the
-geometry and native hit areas rather than repairing the view with an overlay.
+When depth, reach, sightlines or motion could change who sees or acts on
+what, use simple editable geometry to discover the arrangement, not just
+to fit or project a settled interface.
+
+Block only enough to see the action, information and result at working scale.
+Render or inspect the actual working view; a plan can explain a problem but
+cannot replace that view. Use what you see to move, remove, resize, turn or
+reassign a surface or object, then look again with the same task and state.
+For example, equally spaced markers in plan can turn away from the viewer
+or hide behind an action object. Moving the action out of the sightline or
+changing how the markers face the user probes different causes. Keep the
+organization if the observation supports it; a different layout is not owed.
+
+When spatial and visual choices can both invalidate the idea, explore them
+in the same working frame before detailing either. Use depth, focal light
+and the eye path to support the actual state change. Compare camera options
+when they change what can be seen or done. Co-design geometry, information
+and native hit areas rather than repairing the view with an overlay. A render
+can reveal a conflict; use the relevant geometry or working interaction to
+check fit, movement or target behavior where the image cannot.
 
 - **Baked/hybrid:** Blender Python can block out and render, with optional
   masks or layers, and export projected surface corners. Project semantic

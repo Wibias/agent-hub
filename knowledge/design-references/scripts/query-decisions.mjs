@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
-import { loadRecords,loadPatterns,parseArgs } from './lib.mjs';
+import { loadDecisionRecords,loadPatterns,parseArgs } from './lib.mjs';
 import { selectAuthoringResources,selectDesignDecisions,validateDecisionRequest } from './decision-selection.mjs';
 
 function authoringResources(request,{localOnly=false}={}) {
@@ -26,7 +26,7 @@ try {
    authoringResources:authoringResources(request).map(lead=>({...lead,
     kind:lead.resource.startsWith('examples/')?'LOCAL_STUDY':'UPSTREAM_REFERENCE'}))},null,2));
  }else{
-  const result=selectDesignDecisions(loadRecords(),loadPatterns(),request);
+  const result=selectDesignDecisions(loadDecisionRecords(),loadPatterns(),request);
   if(args.resources)result.authoringResources=authoringResources(request);
   else if(!args['evidence-only']&&result.coverageGaps.length&&['spatial-camera','asset-identity'].includes(request.topic)){
    const leads=authoringResources({...request,limit:2},{localOnly:true});

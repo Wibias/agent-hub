@@ -3,13 +3,13 @@ import { writeFileSync } from "node:fs";
 import {
   daysSince,
   isFresh,
-  loadRecords,
+  loadDecisionRecords,
   parseArgs,
 } from "./lib.mjs";
 import { loadUsageCounts } from "./usage.mjs";
 
 const args = parseArgs(process.argv.slice(2));
-const records = loadRecords();
+const records = loadDecisionRecords();
 const offline = Boolean(args.offline);
 const concurrency = Math.max(1, Math.min(10, Number(args.concurrency || 6)));
 const usageCounts = loadUsageCounts(args["usage-log"]);

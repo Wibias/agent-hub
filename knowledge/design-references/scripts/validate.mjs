@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import {
   DATA_DIR,
+  DECISION_DIR,
   PATTERN_DIR,
   ROOT,
   TAXONOMY,
@@ -22,6 +23,9 @@ import {
 
 const args = parseArgs(process.argv.slice(2));
 const records = loadRecords();
+const decisionRecords = loadRecords(DECISION_DIR);
+const decisionSet = new Set(decisionRecords);
+const profileIds = new Set(records.map(record => record.id));
 const errors = [];
 const warnings = [];
 const ids = new Map();
@@ -34,12 +38,15 @@ const cacheRoot = resolve(
 let cacheManifests = 0;
 const cacheHashes = new Map();
 
-for (const record of records) {
+for (const record of [...records, ...decisionRecords]) {
   const recordErrors = validateRecord(record, {
-    requireProductionStatus: Boolean(args.production),
+    requireProductionStatus: Boolean(args.production) || decisionSet.has(record),
   });
   for (const error of recordErrors) {
     errors.push(record.id + ": " + error);
+  }
+  if (decisionSet.has(record) && record.decisionEntries === undefined) {
+    errors.push(record.id + ": decision-only records require decisionEntries");
   }
   if (ids.has(record.id)) {
     errors.push(record.id + ": duplicate id");
@@ -66,7 +73,7 @@ for (const record of records) {
   }
   signatures.set(signature, record.id);
 }
-for (const record of records) {
+for (const record of [...records, ...decisionRecords]) {
   if (record.replacementFor !== null && !ids.has(record.replacementFor)) {
     errors.push(record.id + ": replacementFor references an unknown record");
   }
@@ -248,7 +255,7 @@ for (const pattern of patterns) {
     ...(pattern.examples || []),
     ...(pattern.counterexamples || []),
   ]) {
-    if (!ids.has(referenceId)) {
+    if (!profileIds.has(referenceId)) {
       errors.push(pattern.id + ": unknown reference " + referenceId);
     }
   }
@@ -256,6 +263,7 @@ for (const pattern of patterns) {
 
 const counts = {
   total: records.length,
+  supplementalDecisionRecords: decisionRecords.length,
   reviewStatus: countBy(records, "reviewStatus"),
   primaryStratum: countBy(records, "primaryStratum"),
   platform: countBy(records, "platform"),

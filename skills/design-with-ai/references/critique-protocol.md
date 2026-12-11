@@ -160,9 +160,12 @@ visual verification limits; do not broaden access or require a model switch.
 
 For an open study, a fresh read-only reviewer who did not author any compared
 candidate can inspect the decisive working moment before a material choice
-hardens. Name what the user cannot see, understand or do in the shown state,
-and whether executing the same arrangement well would fix it. If yes, repair
-the execution. If the limitation follows from the organization itself, return
+hardens. Assess the work in its actual view, including the state most likely
+to expose a trade-off in that arrangement. Name what the user cannot see,
+understand or do, and whether good execution with the same roles and spatial
+relationships would fix it. A clearer overflow cue can repair discoverability;
+it does not let the user compare entries that still cannot be seen together.
+If the limitation follows from the organization itself, return
 to the relationship test in [scene composition](scene-composition.md#before-the-direction-settles)
 rather than polishing it. If the medium cannot answer, report the uncertainty,
 not a verdict. A self-check is not independent; report unavailable independent

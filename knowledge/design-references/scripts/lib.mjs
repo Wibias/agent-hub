@@ -12,6 +12,7 @@ import { validateDecisionEntries } from './decision-selection.mjs';
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const DATA_DIR = join(ROOT, "data");
 export const PATTERN_DIR = join(ROOT, "patterns");
+export const DECISION_DIR = join(ROOT, "decisions");
 export const TAXONOMY = JSON.parse(
   readFileSync(join(ROOT, "taxonomy.json"), "utf8"),
 );
@@ -97,6 +98,10 @@ export function loadRecords(directory = DATA_DIR) {
   return listJsonlFiles(directory).flatMap((file) =>
     readJsonl(file).map((record) => ({ ...record, __file: file })),
   );
+}
+
+export function loadDecisionRecords() {
+  return [...loadRecords(), ...loadRecords(DECISION_DIR)];
 }
 
 export function loadPatterns(directory = PATTERN_DIR) {

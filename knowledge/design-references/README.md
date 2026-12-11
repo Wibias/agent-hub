@@ -84,6 +84,17 @@ public output and production policy before admitting it to data/.
 No production record, Graph activation or existing reviewed pattern was
 changed by this initial decision-query increment.
 
+Reviewed decision-only shards under `decisions/` use the same record schema,
+independent `review-batch.mjs` workflow, freshness and duplicate checks.
+Write approved decision-only output there rather than adding to the fixed
+600-record `data/` profile corpus. Only the supplemental decision query reads
+these shards for selection; profile quotas, generated profile indexes and
+Reference Graph do not include them. Use the existing freshness report and
+revalidation command for either type of reviewed record.
+
+See [spatial decision context](patterns/spatial-decision-examples.md) for
+source-level research contrasts and limitations outside the profile corpus.
+
 ## Storage contract
 
 - Records are split into JSONL shards under data/.

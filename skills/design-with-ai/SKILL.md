@@ -52,8 +52,9 @@ Tools and creative media are options: work with the project, an editable visual
 study, a browser or an available visual creation tool as the question warrants.
 Use the Creative Library via `references/reference-library.md` for specific
 inspiration, evidence or a technique. Use `references/scene-construction.md`
-for concrete build/diagnosis, and `references/perceptual-hierarchy.md` only for
-an unresolved visual hierarchy, grouping or salience question. A requested
+for an editable study when spatial relationships can change an open direction,
+or for concrete build/diagnosis. Use `references/perceptual-hierarchy.md` only
+for an unresolved visual hierarchy, grouping or salience question. A requested
 product sound cue uses the shared [sound effects reference](../video-production/references/sound-effects.md);
 do not add sound or motion by default.
 
@@ -113,7 +114,7 @@ other conditional resources.
 - references/taste-correction-retention.md -- when to read: explicit approved design-taste correction retention workflow
 - references/premise-challenge.md -- when to read: modifying visible work before production edits, across all risk levels and profiles
 - references/scene-composition.md -- when to read: first for open creative work (including non-spatial); also meaningful representation, spatial/camera/scene or substantive asset decisions
-- references/scene-construction.md -- when to read: building or diagnosing a concrete spatial relationship or a camera or medium decision that needs a technical study
+- references/scene-construction.md -- when to read: exploring, building or diagnosing a spatial relationship, or studying a camera or medium decision
 - references/critique-protocol.md -- when to read: image capability/early critique section for a visual study; applicable full independent review for structural selection or final acceptance
 - references/scene-evidence.md -- when to read: preparing or verifying an applicable existing source-backed scene decision or shot record
 - references/quality-stack.md -- when to read: improve-existing and final polish phases
