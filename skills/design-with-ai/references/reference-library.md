@@ -116,6 +116,9 @@ For world and shot development, use the editable
 to explore work face, surroundings, material family and light together, and
 [render authored cameras](../../../knowledge/design-references/examples/spatial/README.md#render-authored-cameras)
 to compare meaningful working and detail views without reauthoring the scene.
+When the room and actual controls work separately but lose quality together,
+[rework one real working view](../../../knowledge/design-references/examples/spatial/README.md#rework-one-real-working-view)
+with the same product state across the authored and implemented views.
 For a specific construction or integration decision, executable leads include
 [stateful mechanism and responsive projection](../../../knowledge/design-references/examples/spatial/README.md#construct-a-stateful-optical-router),
 [Blender-to-WebGL lighting transfer](../../../knowledge/design-references/examples/spatial/webgl-transfer/README.md),
