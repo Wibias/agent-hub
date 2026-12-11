@@ -111,7 +111,12 @@ to the evidence query. Open the selected path under
 `knowledge/design-references/` (or its pinned upstream URL) and transfer
 only the useful mechanism, not the example's layout or look.
 
-For a spatial creation question, executable leads include
+For world and shot development, use the editable
+[whole-frame art-direction study](../../../knowledge/design-references/examples/asset-craft/README.md#develop-the-whole-frame)
+to explore work face, surroundings, material family and light together, and
+[render authored cameras](../../../knowledge/design-references/examples/spatial/README.md#render-authored-cameras)
+to compare meaningful working and detail views without reauthoring the scene.
+For a specific construction or integration decision, executable leads include
 [stateful mechanism and responsive projection](../../../knowledge/design-references/examples/spatial/README.md#construct-a-stateful-optical-router),
 [Blender-to-WebGL lighting transfer](../../../knowledge/design-references/examples/spatial/webgl-transfer/README.md),
 and [mechanical hero-asset construction](../../../knowledge/design-references/examples/asset-craft/README.md#build-an-editable-mechanical-hero-assembly).

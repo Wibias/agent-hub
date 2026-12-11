@@ -40,8 +40,15 @@ Let the task shape the work object, surroundings and viewpoint together:
 what carries the information, what is acted on, and where does the eye go
 when the state changes? Use those relationships to develop the visual world,
 not to house an already fixed interface. Surroundings can support orientation,
-reading or attention without becoming controls. Use `taste-workflow.md` when you need to resolve the
-visual language. Use [early critique](critique-protocol.md#image-capability-and-early-critique)
+reading or attention without becoming controls. If the place itself is open,
+use [world development](scene-construction.md#develop-the-room-as-a-place)
+while the work view is still changeable. Let the activity and intended experience
+suggest how the place is built, lit and used; let a promising room arrangement
+also change the work object or view. Compare the room on its own and the same
+work view in use when that distinction would change the direction. An attractive
+empty room does not establish a good interface, and a working interface does not
+establish a convincing room. Use `taste-workflow.md` for visual language and
+[early critique](critique-protocol.md#image-capability-and-early-critique)
 to decide whether the premise needs reopening or the execution needs repair.
 If a material premise is open or weak, a separate context with working visual
 access can develop a visible alternative in authorized scratch from the same
