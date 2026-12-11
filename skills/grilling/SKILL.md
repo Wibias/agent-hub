@@ -40,7 +40,9 @@ Each round the user answers reshapes the tree — settled decisions push the fro
 
 Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it when the host supports that; don't ask the user for anything you could look up yourself. A running exploration is an unsettled prerequisite, so only downstream questions wait; ask the rest of the frontier now. The _decisions_ are the user's — put each to them and wait.
 
-The session is done when the frontier is empty: every material branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+The session is done when the frontier is empty: every material branch of the design tree visited, every decision-relevant factual prerequisite checked, nothing left silently assumed. A required fact that could not be checked remains a blocked prerequisite, not a completed branch. Explicitly defer only nonessential questions that do not change the confirmed decision. Do not act on it until the user confirms you have reached a shared understanding.
+
+Source: [Matt's grounding clarification](https://github.com/mattpocock/skills/blob/de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e/skills/productivity/grilling/SKILL.md).
 
 ## Intent mode
 

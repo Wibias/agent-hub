@@ -7,6 +7,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -217,6 +218,38 @@ test('host setup creates, refreshes, and prunes managed skill links', () => {
     });
     assert.equal(pruned.applied.linksPruned, 1);
     assert.equal(existsSync(linkPath), false);
+  } finally {
+    rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test('skill-link pruning does not claim user directories or external links', () => {
+  const workspace = tempDir();
+  const hubSkillsDir = join(workspace, 'hub', 'skills');
+  const claudeSkillsDir = join(workspace, 'claude', 'skills');
+  const external = join(workspace, 'external');
+  const linkType = process.platform === 'win32' ? 'junction' : 'dir';
+
+  try {
+    writeSkill(hubSkillsDir, 'collision');
+    writeSkill(hubSkillsDir, 'external-collision');
+    writeSkill(hubSkillsDir, 'retired');
+    writeSkill(claudeSkillsDir, 'collision', 'User-owned body');
+    writeSkill(claudeSkillsDir, 'user-only', 'Keep this file');
+    writeSkill(external, 'external-collision', 'External skill');
+    writeSkill(external, 'external-only', 'External user skill');
+    for (const name of ['external-collision', 'external-only']) {
+      symlinkSync(join(external, name), join(claudeSkillsDir, name), linkType);
+    }
+    symlinkSync(join(hubSkillsDir, 'retired'), join(claudeSkillsDir, 'retired'), linkType);
+    rmSync(join(hubSkillsDir, 'retired'), { recursive: true, force: true });
+
+    const plan = inspectSkillLinks({ hubSkillsDir, claudeSkillsDir });
+    assert.equal(plan.links.find(link => link.name === 'collision').status, 'conflict');
+    const foreign = plan.links.find(link => link.name === 'external-collision');
+    assert.equal(foreign.status, 'wrong-target');
+    assert.equal(foreign.managed, false);
+    assert.deepEqual(plan.stale.map(link => link.name), ['retired']);
   } finally {
     rmSync(workspace, { recursive: true, force: true });
   }

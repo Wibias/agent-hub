@@ -64,6 +64,7 @@ jobs:
           node --test
           knowledge/design-references/tests/library.test.mjs
           knowledge/design-references/tests/decision-selection.test.mjs
+          knowledge/design-references/tests/creative-upstream-resources.test.mjs
           knowledge/design-references/examples/spatial/projection.test.mjs
           knowledge/design-references/examples/spatial/creative-examples.test.mjs
       - name: Structural Skill Ratchet validation (not the two-model qualification)
