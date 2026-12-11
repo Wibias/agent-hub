@@ -57,6 +57,46 @@ its information density or the camera rather than gluing a new form to the
 room. A flat fallback remains useful for setups where the geometry cannot
 support the task.
 
+## Rework one real working view
+
+Use this exercise when a convincing room and a working interface do not yet
+read as the same place. Take one ordinary action from the product's local
+fixture, with the information used to act and a consequence worth seeing. If
+the room is still open, sketch those relationships in editable geometry in
+the [whole-frame study](../asset-craft/README.md#develop-the-whole-frame).
+Borrow its way of moving the work face, light and surroundings together,
+not its instrument or composition. Keep the fixture's existing action and
+state owner as the resulting room and working view take shape.
+
+At the same viewport and state, compare the authored plate in the browser's
+actual crop, the working view, and the result of the action. In the Umlauf
+product comparison, a wider camera revealed more of the architecture, but
+the projected receipt was too shallow to read and operate comfortably. A
+flat receipt control kept the action usable at that view. Enlarging and
+inclining the receipt's usable face at the same camera restored the
+on-object control without shrinking its content. The booking and its visible
+balance change were checked against the same product state in the working
+app. The dense payment matrix stayed flat.
+
+The separate [Signal Chamber carrier study](#camera-and-control-legibility-study)
+reproduces the geometric technique, not the Umlauf product test. At one
+working camera, compare the original carrier and the rebuilt face with the
+same three routing choices. The render and projected corners let you check
+label tilt and spacing; the responsive flat controls offer the same route
+selection without the projection. On your product copy, use its actual label,
+action, and consequence. Export plate and corners together; a brighter
+rectangle covering the authored face is not the same as readable ink on that
+face.
+
+Try a dense state and a narrow view before keeping the spatial treatment.
+A short result can stay on the object while a list or matrix stays flat.
+The same action and consequence can stay recognizable on mobile through
+their names and order even when the carrier or framing changes. Compare a
+baked plate and a live element only where motion, occlusion or lighting must
+change with state; use [lighting transfer](webgl-transfer/README.md) if that
+difference matters. A failure at the working view can justify reshaping the
+object or changing the arrangement rather than refining the same overlay.
+
 ## Blender sources and tests
 
 Regenerate the chamber with Blender 4.3 or later (CPU Cycles works; no extensions):
@@ -108,6 +148,9 @@ differences or render borders into account when interpreting the result.
 This is a way to compare existing viewpoints, not to pick a camera for you.
 
 ## Camera and control legibility study
+
+If the problem only appears with product information and controls visible,
+apply this study to [one real working view](#rework-one-real-working-view).
 
 The same geometry, material, and lighting can make a good reveal and a poor
 working view. Compare the context, near and distant working optics, and
