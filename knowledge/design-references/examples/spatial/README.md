@@ -59,14 +59,17 @@ support the task.
 
 ## Rework one real working view
 
-Use this exercise when a convincing room and a working interface do not yet
-read as the same place. Take one ordinary action from the product's local
-fixture, with the information used to act and a consequence worth seeing. If
-the room is still open, sketch those relationships in editable geometry in
-the [whole-frame study](../asset-craft/README.md#develop-the-whole-frame).
-Borrow its way of moving the work face, light and surroundings together,
-not its instrument or composition. Keep the fixture's existing action and
-state owner as the resulting room and working view take shape.
+Use this exercise while the work arrangement is still open, or to repair a
+mismatch between an authored room and a working interface. Take a real action
+from the product's local fixture, in a state that could change the arrangement:
+for example, correcting an entry while comparing several results that must stay
+visible. Put the information needed to act and the visible consequence in the
+same working view. Use the
+[whole-frame study](../asset-craft/README.md#develop-the-whole-frame) to sketch
+and revise the work face, viewpoint, light and surroundings together in an
+editable medium. Borrow the method, not its instrument or composition. Keep
+the fixture's existing action and state owner as the room and working view
+take shape.
 
 At the same viewport and state, compare the authored plate in the browser's
 actual crop, the working view, and the result of the action. In the Umlauf

@@ -19,8 +19,11 @@ Include the states or interactions that could overturn the arrangement, not
 just the easiest demonstration of the main action. For example, a control
 that works with one result may no longer fit when users must compare several
 results while operating it. Study that moment while the layout is still cheap
-to change, including in scratch or State Studio. A local sightline or reach
-improvement is evidence for that relationship, not for the whole workflow.
+to change, including in scratch or State Studio. When room and workflow could
+shape each other, use the existing
+[working-view study](../../../knowledge/design-references/examples/spatial/README.md#rework-one-real-working-view)
+on that same product state. A local sightline or reach improvement is evidence
+for that relationship, not for the whole workflow.
 Preserve the job on smaller devices, not the same composition.
 
 Test what the arrangement contributes. In the rough working view, remove,
@@ -78,12 +81,13 @@ cannot show. No specific tool or rendering technique is required.
 Use `reference-library.md` for a useful analogy, contrast or technique. Before
 choosing a direction, ask about the job and the relationship still in doubt,
 not how to construct an assumed object. Borrow a mechanism, not the example's
-organizing idea. Use [Scene Construction](scene-construction.md#pick-the-lightest-medium-that-can-express-the-idea)
-for an early editable study when geometry could change the idea, or for
-construction, projection or diagnosis. Read
+organizing idea. When geometry could change the idea, use an editable medium
+early enough to change it; confirm the medium actually works in the current
+environment before relying on it. Use [Scene Construction](scene-construction.md#pick-the-lightest-medium-that-can-express-the-idea)
+to choose the medium or for construction, projection or diagnosis. Read
 [image capability and early critique](critique-protocol.md#image-capability-and-early-critique)
 before relying on a visual path. That section is sufficient for an open study,
-not for qualifying a choice or final design. Confirm actual access.
+not for qualifying a choice or final design. Confirm actual visual access.
 
 This entry does not qualify a direction or grant production permission. When
 recommendation/selection or a product change triggers the existing evidence,
