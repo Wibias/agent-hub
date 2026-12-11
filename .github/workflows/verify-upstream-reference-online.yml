@@ -43,8 +43,16 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             git cat-file -e "$BASE_SHA^{commit}"
             test "$(git rev-parse HEAD^1)" = "$BASE_SHA"
-            if git diff --quiet "$BASE_SHA" HEAD -- upstream-sources.json docs/upstream-reviews; then
-              mode=monitor
+            if git diff --quiet "$BASE_SHA" HEAD -- docs/upstream-reviews; then
+              git show "$BASE_SHA:upstream-sources.json" > "$RUNNER_TEMP/upstream-base.json"
+              mode=$(node --input-type=module - "$RUNNER_TEMP/upstream-base.json" <<'NODE'
+          import { readFileSync } from 'node:fs';
+          import { isMonitoringOnlyRegistryChange } from './scripts/lib/upstream-online-result.mjs';
+          const previous = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+          const next = JSON.parse(readFileSync('upstream-sources.json', 'utf8'));
+          console.log(isMonitoringOnlyRegistryChange(previous, next) ? 'monitor' : 'strict');
+          NODE
+              )
             else
               diff_code=$?
               test "$diff_code" = 1
@@ -68,7 +76,7 @@ jobs:
               const engine = row.engineTag && row.engineTag !== row.reviewedEngineTag ? `; engine tag ${row.reviewedEngineTag} -> ${row.engineTag}` : '';
               console.log(`::warning::Upstream review outstanding: ${row.id} ${row.reviewed} -> ${row.head} (${row.status})${engine}`);
             }
-            console.log('PASS: live monitor integrity;', result.sources, 'sources checked;', result.drift.length, 'unreviewed drift findings;', result.pending, 'pending adoptions. Registry unchanged; no adoption approval implied.');
+            console.log('PASS: live monitor integrity;', result.sources, 'sources checked;', result.drift.length, 'unreviewed drift findings;', result.pending, 'pending adoptions. Review and adoption baselines unchanged; no adoption approval implied.');
           } else {
             const result = verifyOnlineResult(registry, output, code);
             console.log('PASS:', result.sources, 'sources checked;', result.pending, 'explicitly pending adoptions; no unreviewed relevant drift.');

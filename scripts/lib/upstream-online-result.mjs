@@ -2,6 +2,38 @@ import assert from 'node:assert/strict';
 import { classifyUpstreamStatus, isEngineTag, validateUpstreamIntegration } from './upstream-status.mjs';
 import { directoryScopeFor } from './upstream-scope-diff.mjs';
 
+// The initial tag baseline restores monitoring of the already reviewed 0.1.36
+// release, not approval of a newly observed upstream tag. Any other registry
+// change (including a later baseline change) retains strict freshness checks.
+export function isMonitoringOnlyRegistryChange(previous, next) {
+  try {
+    assert.deepEqual(previous, next);
+    return true;
+  } catch {
+    // Only the exact historical scope expansion and release identity may differ.
+  }
+  if (previous?.schemaVersion !== 2 || !Array.isArray(previous.sources)) return false;
+  const matching = previous.sources.filter(source => source?.id === 'impeccable');
+  if (matching.length !== 1) return false;
+  const source = matching[0];
+  if (source.repository !== 'pbakaus/impeccable' ||
+      source.scope !== '.agents/skills/impeccable/' ||
+      source.integrationOwner !== 'design-with-ai' ||
+      source.activeEngineVersion !== '0.1.36' ||
+      source.decision !== 'update-pending' ||
+      Object.hasOwn(source, 'reviewedEngineTag')) return false;
+  const expected = structuredClone(previous);
+  const expanded = expected.sources.find(source => source.id === 'impeccable');
+  expanded.scope = 'whole repository';
+  expanded.reviewedEngineTag = 'engine-v0.1.36@a7b3e560ab47fe91617efe13823997d2c7617abf';
+  try {
+    assert.deepEqual(expected, next);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function inspectOnlineResult(registry, stdout, exitCode) {
   const watched = [...registry.sources.map(source => ({ source, reference: false })),
     ...(registry.referenceSources ?? []).map(source => ({ source, reference: true }))];
