@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.10.4",
-  "sourceCommit": "4807b2bbceda6a429be4d2556a46b7fa05ebb219",
+  "version": "1.11.0",
+  "sourceCommit": "cd2f4f2bcf608f512cd66cb17e3bb12a7dc4dbbd",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 105976,
+      "bytes": 107057,
       "mode": "0644",
-      "sha256": "044dd0a965a4c2e9e2aedb6d13d58c324660356a42015afd8c0bddd49fd9f0bf"
+      "sha256": "8de07c0a2d4d9ba6168da112b1614065499c10c01e098b458b5112266a759a79"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "8270403661c2555843dc41cfe58ba96de6b51a560ccc6320e3f3be2154ecc63f"
+      "sha256": "ed28f145b5fce57526f8c1b37b8ea511fa67756d14229c002fa18625650813ae"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -349,9 +349,9 @@
     },
     {
       "path": "package.json",
-      "bytes": 3650,
+      "bytes": 3688,
       "mode": "0644",
-      "sha256": "dbcda56353f3b092ea4ecab3dcff60c608fad992f5a372f8af549be4b35d3c22"
+      "sha256": "2461f890e44e05a6817709e77bd00e5ef92678831d09c73ee530163e3884f005"
     },
     {
       "path": "references/agent-brief.md",
@@ -463,9 +463,9 @@
     },
     {
       "path": "references/create-pr-from-local-work.md",
-      "bytes": 16380,
+      "bytes": 18364,
       "mode": "0644",
-      "sha256": "2d86c0c36670a13b17cef6d0a88f4707fbc6f8f31f3b9c94183f80b60b672865"
+      "sha256": "59af7864862689a11874c23289e37d644b6721ed3501ad6bcdccc2ca411991da"
     },
     {
       "path": "references/design-quality.md",
@@ -1021,9 +1021,9 @@
     },
     {
       "path": "scripts/create-pr-publication-plan.mjs",
-      "bytes": 2394,
+      "bytes": 2656,
       "mode": "0755",
-      "sha256": "8067c6b07c89a305bf1030debf76e160e04c1079bce7ef57f41adf2b25eaf490"
+      "sha256": "651b9fc1070c669df3bda4b331d83c4e606ff05cc122ef8c992ba043b6bee6c7"
     },
     {
       "path": "scripts/cursor-debug-trace-hook.mjs",
@@ -1045,9 +1045,9 @@
     },
     {
       "path": "scripts/delivery-controller.mjs",
-      "bytes": 9609,
+      "bytes": 11478,
       "mode": "0755",
-      "sha256": "4081c6f09f2e33de34f262b746cf45fd9ac1f92287899172a418754264aa8c70"
+      "sha256": "b16053a8a3e8fd802481bb021e439b9e756cfd11fd0e68b2ea5fee9c0081155d"
     },
     {
       "path": "scripts/dependency-review-fallback.mjs",
@@ -1075,9 +1075,9 @@
     },
     {
       "path": "scripts/github-mutate.mjs",
-      "bytes": 3988,
+      "bytes": 5156,
       "mode": "0755",
-      "sha256": "65a5a4d3972f6288540e6d339fe7b66115a669d3797c38a2fb8b6fea9f29f7aa"
+      "sha256": "ed598eae7acff04a9f3c36281796adb5c2762290b2d741991c652f79685aa1f7"
     },
     {
       "path": "scripts/grok-trace.mjs",
@@ -1261,9 +1261,9 @@
     },
     {
       "path": "scripts/lib/branch-review-input.mjs",
-      "bytes": 5058,
+      "bytes": 5191,
       "mode": "0755",
-      "sha256": "70e85b0529dbeeee36822acf7d872e0a5d1069f3434e62c6835e01cfcab841e2"
+      "sha256": "59231f68d0b10107493de63e4c6aa3195fe3880a22d11a6dbe2bf20177590167"
     },
     {
       "path": "scripts/lib/capability-inventory.mjs",
@@ -1363,9 +1363,9 @@
     },
     {
       "path": "scripts/lib/create-pr-publication-plan.mjs",
-      "bytes": 3326,
+      "bytes": 3689,
       "mode": "0755",
-      "sha256": "f603005adcd6d19c68df37542035117dac57d6d114d2fdd9b21ba51b33657a2a"
+      "sha256": "2541c5d84beba37c628dde70415312eb3c7cb907922be923dbcde58d14b252a0"
     },
     {
       "path": "scripts/lib/create-pr-publication-state.mjs",
@@ -1381,9 +1381,9 @@
     },
     {
       "path": "scripts/lib/delivery-workflow-controller.mjs",
-      "bytes": 24174,
+      "bytes": 25378,
       "mode": "0755",
-      "sha256": "51147d3882d820ccb5990018b800a79187c97b9c8f47a745af30a6da562df164"
+      "sha256": "b2ec3860bc98abe3411b98acd4a351ee5dc464f791d0f062e391f53862a01e5a"
     },
     {
       "path": "scripts/lib/delivery-workflow-profiles.mjs",
@@ -1411,9 +1411,9 @@
     },
     {
       "path": "scripts/lib/distribution.mjs",
-      "bytes": 29775,
+      "bytes": 29619,
       "mode": "0755",
-      "sha256": "07679a53d7e714dc446f157f955b32bde1fde784b396e7fc2f539cddd9d52734"
+      "sha256": "4519fadc63af304912e2af87e879050f615d953f92a9573701543cd082f69400"
     },
     {
       "path": "scripts/lib/eval-contracts.mjs",
@@ -1639,15 +1639,15 @@
     },
     {
       "path": "scripts/lib/mutation-checkpoint.mjs",
-      "bytes": 12363,
+      "bytes": 13854,
       "mode": "0755",
-      "sha256": "597c34c0334de66a19dca50635990ba0d28f939a326909df51b4e59d0f4239f4"
+      "sha256": "275e440db535a136c35f55e38d473cf451a6355870eac9e0a4cfe57d9f7aee00"
     },
     {
       "path": "scripts/lib/mutation-document-execution.mjs",
-      "bytes": 7665,
+      "bytes": 7715,
       "mode": "0755",
-      "sha256": "af58c24726c8b0bf50776f92af3905cbe7416301f3780b0d201124ce06d6d543"
+      "sha256": "afe66443dbadc13562e17f043e53cb7a389481b4ccc564aca150d9e1e6d3642c"
     },
     {
       "path": "scripts/lib/mutation-execution-context.mjs",
@@ -1699,9 +1699,9 @@
     },
     {
       "path": "scripts/lib/policy-bundle.mjs",
-      "bytes": 14239,
+      "bytes": 14337,
       "mode": "0755",
-      "sha256": "350a1e99682a381c06945b5cd5532efe24499f991d201b5e7868443f5c81ef9e"
+      "sha256": "4e51e657abfd109edcf6167fc8b9c2cf1b39cc591bf05f6657460a01c039eb6f"
     },
     {
       "path": "scripts/lib/pr-body-media.mjs",
@@ -1717,9 +1717,9 @@
     },
     {
       "path": "scripts/lib/pre-open-evidence.mjs",
-      "bytes": 11438,
+      "bytes": 12321,
       "mode": "0755",
-      "sha256": "03c8e3858cb7e39a72743fa7807950a8468949b742a9cb919859281e6bd77c75"
+      "sha256": "105ae9d84befa6b6a12c874b24801e893f62e774faf08764cdfff2f1476ee3b2"
     },
     {
       "path": "scripts/lib/pre-open-hygiene-evidence.mjs",
@@ -1914,6 +1914,12 @@
       "sha256": "9f33511e637af9c00d00aeeea483c985c549ceba636a533c93512f36ddd69c2a"
     },
     {
+      "path": "scripts/lib/skill-metadata.mjs",
+      "bytes": 978,
+      "mode": "0755",
+      "sha256": "4bbce882fbbd3cb708ed535135f81af56dc96969ec1bab4ae5cdac6cbf339759"
+    },
+    {
       "path": "scripts/lib/skill-router.mjs",
       "bytes": 20920,
       "mode": "0755",
@@ -2077,9 +2083,9 @@
     },
     {
       "path": "scripts/lib/workflow-bootstrap.mjs",
-      "bytes": 4021,
+      "bytes": 3913,
       "mode": "0755",
-      "sha256": "d0107d78a9c7d5ec653165eab3e67c215c28970c1af2d38a7482045d349e1d9e"
+      "sha256": "c6a26347a9fcaf8baa86416c98b975905601c05f947113829e0730829dc9e603"
     },
     {
       "path": "scripts/lib/workflow-execution-contract.mjs",
@@ -2161,15 +2167,15 @@
     },
     {
       "path": "scripts/pre-open-gate.mjs",
-      "bytes": 19189,
+      "bytes": 19452,
       "mode": "0755",
-      "sha256": "09387387e85dae2a1bd77feb17c0831e18bced86248ee6a18d5b6d17d5bac5c5"
+      "sha256": "0aa75c2bacd3c699502ed99d9c523e14ae682466559f54f742576751bda7f240"
     },
     {
       "path": "scripts/pre-open-review-evidence.mjs",
-      "bytes": 1958,
+      "bytes": 2206,
       "mode": "0755",
-      "sha256": "a9d3de8d68725e24052be760bf878b5fbcf13dc44a3bd1ef2c0c9d4b802fd16b"
+      "sha256": "c934645f44144372a49f59d7b336b4ccac79beeb09095ab03e282527eeff3eb0"
     },
     {
       "path": "scripts/prepare-authority-host-runtime-smoke.mjs",
@@ -2185,9 +2191,9 @@
     },
     {
       "path": "scripts/publish-npm-idempotent.mjs",
-      "bytes": 5961,
+      "bytes": 6819,
       "mode": "0755",
-      "sha256": "88f72275c67ce0ad966e1086a839f22cb1ff63a95905688646c885ff333d9a9f"
+      "sha256": "be6f91630c5856c8d9e40cc91fb6cc61fb7bdf057b96ad4fd19a0097cd378498"
     },
     {
       "path": "scripts/repository-context.mjs",
@@ -2281,9 +2287,9 @@
     },
     {
       "path": "scripts/validate-npm-package.mjs",
-      "bytes": 4769,
+      "bytes": 4805,
       "mode": "0755",
-      "sha256": "198e3040e5997e04a209b5f8ac36a0279e8c8ba3e9e1e07b5f6a5dfd03ca7b54"
+      "sha256": "e307e5a5d1a51ee9915b3f52c27072adde9439a470c44894e8a2d05955417210"
     },
     {
       "path": "scripts/validate-repository-security.mjs",
@@ -2371,9 +2377,9 @@
     },
     {
       "path": "scripts/workflow-brief.mjs",
-      "bytes": 2519,
+      "bytes": 5022,
       "mode": "0755",
-      "sha256": "c076d383f407d84b590e0f3426b0a7abd2a1403b1d8d5941d09341b96e04f077"
+      "sha256": "a82776c4342ca12939c9bdecc8d1638ed4e3ee8aa80046941580dac95cd8819e"
     },
     {
       "path": "tests/evals/behavioural-adversarial-cases.json",
