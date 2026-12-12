@@ -14,10 +14,10 @@
     "topics": ["spatial-camera", "semantic-reuse", "controls"],
     "platforms": ["web-responsive", "interactive-3d", "native-desktop"],
     "surfaces": ["operator-control", "creation-setup"],
-    "tags": ["workstation", "live data", "keyboard", "counter", "perspective", "baked", "blender"],
-    "use": "Prototype a real control surface and live readout within the same working view; verify that both stay legible and usable.",
+    "tags": ["workstation", "live data", "keyboard", "counter", "perspective", "baked", "blender", "readout", "Arbeitsansicht", "Arbeitsblick"],
+    "use": "Study the action and where its result is visible in a populated working view. Compare arrangements when the issue is where the user acts or reads the result.",
     "avoid": "Do not trade key task visibility or reachability for the physical angle of a prop.",
-    "resource": "examples/spatial/README.md"
+    "resource": "examples/spatial/README.md#rework-one-real-working-view"
   },
   {
     "id": "motivated-state-cut",
