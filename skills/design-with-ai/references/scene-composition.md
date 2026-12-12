@@ -62,6 +62,23 @@ strengths when they serve the job, then inspect the combined working state.
 If implementation worsens the result, revisit the stronger earlier scratch
 version and recheck the work state before continuing.
 
+For a bounded study, answer its question and respect its endpoint. When
+asked to develop the experience, judge the strongest version against the
+whole brief after each comparison, even in isolation. While a material gap
+and a promising authorized change remain, try it in this request. Start
+with the gap that matters most to the experience. Use what improved and
+what remains weak in an `IMPROVED_BUT_OPEN` result to choose the next
+experiment. If refinements leave the same limitation, test a different
+arrangement where the premise is open. Compare the same task in the actual
+working view and recheck earlier visual and functional gains at risk.
+
+Finish exploration when the brief holds or comparisons show why further
+work offers only marginal gains or compromises a more important goal.
+Explain the remaining cost. If a missing capability, owner decision or
+execution limit blocks progress, name the unresolved question and what
+would let work resume. Keep unresolved findings open. Existing approvals,
+repair instructions, stop conditions and product acceptance rules govern.
+
 Before recommending a direction, apply the existing [restraint self-check](critique-protocol.md#pre-emit-self-critique)
 to the rendered working states, including in scratch. Check new treatments
 against the cues already present: if leaving one out costs no meaning,
