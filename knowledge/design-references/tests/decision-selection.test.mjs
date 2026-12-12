@@ -248,3 +248,27 @@ test('open creative lookup finds authoring material without guessing a topic', (
   }
   assert.deepEqual(JSON.parse(run('database transaction telemetry').stdout).authoringResources,[]);
 });
+
+test('working-view questions find the spatial exercise without naming its tools', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  const run = (constraints) => {
+    const result = spawnSync(process.execPath,[script,
+      '--surface','operator-control','--platform','interactive-3d',
+      '--constraints',constraints,'--limit','2','--resources-only'],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+    return JSON.parse(result.stdout).authoringResources;
+  };
+  for (const constraints of [
+    'Die Buchung ist sichtbar, aber der Schieber des geaenderten Spielers verschwindet ausserhalb des Ausschnitts der Arbeitsansicht',
+    'The receipt shows the update, but where should the live readout show it in a crowded working view?',
+  ]) {
+    const lead = run(constraints).find(candidate => candidate.id === 'working-view');
+    assert.equal(lead?.id,'working-view',constraints);
+    assert.equal(lead.resource,'examples/spatial/README.md#rework-one-real-working-view');
+    assert.equal(lead.kind,'LOCAL_STUDY');
+  }
+  for (const constraints of ['drawer clearance, shelf support and camera projection', 'view your database',
+    'a crowded lobby', 'Buchung stornieren', 'hotel booking receipt', 'Schieber fuer Lautstaerke']) {
+    assert.ok(!run(constraints).some(lead => lead.id === 'working-view'),constraints);
+  }
+});
