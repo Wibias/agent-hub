@@ -1,6 +1,6 @@
 {
   "name": "github-delivery",
-  "version": "1.10.4",
+  "version": "1.11.0",
   "description": "Guided installer and safety tooling for GitHub Delivery workflows",
   "type": "module",
   "engines": {
@@ -47,6 +47,7 @@
     "scripts/lib/installation-backups.mjs",
     "scripts/lib/local-ci-evidence.mjs",
     "scripts/lib/release-path-identity.mjs",
+    "scripts/lib/skill-metadata.mjs",
     "scripts/lib/release-self-update.mjs",
     "scripts/lib/subprocess-policy.mjs",
     "scripts/lib/release-zip.mjs",
