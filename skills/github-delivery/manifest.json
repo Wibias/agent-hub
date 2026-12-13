@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.11.0",
-  "sourceCommit": "cd2f4f2bcf608f512cd66cb17e3bb12a7dc4dbbd",
+  "version": "1.11.1",
+  "sourceCommit": "26979be24ee95219002c507edebf4fcf1a34ff60",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 107057,
+      "bytes": 107582,
       "mode": "0644",
-      "sha256": "8de07c0a2d4d9ba6168da112b1614065499c10c01e098b458b5112266a759a79"
+      "sha256": "061b9be1bb6dbf47a57aa330fdb7247b018c4c371bcff9671a26c003bc86cb50"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "ed28f145b5fce57526f8c1b37b8ea511fa67756d14229c002fa18625650813ae"
+      "sha256": "d2d953e49acd2ce85b1bf867318e547fa43f2579d0e82254ff3caa0c40b4385e"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -349,9 +349,9 @@
     },
     {
       "path": "package.json",
-      "bytes": 3688,
+      "bytes": 3732,
       "mode": "0644",
-      "sha256": "2461f890e44e05a6817709e77bd00e5ef92678831d09c73ee530163e3884f005"
+      "sha256": "cbce68fc05bb19335abee37a826493427bf8cf81b668411d40dbfb223d59d03a"
     },
     {
       "path": "references/agent-brief.md",
@@ -1315,9 +1315,9 @@
     },
     {
       "path": "scripts/lib/codex-watchdog-hook.mjs",
-      "bytes": 15666,
+      "bytes": 16810,
       "mode": "0755",
-      "sha256": "2d0b145f965e8e0719ec943ae8a3cc675ba61c5ad4085d0855163c7c1b07c25a"
+      "sha256": "e37f29eb5f3d47a851c2d1af51e50d6786228c0819435202a13f03dc69cbd55a"
     },
     {
       "path": "scripts/lib/codex-watchdog-remote-bridge.mjs",
