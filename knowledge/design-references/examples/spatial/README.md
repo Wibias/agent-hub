@@ -386,8 +386,8 @@ Return to the working shot: neither a static section nor a clear sweep
 certifies the whole assembly.
 
 The optional Blender Python probe reads **evaluated world-space triangles**,
-including modifiers and parent transforms. It moves only an in-memory copy
-of the sampled mesh. Use named empties at geometric datums: the motion origin
+including modifiers and parent transforms. The hinge/slide probe moves only
+an in-memory copy; evaluated animation sampling restores the starting time. Use named empties at geometric datums: the motion origin
 and the start/end of one or more directed sections. A short ray through a
 seam can show a missing return, a backing wall where there should be a void,
 or spacing between the actual struck faces. Sample both sides of a joint if
@@ -418,6 +418,50 @@ Example spec, with names from your Blender scene:
 blender -b --factory-startup --disable-autoexec /path/to/scene.blend --python-exit-code 1 --python scene-fit.py -- /path/to/fit.json
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 --python scene-fit.test.py
 ```
+
+### Check the authored animation
+
+Use an evaluated frame range when the animation already exists. Unlike the
+hinge/slide example, this samples the scene as evaluated at each requested
+frame; it does not replace a tracked or keyframed motion with a test motion.
+Use a one-frame range for a fitted assembly in its installed pose, and use
+the mating-face sections below to verify support; no collision is not proof
+of attachment.
+
+Pass a JSON spec like this to the same Blender command:
+
+```json
+{
+  "evaluated": {
+    "members": ["Door", "Pull"],
+    "first": 1,
+    "last": 61,
+    "substeps": 2,
+    "expected": ["Housing", "Guide"],
+    "allowed_contacts": [
+      {"pair": ["Door", "Pull"], "reason": "The pull seats in its own fastening recess."}
+    ]
+  }
+}
+```
+
+Name all real moving parts, including mounts that move with them. Neighbor
+candidates are discovered from evaluated scene meshes; `expected` also
+asserts essential counterparts are present. Check sampled member/member and
+member/neighbor pairs and report both `surface_overlap` and
+`containment`. A contact allowance annotates surface overlap for that named pair only when
+both objects are single closed shells. It does not quantify depth or permit
+containment. Verify the joint separately. Split requests above 10,000 sampled
+poses into smaller frame ranges. Cover
+relevant evaluated geometry; do not silently substitute a hidden part,
+instance, or render-only modifier with a different viewport form.
+
+The `evaluated` report identifies its evaluation domain and view layer.
+It lists source objects, sampled poses and findings.
+A build or review consuming it must inspect the status: `hit` requires
+diagnosis or repair and `unverified` is not `no_hit`. A successful
+command invocation alone is not a clear result. The tested frames and
+subframes do not prove continuous clearance or replace a working render.
 
 ### Choose a probe that could disprove the construction
 
@@ -460,7 +504,7 @@ all have two forward hits, but only the contact satisfies its chosen tolerance.
 Use this sort of negative control when a claimed relationship is uncertain;
 do not add a new evidence artifact or testing quota.
 
-Use the intended rest frame; specify hinge angle offsets in degrees or slide
+For hinge and slide probes, use the intended rest frame. Specify angle offsets in degrees or slide
 distances in scene units. Positive rotation is right-handed around the
 marker-local axis transformed into world space. A section reports the first
 surface per named target along its nominated segment, not a global minimum

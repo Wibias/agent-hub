@@ -37,10 +37,162 @@ def results(report):
     return [s["pairs"][0]["result"] for s in report["motions"][0]["samples"]]
 
 
+def installed(**options):
+    spec = {"members": ["part"], "first": 1, "last": 1, **options}
+    return fit.inspect({"evaluated": spec})["evaluated"]
+
+
 class SceneFit(unittest.TestCase):
     def setUp(self):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         marker("origin", (0, 0, 0))
+
+    def test_evaluated_subframe_finds_new_neighbor_and_restores_scene(self):
+        scene = bpy.context.scene
+        carriage = marker("rig", (-2, 0, 0))
+        part = box("part", (0, 1, 0), (.3, .3, .3))
+        part.parent = carriage
+        carriage.keyframe_insert("location", frame=1)
+        carriage.location.x = 2
+        carriage.keyframe_insert("location", frame=2)
+        wall = box("wall", (8, 1, 0))
+        scene.frame_set(1, subframe=.25)
+        before = part.matrix_world.copy()
+        config = {"evaluated": {"members": ["part"], "first": 1, "last": 2,
+                                "substeps": 2, "expected": ["wall"]}}
+        self.assertEqual(fit.inspect(config, scene)["evaluated"]["status"], "no_hit")
+        box("added", (.5, 1, 0))
+        report = fit.inspect(config, scene)["evaluated"]
+        self.assertEqual(report["status"], "hit")
+        self.assertEqual([(s["frame"], s["subframe"], s["status"]) for s in report["samples"]],
+                         [(1, 0, "no_hit"), (1, .5, "hit"), (2, 0, "no_hit")])
+        self.assertEqual(report["findings"], [{"frame": 1, "subframe": .5,
+                                             "pair": ["added", "part"], "result": "surface_overlap"}])
+        self.assertEqual(report["samples"][1]["objects"], ["added", "part", wall.name])
+        self.assertEqual((scene.frame_current, scene.frame_subframe), (1, .25))
+        self.assertEqual(part.matrix_world, before)
+
+    def test_allowed_contact_is_pair_specific_and_cannot_hide_containment(self):
+        box("part", (0, 0, 0))
+        guide = box("guide", (.8, 0, 0), (1, 2, 2))
+        contact = {"pair": ["part", "guide"], "reason": "Seat in fixed guide"}
+        spec = {"members": ["part", "guide"], "allowed_contacts": [contact]}
+        self.assertEqual(installed(members=spec["members"])["status"], "hit")
+        allowed = installed(**spec)
+        self.assertEqual(allowed["status"], "no_hit")
+        self.assertEqual(allowed["samples"][0]["pairs"], [
+            {"pair": ["guide", "part"], "result": "surface_overlap", "reason": contact["reason"]}])
+        box("obstacle", (-.8, 0, 0))
+        self.assertEqual([p["pair"] for p in installed(**spec)["findings"]], [["obstacle", "part"]])
+        guide.location.x = 0
+        guide.scale.x = 1.2
+        self.assertIn({"frame": 1, "subframe": 0, "pair": ["guide", "part"], "result": "containment"},
+                      installed(**spec)["findings"])
+
+    def test_contact_cannot_mask_another_shell_inside_the_same_neighbor(self):
+        part = box("part", (0, 0, 0))
+        box("guide", (.8, 0, 0), (1, 2, 2))
+        inner = box("inner", (1.05, 0, 0), (.2, .2, .2))
+        spec = {"members": ["part"], "allowed_contacts": [
+            {"pair": ["part", "guide"], "reason": "Seat in fixed guide"}]}
+        self.assertEqual(installed(members=["inner"])["findings"][0]["result"], "containment")
+        inner.select_set(True)
+        part.select_set(True)
+        bpy.context.view_layer.objects.active = part
+        bpy.ops.object.join()
+        self.assertEqual(installed(**spec)["status"], "hit")
+        self.assertEqual(installed(**spec)["findings"][0]["pair"], ["guide", "part"])
+
+    def test_evaluated_rejects_malformed_config_and_oversized_ranges(self):
+        for config in ({"evaluated": None}, {"evaluated": {"members": ["part"], "first": 0, "last": 2,
+                                                           "substeps": 5000}},
+                       {"evaluated": {"members": ["part"], "first": 0, "last": 1,
+                                      "allowed_contacts": [None]}}):
+            with self.subTest(config=config), self.assertRaises(ValueError):
+                fit.inspect(config)
+
+    def test_evaluated_requires_coverage(self):
+        part = box("part", (1, 0, 0))
+        self.assertEqual(installed()["status"], "unverified")
+        wall = box("wall", (4, 0, 0))
+        for missing in ({"members": ["part", "absent"]}, {"expected": ["wall", "absent"]},
+                        {"members": ["origin"]}):
+            with self.subTest(missing=missing):
+                self.assertEqual(installed(**missing)["status"], "unverified")
+        wall.hide_set(True)
+        box("other", (7, 0, 0))
+        self.assertEqual(installed(expected=["wall"])["status"], "unverified")
+        part.hide_render = True
+        self.assertEqual(installed()["status"], "unverified")
+        part.hide_render = False
+        modifier = wall.modifiers.new("Render-only geometry", "ARRAY")
+        modifier.show_viewport = False
+        wall.hide_set(False)
+        self.assertEqual(installed(expected=["wall"])["status"], "unverified")
+
+    def test_empty_mesh_and_negative_source_subframe(self):
+        scene = bpy.context.scene
+        box("part", (0, 0, 0))
+        wall = box("wall", (4, 0, 0))
+        scene.frame_set(-2, subframe=.25)
+        original = scene.frame_current, scene.frame_subframe
+        self.assertEqual(installed()["status"], "no_hit")
+        self.assertEqual((scene.frame_current, scene.frame_subframe), original)
+        wall.data.clear_geometry()
+        self.assertEqual(installed()["status"], "unverified")
+
+    def test_only_nearby_unrealized_instance_blocks_clearance(self):
+        box("part", (0, 0, 0))
+        box("wall", (4, 0, 0))
+        source = box("source", (0, 0, 0))
+        collection = bpy.data.collections.new("nested")
+        bpy.context.scene.collection.objects.unlink(source)
+        collection.objects.link(source)
+        instance = marker("assembly", (8, 0, 0))
+        instance.instance_type = "COLLECTION"
+        instance.instance_collection = collection
+        self.assertEqual(installed()["status"], "no_hit")
+        instance.location.x = 0
+        report = installed()
+        self.assertEqual(report["status"], "unverified")
+        self.assertTrue(any("source" in issue["message"] for issue in report["issues"]))
+
+    def test_evaluated_curve_proxy_is_not_a_second_object(self):
+        box("part", (0, 0, 0), (.1, .1, .1))
+        bpy.ops.curve.primitive_bezier_circle_add()
+        ring = bpy.context.object
+        ring.data.bevel_depth = .05
+        self.assertEqual(installed(expected=[ring.name])["status"], "no_hit")
+        # Same source and transform, but a separate collection instance.
+        collection = bpy.data.collections.new("second copy")
+        collection.objects.link(ring)
+        instance = marker("assembly", (0, 0, 0))
+        instance.instance_type = "COLLECTION"
+        instance.instance_collection = collection
+        self.assertEqual(installed(expected=[ring.name])["status"], "unverified")
+
+    def test_evaluated_rejects_bad_sampling_and_blanket_contacts(self):
+        for invalid in [{"members": []}, {"last": 0}, {"first": .5}, {"substeps": 0},
+                        {"allowed_contacts": [{"pair": ["part", "wall"], "reason": " "}]},
+                        {"allowed_contacts": [{"pair": ["part"], "reason": "Everywhere"}]}]:
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    installed(**invalid)
+
+    def test_loose_curve_bounds_do_not_report_distant_open_surfaces(self):
+        box("part", (0, 0, 0), (.1, .1, .1))
+        curve = bpy.data.curves.new("lip", "CURVE")
+        curve.dimensions = "3D"
+        curve.bevel_depth = .01
+        line = curve.splines.new("POLY")
+        line.points.add(1)
+        line.points[0].co, line.points[1].co = (-1, 0, 0, 1), (1, 0, 0, 1)
+        lip = bpy.data.objects.new("lip", curve)
+        bpy.context.scene.collection.objects.link(lip)
+        lip.location.z = .3
+        self.assertEqual(installed()["status"], "no_hit")
+        lip.location.z = 0
+        self.assertEqual(installed()["findings"][0]["result"], "surface_overlap")
 
     def test_intermediate_hinge_collision_and_unchanged_source(self):
         part = box("part", (2, 0, 0), (1.3, .25, .6))
@@ -74,6 +226,17 @@ class SceneFit(unittest.TestCase):
         mod.show_viewport = False
         bpy.context.view_layer.update()
         self.assertEqual(results(fit.inspect(config))[2], "containment")
+
+        # A hidden cutter modifies the wall but is not itself a solid in the scene.
+        cut.hide_set(True)
+        cut.hide_render = True
+        bpy.data.objects["part"].location.x = 0
+        mod.show_viewport = True
+        report = installed()
+        self.assertEqual(report["status"], "no_hit")
+        self.assertEqual(report["samples"][0]["pairs"], [{"pair": ["part", "wall"], "result": "no_hit"}])
+        mod.show_viewport = mod.show_render = False
+        self.assertEqual(installed()["findings"][0]["result"], "containment")
 
     def test_directional_section_reports_actual_faces_and_miss(self):
         a = box("inner", (0, .4, 0), (1, .2, 1))

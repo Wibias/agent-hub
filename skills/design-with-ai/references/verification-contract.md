@@ -52,7 +52,11 @@ and shot plans defined in `scene-evidence.md`. A successful inventory check
 is only a structural disposition check. Reconcile against current source and
 actual before/final render evidence. Apply the paired review in
 `critique-protocol.md` across the work state and consequential branch.
-Use transition samples for framing, occlusion, reduced motion and fallback
+For applicable fitted or moving assemblies, check that the source-geometry
+result from [Scene Construction](scene-construction.md#fit-and-motion)
+covers the final source, required members and authored motion interval. A
+picture or a successful export without those checks does not establish fit
+or travel. Use transition samples for framing, occlusion, reduced motion and fallback
 where applicable; verify relevant performance budgets in the runtime.
 Do not treat declared anchors, a single endpoint screenshot, or EVALUATED as
 proof of a working or visually accepted spatial experience. Missing inventory,

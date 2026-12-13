@@ -11,6 +11,15 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 
+def _bounds(points):
+    return tuple((min(v[i] for v in points), max(v[i] for v in points)) for i in range(3))
+
+
+def _separate(bounds_a, bounds_b, epsilon):
+    return any(hi_a + epsilon < lo_b or hi_b + epsilon < lo_a
+               for (lo_a, hi_a), (lo_b, hi_b) in zip(bounds_a, bounds_b))
+
+
 @dataclass
 class Mesh:
     vertices: list
@@ -58,7 +67,7 @@ class Mesh:
 
     def at(self, transform=None):
         vertices = self.vertices if transform is None else [transform @ v for v in self.vertices]
-        bounds = tuple((min(v[i] for v in vertices), max(v[i] for v in vertices)) for i in range(3))
+        bounds = _bounds(vertices)
         return (BVHTree.FromPolygons(vertices, self.triangles, all_triangles=True),
                 [vertices[i] for i in self.shells], bounds)
 
@@ -95,10 +104,7 @@ def relation(first, second, first_closed, second_closed, epsilon):
     b, points_b, bounds_b = second
     # Separation is conclusive on one axis. Otherwise inspect the actual
     # triangles: overlapping bounds alone say nothing about a pocket or void.
-    if first_closed and second_closed and any(
-        hi_a + epsilon < lo_b or hi_b + epsilon < lo_a
-        for (lo_a, hi_a), (lo_b, hi_b) in zip(bounds_a, bounds_b)
-    ):
+    if first_closed and second_closed and _separate(bounds_a, bounds_b, epsilon):
         return "no_hit"
     if a.overlap(b):
         return "surface_overlap"
@@ -137,8 +143,171 @@ def motion_at(kind, value, pivot, axis):
     raise ValueError("motion kind must be hinge or slide")
 
 
+def _names(names):
+    if (not isinstance(names, list) or not all(isinstance(n, str) and n.strip() for n in names)
+            or len(set(names)) != len(names)):
+        raise ValueError("expected a list of unique object names")
+    return names
+
+
+def _world_bounds(obj, matrix):
+    corners = [matrix @ Vector(v) for v in obj.bound_box]
+    if obj.is_evaluated and all(math.isfinite(x) for v in corners for x in v):
+        return _bounds(corners)
+    return None
+
+
+def _curve_proxy(inst, source, graph):
+    """Blender may emit a beveled curve's own evaluated surface as a mesh instance."""
+    if (source is None or source.type != "CURVE" or inst.object.type != "MESH"
+            or inst.object.original != source):
+        return False
+    direct = source.evaluated_get(graph)
+    if (inst.parent != direct or inst.instance_object != direct
+            or any(tuple(a) != tuple(b) for a, b in zip(inst.matrix_world, direct.matrix_world))):
+        return False
+
+    def geometry(mesh):
+        mesh.calc_loop_triangles()
+        return [tuple(v.co) for v in mesh.vertices], [tuple(t.vertices) for t in mesh.loop_triangles]
+
+    try:
+        mesh = direct.to_mesh()
+        return mesh is not None and bool(mesh.polygons) and geometry(mesh) == geometry(inst.object.data)
+    except RuntimeError:
+        return False
+    finally:
+        direct.to_mesh_clear()
+
+
+def _sample(scene, members, expected, allowed, eps):
+    graph = bpy.context.evaluated_depsgraph_get()
+    surfaces = {"MESH", "CURVE", "SURFACE", "FONT"}
+    objects = {o.name: o for o in scene.objects
+               if o.type in surfaces and o.visible_get()}
+    names = sorted(objects)
+    issues = [f"{n}: expected visible geometry in the active view layer"
+              for n in sorted(expected - objects.keys())]
+    if len(objects) < 2:
+        issues.append("No second visible object to check")
+
+    bounds = {}
+    for name, obj in objects.items():
+        evaluated = obj.evaluated_get(graph)
+        if evaluated.type == "MESH" and not evaluated.data.polygons:
+            issues.append(f"{name}: evaluated surface is empty")
+            continue
+        extent = _world_bounds(evaluated, evaluated.matrix_world)
+        if extent is None:
+            issues.append(f"{name}: evaluated bounds unavailable")
+            continue
+        bounds[name] = extent
+
+    for inst in graph.object_instances:
+        if not inst.is_instance or not inst.show_self or inst.object.type not in surfaces:
+            continue
+        extent = _world_bounds(inst.object, inst.matrix_world)
+        if extent is not None and all(_separate(bounds[n], extent, eps) for n in members if n in bounds):
+            continue
+        if not _curve_proxy(inst, objects.get(inst.object.name), graph):
+            issues.append(f"{inst.object.name}: realize nearby instance before testing")
+
+    candidates = set()
+    for part in members:
+        if part in bounds:
+            for other in bounds:
+                if part != other and not _separate(bounds[part], bounds[other], eps):
+                    candidates.add(tuple(sorted((part, other))))
+
+    trees = {}
+    for name in sorted((expected & bounds.keys()) | {n for pair in candidates for n in pair}):
+        obj = objects[name]
+        if obj.hide_render or any(m.show_viewport != m.show_render for m in obj.modifiers):
+            issues.append(f"{name}: viewport and render visibility or modifiers differ")
+        try:
+            mesh = Mesh.from_object(obj, graph)
+            trees[name] = mesh.at(), mesh.closed, len(mesh.shells) == 1
+        except (RuntimeError, ValueError) as error:
+            issues.append(f"{name}: {error}")
+            continue
+        if not mesh.closed and name in expected:
+            issues.append(f"{name}: not a closed solid")
+
+    pairs = []
+    for a, b in sorted(candidates):
+        if a not in trees or b not in trees:
+            continue
+        tree_a, closed_a, single_a = trees[a]
+        tree_b, closed_b, single_b = trees[b]
+        # Blender may pad a curve's object bounds well beyond its actual bevel.
+        # Reject disjoint evaluated surfaces before an open edge makes a pair unknown.
+        if _separate(tree_a[2], tree_b[2], eps):
+            continue
+        result = relation(tree_a, tree_b, closed_a, closed_b, eps)
+        pair = {"pair": [a, b], "result": result}
+        # One shell's allowed overlap can otherwise mask containment of another.
+        if (result == "surface_overlap" and (a, b) in allowed
+                and closed_a and closed_b and single_a and single_b):
+            pair["reason"] = allowed[a, b]
+        pairs.append(pair)
+    return {"objects": names, "pairs": pairs, "issues": issues}
+
+
+def _evaluated(spec, scene, eps):
+    if not isinstance(spec, dict):
+        raise ValueError("evaluated must be an object")
+    members = _names(spec.get("members"))
+    first, last, steps = spec.get("first"), spec.get("last"), spec.get("substeps", 1)
+    limits = scene.bl_rna.properties["frame_current"]
+    if (not members or any(type(v) is not int for v in (first, last, steps)) or steps < 1
+            or not limits.hard_min <= first <= last <= limits.hard_max):
+        raise ValueError("expected members, integer first <= last and positive integer substeps")
+    samples = (last - first) * steps + 1
+    if samples > 10_000:
+        raise ValueError("evaluated range exceeds 10,000 samples; split the frame range")
+    expected = set(members) | set(_names(spec.get("expected", [])))
+    allowed = {}
+    contacts = spec.get("allowed_contacts", [])
+    if not isinstance(contacts, list) or not all(isinstance(entry, dict) for entry in contacts):
+        raise ValueError("allowed_contacts must be an array of objects")
+    for entry in contacts:
+        pair = tuple(sorted(_names(entry.get("pair"))))
+        reason = entry.get("reason")
+        if (len(pair) != 2 or not set(pair).intersection(members) or pair in allowed
+                or not isinstance(reason, str) or not reason.strip()):
+            raise ValueError("contact requires one unique member pair and a reason")
+        allowed[pair] = reason
+        expected.update(pair)
+
+    report = {"domain": "VIEWPORT", "view_layer": bpy.context.view_layer.name, "members": members,
+              "first": first, "last": last, "substeps": steps, "samples": [], "findings": [], "issues": []}
+    # On a negative frame Blender can return a negative subframe even though
+    # frame_set accepts only nonnegative offsets.
+    original = scene.frame_current + scene.frame_subframe
+    try:
+        for i in range(samples):
+            frame, offset = divmod(i, steps)
+            scene.frame_set(first + frame, subframe=offset / steps)
+            actual = scene.frame_current + scene.frame_subframe
+            pose = {"frame": math.floor(actual), "subframe": actual % 1}
+            sample = _sample(scene, members, expected, allowed, eps)
+            if abs(actual - (first + i / steps)) >= .5 / steps:
+                sample["issues"].append("Scene time could not resolve the requested substep")
+            findings = [p for p in sample["pairs"] if p["result"] != "no_hit" and "reason" not in p]
+            hit = any(p["result"] in {"surface_overlap", "containment"} for p in findings)
+            status = "hit" if hit else "unverified" if findings or sample["issues"] else "no_hit"
+            report["samples"].append({**pose, **sample, "status": status})
+            report["findings"].extend({**pose, **p} for p in findings)
+            report["issues"].extend({**pose, "message": msg} for msg in sample["issues"])
+    finally:
+        scene.frame_set(math.floor(original), subframe=original % 1)
+    report["status"] = max((s["status"] for s in report["samples"]),
+                           key=("no_hit", "unverified", "hit").index)
+    return report
+
+
 def inspect(config, scene=None):
-    """Inspect one rest frame. This does not move, keyframe or save source objects."""
+    """Run rest-frame probes first; optional animation sampling restores the source frame."""
     scene = scene or bpy.context.scene
     if scene != bpy.context.scene:
         raise ValueError("the scene must be the current evaluated scene")
@@ -214,12 +383,14 @@ def inspect(config, scene=None):
                 for a, b in zip(ordered, ordered[1:])
             ],
         })
+    if "evaluated" in config:
+        report["evaluated"] = _evaluated(config["evaluated"], scene, eps)
     return report
 
 
 def main(args):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("config", type=Path, help="JSON with motions and/or sections")
+    parser.add_argument("config", type=Path, help="JSON with motions, sections and/or evaluated frames")
     opt = parser.parse_args(args)
     config = json.loads(opt.config.read_text(encoding="utf-8-sig"))
     print(json.dumps(inspect(config), indent=2, allow_nan=False))
