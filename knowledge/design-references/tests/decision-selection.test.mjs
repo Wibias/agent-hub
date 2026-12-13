@@ -248,3 +248,28 @@ test('open creative lookup finds authoring material without guessing a topic', (
   }
   assert.deepEqual(JSON.parse(run('database transaction telemetry').stdout).authoringResources,[]);
 });
+
+test('open lookup links workstation and live data questions to the working-view study', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  const run = (constraints) => {
+    const result = spawnSync(process.execPath,[script,
+      '--surface','operator-control','--platform','interactive-3d',
+      '--constraints',constraints,'--limit','2','--resources-only'],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+    return JSON.parse(result.stdout).authoringResources;
+  };
+  for (const constraints of [
+    'An der Workstation bleibt die Bestätigung sichtbar, aber die geänderte Zeile ist aus dem Blick geraten.',
+    'The receipt shows the update, but can I still see the change in the live data?',
+  ]) {
+    const lead = run(constraints).find(candidate => candidate.id === 'working-view');
+    assert.equal(lead?.id,'working-view',constraints);
+    assert.equal(lead.resource,'examples/spatial/README.md#rework-one-real-working-view');
+    assert.equal(lead.kind,'LOCAL_STUDY');
+  }
+  for (const constraints of ['drawer clearance, shelf support and camera projection', 'view your database',
+    'a crowded lobby', 'Buchung stornieren', 'hotel booking receipt', 'Schieber fuer Lautstaerke',
+    'Die Arbeitsansicht umbenennen', 'Arbeitsblick als Favorit speichern', 'Change the unit on the temperature readout']) {
+    assert.ok(!run(constraints).some(lead => lead.id === 'working-view'),constraints);
+  }
+});

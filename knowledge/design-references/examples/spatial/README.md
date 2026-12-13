@@ -67,12 +67,14 @@ visible. Put the information needed to act and the visible consequence in the
 same working view. Use the
 [whole-frame study](../asset-craft/README.md#develop-the-whole-frame) to sketch
 and revise the work face, viewpoint, light and surroundings together in an
-editable medium. Borrow the method, not its instrument or composition. Keep
-the fixture's existing action and state owner as the room and working view
-take shape.
+editable medium. Borrow the method, not its instrument or composition. If
+where the user acts or reads the result is still in doubt, vary that
+relationship rather than refining a carrier. A staged state can show fit;
+to judge behavior, exercise the existing product action and state owner.
 
 At the same viewport and state, compare the authored plate in the browser's
-actual crop, the working view, and the result of the action. In the Umlauf
+actual crop, the working view, and the result of the action. Hold the camera
+fixed to isolate a carrier repair, not to settle the work arrangement. In the Umlauf
 product comparison, a wider camera revealed more of the architecture, but
 the projected receipt was too shallow to read and operate comfortably. A
 flat receipt control kept the action usable at that view. Enlarging and
@@ -93,6 +95,8 @@ face.
 
 Try a dense state and a narrow view before keeping the spatial treatment.
 A short result can stay on the object while a list or matrix stays flat.
+A visible receipt may be the better response when the affected row scrolls
+out of sight; it does not demonstrate visible feedback on that row.
 The same action and consequence can stay recognizable on mobile through
 their names and order even when the carrier or framing changes. Compare a
 baked plate and a live element only where motion, occlusion or lighting must

@@ -160,11 +160,14 @@ visual verification limits; do not broaden access or require a model switch.
 
 For an open study, a fresh read-only reviewer who did not author any compared
 candidate can inspect the decisive working moment before a material choice
-hardens. Assess the work in its actual view, including the state most likely
-to expose a trade-off in that arrangement. Name what the user cannot see,
-understand or do, and whether good execution with the same roles and spatial
-relationships would fix it. A clearer overflow cue can repair discoverability;
-it does not let the user compare entries that still cannot be seen together.
+hardens. Inspect the actual working view in the state most likely to expose
+a trade-off. Name what the user cannot see, understand or do, including where
+the action's consequence is actually visible. For a spatial design, ask what
+still gives the place and work object their character with controls and real
+data in use; light, scale or orientation can matter without being interactive.
+Would better execution with the same roles and relationships recover what is
+missing? A clearer overflow cue can reveal hidden entries, not make them
+comparable in the same view.
 If the limitation follows from the organization itself, return
 to the relationship test in [scene composition](scene-composition.md#before-the-direction-settles)
 rather than polishing it. If the medium cannot answer, report the uncertainty,

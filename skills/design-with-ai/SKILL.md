@@ -36,6 +36,13 @@ permission to redesign is authorization to implement a specific direction in
 production. For a vague polish request or unclear uncommanded route, read
 `references/design-methods.md`; vague polish uses `improve-existing standard`.
 
+If the working view's spatial arrangement could determine whether someone can
+see what their action changed, use the existing
+[working-view study](../../knowledge/design-references/examples/spatial/README.md#rework-one-real-working-view)
+on a relevant working state before committing to a direction or repair.
+This also applies when reviewing an existing spatial arrangement; it does not
+turn unrelated work into a spatial study.
+
 ## Route other work only when it applies
 
 | Request / command | Owner reference |
