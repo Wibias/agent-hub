@@ -249,7 +249,7 @@ test('open creative lookup finds authoring material without guessing a topic', (
   assert.deepEqual(JSON.parse(run('database transaction telemetry').stdout).authoringResources,[]);
 });
 
-test('working-view questions find the spatial exercise without naming its tools', () => {
+test('open lookup links workstation and live data questions to the working-view study', () => {
   const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
   const run = (constraints) => {
     const result = spawnSync(process.execPath,[script,
@@ -259,8 +259,8 @@ test('working-view questions find the spatial exercise without naming its tools'
     return JSON.parse(result.stdout).authoringResources;
   };
   for (const constraints of [
-    'Die Buchung ist sichtbar, aber der Schieber des geaenderten Spielers verschwindet ausserhalb des Ausschnitts der Arbeitsansicht',
-    'The receipt shows the update, but where should the live readout show it in a crowded working view?',
+    'An der Workstation bleibt die Bestätigung sichtbar, aber die geänderte Zeile ist aus dem Blick geraten.',
+    'The receipt shows the update, but can I still see the change in the live data?',
   ]) {
     const lead = run(constraints).find(candidate => candidate.id === 'working-view');
     assert.equal(lead?.id,'working-view',constraints);
@@ -268,7 +268,8 @@ test('working-view questions find the spatial exercise without naming its tools'
     assert.equal(lead.kind,'LOCAL_STUDY');
   }
   for (const constraints of ['drawer clearance, shelf support and camera projection', 'view your database',
-    'a crowded lobby', 'Buchung stornieren', 'hotel booking receipt', 'Schieber fuer Lautstaerke']) {
+    'a crowded lobby', 'Buchung stornieren', 'hotel booking receipt', 'Schieber fuer Lautstaerke',
+    'Die Arbeitsansicht umbenennen', 'Arbeitsblick als Favorit speichern', 'Change the unit on the temperature readout']) {
     assert.ok(!run(constraints).some(lead => lead.id === 'working-view'),constraints);
   }
 });
