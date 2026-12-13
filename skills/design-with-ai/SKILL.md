@@ -43,6 +43,14 @@ on a relevant working state before committing to a direction or repair.
 This also applies when reviewing an existing spatial arrangement; it does not
 turn unrelated work into a spatial study.
 
+When authoring, changing, or reviewing a fitted 3D assembly or a mechanism
+that moves past other geometry, run the applicable source-geometry check in
+[Scene Construction](references/scene-construction.md#fit-and-motion) during
+blockout and again on the final source. Do this without waiting for a visible
+defect or a user request for a collision check. This does not apply to a
+camera-only move. Without usable geometry or coverage, report the fit or
+travel as unverified, not clear.
+
 ## Route other work only when it applies
 
 | Request / command | Owner reference |

@@ -89,15 +89,28 @@ inside the face bounds is still a screen-space overlay, not registration.
 A deliberately separate, level utility is fine when clearer; make it read
 as separate rather than claiming the underlying object carries it.
 
+### Fit and motion
+
 Read the working frame, then block the coupled assembly before detailing or
 duplicating parts. Use a meaningful scale cue (threshold, seat, hand or
 avatar). Derive the opening, support and mating faces from the same room or
 object datum: place an item by its actual underside on the support plane,
 and size or place it between the actual inner faces with intended clearance.
 Derive a moving part from its joint or track, not a separate visual offset.
-Check the critical fit once in the blockout, using top/side Solid view when
-hidden, then adjust the neighbouring geometry rather than hiding the join.
 Shared axes and intentional offsets are choices, not a symmetry rule.
+
+For fitted assemblies and mechanisms whose moving parts pass near or through
+other geometry, run the applicable
+[mesh-fit study](../../../knowledge/design-references/examples/spatial/README.md#fit-an-assembly-to-the-room)
+in the blockout, and repeat on the final source after relevant changes.
+A convincing render is not a reason to skip it. Verify static mating faces
+in their installed pose. Evaluate animated parts in the actual authored
+frame range, including their attachments, other moving parts in the assembly,
+and nearby scene geometry. Use live intermediate poses or substeps when the
+render-frame samples are not enough. Treat intentional contacts as specific
+pairs with reasons, not blanket exclusions. In a reproducible scene build,
+call the check before preview and final render/export so it does not depend
+on remembering a separate command.
 
 Judge each salient assembly by what it visibly claims, not whether it has
 a UI event. A symbolic or decorative object need not work like a real one.
@@ -112,11 +125,12 @@ For a materially doubtful claim choose the smallest discriminating check:
 - **Use:** Check what the destination or work surface lets a person do,
   including the required room or hand space; reach alone is not purpose fit.
 
-Use top/side Solid views or the existing
-[mesh-fit study](../../../knowledge/design-references/examples/spatial/README.md#fit-an-assembly-to-the-room)
-where the rendered frame cannot decide contact, collision or clearance.
-Compare the work view again after correcting the fit. Do not infer design
-quality from a measurement.
+Use a side view or section to interpret the measured joint, and compare the
+work view after correcting the fit. Unavailable geometry, missing coverage,
+and inconclusive results remain unverified. Do not infer design quality
+from a measurement.
+
+### Compare the work view again
 
 For an uncertain work view, compare different camera heights, positions and
 lenses with the same task and comparable on-screen working area. Compare tilt
