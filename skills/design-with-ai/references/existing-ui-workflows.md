@@ -244,6 +244,15 @@ to `motion-opportunities`.
 Purpose, IA, routes, behaviour, content placement, and functional contracts stay
 fixed. The visual world may change deliberately.
 
+If the user explicitly limits a restyle to a particular visual change, such as
+a palette swap, keep `RESTYLE` as the requested baseline intent. Apply the
+applicable Baseline, Craft, and Gate checks within that limit. Report a
+palette-only result as cosmetic, not a new visual world or a functional repair.
+Preserve unresolved findings as open carryover and report `PARTIAL` where they
+remain open. Do not regenerate a broader direction against the user's boundary.
+
+For a request to change the visual world:
+
 1. Confirm the fixed contracts and inverse structural-distance boundary.
 2. Declare the current visual world `CHOSEN | INHERITED | UNKNOWN`.
 3. Load `taste-workflow.md` and define the replacement world's typography,
