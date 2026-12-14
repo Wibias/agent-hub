@@ -7,7 +7,9 @@ description: >-
 # Design with AI
 
 Design the requested experience, not just the first defect you can fix.
-Resolve the actual surface, audience/job and authorized outcome. Recover
+For explicit DWA anti-slop detector or registry maintenance, resolve the
+signal as the target and use the calibration route below. For product work,
+resolve the actual surface, audience/job and authorized outcome. Recover
 a known target and its current review state from the active project or ledger;
 if a material target remains missing or ambiguous, ask before loading workflow
 references. Read `references/hard-invariants.md` before acting. Preserve product
@@ -68,6 +70,21 @@ travel as unverified, not clear.
 | Explicit `impeccable <verb>` (including legacy command aliases) | `references/impeccable-routes.md`. Internal `internal/impeccable` is not a separate skill; casual praise does not invoke it or authorize engine use. |
 | Penpot product design | Same design route, with `references/penpot-integration.md` for product design. Penpot server, authentication and protocol work stay out of scope. |
 | Actual post-edit scope reconciliation or protected consumer enrollment | `references/post-edit-acceptance.md`; `references/authority-coordinator.md` only for requested protected authority maintenance. |
+
+For detector maintenance only, read these sections in `references/` as
+consumer contracts, not instructions to run a product workflow:
+
+- Check scope and authority in `existing-ui-workflows.md` (Auditable provider Gate)
+  and `core-design-workflow.md` (Workflow authority matrix). Check the rule's
+  provenance with `source-evidence.md` (Evidence classes) and `reference-library.md`
+  (Query contract); fixture coverage is not external design evidence.
+- Check what a hit means in `quality-stack.md` (Canonical rules) and
+  `taste-workflow.md` (6. Gate). Use `baseline-ui.md` (Anti-slop floor) and
+  `micro-craft.md` (Core principles) to distinguish a defect from intentional craft.
+- Apply `anti-slop-gates.md` (Source calibration contract, including registry
+  provenance); for rendered rules use `rendered-slop-review.md` (Calibration
+  contract) for the matrix instead. Verify with `verification-contract.md`
+  (Mechanical checks). A detector-only change is not a live UI review.
 
 Tools and creative media are options: work with the project, an editable visual
 study, a browser or an available visual creation tool as the question warrants.
@@ -141,7 +158,7 @@ other conditional resources.
 - references/quality-stack.md -- when to read: improve-existing and final polish phases
 - references/taste-workflow.md -- when to read: a material art-direction or craft question, or the selected workflow’s required taste pass
 - references/anti-slop-gates.md -- when to read: anti-slop gate, contextual-default cluster review, or audit verdict
-- references/rendered-slop-review.md -- when to read: rendered web target plus browser JavaScript evaluation available for structural anti-slop evidence
+- references/rendered-slop-review.md -- when to read: rendered detector maintenance (Calibration contract only), or rendered web target plus browser JavaScript evaluation for structural anti-slop evidence
 - references/cross-surface-slop-review.md -- when to read: task spans two or more distinct rendered web surfaces and asks for systemic consistency, redesign, or macro-reuse review
 - references/baseline-ui.md -- when to read: baseline quality pass; also applicable read-only operator-surface audit for task-first acceptance
 - references/micro-craft.md -- when to read: craft quality pass

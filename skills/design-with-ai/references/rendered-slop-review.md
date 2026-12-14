@@ -1,6 +1,7 @@
 # Rendered anti-slop evidence
 
-Use this only when the target is a rendered web surface and the active browser
+For rendered detector maintenance, use the Calibration contract below.
+Run capture only for a rendered web surface when the active browser
 tool can execute read-only JavaScript in page context. It augments screenshots;
 it does not replace visual judgement.
 
