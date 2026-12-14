@@ -727,8 +727,8 @@ test("simple pricing cards with price and action only do not trigger G66", () =>
   assert.ok(!result.parsed.hits.some((hit) => hit.id === "G66"));
 });
 
-test("G66 can join independent structure and radius families to trigger a render cluster", () => {
-  const result = run(snapshot({
+test("E22: a fourth large-radius card outside the repeated trio completes the render cluster", () => {
+  const analyze = (cardCount) => run(snapshot({
     siblingGroups: [{
       count: 3,
       sectionIndex: 1,
@@ -738,20 +738,28 @@ test("G66 can join independent structure and radius families to trigger a render
       childRects: [],
     }],
     radiusMetrics: {
-      cardCount: 6,
-      largeRadiusCardCount: 5,
-      largeRadiusRatio: 0.83,
+      cardCount,
+      largeRadiusCardCount: cardCount,
+      largeRadiusRatio: 1,
       medianCardRadius: 24,
-      sectionCount: 2,
+      sectionCount: cardCount === 3 ? 1 : 2,
     },
     cardCompositionMetrics: {
-      cardCount: 6,
+      cardCount,
       denseCardCount: 2,
-      fullKitchenSinkCardCount: 0,
-      maxAdornmentKinds: 4,
-      cards: [{ facetCount: 4 }, { facetCount: 4 }],
+      fullKitchenSinkCardCount: 2,
+      maxAdornmentKinds: 5,
+      cards: [{ facetCount: 5 }, { facetCount: 5 }],
     },
   }));
+  const trio = analyze(3);
+  assert.equal(trio.status, 0);
+  assert.equal(trio.parsed.verdict, "REVIEW_RENDER");
+  assert.ok(trio.parsed.hits.some((hit) => hit.id === "G04"));
+  assert.ok(trio.parsed.hits.some((hit) => hit.id === "G66"));
+  assert.ok(!trio.parsed.hits.some((hit) => hit.id === "G31"));
+
+  const result = analyze(4);
   assert.equal(result.status, 0);
   assert.equal(result.parsed.verdict, "REVIEW_RENDER_CLUSTER");
   for (const id of ["G04","G31","G66"]) {

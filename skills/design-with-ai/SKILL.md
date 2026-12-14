@@ -43,6 +43,11 @@ on a relevant working state before committing to a direction or repair.
 This also applies when reviewing an existing spatial arrangement; it does not
 turn unrelated work into a spatial study.
 
+When creating, materially changing, or assessing a 3D setting (including a
+rendered backdrop), use the
+[room quality checks](references/scene-construction.md#room-quality-in-the-working-view)
+in the first relevant working view. A bounded repair need not reopen the room.
+
 When authoring, changing, or reviewing a fitted 3D assembly or a mechanism
 that moves past other geometry, run the applicable source-geometry check in
 [Scene Construction](references/scene-construction.md#fit-and-motion) during

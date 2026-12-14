@@ -49,6 +49,46 @@ alone needs to respond. An image cannot verify the live state or hit area.
 Use the existing [authoring resources](reference-library.md#authoring-resources-during-exploration-optional)
 for a technique that answers the current question.
 
+### Room quality in the working view
+
+Use the relevant rows while the room can still change, then judge them in a
+real working view. The quality column names an observable result; the Do
+column gives a way to get there. “AI slop” is shorthand for generic or
+incoherent craft below, not evidence of how something was made. A warning is
+a reason to inspect, not a style ban. A broken action, clipped part or lost
+value is a defect regardless of style.
+
+| Quality to aim for | Do | Don't | Visible warning signs |
+|---|---|---|---|
+| A place with purpose and credible scale | Hide the title and most obvious theme prop. Read the way from a familiar scale cue to the work. Size surfaces for the real activity; let openings, tools and traces of use explain the place. | Don't arrange a branded shell around an already fixed UI. Don't fill gaps with props that only repeat the theme. | Relabel it and nothing else would change; giant knobs or flimsy supports at normal human scale; the same illustration on unrelated surfaces. |
+| Depth and a clear visual hierarchy | Lock the work object's on-screen size. Change a near overlap, the space behind it, or the far layer's contrast one at a time. Use a small grayscale view to find competing edges, then check in color at operating size. | Don't zoom farther out to claim depth or blur unfinished scenery away. Don't make every detail equally loud. | Foreground hides the destination; a bright mullion merges with the subject; the exterior looks like an unfinished blockout at the largest intended view. |
+| Individual assets, credible joins and material response | At the nearest intended distance, read what carries the object, how it fits, and what gets handled. Give related pieces distinct thickness, wear and finishes where their use differs. | Don't disguise an unresolved form with trim or fake contact with shadows. Don't use one glossy material or global wear for unlike parts. | Freestanding-looking prints or displays without a seat, unsupported edges, handles that pass through walls, repeated generic geometry, mismatched roughness or reflections. |
+| Light that explains form and directs attention | Follow the source into a surface and a neighboring material with a different finish. Move or shape a competing light patch or reflection locally. Compare rendered and live parts under the same apparent source. | Don't use global exposure or outlines to solve a local problem. Don't assume dark, glossy or shadow-heavy means high-quality. | Everything equally bright; glowing rims unrelated to a light source; a moving part that appears pasted in because its shading never responds to the setting. |
+| Integrated UI with a quiet reading surface | Give each surface a distinct job. Follow one action to its owner and result in a dense or alternate state. In the least readable reachable view check what is directly behind the label; move a competing edge, change the backing or keep a stable separate label. | Don't force every control onto geometry or use a large prop for tiny controls. Don't duplicate a panel's purpose or leave a conflicting action operable. | Conventional dashboard in an ornamental frame; reflections cut through text; score appears to change owners when sorted; a blocked choice still looks actionable. |
+| Motion and close-up that carry the task | Cue the actual working object before moving. If camera and display both change, keep one recognizable cue until its destination is clear and compare against a direct cut. At a rendered-to-live seam, follow an edge and selected mark in the last rendered and first usable frame at the same crop; operate the visible target. | Don't decorate a cosmetic zoom or hide a broken handoff behind another effect. Don't let a close-up expose an unresolved fake joint or flat stand-in. | A jump in scale, label, focus or hit area; a new room for an alternate state with no orientation cue; spectacular travel that never reveals the work. |
+
+#### Light the task, not just the room
+
+Setup and active work can have different lighting needs. Keep useful cast
+shadows in setup, provided controls remain readable. If a cast shadow or
+reflection harms the active task, try a visible work light, a soft bounce, a
+re-aimed source or a quieter backing just for the task surface. Let a real
+change of use motivate it: for example, when a player starts writing or
+turns the instrument into its working position. No lamp or animation is
+required if another treatment reads better.
+
+Compare the same dense working state with the local treatment off and on,
+holding camera and exposure fixed where possible. Read the needed text,
+control and result before and after; retain contact shadows and separation
+elsewhere. Check moving parts as they cross the lit area and check the
+rendered-to-live handoff if present. Entering directly, returning or using
+reduced motion should show the correct light for the current state without
+waiting for an animation. Do not blanket-fill the room, remove all shadows,
+or communicate a state by light alone. Use the existing
+[rendered relationship study](../../../knowledge/design-references/examples/spatial/README.md#diagnose-one-rendered-relationship)
+if the cause is unclear. For a fitted moving assembly, use the existing
+[fit and motion checks](#fit-and-motion).
+
 ## Camera as an interface primitive
 
 Before production edits, for a camera/scene transition, compare a direct
