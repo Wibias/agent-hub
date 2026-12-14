@@ -156,7 +156,6 @@ export function primaryCssFont(declaration) {
   if (!match) return null;
   let stack = match[2];
   if (!match[1]) {
-    // Only literal shorthand sizes or simple sizing functions, then optional line height.
     if (/^var\(/i.test(stack)) return null;
     const size = /(?:^|\s)(?:(?:\d+(?:\.\d+)?|\.\d+)(?:[a-z]+|%)|(?:clamp|min|max|calc)\([^()]*\)|(?:xx?-)?(?:small|large)|medium)(?=[\s/])/i.exec(stack);
     if (!size) return null;
