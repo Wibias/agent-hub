@@ -163,14 +163,19 @@
       "clusterEligible": true,
       "weight": 2,
       "patterns": [
+        "(?:^|[^\\w-])font-serif(?![\\w-])",
         "font-(?:sans|\\[?['\"]?(?:Inter|Roboto|Open Sans|Poppins|Montserrat|Lato|Geist|Space_?Grotesk|Plus_?Jakarta|Fraunces|Instrument_(?:Sans|Serif)))"
       ],
-      "note": "Common font family; fail only when chosen by reflex instead of project/type direction.",
+      "primaryFontPatterns": [
+        "^(?:Inter|Roboto|Open Sans|Poppins|Montserrat|Lato|Geist(?: Sans| Mono)?|Mona Sans|Space Grotesk|Plus Jakarta Sans|Fraunces|Instrument (?:Sans|Serif)|Arial|Helvetica|Georgia|Times New Roman|serif|Playfair(?: Display)?|DM Serif(?: Display| Text)?)$"
+      ],
+      "note": "Check the actual face and its role against the project or type direction. A familiar or serif face alone is not a defect.",
       "evidence": {
         "grade": "moderate",
         "falsePositiveRisk": "high",
         "sources": [
-          "vibecoded-design-tells"
+          "vibecoded-design-tells",
+          "local-policy"
         ]
       }
     },
