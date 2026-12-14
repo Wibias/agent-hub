@@ -93,7 +93,7 @@ them. Generic model defaults cannot.
 | # | Gate | Fail if | Fix |
 |---|---|---|---|
 | G12 | Purple gradient default | Purple-to-blue/pink gradients or gradient text are used as an unrequested generic premium treatment | Use the selected palette/material system; explicit brand direction may authorise purple |
-| G13 | Generic font default | Inter/Roboto/Open Sans/Poppins/Geist/Space Grotesk/etc. are chosen by reflex instead of following project typography or an explicit direction | Use the project type system or a deliberate type decision |
+| G13 | Generic font default | A common template face or serif is chosen by reflex, or a display choice leaks into working controls | Check [the actual role](typography.md#choose-type-for-the-actual-product), including setup and asset labels. A primary CSS family is a lead, not proof of the face in use. |
 | G14 | Italic display reflex | Italic display emphasis is added as a generic hero trick rather than part of the type system | Use the selected hierarchy or a justified type treatment |
 | G15 | Pure extremes by reflex | `#000`/`#fff` are introduced as generic bases contrary to the selected tokens/genre | Use project tokens or the selected surface system; pure extremes are valid when intentional |
 | G16 | Premium-colour monoculture | Beige/sand/brass/oxblood is used as an automatic premium-consumer recipe | Choose colour from product/brand reasoning |

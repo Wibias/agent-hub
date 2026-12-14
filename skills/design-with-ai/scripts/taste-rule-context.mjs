@@ -150,15 +150,38 @@ function cssSegment(text, blocks) {
   };
 }
 
+// A source lead, not a font resolver. Skip unknown expressions and fallback faces.
+export function primaryCssFont(declaration) {
+  const match = /^font(-family)?\s*:\s*(.+)/i.exec(declaration.trim());
+  if (!match) return null;
+  let stack = match[2];
+  if (!match[1]) {
+    if (/^var\(/i.test(stack)) return null;
+    const size = /(?:^|\s)(?:(?:\d+(?:\.\d+)?|\.\d+)(?:[a-z]+|%)|(?:clamp|min|max|calc)\([^()]*\)|(?:xx?-)?(?:small|large)|medium)(?=[\s/])/i.exec(stack);
+    if (!size) return null;
+    stack = stack.slice(size.index + size[0].length).trimStart().replace(/^\/\s*\S+\s+/, "");
+  }
+  const first = /^(?:"([^"]+)"|'([^']+)'|([^"'!,;]+))\s*(?=[!,;]|$)/.exec(stack);
+  return first ? (first[1] ?? first[2] ?? first[3]).trim() : null;
+}
+
 function cssLine(source, state) {
   const segments = [];
   let current = "", quote = state.cssQuote;
   function emit() {
     if (!current.trim()) { current = ""; return; }
     const seg = cssSegment(current, state.blocks);
+    const block = state.blocks.at(-1);
+    // Keep a split declaration on its starting segment, within this block only.
+    if (block && !/^@font-face\b/i.test(block.selector) && /^\s*font(?:-family)?\s*:/i.test(current)) {
+      seg.font = block.font = { text: "" };
+    }
+    if (block?.font) {
+      block.font.text += current.trim() + " ";
+      if (current.endsWith(";")) block.font = null;
+    }
     if (/\banimation(?:-iteration-count)?\s*:[^;]*\binfinite\b/i.test(current)) {
-      const owner = state.blocks.at(-1);
-      if (owner) owner.infinite = true;
+      if (block) block.infinite = true;
     }
     segments.push(seg);
     current = "";

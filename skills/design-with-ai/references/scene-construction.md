@@ -67,6 +67,30 @@ value is a defect regardless of style.
 | Integrated UI with a quiet reading surface | Give each surface a distinct job. Follow one action to its owner and result in a dense or alternate state. In the least readable reachable view check what is directly behind the label; move a competing edge, change the backing or keep a stable separate label. | Don't force every control onto geometry or use a large prop for tiny controls. Don't duplicate a panel's purpose or leave a conflicting action operable. | Conventional dashboard in an ornamental frame; reflections cut through text; score appears to change owners when sorted; a blocked choice still looks actionable. |
 | Motion and close-up that carry the task | Cue the actual working object before moving. If camera and display both change, keep one recognizable cue until its destination is clear and compare against a direct cut. At a rendered-to-live seam, follow an edge and selected mark in the last rendered and first usable frame at the same crop; operate the visible target. | Don't decorate a cosmetic zoom or hide a broken handoff behind another effect. Don't let a close-up expose an unresolved fake joint or flat stand-in. | A jump in scale, label, focus or hit area; a new room for an alternate state with no orientation cue; spectacular travel that never reveals the work. |
 
+#### Follow the content through the room
+
+- **Compose with the real occupants.** Before sizing the set, check the
+  product's actual roles and optional media, not just an empty lobby. Where
+  participant video is supported, give each expected feed (including the
+  host where applicable) an identifiable place. Try occupied and camera-off
+  states with representative fixtures, including the fullest supported view.
+  Keep names, actions and results associated without covering the work. Do
+  not activate cameras, invent feeds or force empty frames into every state.
+- **Read the type, not just the contrast.** Apply [product typography](typography.md#choose-type-for-the-actual-product)
+  to setup, working UI and lettering on assets, including baked type. Check
+  what actually renders at reading size and in the closest view.
+- **Track a word through the move.** Watch at speed, then compare adjacent
+  frames around the strongest tilt and any content handoff. Follow the
+  word's shape, baseline and inset relative to marks on its surface. Normal
+  perspective moves them together; independent stretch, slip or reflow calls
+  for a stable layout in surface coordinates or a deliberate handoff. Good
+  corner fits, frame counts and still endpoints cannot establish this.
+- **Inspect the perimeter too.** Follow edges into the corners when overlays
+  appear, move or leave. For a stray patch of blur, tint or shadow, compare
+  the same live state with the suspect layer or inherited effect disabled;
+  check the underlying render before blaming the recording. Keep intentional
+  depth of field or glass where the effect follows its source and reads well.
+
 #### Light the task, not just the room
 
 Setup and active work can have different lighting needs. Keep useful cast

@@ -107,6 +107,15 @@ the setting and what people read or operate. Use a licensed available face
 or the platform stack when it fits. Check glyphs, weights and fallback; do
 not buy, fetch or bundle a new font just to make a variation.
 
+For an open choice, avoid the familiar [default faces](color-strategy.md#reflex-reject-fonts-greenfield)
+rather than treating popularity as direction. Keep the greenfield exceptions
+and respect established identity by role: a shipped display face is not a
+license to inherit it on buttons. Use serif only where the specific lettering
+role, character and readability clearly benefit; if in doubt, compare against
+a plain readable alternative in place. A sign's voice need not carry over to
+names, scores or controls. A fallback name or a source warning alone says
+nothing about which glyphs the user sees.
+
 Design expressive text, working labels and changing data as roles, not
 three obligatory families. Compare family, weight, size ratios, spacing and
 line height together. A font change needs a job that weight or spacing
