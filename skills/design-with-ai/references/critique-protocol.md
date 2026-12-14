@@ -218,7 +218,10 @@ Use both FUNCTIONAL_QUALITY and VISUAL_DIRECTION_FIT per state, not a single
 taste number. Inspect whole affected surfaces, adjacent chrome, component
 and asset relationships, repeated motifs and shared-consumer examples.
 For scene-facing work, scan the whole work view and the scene without UI
-before opening previous findings. A bare render diagnoses construction;
+before opening previous findings. Apply the relevant
+[room quality checks](scene-construction.md#room-quality-in-the-working-view)
+to the actual working states, not just the authored view.
+A bare render diagnoses construction;
 an interaction test verifies behavior. Neither substitutes for judging the
 integrated work view. If a camera preference rests on legibility, use or
 attention, compare the relevant objects, information and equivalent working
