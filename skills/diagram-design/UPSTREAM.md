@@ -10,6 +10,16 @@
 - Reviewed: 2026-11-18
 - Licence: MIT, preserved in `LICENSE.upstream`
 
+## December 15 selective refresh
+
+Reviewed [upstream commit `649625125295c9befca4151a6c06838d2f735fd4`](https://github.com/cathrynlavery/diagram-design/tree/649625125295c9befca4151a6c06838d2f735fd4) (manifest 2.6.259) for three existing helpers:
+
+- `verify_geometry.py`: recognize inherited and inline SVG arrow markers, preserve quoted attribute text boundaries, and report findings on legacy console encodings.
+- `export_svg.py`: give unsized standalone SVGs intrinsic dimensions based on their validated viewBox and preserve existing dimensions. Names without an ASCII slug use distinct namespaces.
+- `drawio_extract.py`: report malformed XML on the affected compressed page instead of raising a raw traceback.
+
+The geometry script retains the Hub's previous omission of three explanatory comments; the other two helpers match the upstream Git blobs. The existing fixture suite includes positive and negative checks for these changes. The geometry check is still bounded to supported SVG coordinates and marker forms, not a browser render or full stylesheet cascade. Keep the historical `references/upstream-skill.md` unchanged; resolve its type paths from the skill root. No expanded Mermaid parser, MCP, PDF export, issue reporting, new type catalog, or new gate is included.
+
 ## December 2026 selective refresh
 
 Reviewed upstream `8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6` (manifest 2.6.192).
