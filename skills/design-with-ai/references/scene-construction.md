@@ -230,6 +230,14 @@ and when the same visible target actually accepts input and updates product
 state. Do this even if the working object is stationary. If the product must
 stay locked longer, make that wait legible; do not unlock early to hide it.
 
+Follow outgoing labels and action cues until they are visually gone, even
+after input is disabled. Compare the last visible old cue with the first
+usable new view. Where an edge, mask, or foreground crosses the old view,
+look just before, during, and after the crossing. Revise the timing or
+geometry if severed lettering reads as a stray fragment or an old cue
+still looks available and competes with the new action. A physical carrier
+passing behind a believable occluder is not itself a defect.
+
 If the working object changes, block its start, the useful clearance during
 the change, and its final stop from the working camera. Build the path from
 the joint or track; don't tween the framing to explain movement of the part.
