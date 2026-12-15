@@ -40,7 +40,8 @@ Output exactly this, inside a single fenced code block:
 
 ```
 # HANDOFF: <short title of the work>
-Generated: <timestamp> | Session focus: <one line>
+Generated: <date and time with time zone> | Session focus: <one line>
+Status as of that time; recheck live state (branch, PR, issue or CI) before relying on it.
 
 ## 1. Goal
 <What we are ultimately trying to accomplish. 1-3 sentences. The "north star" so the next agent never loses the plot.>

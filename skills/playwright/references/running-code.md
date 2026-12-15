@@ -83,9 +83,13 @@ async page => {
 `null` means unsupported, not a pass. These are shift entries, not a CLS score.
 Keep entries flagged `afterInput`: an input-related shift may not count toward
 CLS but can still move a control under the pointer. The second sample is
-cumulative within a document; navigating starts it over. Check the affected
-control's bounding box at comparable states when a move is visible but the API
-does not report it. Fix the cause, not the appearance of the jump.
+cumulative within a document; navigating starts it over. A CSS transform can
+move a control without producing a layout-shift entry. For a visible jump,
+sample the control's on-screen bounding box at the affected interaction moment
+and compare the same moments before and after the fix; identical settled boxes
+do not rule out a transient jump. Fix the cause, not the appearance of the jump.
+
+Source: [Emil's layout-shift workflow](https://github.com/emilkowalski/skills/blob/8660acef2380863cd8a6f40febd208e4f396d0d2/skills/fix-layout-shift/SKILL.md).
 
 ## Geolocation
 
