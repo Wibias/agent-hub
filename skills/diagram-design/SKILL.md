@@ -106,8 +106,9 @@ Choose one dominant visual grammar. Common routes:
 | quantity flow | `references/type-sankey.md` |
 
 For a supported type not listed here, read `references/upstream-skill.md` only far
-enough to locate the correct `references/type-*.md` entry. Do not load all type
-references.
+enough to locate the correct `references/type-*.md` entry. Interpret paths in that
+archived table relative to the diagram-design skill root, not its `references/`
+directory. Do not load all type references.
 
 When behavior, enforcement, lifecycle, queueing, trust boundaries, or policy
 traces carry the meaning, also load `references/semantic-patterns.md` before the
