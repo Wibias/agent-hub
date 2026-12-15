@@ -125,6 +125,12 @@ value is a defect regardless of style.
   states with representative fixtures, including the fullest supported view.
   Keep names, actions and results associated without covering the work. Do
   not activate cameras, invent feeds or force empty frames into every state.
+- **Follow one person when identities can be confused.** Try duplicate or
+  similar names, or a missing feed. Trace a person from setup through action
+  and result, including a reorder or rejoin where supported. Can each audience
+  still tell who did what using stable, permitted cues, not list position?
+  Preserve intentional anonymity. Never expose private roles or internal IDs
+  to disambiguate people.
 - **Read the type, not just the contrast.** Apply [product typography](typography.md#choose-type-for-the-actual-product)
   to setup, working UI and lettering on assets, including baked type. Check
   what actually renders at reading size and in the closest view.
