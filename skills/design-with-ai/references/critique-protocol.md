@@ -221,6 +221,12 @@ For scene-facing work, scan the whole work view and the scene without UI
 before opening previous findings. Apply the relevant
 [room quality checks](scene-construction.md#room-quality-in-the-working-view)
 to the actual working states, not just the authored view.
+When a visible fixture materially lights the scene, apply the
+[fixture and light checks](scene-construction.md#check-the-fixture-and-its-light).
+Distinguish the fixture itself, the footprint on a named surface, and a
+concrete cast-shadow check (or why no distinct edge should appear). In the
+existing critique, do not infer plausible shadows from a brighter surface or
+substitute a successful on/off probe for inspecting the fixture.
 A bare render diagnoses construction;
 an interaction test verifies behavior. Neither substitutes for judging the
 integrated work view. If a camera preference rests on legibility, use or
