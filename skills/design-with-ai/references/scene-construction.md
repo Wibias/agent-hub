@@ -140,6 +140,9 @@ value is a defect regardless of style.
   check the underlying render before blaming the recording. Keep intentional
   depth of field or glass where the effect follows its source and reads well.
 
+For a jump, flicker or unexplained blur, [trace the first divergence](motion-performance.md#trace-a-visible-discontinuity)
+before changing the scene or the recording.
+
 #### Light the task, not just the room
 
 Setup and active work can have different lighting needs. Keep useful cast
