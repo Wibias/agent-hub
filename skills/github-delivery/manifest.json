@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.11.1",
-  "sourceCommit": "26979be24ee95219002c507edebf4fcf1a34ff60",
+  "version": "1.11.2",
+  "sourceCommit": "b1808b878ee99b6379230f46c4601cb3dfca8d44",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 107582,
+      "bytes": 108017,
       "mode": "0644",
-      "sha256": "061b9be1bb6dbf47a57aa330fdb7247b018c4c371bcff9671a26c003bc86cb50"
+      "sha256": "ef98a5fa63b52c210740e2eb680b3e3a660f80876abd94d0bef7d71de19d0b4b"
     },
     {
       "path": "INSTALL.md",
@@ -25,9 +25,9 @@
     },
     {
       "path": "README.md",
-      "bytes": 41919,
+      "bytes": 42023,
       "mode": "0644",
-      "sha256": "259efb8f50e32cab2f4cd19e2cd7021a5267bc77d0e8d49befc4e2f356b2623d"
+      "sha256": "12de49582fef6dc7f39f9e6f7be5a3e00f066dbdec088cdef506f856a36b8248"
     },
     {
       "path": "SECURITY.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "d2d953e49acd2ce85b1bf867318e547fa43f2579d0e82254ff3caa0c40b4385e"
+      "sha256": "0fed2952a8e9eb583faecffe133302334653fc610e2ba59f95dafd51190aab48"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -183,7 +183,7 @@
       "path": "authority-host/windows/GitHubDeliveryAuthority/GitHubDeliveryAuthority.csproj",
       "bytes": 3075,
       "mode": "0644",
-      "sha256": "e527ca2e3b6a898184feda232585b2f15c216e09f59ef87d4fbeb39c81e9e110"
+      "sha256": "691914d87e6b538fd4382f2d0770ba5e1784e0e18b1e3393c00cf3a798166604"
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/GitHubTheme.cs",
@@ -307,9 +307,9 @@
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/packages.lock.json",
-      "bytes": 9207,
+      "bytes": 9210,
       "mode": "0644",
-      "sha256": "a75633e527d75db7bbfb8c358acbb5a483ab172a1678b4f2194012159ea0339c"
+      "sha256": "1da6a8b6e6d7383d06f66b2f7eddf16088bf291ec2dc7318f68b8abf17b1de9e"
     },
     {
       "path": "authority-host/windows/README.md",
@@ -331,15 +331,15 @@
     },
     {
       "path": "overrides/babysit-pr/SKILL.md",
-      "bytes": 1956,
+      "bytes": 1900,
       "mode": "0644",
-      "sha256": "3aeb493435333cf3dd55c4accafbdb1e0bee7cf19dcff637815376957e6928c1"
+      "sha256": "fad55b9dbda54106242c6184edfb1a61d77b41c3c39140fcf980f38e334b2bd6"
     },
     {
       "path": "overrides/babysit/SKILL.md",
-      "bytes": 1525,
+      "bytes": 1485,
       "mode": "0644",
-      "sha256": "408e352800c1142bddb36bab43d3b52da9e64f4cceb4c995066d4cfaefd93ab6"
+      "sha256": "f2d871fff96255566792b11eb85b8ef668b47d313896d5388d169c6c4c7988cb"
     },
     {
       "path": "overrides/review-security/SKILL.md",
@@ -351,7 +351,7 @@
       "path": "package.json",
       "bytes": 3732,
       "mode": "0644",
-      "sha256": "cbce68fc05bb19335abee37a826493427bf8cf81b668411d40dbfb223d59d03a"
+      "sha256": "a6e79ea5e187c4568649cfce612754de7e112f4902c9942164a8aadbc67ceb98"
     },
     {
       "path": "references/agent-brief.md",
@@ -883,9 +883,9 @@
     },
     {
       "path": "references/watch-pr.md",
-      "bytes": 12062,
+      "bytes": 12559,
       "mode": "0644",
-      "sha256": "ab21b04dfb65784d2fccf7c133c1fc8c36a48d5e1924f6b8d2efb9e4359b6301"
+      "sha256": "91b7b403112469264a3d3db7caa1eccc2baefede24acae49ca2f402169ccb575"
     },
     {
       "path": "references/work-item-delivery.md",
@@ -1045,9 +1045,9 @@
     },
     {
       "path": "scripts/delivery-controller.mjs",
-      "bytes": 11478,
+      "bytes": 11422,
       "mode": "0755",
-      "sha256": "b16053a8a3e8fd802481bb021e439b9e756cfd11fd0e68b2ea5fee9c0081155d"
+      "sha256": "c99c3b11af0f2a9e154e97888999bd053904a5a5a8f12c3fc8dc4fa68793f6f4"
     },
     {
       "path": "scripts/dependency-review-fallback.mjs",
@@ -2095,9 +2095,9 @@
     },
     {
       "path": "scripts/lib/workflow-mode.mjs",
-      "bytes": 2123,
+      "bytes": 2461,
       "mode": "0755",
-      "sha256": "67acef05607a42d0c72e79f3e814fc1cfececec92e771b485b532bdfbcfbffec"
+      "sha256": "5782e366dfc607a04753a47da193d2266abbba70a15697f7dc99066746cbd53b"
     },
     {
       "path": "scripts/lib/workflow-security.mjs",
@@ -2263,9 +2263,9 @@
     },
     {
       "path": "scripts/ship-gate.mjs",
-      "bytes": 5048,
+      "bytes": 5262,
       "mode": "0755",
-      "sha256": "6ba121ca435df9c45b0aeb0ce224578876cbe8db2ffcfdef87a468242cf3a088"
+      "sha256": "68214d5bee077c152ecdc11e0b6a3464ae47be602f379aa0d34aa837f4c4204a"
     },
     {
       "path": "scripts/skill-admission.mjs",
