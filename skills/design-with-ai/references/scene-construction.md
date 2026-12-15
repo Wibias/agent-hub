@@ -125,6 +125,12 @@ value is a defect regardless of style.
   states with representative fixtures, including the fullest supported view.
   Keep names, actions and results associated without covering the work. Do
   not activate cameras, invent feeds or force empty frames into every state.
+- **Follow one person when identities can be confused.** Try duplicate or
+  similar names, or a missing feed. Trace a person from setup through action
+  and result, including a reorder or rejoin where supported. Can each audience
+  still tell who did what using stable, permitted cues, not list position?
+  Preserve intentional anonymity. Never expose private roles or internal IDs
+  to disambiguate people.
 - **Read the type, not just the contrast.** Apply [product typography](typography.md#choose-type-for-the-actual-product)
   to setup, working UI and lettering on assets, including baked type. Check
   what actually renders at reading size and in the closest view.
@@ -139,6 +145,9 @@ value is a defect regardless of style.
   the same live state with the suspect layer or inherited effect disabled;
   check the underlying render before blaming the recording. Keep intentional
   depth of field or glass where the effect follows its source and reads well.
+
+For a jump, flicker or unexplained blur, [trace the first divergence](motion-performance.md#trace-a-visible-discontinuity)
+before changing the scene or the recording.
 
 #### Light the task, not just the room
 
@@ -229,6 +238,14 @@ Check the last visibly locked state, when the first target looks actionable,
 and when the same visible target actually accepts input and updates product
 state. Do this even if the working object is stationary. If the product must
 stay locked longer, make that wait legible; do not unlock early to hide it.
+
+Follow outgoing labels and action cues until they are visually gone, even
+after input is disabled. Compare the last visible old cue with the first
+usable new view. Where an edge, mask, or foreground crosses the old view,
+look just before, during, and after the crossing. Revise the timing or
+geometry if severed lettering reads as a stray fragment or an old cue
+still looks available and competes with the new action. A physical carrier
+passing behind a believable occluder is not itself a defect.
 
 If the working object changes, block its start, the useful clearance during
 the change, and its final stop from the working camera. Build the path from
@@ -349,6 +366,14 @@ plate, fix what the pixels support; do not infer hidden geometry. Stylized
 gravity, impossible materials or off-camera fill can be intentional when the
 effect is coherent and the project permits it. The optional [scene diagnosis study](../../../knowledge/design-references/examples/spatial/README.md#diagnose-one-rendered-relationship)
 uses existing Blender tools, not a new acceptance gate.
+
+If a live part looks pasted into a bake, compare a matched pose in the
+authored and working views. A broad shift even on a matte neutral area
+suggests checking texture colour spaces and the output transform before
+repainting. If only a glossy edge differs, check normals, roughness and
+the reflected surroundings. For lost contact, move just the part: does
+its shadow follow or remain on the plate? Test one explanation at a time;
+these differences are clues, not diagnoses.
 
 ## Pick the lightest medium that can express the idea
 
