@@ -46,7 +46,10 @@ coordinates.
 When the user requested a rendered artifact, successful completion requires an
 actual renderer result. Confirm the expected output exists and, when tooling
 allows, inspect its duration, dimensions/aspect, frame rate or codec expectations,
-and representative playback/frames.
+and representative playback/frames. When comparing renderer versions, record the
+actual renderer, browser and encoder versions and keep the source and render
+settings the same. Separate setup/download time from render time and check the
+decoded video and audio before claiming parity or a performance gain.
 
 For a filmed-software promo with hard cuts or captured moving pages, inspect
 the last encoded frame before each cut and the first after it, plus the shot

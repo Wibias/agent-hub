@@ -46,8 +46,11 @@ HTML/CSS/media composition model, seekable deterministic animation, preview and
 render tooling, and a component registry. Use current upstream documentation or
 source for exact CLI/API behavior when implementing against it.
 
-Agent Hub does not vendor HyperFrames skills or registry content. Renderer facts
-that can drift stay upstream.
+Agent Hub does not vendor HyperFrames skills or registry content. Use the
+existing project's renderer version. For a new standalone film, check the
+selected release's Node, browser and FFmpeg requirements before rendering.
+A [reviewed local MP4 comparison](../UPSTREAM.md#hyperframes-renderer-contract-refresh-2026-12-15)
+covers 0.10.46; it does not qualify existing-project upgrades or cloud execution.
 
 ## Remotion lane
 
