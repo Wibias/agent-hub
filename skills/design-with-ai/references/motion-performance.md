@@ -56,6 +56,20 @@ attribute a browser crash beyond what a minimal reproduction supports.
 
 Use `browser-profiling.md` for the reusable evaluator.
 
+### Trace a visible discontinuity
+
+For a jump, flicker or loss of sharpness, follow one edge or word across
+adjacent frames in the authored motion, decoded asset (if any), real-time
+browser view and delivered clip where available. Match crop and scale;
+align timestamps to the same event, not frame numbers. Sparse samples can
+miss a brief return to an old pose. Stepped playback shows the path, not
+real-time smoothness.
+
+For a first-use hitch, compare a cold start with a warm repeat. If capture
+might interfere, repeat the affected condition with only recording turned
+off. Investigate the first observed divergence before editing; leave the
+cause open wherever missing evidence prevents attribution.
+
 ## 3. Patch the smallest owner
 
 Prefer an existing project visibility/animation hook. Otherwise use the smallest
