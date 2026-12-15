@@ -1,6 +1,6 @@
 # Video Recording
 
-Capture browser automation sessions as video for debugging, documentation, or verification. Produces WebM (VP8/VP9 codec).
+Capture browser automation sessions as evidence. In [CLI 0.1.26](https://github.com/microsoft/playwright-cli/releases/tag/v0.1.26), ordinary Chromium sessions default to MP4 with AV1. Name the file explicitly: `video-start demo.mp4` uses that encoder in Chromium; `video-start demo.webm` selects WebM. Do not assume the Chromium default for extension sessions or other browsers. Verify that the saved file plays in the recipient's player before delivery; MP4 alone does not guarantee codec support.
 
 ## Basic Recording
 
@@ -132,7 +132,7 @@ Embrace creativity, overlays are powerful.
 
 | Feature | Video | Tracing |
 |---------|-------|---------|
-| Output | WebM file | Trace file (viewable in Trace Viewer) |
+| Output | MP4 (Chromium AV1) or WebM, depending on session and filename | Trace file (viewable in Trace Viewer) |
 | Shows | Visual recording | DOM snapshots, network, console, actions |
 | Use case | Demos, documentation | Debugging, analysis |
 | Size | Larger | Smaller |

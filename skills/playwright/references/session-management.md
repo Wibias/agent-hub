@@ -4,7 +4,7 @@ Run multiple isolated browser sessions concurrently with state persistence.
 
 ## Named Browser Sessions
 
-Use `-s` flag to isolate browser contexts:
+Use `-s=<name>` to isolate browser contexts. With CLI 0.1.26, an explicit `-s` or `--session` takes precedence over `PLAYWRIGHT_CLI_SESSION`. The Hub wrappers pass the arguments and environment through without adding a second session flag.
 
 ```bash
 # Browser 1: Authentication flow
@@ -51,7 +51,7 @@ playwright-cli -s=mysession delete-data   # delete named browser data
 
 ## Environment Variable
 
-Set a default browser session name via environment variable:
+Set a default browser session name via environment variable. The pinned CLI reads it itself, including when invoked directly without a Hub wrapper:
 
 ```bash
 export PLAYWRIGHT_CLI_SESSION="mysession"
