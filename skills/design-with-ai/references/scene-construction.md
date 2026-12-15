@@ -24,7 +24,8 @@ to solve a local hierarchy problem.
 
 #### Check the fixture and its light
 
-Judge two separate things for a visible practical light that matters to the shot:
+Judge the fixture and its lighting contribution separately. Check the latter
+through both its throw and its shadow:
 
 1. **Fixture craft.** In the working view, inspect the fixture itself, not just
    the area it illuminates. Zoom a crop or use a detail view if needed. Trace
@@ -58,8 +59,13 @@ For example, a hanging shade can brighten the floor while its underside still
 reads like a pasted-on glowing disk. A small room fixture might plausibly cast
 a soft shadow from a tray onto the illuminated desk, but not a hard shadow
 aimed toward itself. In the existing critique, note the fixture, footprint and
-shadow as separate observations. If a cast edge should be visible but cannot be
-seen or attributed, leave that part not verified rather than passing it on the
+shadow as separate observations. If the scene depicts switching a fixture on or off,
+compare the finished states at the same camera and exposure. The visible
+emitter or illuminated opening and the surfaces it lights must respond
+plausibly. An isolation probe intentionally holding the emitter's appearance
+fixed is useful for attribution, not proof of the on/off state. Label the two
+comparisons accordingly. If a cast edge should be visible but cannot be seen
+or attributed, leave that part not verified rather than passing it on the
 brightness change. Adjust what failed and return to the actual work view.
 
 Build individual assets and finishes from what happens there. For example, in a
@@ -177,10 +183,44 @@ state and recovery intact; a separate plain control can be the best fit.
 
 For real setup, lobby, active play and result transitions, use the actual
 state machine. Keep an identifiable place, object, or action across the
-change. A door opening in response to readiness, a still cut, a light cue,
-or no motion can beat a flythrough. Rejoin, repeat and reduced-motion paths
+change. A door opening in response to readiness or a light cue can beat a
+flythrough. When no spatial transition is required, a still cut or no motion
+may be better. Rejoin, repeat and reduced-motion paths
 should land on the actual current state without replaying a mandatory intro.
 Do not invent phases or partition concurrent work to justify shots.
+
+When the brief calls for a distinct setup-to-use scene, compose two task views:
+where setup happens and where the first action in use belongs. At matched
+working scale, the destination should read as a different scene in a still,
+before the motion sells it: a changed depth or foreground/background
+relationship, a newly opened sightline to the working area, or a spatial
+reconfiguration around the next action. It need not be a separate room or
+scene file. Do not slide, translate or recrop the same rendered backdrop
+to simulate a second scene. A pan, zoom, palette change or overlay on the
+same composition cannot stand in for the destination.
+
+When the brief calls for a spatial transition between setup and use, show
+a perceptible, spatially motivated reveal on the normal entry path. Do not
+substitute a bare hard cut from setup to the destination. The camera can
+stay still while the room or an object reveals the working view. Avoid
+lateral camera travel by default. Keep it only if a concrete requirement
+cannot be met by a feasible reveal without lateral travel. Compare with
+the strongest feasible such reveal at the same product state, preserving
+the distinct destination and the first actionable view. A bare cut is
+not that alternative. Showing a different room, crossing a real opening,
+or looking polished does not by itself establish the exception. In a
+read-only review, flag an unsupported exception as a revision item; do
+not invent test results for a reveal that was not available to run.
+
+Use the surroundings or an object already meaningful to the work to reveal
+or lead into the destination. **Ideas, not templates or requirements:** pass
+through a doorway or window; let walls part or a curtain open; cross into the
+world inside a snow globe, a television, or an opening book. Choose or invent
+a passage that belongs to this task and this place. Don't copy a previous
+module's entrance or add extra travel just to use one of these ideas.
+Keep reduced-motion access equivalent with a static or low-motion version
+of the reveal. Direct entry into an already active state and rejoin are not
+the normal setup-to-use transition and need not replay it.
 
 If the working object changes, block its start, the useful clearance during
 the change, and its final stop from the working camera. Build the path from

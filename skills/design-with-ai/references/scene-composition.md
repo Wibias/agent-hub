@@ -34,6 +34,10 @@ the change belongs to this task and this place rather than to any room.
 Compare it with the same working state reached directly, with equally clear
 labels and controls. Keep the physical change only for the distinct experience
 it contributes; a clear direct handoff is a valid result where the brief permits.
+If the brief calls for a distinct setup-to-use scene, block both working
+compositions and the [spatial handoff](scene-construction.md#compose-for-the-actual-cadence)
+while the layout is still cheap to change. Don't plan the camera move first
+and expect it to supply the destination.
 
 Test what the arrangement contributes. In the rough working view, remove,
 swap or change the suspect object, grouping or setting while holding the job
