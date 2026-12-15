@@ -221,6 +221,12 @@ For scene-facing work, scan the whole work view and the scene without UI
 before opening previous findings. Apply the relevant
 [room quality checks](scene-construction.md#room-quality-in-the-working-view)
 to the actual working states, not just the authored view.
+When rendered geometry carries text, apply the
+[visible-carrier typography check](scene-construction.md#check-text-against-its-visible-carrier)
+in the actual working view. Inspect glyph edges and optical alignment in a
+state where the text or carrier changes; a passing hit test or centered layout
+box is not evidence that the letterforms fit the visible material.
+
 When the brief calls for a distinct setup-to-use scene, judge the setup and
 the first actionable destination as stills before watching the transition.
 If the destination is just the setup backdrop shifted sideways, recropped,

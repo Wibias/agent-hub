@@ -264,6 +264,24 @@ and controls must stay visibly clear as well as actionable; hit tests and
 layer bounds alone cannot confirm this. If they conflict, recompose the
 carrier, neighboring geometry or layout and repeat the same visual check.
 
+### Check text against its visible carrier
+
+When a projected or live label is meant to sit on a physical surface, inspect
+the rendered letterforms at working zoom against the usable face, not the
+CSS box or the outer silhouette of the asset. Find the inner edges after
+bevels, seams, fixtures and glare; compare both ends of the text and the
+space above and below its visible strokes. Check optical vertical alignment
+on the local face, not just line-box centering. A glyph that crosses a rim
+or a material break, or crowds one edge enough to weaken readability, is a
+placement defect even when nothing is technically clipped.
+
+Compare the reachable states that change the string, type metrics, framing or
+carrier, including the tight supported crop and any moving state that remains
+readable or actionable. A settled short label does not prove a changing
+status fits. Adjust the projected safe area, baseline, layout or geometry
+before shrinking type; use a clear separate reading surface when the face
+cannot carry it. Judge the correction in the same live frames.
+
 ### Fit and motion
 
 Read the working frame, then block the coupled assembly before detailing or
