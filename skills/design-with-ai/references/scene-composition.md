@@ -26,6 +26,15 @@ on that same product state. A local sightline or reach improvement is evidence
 for that relationship, not for the whole workflow.
 Preserve the job on smaller devices, not the same composition.
 
+When a real state change opens or changes the work, try it on the object
+before planning a camera move. Hold the working view still. Keep a familiar
+feature in place and change one part that controls, carries, or reveals the
+next action. A rough open/closed position or outline is enough to see whether
+the change belongs to this task and this place rather than to any room.
+Compare it with the same working state reached directly, with equally clear
+labels and controls. Keep the physical change only for the distinct experience
+it contributes; a clear direct handoff is a valid result where the brief permits.
+
 Test what the arrangement contributes. In the rough working view, remove,
 swap or change the suspect object, grouping or setting while holding the job
 and state fixed. What signal, affordance or coordination actually disappears
@@ -92,8 +101,12 @@ Use the lightest medium that can answer the open question. A flat study can
 test hierarchy, grouping and visible state changes; it cannot establish reach,
 clearance, occlusion in motion or a mechanical connection by appearance
 alone. When such a question separates live options, use a suitable spatial
-view, geometry, working interaction or feasibility probe; mark what the medium
-cannot show. No specific tool or rendering technique is required.
+view, geometry, working interaction or feasibility probe. A flat stand-in
+that verifies the first action is evidence for that action, not for the room.
+If the brief calls for an authored 3D space, carry the promising choice into
+editable scene geometry and recheck the same state in the actual working view.
+Do not present the stand-in as meeting the spatial brief. Choose the tool and
+rendering technique within the project's requirements.
 
 Use `reference-library.md` for a useful analogy, contrast or technique. Before
 choosing a direction, ask about the job and the relationship still in doubt,

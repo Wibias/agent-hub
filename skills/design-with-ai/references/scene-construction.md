@@ -141,6 +141,17 @@ or no motion can beat a flythrough. Rejoin, repeat and reduced-motion paths
 should land on the actual current state without replaying a mandatory intro.
 Do not invent phases or partition concurrent work to justify shots.
 
+If the working object changes, block its start, the useful clearance during
+the change, and its final stop from the working camera. Build the path from
+the joint or track; don't tween the framing to explain movement of the part.
+Then use the actual action: inspect the last blocked moment, the first usable
+moment with no input yet, and the first result. While an edge passes, read
+the live text and try the action, not just its end-frame hit area. Keep the
+reading plane stable or change what moves. Don't defer focus or the
+first permitted input until a visual transition completes. If the motion
+can't keep live text and controls usable, change the geometry/path or use
+the direct handoff. Preserve equivalent access with reduced motion.
+
 ### Refine the shot and the set together
 
 If the controls don't work at the current angle, start with the surface
