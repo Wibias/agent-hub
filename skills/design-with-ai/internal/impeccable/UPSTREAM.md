@@ -1,3 +1,25 @@
+## Impeccable 4.13.16 / engine 0.1.51 qualification candidate (2026-12-15)
+
+**Disposition: `BLOCKED_PENDING` for adoption; `NOT_VERIFIED` for native DWA Live.** The current AgentHub engine pin stays at 0.1.36. This review records candidate evidence; there is no binary, launcher, hook, route, scanner, or registry change.
+
+### Provenance
+
+- [Skill tag `skill-v4.13.16`](https://github.com/pbakaus/impeccable/releases/tag/skill-v4.13.16) points to `df119e726bdb4cb2d3a86a9c45b91eaaaabb5135`. The npm `latest` tag resolved to 4.13.16 during the review although the GitHub release title still says beta. Its tagged `scripts/VERSION` is 0.1.51; do not combine this skill tag with 0.1.52 just because the engine is newer.
+- [Engine tag `engine-v0.1.51`](https://github.com/pbakaus/impeccable/releases/tag/engine-v0.1.51) points to `e81dfa807df36b00ac5f10a8a66f2c8d8eefa623`. All five hashes in the skill-tag manifest matched the official binary asset digest fields and published checksum sidecars. The Windows x64 download matched `3a1faf4a05ad96092cc7cbe3c3799cf044802f0d2fd743fc2de14f85c8fe6b1a`; Linux x64 matched `0354725e3ddf16801514decb27d0a21d41c2451b524608065f07689cfa57c3d8`.
+
+### Evidence and integration decisions
+
+| Scope | Candidate result | Disposition |
+| --- | --- | --- |
+| Optional engine and release manifest | Windows x64 and Linux x64 (Ubuntu under WSL) reported `impeccable-engine 0.1.51` through copies of the unchanged Hub launchers using an isolated cache. Main, doctor and Live help ran on both hosts. A deliberately wrong Windows manifest digest was rejected with exit 127 before an executable was published to the fixture cache. | `BLOCKED_PENDING`: keep reproducible candidate evidence; do not advance the installed or registered pin in this review. |
+| Native source detector | On a synthetic local HTML fixture, `detect --json` reported the expected WCAG contrast warning and returned the findings exit code without changing the source. | `NOT_RELEVANT` to an engine-only replacement of the bundled JS detector. This is not detector parity or calibration. |
+| Native browser startup | Isolated headless Chromium loaded the native Live script on a loopback fixture. The DESIGN.md panel initialized and rendered its missing-context state; the fixture heading and action remained present. No external browser requests were observed, and no existing profile was used. | `BLOCKED_PENDING`: panel startup did not demonstrate end-to-end DWA command ownership or editing. Keep the existing Live gate. |
+| Tagged launchers and host integration | The tagged launchers add upstream OpenAI plugin hook discovery, opt-out and uninstall paths. AgentHub already owns its explicit hook migration and verification. The tests used the local launchers, not those tagged launchers. | `ALREADY_COVERED` for AgentHub-owned hook handling. Do not copy upstream installer, trust or account behavior into DWA. |
+
+Before adopting, finish relevant runtime and independent Skill Ratchet evidence for the actual candidate revision and handle upstream registry freshness separately. Native Live, generate, authenticated migration, account/upload paths and other platform binaries remain outside the verified scope. Do not infer this candidate is unsafe because it is unqualified, or qualified just because it boots.
+
+---
+
 # Impeccable engine 0.1.36 candidate (2026-12-05)
 
 Local launcher adaptation (2026-12-11): selectively adopt the explicit
