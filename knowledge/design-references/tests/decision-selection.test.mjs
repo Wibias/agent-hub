@@ -273,3 +273,35 @@ test('open lookup links workstation and live data questions to the working-view 
     assert.ok(!run(constraints).some(lead => lead.id === 'working-view'),constraints);
   }
 });
+test('open lookup distinguishes complete authoring cues from accidental words and unsupported requests', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  for (const platform of ['web-responsive', 'interactive-3d']) {
+    const lookup = (constraints) => {
+      const result = spawnSync(process.execPath, [script, '--resources-only', '--surface',
+        'realtime-multiplayer', '--platform', platform, '--constraints', constraints], {encoding:'utf8'});
+      assert.equal(result.status, 0, result.stderr);
+      const value = JSON.parse(result.stdout);
+      assert.equal(value.scope, 'AUTHORING_LEADS_NOT_EVIDENCE');
+      return value.authoringResources.map(lead=>lead.id);
+    };
+    for (const constraints of [
+      'Beim Vergrößern der Kameras überdeckt der Knopf den Start',
+      'How big should the participant cameras be?',
+      'How large should a camera be for the moderator?',
+      'Fix a database key collision',
+    ]) assert.deepEqual(lookup(constraints), [], constraints);
+    const wall = lookup('Is there a real collision between the wall and the handle?');
+    assert.ok(!wall.includes('cosmetic-rigid-bodies') && !wall.includes('mengto-rain-on-controls'));
+    for (const [constraints,id] of [
+      ['Does this hinge fit?', 'scene-assembly-fit'],
+      ['Benannte Kameras aus der Blender-Datei rendern', 'authored-camera-views'],
+      ['Compare the named cameras in the existing blend', 'authored-camera-views'],
+      ['Check camera framing for clipped text', 'readable-working-insert'],
+      ['Wie lässt sich die Kollision zwischen Tür und Scharnier prüfen?', 'scene-assembly-fit'],
+      ['Check the collision with the drawer stop', 'scene-assembly-fit'],
+      ['Rain droplet collision', 'mengto-rain-on-controls'],
+      ['Rolling dice collision with cosmetic physics', 'cosmetic-rigid-bodies'],
+      ['Projected labels slip during the spatial transition', 'motivated-state-cut'],
+    ]) assert.equal(lookup(constraints)[0], id, constraints);
+  }
+});
