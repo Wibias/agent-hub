@@ -11,6 +11,23 @@ craft guidance.
 | `remotion-dev/remotion` | `4725fadc9d4bab2779af5846554b18adff1613c6` reviewed 2026-10-28 | Existing Remotion projects; React/video application, editor/player, and batch-render architecture; maintained upstream Agent Skills | special Remotion licence; do not vendor; verify current official terms when material |
 | `Vincentwei1021/video-shotcraft` | `c358f0c84e17d731fd4b16a96b4389675c8dc4bd` reviewed 2026-12-05 | Product inspection, real-screen capture discipline, product-derived art direction, shot vocabulary, holds/rest, sound and conditional beat-sync methodology | Apache-2.0 |
 
+## HyperFrames renderer contract refresh (2026-12-15)
+
+Scope: [HyperFrames 0.10.46](https://github.com/heygen-com/hyperframes/releases/tag/v0.10.46), commit `3eaf9df9fe76660a16ca1715b683817d8ee8c83e`, was reviewed for the standalone local MP4 path. The earlier craft snapshot above is historical. The comparison used published npm builds `hyperframes@0.8.214` and `hyperframes@0.10.46`. The latter resolved to npm `latest` at review time. It requires Node 22.19 or newer; the test ran with Node 24.22.1. No renderer is installed, vendored, or globally pinned by Agent Hub.
+
+The unchanged synthetic fixture had twelve local video clips and cuts, on-screen shot labels, a GSAP opacity animation and one audio track. Each version rendered with two workers, software screenshot capture, PNG frame extraction and standard H.264 MP4 settings. The Windows comparison used the same Chrome Headless Shell 152.0.7977.30 and FFmpeg tools.
+
+| Evidence | 0.8.214 | 0.10.46 |
+| --- | --- | --- |
+| Output | 640 × 384, 24 fps, 288 H.264 frames, 12.000 s, AAC | Same |
+| Comparable elapsed time | 14.94 s | 17.01 s |
+| Decoded audio | 563 decoded blocks | Identical decoded block hashes |
+| Encoded repeat within each version | Same file hash | Same file hash |
+
+Visual review covered the first, midpoint and last frame of each shot. The shot labels and media stayed in order at the cuts with no blank frame in the inspected set. Across versions the video was **not** pixel-identical (decoded-frame SSIM 0.9768); do not promise a byte- or image-identical replacement for a locked project. Lint reported no error and one density warning on the deliberately concentrated fixture. The newer renderer also logged a non-blocking HTTP 404; the failed resource wasn't identified, and the sample output still passed the stated checks.
+
+The release contains changes for off-screen decoders and `ffprobe` concurrency. The fixture establishes basic local render continuity, not those changes' benefit on a large timeline. It did not measure RAM use or establish a representative speedup. Local authoring guidance stays version-aware; cloud upload, Studio, other formats and existing-project migration were not reviewed. Keep the existing renderer choice and acceptance procedure.
+
 ## Deliberate non-adoptions
 
 - No renderer source tree or upstream Agent Skill catalog is copied into Agent Hub.
