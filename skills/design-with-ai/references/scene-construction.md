@@ -350,6 +350,14 @@ gravity, impossible materials or off-camera fill can be intentional when the
 effect is coherent and the project permits it. The optional [scene diagnosis study](../../../knowledge/design-references/examples/spatial/README.md#diagnose-one-rendered-relationship)
 uses existing Blender tools, not a new acceptance gate.
 
+If a live part looks pasted into a bake, compare a matched pose in the
+authored and working views. A broad shift even on a matte neutral area
+suggests checking texture colour spaces and the output transform before
+repainting. If only a glossy edge differs, check normals, roughness and
+the reflected surroundings. For lost contact, move just the part: does
+its shadow follow or remain on the plate? Test one explanation at a time;
+these differences are clues, not diagnoses.
+
 ## Pick the lightest medium that can express the idea
 
 Find the existing editable sources relevant to the task and choose by what
