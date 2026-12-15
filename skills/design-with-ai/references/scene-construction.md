@@ -17,14 +17,50 @@ of bays sized to a UI already decided.
 Design light with the architecture. Try changing where light enters, where it
 lands and what the surroundings return to the subject. Judge the shadow direction,
 reflected light and separation of the main object from the room in the actual work
-view. When a visible fixture appears to light the work, identify the surface
-where its light, shadow or reflection should show. If the effect is unclear,
-or the project requires a visible cause, toggle the source or group at the
-same working camera and exposure before polishing. Compare the receiving
-surface and the full frame. A glowing shade alone does not establish what it
-lights. Keep accents local if that is their job; do not make every lamp a key.
+view. For a visible fixture that is meant to illuminate the room, use the
+[fixture and light checks](#check-the-fixture-and-its-light) before polishing.
 Move the source or change the surfaces it lights before using overall exposure
 to solve a local hierarchy problem.
+
+#### Check the fixture and its light
+
+Judge two separate things for a visible practical light that matters to the shot:
+
+1. **Fixture craft.** In the working view, inspect the fixture itself, not just
+   the area it illuminates. Zoom a crop or use a detail view if needed. Trace
+   the mount, housing, rim or diffuser and apparent emitter: where does light
+   actually get out? Temporarily mute the emitting material or lower the
+   exposure in a diagnostic copy if clipping hides the form. Look for an
+   opaque shade that reads as one luminous blob, a flat disk pasted onto the
+   housing, an unexplained gap, or light appearing to exit through solid
+   material. A designed luminous diffuser can be valid if its thickness,
+   seating and role read. A brightness change elsewhere does not clear a
+   fixture that still looks fake or reads as decoration.
+2. **Light throw.** From the visible exit, trace the direction to a named
+   receiving surface in the work view. Inspect the footprint and where the
+   light falls off, not just mean brightness or a bright reflection. If
+   attribution is uncertain, isolate that one source or coherent light group
+   at fixed camera and exposure; keep the diffuser's glow and other sources
+   unchanged when possible. A diff can locate a difference, not decide whether
+   it looks coherent. Keep intentional accents local.
+3. **Shadow from that throw.** In the same comparison, pick one object that
+   interrupts the throw and follow its cast shadow onto the receiving surface.
+   Inspect where the shadow begins, which way it falls, and whether its edge
+   and softness make sense for the source position, size and distances.
+   Compare the light beside and inside that shadow, not only the brightest
+   patch. Distinguish this cast shadow from contact shading, baked dirt and
+   shadows that remain when this source alone is off. If the light is
+   deliberately diffuse, reflected or unobstructed, explain why no distinct
+   cast edge should be visible in this view; do not add a hard shadow or a
+   beam in the air merely to prove illumination.
+
+For example, a hanging shade can brighten the floor while its underside still
+reads like a pasted-on glowing disk. A small room fixture might plausibly cast
+a soft shadow from a tray onto the illuminated desk, but not a hard shadow
+aimed toward itself. In the existing critique, note the fixture, footprint and
+shadow as separate observations. If a cast edge should be visible but cannot be
+seen or attributed, leave that part not verified rather than passing it on the
+brightness change. Adjust what failed and return to the actual work view.
 
 Build individual assets and finishes from what happens there. For example, in a
 print workshop the ink, rollers, working plate and drying rack should explain the
@@ -168,6 +204,17 @@ visible face, including its inset and occlusion. An axis-aligned rectangle
 inside the face bounds is still a screen-space overlay, not registration.
 A deliberately separate, level utility is fine when clearer; make it read
 as separate rather than claiming the underlying object carries it.
+
+After any relevant resize or move of UI, a media aperture, camera framing or
+scene geometry, reopen placement on both sides of the rendered/live boundary.
+Compare the same actual product state before and after at the supported crops
+and breakpoints, including dense states and the relevant moments of any
+transition. Follow newly competing edges in the composited view: check what
+the changed element covers and what covers it, including foreground props
+baked into the plate and neighboring live content. Work-critical text, states
+and controls must stay visibly clear as well as actionable; hit tests and
+layer bounds alone cannot confirm this. If they conflict, recompose the
+carrier, neighboring geometry or layout and repeat the same visual check.
 
 ### Fit and motion
 
