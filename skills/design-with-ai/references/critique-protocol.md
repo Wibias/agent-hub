@@ -232,7 +232,7 @@ the first actionable destination as stills before watching the transition.
 If the destination is just the setup backdrop shifted sideways, recropped,
 or zoomed, mark the scene brief unmet even if the animation, hit areas and
 state handoff work.
-Then inspect the passage in motion and [align apparent readiness with the first processed action](scene-construction.md#compose-for-the-actual-cadence), not just the settled shot.
+Then inspect the passage in motion and [follow the outgoing cues through their disappearance and align apparent readiness with the first processed action](scene-construction.md#compose-for-the-actual-cadence), not just the settled shot.
 If the brief requires a spatial transition, verify that the normal entry
 shows the reveal; a bare cut fails even if the two stills are distinct.
 If the camera travels laterally, give a separate verdict on the
