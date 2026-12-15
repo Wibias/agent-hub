@@ -14,14 +14,14 @@ description: >-
 Drive a real browser from the terminal. Prefer the portable CLI invocation or the
 wrapper that matches the active operating system.
 
-Upstream: [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli).
+Upstream tested release: [Playwright CLI v0.1.26](https://github.com/microsoft/playwright-cli/releases/tag/v0.1.26).
 
 ## Invocation
 
 Portable fallback on any host with Node/npm:
 
 ```text
-npx --yes --package @playwright/cli playwright-cli <args>
+npx --yes --package @playwright/cli@0.1.26 playwright-cli <args>
 ```
 
 Hub wrappers are optional convenience launchers:
@@ -43,19 +43,18 @@ node --version
 npm --version
 ```
 
-The portable path needs `npx`. A global install is optional:
-`npm install -g @playwright/cli@latest`.
+The portable path needs Node.js 20+ and npm with `npx`; no global CLI install is required. Check `playwright-cli --version` before using a separately installed binary. Browser binaries must be available for the selected Playwright version.
 
 ## Quick start
 
 ```text
-npx --yes --package @playwright/cli playwright-cli open https://playwright.dev --headed
-npx --yes --package @playwright/cli playwright-cli snapshot
-npx --yes --package @playwright/cli playwright-cli click e15
-npx --yes --package @playwright/cli playwright-cli type "Playwright"
-npx --yes --package @playwright/cli playwright-cli press Enter
-npx --yes --package @playwright/cli playwright-cli screenshot
-npx --yes --package @playwright/cli playwright-cli close
+npx --yes --package @playwright/cli@0.1.26 playwright-cli open https://playwright.dev --headed
+npx --yes --package @playwright/cli@0.1.26 playwright-cli snapshot
+npx --yes --package @playwright/cli@0.1.26 playwright-cli click e15
+npx --yes --package @playwright/cli@0.1.26 playwright-cli type "Playwright"
+npx --yes --package @playwright/cli@0.1.26 playwright-cli press Enter
+npx --yes --package @playwright/cli@0.1.26 playwright-cli screenshot
+npx --yes --package @playwright/cli@0.1.26 playwright-cli close
 ```
 
 ## Core workflow
@@ -67,10 +66,10 @@ npx --yes --package @playwright/cli playwright-cli close
 5. Artifacts: `screenshot`, `pdf`, `tracing-*`, `video-*` when useful
 
 ```text
-npx --yes --package @playwright/cli playwright-cli open https://example.com
-npx --yes --package @playwright/cli playwright-cli snapshot
-npx --yes --package @playwright/cli playwright-cli click e3
-npx --yes --package @playwright/cli playwright-cli snapshot
+npx --yes --package @playwright/cli@0.1.26 playwright-cli open https://example.com
+npx --yes --package @playwright/cli@0.1.26 playwright-cli snapshot
+npx --yes --package @playwright/cli@0.1.26 playwright-cli click e3
+npx --yes --package @playwright/cli@0.1.26 playwright-cli snapshot
 ```
 
 ## Command groups
@@ -102,11 +101,11 @@ Full command detail: [references/cli.md](references/cli.md) and specialized refs
 ## Open options
 
 ```text
-npx --yes --package @playwright/cli playwright-cli open --browser=chrome
-npx --yes --package @playwright/cli playwright-cli open --mobile
-npx --yes --package @playwright/cli playwright-cli open --device="iPhone 15"
-npx --yes --package @playwright/cli playwright-cli open --persistent
-npx --yes --package @playwright/cli playwright-cli open --headed
+npx --yes --package @playwright/cli@0.1.26 playwright-cli open --browser=chrome
+npx --yes --package @playwright/cli@0.1.26 playwright-cli open --mobile
+npx --yes --package @playwright/cli@0.1.26 playwright-cli open --device="iPhone 15"
+npx --yes --package @playwright/cli@0.1.26 playwright-cli open --persistent
+npx --yes --package @playwright/cli@0.1.26 playwright-cli open --headed
 ```
 
 Browsers: `chrome`, `firefox`, `webkit`, `msedge` where supported by the
