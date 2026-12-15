@@ -48,8 +48,14 @@ turn unrelated work into a spatial study.
 When creating, materially changing, or assessing a 3D setting (including a
 rendered backdrop), use the
 [room quality checks](references/scene-construction.md#room-quality-in-the-working-view)
-in the first relevant working view, including setup and the transition into
-use where present. A bounded repair need not reopen the room.
+in the first relevant working view. If the in-scope flow includes a spatial
+handoff into use, including in a read-only audit, trigger it in the running
+preview, view the handoff in motion and perform the first available action at
+the destination. Compare the two work views and the value of the movement
+using [Scene Construction](references/scene-construction.md#compose-for-the-actual-cadence).
+Endpoint stills or a sped-up run that skips the movement do not verify it;
+if it cannot be viewed, leave the handoff unverified. A bounded repair need
+not reopen the room.
 
 When authoring, changing, or reviewing a fitted 3D assembly or a mechanism
 that moves past other geometry, run the applicable source-geometry check in

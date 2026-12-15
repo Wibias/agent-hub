@@ -221,6 +221,19 @@ For scene-facing work, scan the whole work view and the scene without UI
 before opening previous findings. Apply the relevant
 [room quality checks](scene-construction.md#room-quality-in-the-working-view)
 to the actual working states, not just the authored view.
+When the brief calls for a distinct setup-to-use scene, judge the setup and
+the first actionable destination as stills before watching the transition.
+If the destination is just the setup backdrop shifted sideways, recropped,
+or zoomed, mark the scene brief unmet even if the animation, hit areas and
+state handoff work.
+Then inspect the passage in motion and operate the first revealed action.
+If the brief requires a spatial transition, verify that the normal entry
+shows the reveal; a bare cut fails even if the two stills are distinct.
+If the camera travels laterally, give a separate verdict on the
+[lateral-travel exception](scene-construction.md#compose-for-the-actual-cadence).
+Name a feasible reveal without lateral travel and what specific requirement
+it would fail. If no such need is established, flag the lateral move for
+revision even when the destination and the handoff work.
 When a visible fixture materially lights the scene, apply the
 [fixture and light checks](scene-construction.md#check-the-fixture-and-its-light).
 Distinguish the fixture itself, the footprint on a named surface, and a
