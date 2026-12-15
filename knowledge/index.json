@@ -65,7 +65,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "98c158429e892cf515ec6fb27435a747878ebc49d835a13fff162e55f7bac9b0"
+      "contentHash": "2caaef407fc5ab0f6f5e91721c9a38a200b234eeb2e549ea40c1b99e73c42f85"
     },
     {
       "id": "agents/babysit-pr",
@@ -86,7 +86,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "83ed5059de9387a94b584487bae81c2e380fc0823a6fc95fc549d90bc31f85d2"
+      "contentHash": "8a76d33bd80d0aee1101c5185071bdbb9c8446a11f2169e7007cb54318feeed6"
     },
     {
       "id": "agents/code-simplification",
@@ -411,7 +411,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "de293e21b92d409d6b8434bb710324f2f475986028627f3e519ae0e85080d27e"
+      "contentHash": "2b29dbe9f94d684cf7260e85d7e0a4067e9a9bb249b94c08626564def79e76db"
     },
     {
       "id": "agents/grilling",
