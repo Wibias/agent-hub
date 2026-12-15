@@ -17,9 +17,14 @@ of bays sized to a UI already decided.
 Design light with the architecture. Try changing where light enters, where it
 lands and what the surroundings return to the subject. Judge the shadow direction,
 reflected light and separation of the main object from the room in the actual work
-view. A visible source can explain the light; an intentional stylized source or
-fill can still serve the shot. Move the source or change the surfaces it lights
-before using overall exposure to solve a local hierarchy problem.
+view. When a visible fixture appears to light the work, identify the surface
+where its light, shadow or reflection should show. If the effect is unclear,
+or the project requires a visible cause, toggle the source or group at the
+same working camera and exposure before polishing. Compare the receiving
+surface and the full frame. A glowing shade alone does not establish what it
+lights. Keep accents local if that is their job; do not make every lamp a key.
+Move the source or change the surfaces it lights before using overall exposure
+to solve a local hierarchy problem.
 
 Build individual assets and finishes from what happens there. For example, in a
 print workshop the ink, rollers, working plate and drying rack should explain the
@@ -228,8 +233,8 @@ job; make UI and motion obey the same world where they claim to inhabit it.
 In editable source, isolate the suspect light or view the forms without
 materials, then correct the cause and rerender the working state. For a baked
 plate, fix what the pixels support; do not infer hidden geometry. Stylized
-gravity, impossible materials or off-camera fill are fine when their effects
-are coherent and intentional. The optional [scene diagnosis study](../../../knowledge/design-references/examples/spatial/README.md#diagnose-one-rendered-relationship)
+gravity, impossible materials or off-camera fill can be intentional when the
+effect is coherent and the project permits it. The optional [scene diagnosis study](../../../knowledge/design-references/examples/spatial/README.md#diagnose-one-rendered-relationship)
 uses existing Blender tools, not a new acceptance gate.
 
 ## Pick the lightest medium that can express the idea
