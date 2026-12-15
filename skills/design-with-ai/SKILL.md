@@ -22,7 +22,7 @@ existing layouts, components and assets are not locks on their own.
 |---|---|
 | Open concept, genuinely open visual world, or fundamental redesign | `references/scene-composition.md` now. Explore in authorized reversible media, including isolated State Studio; this is not production selection. For product implementation use the matching `redesign-existing` or `build-product-surface` contract below. |
 | Ordinary improvement or isolated defect | `improve-existing [quick|standard|deep]` → `references/existing-ui-workflows.md`; default standard. Quick requires inspected LOW/NONE scope. No open concept exercise for a sound incumbent. |
-| Read-only audit or authorized restyle | `audit-surface` / `restyle-existing` → `references/existing-ui-workflows.md`; default standard. Audit does not edit; restyle does not reopen IA. |
+| Read-only audit or authorized restyle | `audit-surface` / `restyle-existing` → [existing-surface reading route](references/existing-ui-workflows.md#read-the-selected-mode); default standard. Audit does not edit; restyle does not reopen IA. |
 | `redesign-existing [standard|deep]` / `build-product-surface [standard|deep]` | Default deep. For an open brief use the creative entry first. At the applicable product decision or implementation, use `references/existing-ui-workflows.md` / `references/new-product-surface.md` respectively. |
 | Exact reviewed direction, same-target PARTIAL or same-turn compaction | `references/concept-resume.md` first. Do not replay discovery or reopen a reviewed direction just to record approval. New scope or an open direction is not a resume. |
 | `design-spec` / `design-spec handoff` | `references/design-first-prompting.md`; load `references/developer-handoff.md` for an implementation-ready handoff, not for an ordinary prompt. |
@@ -51,7 +51,7 @@ rendered backdrop), use the
 in the first relevant working view. If the in-scope flow includes a spatial
 handoff into use, including in a read-only audit, trigger it in the running
 preview, view the handoff in motion and perform the first available action at
-the destination. Compare the two work views and the value of the movement
+the destination. Compare the two work views and the actual release into use
 using [Scene Construction](references/scene-construction.md#compose-for-the-actual-cadence).
 Endpoint stills or a sped-up run that skips the movement do not verify it;
 if it cannot be viewed, leave the handoff unverified. A bounded repair need

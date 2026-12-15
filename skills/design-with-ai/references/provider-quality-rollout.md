@@ -4,8 +4,12 @@
 
 Design-with-AI remains the only default design owner. For a resolved local web source target, run the profile-aware provider check in Gate. It executes the native DWA taste gate itself; do not rerun its wrapper for identical current scope and intent. The normalized provider report does not replace required raw source/render fusion, actual render inspection, ledger sync, evidence receipt or iteration proof.
 
+From the target product root, substitute the absolute path of the selected,
+trusted DWA skill for `<skill-root>`. The script is in that skill; `src` and
+`.` are in the product checkout, not the skill or AgentHub checkout.
+
 ```sh
-node skills/design-with-ai/scripts/providers/quality-audit.mjs --profile standard --path src --project-root . --route /settings
+node "<skill-root>/scripts/providers/quality-audit.mjs" --profile standard --path src --project-root . --route /settings
 ```
 
 Profile policy:
