@@ -20,7 +20,10 @@ for framework-specific syntax.
 1. State the observable behavior, contract, or reproduced defect before editing.
 2. Identify the smallest stable consumer-facing test boundary, existing test owner,
    and narrow command that proves the behavior. Do not invent a test-only export
-   or mock the implementation being tested.
+   or mock the implementation being tested. If a boundary double is needed,
+   check its relevant success or failure response against an independent source
+   (a real response, the dependency contract/types, or a runnable contract
+   test). A double that invents behavior can make a broken integration pass.
 3. Check whether existing coverage already proves the behavior. Do not add a
    redundant test to satisfy a TDD ritual.
 4. If a useful automated test is unavailable or disproportionately expensive

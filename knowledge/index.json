@@ -461,7 +461,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "9726a0de12635dd87a294dcd6731941df6bfc823e9c9a528eb3dd73fdca2c1a3"
+      "contentHash": "c3181854173ec76c80775a89a04b900bbd97e0c170ea10b1b29e85f84df8721e"
     },
     {
       "id": "agents/improve-codebase-architecture",
@@ -878,7 +878,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "8ddd74cb2aa551f6a1c7262f4a539f4e0a0e0f6ddbbc83cb06e7d5bc68972738"
+      "contentHash": "9e5aaf43f7a520b2246a56557a71ebecdcaba28016f64c5be16ddbf052d5a923"
     },
     {
       "id": "agents/teach",
