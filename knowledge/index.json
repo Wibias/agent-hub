@@ -162,7 +162,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "2b0e189f2eb41481811faf73e23619d5425961b5079b9da5dd6f0490167d803b"
+      "contentHash": "1f70054b92b3f3e55f533a5314e9116db737d0abb1a984123351df55f45416f2"
     },
     {
       "id": "agents/context-engineering",
@@ -207,7 +207,7 @@
       "triggers": [],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "d77e80033c63e3c5f826a35880c2c81add035a59c35769dc7405fb69cd8fa711"
+      "contentHash": "bbd1d906d1562d896e572d2e88670b042cd935faa9e9e73d2736decc3a0feff6"
     },
     {
       "id": "agents/deprecation-and-migration",
@@ -953,7 +953,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "0e54d807bb00566ed026d12f334863d2079b397ea87bfb9773c8f287160010c5"
+      "contentHash": "614e490efaee0d9153dcc74c23401ccd71b29c156440616cc091b5484604d38f"
     },
     {
       "id": "agents/verification-harness",

@@ -286,14 +286,16 @@ def validate_live_provenance(
             f"from {repository.get('root_name')} to {repo_root.name}"
         )
     stored_remote = repository.get("remote")
-    if stored_remote is not None and current_remote is not None and stored_remote != current_remote:
-        failures.append("stale workflow provenance: origin remote changed")
+    if stored_remote != current_remote:
+        failures.append("stale workflow provenance: origin remote changed or cannot be resolved")
     if repository.get("working_branch") != current_branch:
         failures.append(
             "stale workflow provenance: working branch changed "
             f"from {repository.get('working_branch')} to {current_branch}"
         )
-    if current_base_head is not None and repository.get("base_head") != current_base_head:
+    if current_base_head is None:
+        failures.append(f"stale workflow provenance: base branch cannot be resolved: {base_branch}")
+    elif repository.get("base_head") != current_base_head:
         failures.append(
             "stale workflow provenance: base branch moved "
             f"from {repository.get('base_head')} to {current_base_head}"

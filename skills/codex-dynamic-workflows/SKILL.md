@@ -66,17 +66,18 @@ controller.
 `-- final-report.md
 ```
 
-Scaffold with the Python launcher available on the active host (`python` or
-`python3`):
+Run from the target project's working directory and use the absolute path to the
+active skill's helper. In the examples, replace `<skill-root>` with that skill's
+absolute directory, not the project root.
 
 ```text
-python scripts/new_workflow.py "Task title"
+python "<skill-root>/scripts/new_workflow.py" "Task title"
 ```
 
 When the intended base is already known, bind it explicitly:
 
 ```text
-python scripts/new_workflow.py "Task title" --base-branch <branch>
+python "<skill-root>/scripts/new_workflow.py" "Task title" --base-branch <branch>
 ```
 
 If the host exposes only `python3`, use that executable with the same arguments.
@@ -218,14 +219,14 @@ behavior, use its head-bound receipt in addition to these checks. Verify workflo
 artifact completeness and repository provenance before resume or completion:
 
 ```text
-python scripts/verify_workflow.py .workflow/<slug>
+python "<skill-root>/scripts/verify_workflow.py" .workflow/<slug>
 ```
 
 If the manager intentionally advanced the same working branch, inspect the new head
 first. Only then record it as the new workflow head:
 
 ```text
-python scripts/verify_workflow.py .workflow/<slug> --refresh-provenance
+python "<skill-root>/scripts/verify_workflow.py" .workflow/<slug> --refresh-provenance
 ```
 
 Use `python3` instead when that is the host's Python launcher.

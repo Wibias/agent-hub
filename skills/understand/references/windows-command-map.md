@@ -4,21 +4,27 @@ Use these PowerShell patterns instead of Bash snippets in the upstream pipeline.
 
 ## Resolve Roots
 
+Set `$ActiveUnderstandSkillDirectory` to the directory of the active Understand
+`SKILL.md`. This can differ from the installed plugin root.
+
 ```powershell
 $ProjectRoot = (Resolve-Path -LiteralPath $RequestedPath).Path
 $PluginRoot = (Resolve-Path -LiteralPath (
     Join-Path $env:USERPROFILE '.understand-anything-plugin'
 )).Path
-$SkillDir = Join-Path $PluginRoot 'skills\understand'
+$SkillDir = (Resolve-Path -LiteralPath $ActiveUnderstandSkillDirectory).Path
 ```
 
-## Detect Worktrees
+## Keep the Selected Checkout
 
 ```powershell
 $resolver = Join-Path $SkillDir 'scripts\resolve-project-root.ps1'
 $ProjectRoot = & pwsh -NoProfile -File $resolver -ProjectRoot $ProjectRoot
 if ($LASTEXITCODE -ne 0) { throw 'Project-root resolution failed' }
 ```
+
+The resolver keeps a linked worktree in place. Use its own graph and metadata;
+do not load or overwrite another checkout's state.
 
 ## Create Working Directories
 

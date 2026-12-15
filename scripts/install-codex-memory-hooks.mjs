@@ -12,7 +12,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { homedir } from 'node:os';
+import { defaultCodexHome } from './codex-home.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -44,10 +44,6 @@ function windowsPowerShellCommand(executable, args = []) {
 
 function defaultHubRoot() {
   return resolve(dirname(fileURLToPath(import.meta.url)), '..');
-}
-
-function defaultHooksPath() {
-  return join(homedir(), '.codex', 'hooks.json');
 }
 
 function readExistingHooks(path) {
@@ -488,7 +484,7 @@ function releaseInstallLock(fd, lockPath) {
 }
 
 export function installCodexMemoryHooks({
-  hooksPath = defaultHooksPath(),
+  hooksPath = join(defaultCodexHome(), 'hooks.json'),
   hubRoot = defaultHubRoot(),
   nodePath = process.execPath,
   relevanceSelection = false,

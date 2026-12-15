@@ -16,7 +16,7 @@ Information and interface components must be presentable to users in ways they c
 
 **Adaptable (1.3):** Information structure must be programmatic, not just visual. A heading that's bold and large but coded as a `<div>` is invisible to screen readers. A data table that's built with positioned divs instead of `<table>` elements loses its row/column relationships. Design decisions about hierarchy, grouping, and sequence must be implementable as semantic structure.
 
-**Distinguishable (1.4):** Contrast ratios: 4.5:1 for normal text, 3:1 for large text (18px+ or 14px+ bold), 3:1 for UI components and graphics. These are minimums — aim higher for body text. Color must not be the only means of conveying information — a red error border needs an icon or text too, because not everyone perceives red. Text must be resizable to 200% without loss of content or functionality.
+**Distinguishable (1.4):** Contrast ratios: 4.5:1 for normal text, 3:1 for [large-scale text](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) (at least 18 pt normal or 14 pt bold, equivalent to 24 CSS px or about 18.67 CSS px bold), 3:1 for applicable UI components and graphics. These are minimums — aim higher for body text. Color must not be the only means of conveying information — a red error border needs an icon or text too, because not everyone perceives red. Text must be resizable to 200% without loss of content or functionality.
 
 **New in 2.2 — Dragging movements (2.5.7):** Any functionality that uses dragging must have a non-dragging alternative. Drag-to-reorder must also offer move-up/move-down buttons or an alternative input method.
 

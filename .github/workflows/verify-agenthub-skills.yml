@@ -24,6 +24,9 @@ jobs:
         with:
           package-manager-cache: false
           node-version-file: '.node-version'
+      - name: Verify the Understand Windows worktree resolver
+        if: runner.os == 'Windows'
+        run: node --test tests/skill-catalog/understand-worktree.test.mjs
       - name: Check optional route metrics script syntax
         run: node --check skills/skill-ratchet/scripts/route-metrics.mjs
       - name: Verify routing metrics parser and acceptance boundaries
