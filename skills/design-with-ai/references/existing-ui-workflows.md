@@ -3,6 +3,13 @@
 The command table in `SKILL.md` is navigation. This file owns the detailed
 contracts for existing-surface work.
 
+## Read the selected mode
+
+Read the common rules before `audit-surface`, the matching mode section, and
+`Failure and stop handling` and `Completion`. Sibling mode sections are not
+required unless the task also invokes that mode. Follow the selected mode's
+references and applicable exceptions in full or by their named section route.
+
 `references/hard-invariants.md` is loaded first by the router. For every
 non-motion command in this file, load `core-design-workflow.md` before quality
 or specialist references. The evidence trigger in `hard-invariants.md` selects

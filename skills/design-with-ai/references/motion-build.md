@@ -21,11 +21,13 @@ choices are not profiling evidence.
 
 Apply `premise-challenge.md` before production edits, including camera/3D,
 reveal and shared motion changes. Compare a static or direct-cut alternative
-where relevant; use motion only for a justified experience outcome.
+where relevant; use motion only for a justified experience outcome. If the
+brief requires a spatial transition, a direct cut is a comparison, not a
+valid normal entry; use the [spatial entry rules](scene-construction.md#compose-for-the-actual-cadence).
 For spatial/camera changes, also load `scene-composition.md` before selecting
 anchors, and `scene-construction.md` when constructing the shot. Use the actual scene geometry and existing
-visual objects; evaluate a cut, no motion and scene reuse rather than defaulting
-to a camera fly-through or new overlay. Prepare the existing applicable shot
+visual objects; compare simpler approaches the brief allows rather than
+defaulting to a camera fly-through or new overlay. Prepare the existing applicable shot
 record via `scene-evidence.md` before production edits.
 
 Run this sequence in order. Earlier gates may legitimately end the workflow with

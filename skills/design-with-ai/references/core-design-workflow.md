@@ -123,7 +123,7 @@ inventory on one screen is not automatically good information architecture.
 
 Map entry points, primary task path, browse/search strategy, secondary
 surfaces, return path, state continuity, and responsive context changes. Load
-`intent` plus `references/information-architecture.md` when taxonomy, navigation, or content ownership is an open problem; load `intent` plus `references/interaction-patterns.md` when sequence, branching, recovery, or cross-surface flow is open; stay on `intent` when a new device or context needs more than responsive reflow. `organize`, `journey`, and `transpose` are not installed.
+the `intent` skill and its `references/information-architecture.md` when taxonomy, navigation, or content ownership is an open problem; load the `intent` skill and its `references/interaction-patterns.md` when sequence, branching, recovery, or cross-surface flow is open; stay on `intent` when a new device or context needs more than responsive reflow. `organize`, `journey`, and `transpose` are not installed.
 
 ### Destination and navigation intent audit
 
