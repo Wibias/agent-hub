@@ -48,15 +48,31 @@ function eligible(record,now) {
 const source=r=>({id:r.id,title:r.title,url:r.canonicalUrl,evidenceClass:r.evidenceClass,sourceKind:r.sourceKind,surface:r.surfaceFamily,platform:r.platform,flowStates:r.flowStates,visualVerified:r.tags?.includes('visual-verified')===true,lastVerifiedAt:r.lastVerifiedAt});
 const tokens=s=>new Set(String(s??'').toLowerCase().split(/[^a-z0-9]+/).filter(t=>t.length>2));
 const overlap=(a,b)=>[...a].filter(t=>b.has(t)).length;
+const words=s=>new Set(s.toLowerCase().normalize('NFKD').replace(/\p{M}+/gu,'').match(/[\p{L}\p{N}]{3,}/gu)??[]);
+function openResourceLeads(resources,query) {
+ const leads=resources.map(r=>({
+  r,matched:[...words(r.tags.join(' '))].filter(term=>query.has(term))
+ })).filter(({r,matched})=>{
+  // A lone clue must match a whole tag, not a fragment of e.g. "named cameras".
+  if(matched.length!==1)return matched.length>1;
+  return r.tags.some(tag=>{
+   const terms=words(tag);
+   return terms.size===1&&terms.has(matched[0]);
+  });
+ });
+ // Context bonuses should not choose a technique from one shared word.
+ return leads.filter(lead=>lead.matched.length>1||
+  !leads.some(other=>other!==lead&&other.matched.includes(lead.matched[0])))
+  .map(({r,matched})=>({r,matches:matched.length}));
+}
 export function selectAuthoringResources(resources, request) {
  const openTopic=request.topic===undefined;
- const words=s=>new Set(s.toLowerCase().normalize('NFKD').replace(/\p{M}+/gu,'').match(/[\p{L}\p{N}]{3,}/gu)??[]);
  const query=openTopic?words(request.constraints):tokens(request.constraints);
- return resources
-  .filter(r=>(openTopic||r.topics.includes(request.topic))&&
-   (r.platforms.includes(request.platform)||r.platforms.includes('platform-independent')))
-  .map(r=>({r,matches:overlap(query,(openTopic?words:tokens)(r.tags.join(' ')))}))
-  .filter(({matches})=>!openTopic||matches>0)
+ const eligible=resources.filter(r=>(openTopic||r.topics.includes(request.topic))&&
+  (r.platforms.includes(request.platform)||r.platforms.includes('platform-independent')));
+ const leads=openTopic?openResourceLeads(eligible,query):
+  eligible.map(r=>({r,matches:overlap(query,tokens(r.tags.join(' ')))}));
+ return leads
   .map(({r,matches})=>({r,score:(r.surfaces.includes(request.surface)?(openTopic?1:4):0)+
    matches*(openTopic?4:2)+(r.platforms.includes(request.platform)?1:0)}))
   .sort((a,b)=>b.score-a.score||a.r.id.localeCompare(b.r.id))

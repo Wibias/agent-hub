@@ -61,8 +61,10 @@ if you know the creative intent but not the relevant family of tools:
 
     node scripts/query-decisions.mjs --resources-only --surface operator-control --platform interactive-3d --constraints "Materialfamilien, Lichtstimmung und Objektidentität"
 
-This looks for matching authoring tags across topics and returns no leads when
-nothing matches. It does not load evidence batches or prove decision coverage.
+This lexical lookup matches authoring tags across topics. A single shared word
+or tag fragment may return no leads. For missing or off-target suggestions,
+follow a direct study link or rephrase the constraint around the mechanism.
+These optional leads neither load evidence batches nor prove decision coverage.
 Specify a topic to narrow it. The combined `--resources` continues to attach
 leads without changing eligibility or the coverage-gap exit status of the
 evidence query. Use `--evidence-only` for the same decision evidence and exit
