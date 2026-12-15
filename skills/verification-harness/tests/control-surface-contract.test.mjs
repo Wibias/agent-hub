@@ -56,6 +56,13 @@ test('rejects a verifier without a reusable control surface contract', async () 
   assert.match(result.stderr, /Control surface/);
 });
 
+test('rejects a Control surface section without any fields', async () => {
+  const root = await makeVerifier({ controlSurface: '## Control surface' });
+  const result = runValidator(root);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Control surface Mode/);
+});
+
 test('accepts an existing reusable project control surface', async () => {
   const root = await makeVerifier({
     controlSurface: `## Control surface

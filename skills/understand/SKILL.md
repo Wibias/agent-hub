@@ -56,8 +56,9 @@ Interpret user arguments as:
 ### 0. Preflight
 
 1. Resolve project and plugin roots using the active host's path semantics; load the Windows command map only on Windows.
-2. Redirect an ephemeral git worktree to its main checkout unless the user sets
-   `UNDERSTAND_NO_WORKTREE_REDIRECT=1`.
+2. Analyze the requested checkout, including a linked worktree, and keep its
+   graph state separate from other revisions. For an ephemeral worktree, report
+   where state lives and that it must be exported before the worktree is removed.
 3. Confirm these build outputs exist:
    - `<plugin-root>/packages/core/dist/index.js`
    - `<plugin-root>/packages/dashboard/dist/index.html`

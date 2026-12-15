@@ -8,7 +8,7 @@ Agent vocabulary for this hub. Identity: `SOUL.md`. Routing and policy: `AGENTS.
 - **SOUL** — only this hub’s `SOUL.md` is canonical (no tool-local forks)
 - **Known harnesses** — Codex, Claude Code, Cursor, Grok; examples, not a requirement or exhaustive compatibility list
 - **Skills** — `skills/` (flat layout)
-- **Rules** — `rules/`
+- **Rules** — `policy/`
 - **Knowledge** — `knowledge/` (stable facts; generated indexes may be local-only)
 - **Memory** — `memory/` (episodic lessons; see `memory/README.md` — no separate `learnings/` tree)
 

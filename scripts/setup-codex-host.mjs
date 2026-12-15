@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
-import { homedir } from 'node:os';
+import { defaultCodexHome } from './codex-home.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -31,11 +31,6 @@ function nonEmpty(value) {
 
 function defaultHubRoot() {
   return resolve(dirname(fileURLToPath(import.meta.url)), '..');
-}
-
-function defaultCodexHome(env = process.env) {
-  if (nonEmpty(env.CODEX_HOME)) return resolve(env.CODEX_HOME.trim());
-  return join(homedir(), '.codex');
 }
 
 async function readCodexConfig(codexHome) {

@@ -1,4 +1,4 @@
-﻿# Manager State Reference
+# Manager State Reference
 
 This file is the canonical contract for `state.json` — the single authoritative source
 for the manager loop in a dynamic workflow. Read this when implementing, extending, or
@@ -57,7 +57,7 @@ Before resuming a persisted workflow, run `scripts/verify_workflow.py`. It fails
 When the manager intentionally advances the same working branch after reviewing the new head, run:
 
 ```text
-python scripts/verify_workflow.py .workflow/<slug> --refresh-provenance
+python "<skill-root>/scripts/verify_workflow.py" .workflow/<slug> --refresh-provenance
 ```
 
 Use `python3` when that is the host launcher. The refresh path may update only `working_head` and `last_validated_head`, and only when repository identity, branch, and base provenance still match. A moved base branch or changed repository identity requires explicit reconciliation rather than an automatic refresh.

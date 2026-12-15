@@ -33,7 +33,7 @@
 - Google PageSpeed Insights
 - Bing Webmaster Tools
 - Rich Results Test (use for schema validation -- it renders JavaScript)
-- Mobile-Friendly Test
+- Chrome DevTools device mode for responsive layout inspection
 
 > **Note on schema detection:** `web_fetch` strips `<script>` tags and cannot detect JS-injected schema. Use the browser tool, Rich Results Test, or Screaming Frog instead.
 

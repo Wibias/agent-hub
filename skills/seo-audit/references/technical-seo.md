@@ -48,10 +48,13 @@
 
 ### Site Speed & Core Web Vitals
 
-**Core Web Vitals**
-- LCP (Largest Contentful Paint): < 2.5s
-- INP (Interaction to Next Paint): < 200ms
-- CLS (Cumulative Layout Shift): < 0.1
+**[Core Web Vitals](https://web.dev/articles/vitals)**
+Use the 75th percentile of field measurements, evaluated separately for mobile
+and desktop. If field data are unavailable, label lab measurements as diagnostic
+rather than reporting a field pass.
+- LCP (Largest Contentful Paint): good at ≤ 2.5 s
+- INP (Interaction to Next Paint): good at ≤ 200 ms
+- CLS (Cumulative Layout Shift): good at ≤ 0.1
 
 **Speed Factors**
 - Server response time (TTFB)

@@ -100,8 +100,10 @@ jobs:
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/youtube-transcript
       - name: Validate Understand skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/understand
-      - name: Validate dynamic workflows skill structure
-        run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/codex-dynamic-workflows
+      - name: Verify dynamic workflows skill structure and provenance
+        run: |
+          node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/codex-dynamic-workflows
+          python3 skills/codex-dynamic-workflows/tests/provenance.test.py
       - name: Validate diagnose skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/diagnose
       - name: Validate performance skill structure

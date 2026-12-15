@@ -91,6 +91,40 @@ test('rejects a pass receipt that is not bound to a full git SHA', async () => {
   assert.match(result.stderr, /head_sha/);
 });
 
+test('rejects supplied receipts that are not objects', async () => {
+  const root = await makeVerifier();
+  const receipt = path.join(root, 'receipt.json');
+  for (const payload of [null, false, 0, '', []]) {
+    await writeFile(receipt, JSON.stringify(payload));
+    const result = runValidator(root, receipt);
+    assert.notEqual(result.status, 0, JSON.stringify(payload));
+    assert.match(result.stderr, /receipt must be a JSON object/);
+  }
+});
+
+test('requires a named check in a passing receipt', async () => {
+  const root = await makeVerifier();
+  const receipt = path.join(root, 'receipt.json');
+  await writeFile(receipt, JSON.stringify({
+    schema_version: 1,
+    run_id: 'run-1',
+    repository: 'owner/repo',
+    head_sha: '0123456789abcdef0123456789abcdef01234567',
+    surface: 'cli',
+    feature: 'settings',
+    result: 'pass',
+    checks: [{ result: 'pass' }],
+    artifacts: [],
+    side_effects: [],
+    started_resources: [],
+    cleanup: 'pass',
+    blocked_reason: null,
+  }));
+  const result = runValidator(root, receipt);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /check id/);
+});
+
 test('rejects blocked receipts without a concrete reason', async () => {
   const root = await makeVerifier();
   const receipt = path.join(root, 'receipt.json');

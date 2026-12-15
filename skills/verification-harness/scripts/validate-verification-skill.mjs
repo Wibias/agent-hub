@@ -52,7 +52,7 @@ function sectionField(body, name) {
 
 async function validateControlSurface(root, text, errors) {
   const body = sectionBody(text, 'Control surface');
-  if (!body) return;
+  if (body === null) return;
 
   const mode = sectionField(body, 'Mode');
   const command = sectionField(body, 'Command');
@@ -81,6 +81,10 @@ async function validateControlSurface(root, text, errors) {
 }
 
 function validateReceipt(receipt, errors) {
+  if (receipt === null || typeof receipt !== 'object' || Array.isArray(receipt)) {
+    errors.push('receipt must be a JSON object');
+    return;
+  }
   if (receipt.schema_version !== 1) errors.push('receipt schema_version must be 1');
   for (const key of ['run_id', 'repository', 'feature']) {
     if (typeof receipt[key] !== 'string' || !receipt[key].trim()) errors.push(`receipt ${key} must be a non-empty string`);
@@ -94,10 +98,16 @@ function validateReceipt(receipt, errors) {
   for (const key of ['checks', 'artifacts', 'side_effects', 'started_resources']) {
     if (!Array.isArray(receipt[key])) errors.push(`receipt ${key} must be an array`);
   }
+  if (Array.isArray(receipt.checks)) {
+    for (const check of receipt.checks) {
+      if (typeof check?.id !== 'string' || !check.id.trim()) errors.push('receipt check id must be a non-empty string');
+      if (!RESULTS.has(check?.result)) errors.push('receipt check result must be pass, fail, or blocked');
+    }
+  }
   if (receipt.result === 'pass') {
     if (receipt.cleanup !== 'pass') errors.push('a passing receipt requires cleanup=pass');
     if (!Array.isArray(receipt.checks) || receipt.checks.length === 0) errors.push('a passing receipt requires at least one check');
-    if (receipt.checks?.some((check) => check?.result !== 'pass')) errors.push('all checks in a passing receipt must pass');
+    if (Array.isArray(receipt.checks) && receipt.checks.some((check) => check?.result !== 'pass')) errors.push('all checks in a passing receipt must pass');
   }
   if (receipt.result === 'blocked' && (typeof receipt.blocked_reason !== 'string' || !receipt.blocked_reason.trim())) {
     errors.push('a blocked receipt requires blocked_reason');
@@ -134,13 +144,12 @@ async function main() {
   }
 
   if (receiptPath) {
-    let receipt;
     try {
-      receipt = JSON.parse(await readFile(path.resolve(receiptPath), 'utf8'));
+      const receipt = JSON.parse(await readFile(path.resolve(receiptPath), 'utf8'));
+      validateReceipt(receipt, errors);
     } catch (error) {
       errors.push(`receipt missing or invalid JSON: ${error.message}`);
     }
-    if (receipt) validateReceipt(receipt, errors);
   }
 
   if (errors.length) {
