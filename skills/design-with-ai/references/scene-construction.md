@@ -244,8 +244,14 @@ after input is disabled. Compare the last visible old cue with the first
 usable new view. Where an edge, mask, or foreground crosses the old view,
 look just before, during, and after the crossing. Revise the timing or
 geometry if severed lettering reads as a stray fragment or an old cue
-still looks available and competes with the new action. A physical carrier
-passing behind a believable occluder is not itself a defect.
+still looks available and competes with the new action. For text that
+visually belongs to a moving surface, compare the last frame with lettering
+and the next frame in which that part of the carrier is exposed. Keep the
+lettering attached until that part turns out of view, is covered, or changes
+as part of a visible removal or replacement. A still-readable face going
+blank on a timer is not an occlusion. Separate this visual check from input
+lockout; keeping the old lettering visible does not keep its controls active.
+A physical carrier passing behind a believable occluder is not itself a defect.
 
 If the working object changes, block its start, the useful clearance during
 the change, and its final stop from the working camera. Build the path from

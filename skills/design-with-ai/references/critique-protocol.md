@@ -225,7 +225,22 @@ When rendered geometry carries text, apply the
 [visible-carrier typography check](scene-construction.md#check-text-against-its-visible-carrier)
 in the actual working view. Inspect glyph edges and optical alignment in a
 state where the text or carrier changes; a passing hit test or centered layout
-box is not evidence that the letterforms fit the visible material.
+box is not evidence that the letterforms fit the visible material. If that
+carrier moves, compare the frame where its text disappears with the next
+frame: is the text's place on the surface hidden, or just suddenly blank?
+
+For each materially different scene or task situation in scope, run the real
+action or transition and watch once at normal speed. Compare the last old
+view, the first visible change, and the first usable result. Trace the same
+task-relevant object, information or control across those views: what changed,
+what stayed the same, and when should each become visible? Judge what the
+user can tell from the result without replaying it. A cue that disappears
+while it still matters, implies a change that did not happen, or arrives
+too late to explain the result is a finding, even when the end state is
+correct. Prefer the smallest cue that makes the change clear; no animation
+is needed if an immediate update already communicates it. Use representative
+ways the task can change, not every combination. If only a recording is
+available, judge what is visible and leave actual operation unverified.
 
 When the brief calls for a distinct setup-to-use scene, judge the setup and
 the first actionable destination as stills before watching the transition.
