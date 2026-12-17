@@ -104,6 +104,18 @@ change with state; use [lighting transfer](webgl-transfer/README.md) if that
 difference matters. A failure at the working view can justify reshaping the
 object or changing the arrangement rather than refining the same overlay.
 
+## Study a required setup-to-play reveal
+
+Reuse the [working-view study](#rework-one-real-working-view) in the real
+product state. Pick one work-object landmark visible from both compositions.
+Capture the last visible frame of the outgoing control as the carrier leaves
+the frame or passes behind real geometry, and the first usable destination
+frame. Check the matched crop and operate the visible target. A control can
+stop accepting input before its carrier leaves view; don't erase it early.
+A direct cut can serve as the comparison baseline or when no spatial reveal
+is required. For acceptance criteria, see
+[compose for the actual cadence](../../../../skills/design-with-ai/references/scene-construction.md#compose-for-the-actual-cadence).
+
 ## Blender sources and tests
 
 Regenerate the chamber with Blender 4.3 or later (CPU Cycles works; no extensions):
