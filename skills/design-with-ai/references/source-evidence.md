@@ -28,6 +28,16 @@ award or vendor claim establishes usability. New text-only records remain
 candidates until separate review; keep original paraphrases and source links,
 not copyrighted screenshots or private user images.
 
+When researching a specific UI interaction, compare the same decision-relevant
+moment across applicable references: what the user sees before acting, what
+they do, and what visibly changes. Probe focus, touch, motion, copy, or edge
+states only where they could change the decision. For each material finding,
+state how it was established (measured in a live product, read in implementation
+source, documented by the maker, or visible in a capture) alongside its evidence
+class. Mark unchecked behavior; a still image cannot establish focus or timing.
+Recommend a project-specific direction and name what only local validation
+can settle. Adapted from [UI Research by Emil Kowalski](https://aiforui.dev/skills/ui-research).
+
 ## Evidence classes
 
 Label every external claim before using it:
