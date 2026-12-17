@@ -20,6 +20,28 @@
     "resource": "examples/spatial/README.md#rework-one-real-working-view"
   },
   {
+    "id": "setup-play-landmark-handoff",
+    "topics": [
+      "spatial-camera"
+    ],
+    "platforms": [
+      "interactive-3d"
+    ],
+    "surfaces": [
+      "realtime-multiplayer"
+    ],
+    "tags": [
+      "setup reveal",
+      "play reveal",
+      "outgoing occlusion",
+      "Aufbau Spielansicht",
+      "Bedienfläche Verdeckung"
+    ],
+    "use": "Compare an authored setup-to-play reveal from the last visible outgoing control to the first operable destination, using the same work-object landmark.",
+    "avoid": "Not for camera rails, participant video layout, or a legitimate direct cut where no spatial reveal is required.",
+    "resource": "examples/spatial/README.md#study-a-required-setup-to-play-reveal"
+  },
+  {
     "id": "motivated-state-cut",
     "topics": ["spatial-camera", "motion", "states", "hierarchy-reveal"],
     "platforms": ["web-responsive", "interactive-3d", "native-desktop"],

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, chmodSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, chmodSync, realpathSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { basename, delimiter, dirname, join } from 'node:path';
 
 const windows = process.platform === 'win32';
 const launcherName = windows ? 'impeccable.cmd' : 'impeccable';
@@ -63,6 +63,23 @@ test('an explicit executable override is invoked without probing or fallback', t
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout.trim(), process.version);
   assert.equal(existsSync(f.marker), false);
+});
+
+test('a Windows junction path to an executable stays runnable without fallback', { skip: !windows }, t => {
+  const f = fixture(t);
+  const target = realpathSync(process.execPath);
+  const junction = join(f.root, 'engine alias');
+  symlinkSync(dirname(target), junction, 'junction');
+  const result = f.run(join(junction, basename(target)));
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), process.version);
+  assert.equal(existsSync(f.marker), false);
+
+  const invalid = f.run(junction);
+  assert.equal(invalid.status, 127, invalid.stdout + invalid.stderr);
+  assert.match(invalid.stderr, /IMPECCABLE_BIN.*refusing to fall back/);
+  assert.equal(existsSync(f.marker), false);
+  assert.equal(existsSync(join(f.root, 'cache')), false);
 });
 
 for (const kind of ['missing', 'directory', ...(windows ? [] : ['non-executable'])]) {

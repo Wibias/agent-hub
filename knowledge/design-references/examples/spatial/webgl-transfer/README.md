@@ -76,6 +76,22 @@ This opt-in browser proof separates cold browser contexts, warm traversals, one 
 
 ## Compare and verify
 
+### Automated checks
+
+The [DWA reference evidence workflow](../../../../../.github/workflows/verify-dwa-reference-evidence.yml)
+lists the exact commands. Its Windows and Linux test jobs use Node from
+`.node-version`, test-only `three@0.187.0` (`THREE_PACKAGE_DIR` must point to its
+package directory), and the runner's Python 3 standard library for
+`atlas.test.py` and `package-material-assets.test.py`. The Chrome job runs the
+live `zones.test.mjs` check with the same Three.js version, `PLAYWRIGHT_ENTRY`
+pointing to `playwright-core@1.64.1`'s `index.mjs`, and `CHROME_EXE` pointing to
+the preinstalled Chrome executable. npm installs are isolated in the runner's
+temporary directory with lifecycle scripts disabled.
+
+These checks do not export a Blender scene, exercise native compression, or
+qualify hardware performance. Use the export and browser proofs below for an
+authored bundle.
+
 ```powershell
 node .\verify-export.mjs $newFolder $threePackageDirectory
 node .\visual-proof.mjs $newFolder $threePackageDirectory $playwrightEsm $chromeExe $newEvidenceFolder

@@ -22,6 +22,16 @@ Before adopting, finish relevant runtime and independent Skill Ratchet evidence 
 
 # Impeccable engine 0.1.36 candidate (2026-12-05)
 
+Windows launcher follow-up (2026-12-17): the local CMD blob
+`61db5af5fee082bdcf3cea34b17000a02dcf144a` was replaced by
+`fea2b372dcf88300c2b251219ec4157f0fde1325`. File attributes now distinguish an executable
+under a directory junction from a directory itself. A local Windows test
+reproduced exit 127 before the change and passed afterward; missing paths and
+directories still fail closed. No change to the POSIX launcher, engine pin,
+release manifest, or Native Live qualification.
+
+
+
 Local launcher adaptation (2026-12-11): selectively adopt the explicit
 `IMPECCABLE_BIN` fail-closed behavior from upstream `skill-v4.13.8`
 (`246123e2cff965b81ae1faafcacd793fb3fea470`) without importing plugin hook

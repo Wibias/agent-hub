@@ -305,3 +305,26 @@ test('open lookup distinguishes complete authoring cues from accidental words an
     ]) assert.equal(lookup(constraints)[0], id, constraints);
   }
 });
+
+test('open lookup distinguishes an authored setup-to-play reveal from other camera jobs', () => {
+  const script = fileURLToPath(new URL('../scripts/query-decisions.mjs', import.meta.url));
+  const id = 'setup-play-landmark-handoff';
+  for (const [constraints, expected] of [
+    ['During the play reveal, the outgoing badge should persist until occlusion.', id],
+    ['Vom Aufbau in die Spielansicht: Die Bedienfläche bleibt bis zur räumlichen Verdeckung sichtbar.', id],
+    ['Capture the first operable destination after the setup reveal hides the outgoing plate.', id],
+    ['A deliberate hard cut between lobby and results retains one landmark across the state change.', 'motivated-state-cut'],
+    ['Camera rail and swept coverage for room streaming and residency.', 'blender-webgl-light-transfer'],
+    ['How large should a camera be for the moderator?', undefined],
+  ]) {
+    const result = spawnSync(process.execPath, [script, '--resources-only', '--surface',
+      'realtime-multiplayer', '--platform', 'interactive-3d', '--constraints', constraints], {encoding:'utf8'});
+    assert.equal(result.status, 0, result.stderr);
+    const leads = JSON.parse(result.stdout).authoringResources;
+    assert.equal(leads[0]?.id, expected, constraints);
+    if (expected === id) {
+      assert.equal(leads[0].kind, 'LOCAL_STUDY');
+      assert.equal(leads[0].resource, 'examples/spatial/README.md#study-a-required-setup-to-play-reveal');
+    } else assert.ok(!leads.some(lead => lead.id === id), constraints);
+  }
+});

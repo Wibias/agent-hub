@@ -5,10 +5,13 @@ contracts for existing-surface work.
 
 ## Read the selected mode
 
-Read the common rules before `audit-surface`, the matching mode section, and
-`Failure and stop handling` and `Completion`. Sibling mode sections are not
-required unless the task also invokes that mode. Follow the selected mode's
-references and applicable exceptions in full or by their named section route.
+Read [Shared execution contract](#shared-execution-contract), the matching
+mode section, [Failure and stop handling](#failure-and-stop-handling), and
+[Completion](#completion). Read [Diagnosing repeated ineffective iterations](#diagnosing-repeated-ineffective-iterations)
+when the same material issues survive multiple reported design passes.
+Sibling mode sections are not required unless the task also invokes that mode.
+Follow the selected mode's references and applicable exceptions in full or by
+their named section route.
 
 `references/hard-invariants.md` is loaded first by the router. For every
 non-motion command in this file, load `core-design-workflow.md` before quality

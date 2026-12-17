@@ -63,10 +63,36 @@ jobs:
         run: >-
           node --test
           knowledge/design-references/tests/library.test.mjs
+          knowledge/design-references/tests/profile-query-output.test.mjs
           knowledge/design-references/tests/decision-selection.test.mjs
           knowledge/design-references/tests/creative-upstream-resources.test.mjs
           knowledge/design-references/examples/spatial/projection.test.mjs
           knowledge/design-references/examples/spatial/creative-examples.test.mjs
+          knowledge/design-references/examples/spatial/detented-action.test.mjs
+      - name: Install pinned test-only Three.js
+        shell: pwsh
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP/dwa-reference-three" --no-save --no-audit --no-fund --ignore-scripts --package-lock=false three@0.187.0
+      - name: Verify WebGL transfer helpers without a browser
+        env:
+          THREE_PACKAGE_DIR: ${{ runner.temp }}/dwa-reference-three/node_modules/three
+        run: >-
+          node --test
+          knowledge/design-references/examples/spatial/webgl-transfer/animations.test.mjs
+          knowledge/design-references/examples/spatial/webgl-transfer/camera-rail.test.mjs
+          knowledge/design-references/examples/spatial/webgl-transfer/memory.test.mjs
+          knowledge/design-references/examples/spatial/webgl-transfer/residency.test.mjs
+          knowledge/design-references/examples/spatial/webgl-transfer/transfer-loader.test.mjs
+          knowledge/design-references/examples/spatial/webgl-transfer/visibility.test.mjs
+          knowledge/design-references/examples/spatial/webgl-transfer/zones.test.mjs
+      - name: Verify atlas and material packaging without Blender
+        shell: pwsh
+        working-directory: knowledge/design-references/examples/spatial/webgl-transfer
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          python --version
+          python -B atlas.test.py
+          python -B package-material-assets.test.py
       - name: Structural Skill Ratchet validation (not the two-model qualification)
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/design-with-ai --json
 
@@ -87,11 +113,18 @@ jobs:
           CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
           test -n "$CHROME"
           echo "CHROME_PATH=$CHROME" >> "$GITHUB_ENV"
-      - name: Install pinned test-only Playwright transport
+      - name: Install pinned test-only Playwright transport and Three.js
         run: |
           set -euo pipefail
-          npm install --prefix "$RUNNER_TEMP/dwa-reference-playwright" --no-save --no-audit --no-fund --ignore-scripts --package-lock=false playwright-core@1.64.1
+          npm install --prefix "$RUNNER_TEMP/dwa-reference-playwright" --no-save --no-audit --no-fund --ignore-scripts --package-lock=false playwright-core@1.64.1 three@0.187.0
           node -e "const p=require(process.env.RUNNER_TEMP+'/dwa-reference-playwright/node_modules/playwright-core/package.json'); if(p.version !== '1.64.1') process.exit(1)"
           echo "DWA_PLAYWRIGHT_ROOT=$RUNNER_TEMP/dwa-reference-playwright/node_modules/playwright-core" >> "$GITHUB_ENV"
       - name: Capture actual Chrome viewports after lazy-load and reject gaps
         run: node skills/design-with-ai/tests/reference-capture-browser-smoke.mjs
+      - name: Verify local probes and pixel-stable instancing in Chrome
+        env:
+          THREE_PACKAGE_DIR: ${{ runner.temp }}/dwa-reference-playwright/node_modules/three
+          PLAYWRIGHT_ENTRY: ${{ runner.temp }}/dwa-reference-playwright/node_modules/playwright-core/index.mjs
+        run: |
+          export CHROME_EXE="$CHROME_PATH"
+          node --test --test-name-pattern='^real WebGL:' knowledge/design-references/examples/spatial/webgl-transfer/zones.test.mjs
