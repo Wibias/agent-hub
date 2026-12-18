@@ -16,6 +16,16 @@ references. Read `references/hard-invariants.md` before acting. Preserve product
 behavior, accessibility, security, explicit design locks and write authority;
 existing layouts, components and assets are not locks on their own.
 
+When building or materially changing a state-changing core workflow, use the
+[existing verification contract](references/verification-contract.md) as soon
+as that workflow is runnable, before handoff. Exercise the key action through
+its visible result and the next relevant state. Compare what actually changed
+and what must remain against the underlying state; a success message alone
+is not evidence. Fix confirmed in-scope failures and replay the same path
+plus a known-good case. If the running workflow is unavailable, report it as
+unverified. Do not start a new browser pass just for copy or visual polish
+that does not affect a state-changing core workflow.
+
 ## Choose the entry by the decision still open
 
 | Request / command | Start here |
