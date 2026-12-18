@@ -192,7 +192,7 @@ receipt (findings-ledger.mjs sync). Retain every old and new finding,
 disposition, uncovered route and observed regression. Prefer the highest-impact
 remaining improvement; do not score subjective taste numerically.
 For standard/deep work use the executed gate and independent proof check
-in `verification-contract.md` with its frozen baseline and project ledger.
+in [iteration verification](verification-iteration.md#executed-gate-evidence-standarddeep-modifying-work) with its frozen baseline and project ledger.
 A stale or invalid proof blocks COMPLETE; it cannot establish real UI quality.
 
 For authorized `improve-existing` modifications, the Gate is an **iteration
@@ -210,8 +210,8 @@ result; do not ask for another prompt just because the receipt says PARTIAL.
 
 ### Provider evidence supplement (profile-aware)
 
-Use `verification-contract.md`'s Mechanical checks and Profile-aware
-provider execution for the current affected scope. The required provider
+Use [Mechanical checks](verification-contract.md#mechanical-checks) and
+[Profile-aware provider execution](verification-web.md#profile-aware-provider-execution) for the affected scope. The required provider
 check for local web UI already runs the native taste gate. Do not repeat
 identical scans, and do not skip uncovered checks. Native HOLD remains
 blocking; REVIEW/REVIEW_CLUSTER require rendered adjudication. Pass the
@@ -224,8 +224,8 @@ contrast, reduced motion, clipping/overflow, and incumbent design contracts.
 For a composition change, finish the rendered Craft review above at the
 representative matched viewports and affected states. Record the visual
 verdict separately from mechanical results in the existing evidence.
-For web surfaces with browser evaluation, use the Rendered verification
-section of `verification-contract.md` for snapshots and the existing
+For web surfaces with browser evaluation, use
+[Rendered web detector evidence](verification-web.md#rendered-web-detector-evidence) for snapshots and the existing
 `scripts/taste-evidence-receipt.mjs` (or its manual diagnostic path).
 Let the receipt run its own source/render/fusion steps; semantic families are counted once across channels.
 Use `--route` or the multi-route manifest described in that contract.
