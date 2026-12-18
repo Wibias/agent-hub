@@ -87,7 +87,7 @@ append newly discovered defects rather than replacing the frozen baseline.
 Freeze that baseline separately from the final receipt, including
 high-priority issues from user feedback and earlier reviews. For standard/deep
 iterative work with known issues, validate against this independent baseline
-using `verification-contract.md`'s `--baseline` gate. Do not replace
+using the [frozen-baseline gate](verification-iteration.md#executed-gate-evidence-standarddeep-modifying-work). Do not replace
 a previously reported high-impact functional/IA defect with a palette-only
 change while claiming an `improve-existing` pass. A user-authorized
 `restyle-existing` can preserve such findings as open instead of silently
