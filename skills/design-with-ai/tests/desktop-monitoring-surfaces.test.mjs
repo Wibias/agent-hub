@@ -9,7 +9,7 @@ const skill = read('../SKILL.md');
 const workflows = read('../references/existing-ui-workflows.md');
 const baseline = read('../references/baseline-ui.md');
 const quality = read('../references/quality-stack.md');
-const verification = read('../references/verification-contract.md');
+const verification = read('../references/verification-specialized.md');
 const contract = read('../references/desktop-monitoring-surfaces.md');
 
 test('desktop monitor gate is conditional, discoverable and not a popup gate', () => {

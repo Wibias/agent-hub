@@ -22,6 +22,8 @@ const renderCalibrationPath = resolve(root, "skills/design-with-ai/tests/render-
 const crossSurfaceSlopReviewPath = resolve(root, "skills/design-with-ai/references/cross-surface-slop-review.md");
 const compareRenderSnapshotsPath = resolve(root, "skills/design-with-ai/scripts/compare-render-snapshots.mjs");
 const verificationContractPath = resolve(root, "skills/design-with-ai/references/verification-contract.md");
+const webVerificationPath = resolve(root, "skills/design-with-ai/references/verification-web.md");
+const structuralVerificationPath = resolve(root, "skills/design-with-ai/references/verification-structural.md");
 const antiSlopPath = resolve(root, "skills/design-with-ai/references/anti-slop-gates.md");
 const hardInvariantsPath = resolve(root, "skills/design-with-ai/references/hard-invariants.md");
 const designMethodsPath = resolve(root, "skills/design-with-ai/references/design-methods.md");
@@ -273,7 +275,9 @@ function assertRenderedTasteGateContract() {
       throw new Error(`rendered slop review missing safety/context token: ${token}`);
   }
 
-  const verification = readFileSync(verificationContractPath, "utf8");
+  const verification = readFileSync(webVerificationPath, "utf8");
+  if (!readFileSync(verificationContractPath, "utf8").includes("verification-web.md#rendered-web-detector-evidence"))
+    throw new Error("verification entry must route to the rendered web evidence section");
   if (!verification.includes("rendered-slop-review.md"))
     throw new Error("verification contract must route available browser evaluation through rendered-slop-review");
   if (!verification.includes("not measured"))
@@ -301,7 +305,7 @@ function assertTasteEvidenceFusionContract() {
   if (/render[^\n]{0,80}HOLD[^\n]{0,80}\?\s*1/i.test(source))
     throw new Error("rendered contextual evidence must not create a blocking exit");
 
-  const verification = readFileSync(verificationContractPath, "utf8");
+  const verification = readFileSync(webVerificationPath, "utf8");
   for (const token of [
     "taste-evidence-fusion.mjs",
     "deduplicates by semantic family",
@@ -345,7 +349,7 @@ function assertTasteEvidenceReceiptContract() {
   if (!source.includes('render: renderCoverage') || !source.includes('"partial"'))
     throw new Error("taste evidence receipt must preserve partial rendered coverage");
 
-  const verification = readFileSync(verificationContractPath, "utf8");
+  const verification = readFileSync(webVerificationPath, "utf8");
   for (const token of [
     "taste-evidence-receipt.mjs",
     "SOURCE_CLEAR_RENDER_NOT_MEASURED",
@@ -473,11 +477,34 @@ function assertCrossSurfaceTasteGateContract() {
       throw new Error(`cross-surface slop review missing context/safety token: ${token}`);
   }
 
-  const verification = readFileSync(verificationContractPath, "utf8");
+  const verification = readFileSync(webVerificationPath, "utf8");
   if (!verification.includes("cross-surface-slop-review.md"))
     throw new Error("verification contract must route multi-route work through cross-surface review");
   if (!verification.includes("single-route task"))
     throw new Error("verification contract must keep cross-surface review out of single-route scope");
+}
+
+function assertVerificationSectionRoutes() {
+  const entry = readFileSync(verificationContractPath, "utf8");
+  const references = resolve(root, "skills/design-with-ai/references");
+  for (const [file, section] of [
+    ["verification-web.md", "Rendered web detector evidence"],
+    ["verification-iteration.md", "Executed gate evidence (standard/deep modifying work)"],
+    ["verification-specialized.md", "Workflow semantics receipt (when applicable)"],
+    ["verification-structural.md", "Structural state evidence and current proof (v2 receipt)"],
+  ]) {
+    const anchor = section.toLowerCase().replace(/[^a-z0-9 -]/g, "").replaceAll(" ", "-");
+    if (!entry.includes(file + "#" + anchor))
+      throw new Error("verification entry must route directly to " + file + "#" + anchor);
+    const target = readFileSync(resolve(references, file), "utf8");
+    if (!target.split(/\r?\n/).includes("## " + section))
+      throw new Error("verification entry links to missing section " + section);
+  }
+  const workflow = readFileSync(resolve(root, ".github/workflows/verify-dwa-reference-evidence.yml"), "utf8");
+  const handoffReference = "skills/design-with-ai/references/verification-specialized.md";
+  if (workflow.split(handoffReference).length !== 3 ||
+      !workflow.includes("node --test skills/design-with-ai/tests/workflow-handoff-browser.test.mjs"))
+    throw new Error("handoff evidence changes must keep the existing PR/push Chrome checks");
 }
 
 function assertReleaseGovernanceWorkflowContract() {
@@ -512,7 +539,7 @@ function assertReleaseGovernanceWorkflowContract() {
     if (!release.includes(token)) throw new Error("release governance missing required gate: " + token);
   }
 
-  const verification = readFileSync(verificationContractPath, "utf8");
+  const verification = readFileSync(structuralVerificationPath, "utf8");
   for (const token of [
     "## Release governance",
     "read-only on pull",
@@ -615,6 +642,7 @@ assertTasteEvidenceReceiptContract();
 assertSourceCalibrationContract();
 assertRenderCalibrationContract();
 assertCrossSurfaceTasteGateContract();
+assertVerificationSectionRoutes();
 assertReleaseGovernanceWorkflowContract();
 assertCompetingSkillClassificationContract();
 assertRepositoryInjectionContract();
