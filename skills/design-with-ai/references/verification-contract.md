@@ -811,6 +811,23 @@ For read-only audits, describe the mismatch but do not claim a repair.
 Do not invent a canonical state machine or force a pipeline UI on products
 that use independent, concurrent, or optional workflow states.
 
+When a state-changing core workflow returns to an overview, make its state
+handoff a required test in the project's existing test lane for that workflow.
+Set expected values from the product contract, then assert them against both
+the product state and the user-visible state before the action and after
+returning. Check the affected item, representative independent state that
+must survive, and unknown versus confirmed empty/zero when applicable. An
+observed click or success message alone is insufficient. If the owner has
+not installed a runner for that surface or the replay did not execute, keep
+the workflow unverified; this repository does not enable consumer merge
+protection by installing a skill.
+
+For JavaScript test runners, [the handoff assertion](../scripts/assert-workflow-handoff.mjs)
+accepts native product/view readers and action/return callbacks. The
+[Chrome example](../tests/workflow-handoff-browser.test.mjs) exercises a
+local fixture and rejects false zero, the wrong item and a toast with no
+mutation. Its pass covers the fixture, not a consumer application.
+
 ## Style allocation and independent quality receipt
 
 For a surface where the selected visual language or a repeated motif is
