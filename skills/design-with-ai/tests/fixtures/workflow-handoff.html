@@ -27,17 +27,19 @@
   };
   const coverage = () => Object.values(state.counts).includes(null) ? "partial" : "complete";
   window.readFixtureState = () => ({ ...structuredClone(state), coverage: coverage() });
-  function render() {
+  function render(returned = false) {
+    const falseZero = returned && mode === "false-zero";
     el("task").textContent = state.task;
     el("queue").replaceChildren(...state.pending.map((name) => {
       const row = document.createElement("li");
       row.textContent = name;
       return row;
     }));
+    el("social").closest("dl").hidden = returned && mode === "hidden-counts";
     for (const [service, count] of Object.entries(state.counts)) {
-      el(service).textContent = count === null && mode !== "false-zero" ? "Unknown" : String(count ?? 0);
+      el(service).textContent = count === null && !falseZero ? "Unknown" : String(count ?? 0);
     }
-    el("coverage").textContent = coverage() === "partial" && mode !== "false-zero"
+    el("coverage").textContent = coverage() === "partial" && !falseZero
       ? "Some services not checked" : "All services checked";
   }
   el("review").onclick = () => { el("work").hidden = true; el("detail").hidden = false; };
@@ -49,7 +51,7 @@
     }
     el("receipt").textContent = "Chat signal handled";
   };
-  el("back").onclick = () => { el("detail").hidden = true; el("work").hidden = false; render(); };
+  el("back").onclick = () => { el("detail").hidden = true; el("work").hidden = false; render(true); };
   render();
 </script>
 </html>

@@ -45,17 +45,24 @@ test("Chrome replays the handoff and rejects misleading evidence", async (t) => 
         readProduct: () => page.evaluate(() => window.readFixtureState()),
         readView: async () => {
           assert.ok(await page.getByRole("heading", { name: "Overview" }).isVisible(), "overview not visible");
+          const visibleText = async (locator, field) => {
+            assert.ok(await locator.isVisible(), `visible state: ${field} is hidden`);
+            return locator.innerText();
+          };
           const value = async (id) => {
-            const text = await page.locator(`#${id}`).innerText();
+            const text = await visibleText(page.locator(`#${id}`), id);
             if (text === "Unknown") return null;
             assert.match(text, /^\d+$/);
             return Number(text);
           };
-          const coverage = await page.locator("#coverage").innerText();
+          const coverage = await visibleText(page.locator("#coverage"), "coverage");
           assert.ok(["Some services not checked", "All services checked"].includes(coverage));
+          assert.ok(await page.locator("#queue").isVisible(), "visible state: queue is hidden");
+          const pending = [];
+          for (const row of await page.locator("#queue li").all()) pending.push(await visibleText(row, "pending item"));
           return {
-            task: await page.locator("#task").innerText(),
-            pending: await page.locator("#queue li").allTextContents(),
+            task: await visibleText(page.locator("#task"), "open task"),
+            pending,
             counts: { mail: await value("mail"), chat: await value("chat"), social: await value("social") },
             coverage: coverage === "Some services not checked" ? "partial" : "complete",
           };
@@ -76,7 +83,8 @@ test("Chrome replays the handoff and rejects misleading evidence", async (t) => 
 
   await t.test("unknown stays unknown while only the acted-on signal clears", () => run("unknown"));
   await t.test("observed zero stays distinct from unknown", () => run("known"));
-  await t.test("false zero cannot pass", () => run("false-zero", /before action: visible state differs/));
+  await t.test("false zero cannot pass", () => run("false-zero", /after return: visible state differs/));
   await t.test("a correct-looking toast cannot hide the wrong item", () => run("wrong-item", /after return: product state differs/));
   await t.test("a toast without a mutation cannot pass", () => run("toast-only", /after return: product state differs/));
+  await t.test("hidden values are not visible evidence", () => run("hidden-counts", /visible state: mail is hidden/));
 });
