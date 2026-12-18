@@ -14,7 +14,7 @@ use the existing rendered-state provider; for anti-slop use
 
 - For an implemented structural iteration, run the assembler's read-only
   `--preflight` against the exact existing decision/checkpoint and receipt
-  scope (plus frozen findings baseline). See verification-contract.md.
+  scope (plus frozen findings baseline). See [iteration closure](verification-iteration.md#machine-checkable-iteration-closure-standarddeep-modifying-work).
   Missing authority does not justify replaying all product tests.
 - Product source fingerprints include the actual checkout identity. BEFORE
   evidence must bind the original frozen digest; a different replay checkout
