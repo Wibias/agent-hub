@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Notification handoff fixture</title>
+<main id="work">
+  <h1>Overview</h1>
+  <p>Open task: <span id="task"></span></p>
+  <ul id="queue"></ul>
+  <dl><dt>Mail</dt><dd id="mail"></dd><dt>Chat</dt><dd id="chat"></dd><dt>Social</dt><dd id="social"></dd></dl>
+  <p id="coverage"></p>
+  <button id="review">Review chat signal</button>
+</main>
+<section id="detail" hidden>
+  <h1>Chat signal</h1>
+  <button id="clear">Mark signal handled</button>
+  <p id="receipt" role="status"></p>
+  <button id="back">Return to work</button>
+</section>
+<script>
+  const mode = location.hash.slice(1);
+  const el = (id) => document.getElementById(id);
+  const checkedSocial = mode === "known";
+  const state = {
+    task: "Review draft mail",
+    pending: ["Chat signal", "Mail follow-up"],
+    counts: { mail: 1, chat: 1, social: checkedSocial ? 0 : null }
+  };
+  const coverage = () => Object.values(state.counts).includes(null) ? "partial" : "complete";
+  window.readFixtureState = () => ({ ...structuredClone(state), coverage: coverage() });
+  function render() {
+    el("task").textContent = state.task;
+    el("queue").replaceChildren(...state.pending.map((name) => {
+      const row = document.createElement("li");
+      row.textContent = name;
+      return row;
+    }));
+    for (const [service, count] of Object.entries(state.counts)) {
+      el(service).textContent = count === null && mode !== "false-zero" ? "Unknown" : String(count ?? 0);
+    }
+    el("coverage").textContent = coverage() === "partial" && mode !== "false-zero"
+      ? "Some services not checked" : "All services checked";
+  }
+  el("review").onclick = () => { el("work").hidden = true; el("detail").hidden = false; };
+  el("clear").onclick = () => {
+    if (mode === "wrong-item") state.pending = state.pending.filter((name) => name !== "Mail follow-up");
+    else if (mode !== "toast-only") {
+      state.pending = state.pending.filter((name) => name !== "Chat signal");
+      state.counts.chat = 0;
+    }
+    el("receipt").textContent = "Chat signal handled";
+  };
+  el("back").onclick = () => { el("detail").hidden = true; el("work").hidden = false; render(); };
+  render();
+</script>
+</html>
