@@ -2,13 +2,8 @@
   "name": "agent-hub",
   "private": true,
   "devDependencies": {
-<<<<<<< HEAD
-    "@types/node": "24.10.3",
-    "eslint": "10.17.0",
-=======
     "@types/node": "26.6.12",
-    "eslint": "10.16.0",
->>>>>>> origin/main
+    "eslint": "10.17.0",
     "typescript": "7.0.2"
   },
   "scripts": {
