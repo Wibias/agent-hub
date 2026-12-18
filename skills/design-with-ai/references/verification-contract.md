@@ -4,9 +4,24 @@ Use before claiming a modifying `design-with-ai` workflow complete.
 
 ## Read by applicable section
 
-Read this index first. Read the selected sections in full, including their
-subsections, before the applicable phase. Common sections: Mechanical checks,
-Rendered verification, Before/after iteration evidence, and Completion.
+Read the required sections in full at their phase, not this entire file.
+
+1. Before editing existing UI, use [Before/after iteration evidence](#beforeafter-iteration-evidence).
+   For standard/deep work, also prepare any applicable frozen baseline using
+   [Machine-checkable iteration closure](#machine-checkable-iteration-closure-standarddeep-modifying-work).
+2. On the candidate, run [Mechanical checks](#mechanical-checks) and
+   [Rendered verification](#rendered-verification). Select the detector and
+   receipt sections they link only when their stated conditions apply.
+3. Before handoff, apply [Before/after iteration evidence](#beforeafter-iteration-evidence)
+   if not read earlier. Standard/deep modifying work must apply
+   [Machine-checkable iteration closure](#machine-checkable-iteration-closure-standarddeep-modifying-work)
+   and [Executed gate evidence](#executed-gate-evidence-standarddeep-modifying-work)
+   to the final candidate. All modifying work must apply [Completion](#completion).
+   Quick or narrowly cosmetic work still needs truthful evidence; for a
+   consequential stateful action, follow the applicable workflow and formal
+   closure evidence instead of narrative-only closure.
+
+Use the example receipt only when you need a sample, not as the acceptance contract.
 
 Read additional sections for their actual triggers:
 
@@ -82,23 +97,9 @@ still block completion; project-wide red is never project-wide PASS.
 Never weaken assertions, change fixtures to hide failures, or reuse tests
 as proof of changed behavior.
 
-Run PowerShell scripts with `pwsh`, never through Node. For native source
-coverage not already measured by the profile-aware provider or receipt below, use:
-
-```powershell
-pwsh -File "$env:USERPROFILE\.agents\skills\design-with-ai\scripts\taste-gate.ps1" -Path "<files or dir>"
-```
-
-If a documented contextual-intent contract applies, pass
-`-IntentPath "<intent.json>"`. Use `-Json` when the handoff needs the
-family-level cluster score, suppressed contextual hits, or machine-readable
-evidence.
-
-A non-zero required gate blocks completion. Report the command and failure; do
-not suppress or relabel it. `REVIEW` and `REVIEW_CLUSTER` intentionally keep
-exit code zero because they require contextual and rendered adjudication.
-Neither is a mechanical pass: inspect the named families against
-`anti-slop-gates.md` and the rendered result before making a quality claim.
+For native source coverage not already measured by a provider or receipt,
+use [Native source evidence](#native-source-evidence). A non-zero required
+gate blocks completion; contextual detector leads require adjudication.
 
 ## Profile-aware provider execution
 
@@ -135,67 +136,13 @@ When suitable tooling exists, inspect representative desktop and mobile states.
 Check hierarchy, overflow/clipping, interactive states, focus, contrast,
 responsive transposition, and any affected loading/error/empty state. Screenshots
 must correspond to the current candidate, not a stale earlier build.
+Where behavior determines acceptance, check real interaction and status
+changes as well as appearance.
 
-For rendered web targets with read-only browser evaluation, load
-`rendered-slop-review.md` and capture `scripts/render-snapshot.js` for
-representative viewports. Prefer the existing `scripts/taste-evidence-receipt.mjs`
-for the final mechanical handoff when a source target is available: it runs
-the native source gate, `render-taste-gate.mjs` and
-`taste-evidence-fusion.mjs` itself. Do not run these again as separate steps
-for the same final inputs. The provider report is normalized, not a raw
-fusion input; the receipt's own native scan remains necessary when using it.
-If taking the manual diagnostic path instead, save the actual source and
-render JSON for the same candidate and run the fusion. The fusion layer
-deduplicates by semantic family and keeps the maximum family score across
-channels; the same G31/G64/etc. family must never count twice.
-A source `HOLD` remains blocking. `REVIEW_RENDER`, `REVIEW_RENDER_CLUSTER`,
-`REVIEW_FUSED` and `REVIEW_FUSED_CLUSTER` are contextual leads; adjudicate
-against the actual render, surface role and project intent.
-
-A single rendered candidate must declare the expected route explicitly, and the
-receipt verifies that route against `snapshot.url` before fusion:
-
-```shell
-node <skill-base-dir>/scripts/taste-evidence-receipt.mjs --path "<target>" --snapshot "<snapshot.json>" --route "/settings" --json
-```
-
-A multi-route handoff uses a receipt manifest so every source target, route, and
-snapshot is bound as one candidate:
-
-```json
-{
-  "schemaVersion": 1,
-  "candidates": [
-    { "id": "home", "path": "src/routes/home.tsx", "route": "/home", "snapshot": "home.json" },
-    { "id": "pricing", "path": "src/routes/pricing.tsx", "route": "/pricing", "snapshot": "pricing.json" }
-  ]
-}
-```
-
-```shell
-node <skill-base-dir>/scripts/taste-evidence-receipt.mjs --manifest "<receipt-manifest.json>" --cross-surface-report "<cross-surface.json>" --json
-```
-
-When a cross-surface report is attached, its snapshot paths and routes must match
-the route-bound rendered candidate set exactly. G02 remains a separate contextual
-lane and never contributes to the fused source/render family score.
-
-Omit rendered snapshots only when rendered DOM measurement is genuinely
-unavailable. The receipt must then say `SOURCE_CLEAR_RENDER_NOT_MEASURED` or
-mark render coverage `not_measured` / `partial`; this is not a visual quality
-pass.
-
-If browser JavaScript evaluation is unavailable, do not invent DOM measurements.
-Continue with screenshot/live-render inspection and label DOM-derived evidence
-`not measured`. The absence of this optional mechanical assist is not itself a
-visual failure when equivalent rendered evidence is available.
-
-When the active task genuinely spans two or more distinct rendered routes in the
-same product, load `cross-surface-slop-review.md` after the per-route snapshots.
-Run `scripts/compare-render-snapshots.mjs` only across in-scope routes at the
-same viewport band. `REVIEW_CROSS_SURFACE` is a contextual G02 lead, not a
-mechanical failure: shared shells and related workflow families can justify
-macro similarity. Do not load or run this comparison for a single-route task.
+For web targets with browser evaluation, use
+[Rendered web detector evidence](#rendered-web-detector-evidence).
+Otherwise continue with screenshots/live renders and mark DOM-derived
+evidence not measured; never fabricate it or mark a missing render PASS.
 
 ## Dense desktop monitor quality evidence (conditional)
 
@@ -550,7 +497,7 @@ incomplete result, not as COMPLETE. Diagnostics distinguish changed receipt,
 baseline, ledger, source worktree or too-old proof rather than treating every
 staleness as one generic error. This is not a runtime screenshot attestation.
 
-For modifying EXISTING UI, use the persistent, project-owned history in
+For modifying existing UI, use the persistent, project-owned history in
 `durable-findings-ledger.md` before assembling the per-run receipt. The
 independent pre-edit manifest comes from its frozen snapshot, not a newly
 reconstructed selection. After editing run findings-ledger.mjs sync, then
@@ -588,7 +535,14 @@ artifact means no comparative improvement claim. Baseline screenshots
 cannot prove runtime behavior; verify interaction and status contracts
 separately when they determine acceptance.
 
-### Executed gate evidence (standard/deep modifying work)
+Keep the same route, viewport band, meaningful state, and data where
+possible; when conditions differ, document the limitation. Preserve
+unresolved IDs for the next iteration. A screen that did not need editing
+may pass `KEEP_JUSTIFIED` after inspection; a skipped screen is not
+automatically correct. This is a contextual human review, not a new
+mechanical anti-slop score.
+
+## Executed gate evidence (standard/deep modifying work)
 
 Codex users may optionally install a Stop hook to prompt **one** additional
 self-verification attempt if this evidence is missing. See
@@ -630,7 +584,7 @@ Project CI checking this evidence or an independently recorded host tool
 trace provides stronger enforcement. Runtime browser/product checks
 remain separate and mandatory where applicable.
 
-### Machine-checkable iteration closure (standard/deep modifying work)
+## Machine-checkable iteration closure (standard/deep modifying work)
 
 **Iterative known-issue review:** Before any edit, freeze a separate
 `prior-findings.json` from the user's request, previous review/handoff, and
@@ -645,7 +599,7 @@ known defects; it is not a way to discard earlier findings.
 
 For iterative `improve-existing` and other multi-screen modification requests
 with known issues, write `requiresPriorBaseline: true` and a `changeSummary`.
-Use the baseline and ledger with the executed gate above; it already invokes
+Use the baseline and ledger with [the executed gate](#executed-gate-evidence-standarddeep-modifying-work); it already invokes
 `verify-iteration-receipt.mjs`. Run the standalone validator only to diagnose
 a concrete error, not as a second routine validation.
 
@@ -670,45 +624,10 @@ known concerns in the handoff.
 
 The narrative ledger alone is not a closure gate. After the final render
 and relevant functional checks, write the temporary JSON iteration receipt
-and use the executed gate above.
+and use [Executed gate evidence](#executed-gate-evidence-standarddeep-modifying-work).
 
-The minimal structure is:
-
-```json
-{
-  "schemaVersion": 1,
-  "requiresPriorBaseline": true,
-  "changeSummary": {
-    "kind": "NO_CHANGE",
-    "addressedFindingIds": [],
-    "rationale": "Awaiting behavioral verification; no cosmetic substitution"
-  },
-  "scope": [{
-    "route": "/jobs",
-    "task": "Inspect and publish a completed video",
-    "coverage": "INSPECTED",
-    "semantics": {
-      "applicable": true,
-      "verdict": "NOT_VERIFIED",
-      "reason": "Publish handler and authorization state not yet exercised"
-    }
-  }],
-  "findings": [{
-    "id": "UX-01",
-    "route": "/jobs",
-    "symptom": "QA passed looks equivalent to publish-ready",
-    "acceptance": "Blocked publication visibly explains missing authorization",
-    "decision": "Verify and repair the publish affordance",
-    "disposition": "UNVERIFIED",
-    "reason": "No runtime evidence for the handler"
-  }],
-  "openCarryover": ["UX-01"],
-  "iterationVerdict": "PARTIAL",
-  "verdictReason": "Authorization-dependent interaction is not verified"
-}
-```
-
-See `tests/verify-iteration-receipt.test.mjs` for a passing `COMPLETE`
+See [an example partial receipt](#example-partial-iteration-receipt) and
+[the receipt tests](../tests/verify-iteration-receipt.test.mjs) for a passing `COMPLETE`
 example, matched before/after evidence, `KEEP_JUSTIFIED`, and a full
 workflow-semantics check. Each scoped route declares whether workflow
 semantics apply; an inapplicable route requires a concrete rationale.
@@ -731,13 +650,6 @@ interactions, or establish actual usability; use real browser/runtime and
 product-state evidence for that. Keep the receipt in an authorized scratch
 or task artifact rather than committing user-specific screenshots, paths,
 or secrets to the skill repository. No new shared storage is required.
-
-Keep the same route, viewport band, meaningful state, and data where
-possible; when conditions differ, document the limitation. Preserve
-unresolved IDs for the next iteration. A screen that did not need editing
-may pass `KEEP_JUSTIFIED` after inspection; a skipped screen is not
-automatically correct. This is a contextual human review, not a new
-mechanical anti-slop score.
 
 ## Task-first visual receipt
 
@@ -894,3 +806,130 @@ completion; code-side changes still require normal rendered verification.
 Report changed files and material checks. State blocked or unavailable evidence
 plainly. Mechanical green does not convert missing rendered/runtime evidence into
 a pass when that evidence is required by the active workflow.
+
+## Native source evidence
+
+Run PowerShell scripts with `pwsh`, never through Node. For native source
+coverage not already measured by the profile-aware provider or receipt below, use:
+
+```powershell
+pwsh -File "$env:USERPROFILE\.agents\skills\design-with-ai\scripts\taste-gate.ps1" -Path "<files or dir>"
+```
+
+If a documented contextual-intent contract applies, pass
+`-IntentPath "<intent.json>"`. Use `-Json` when the handoff needs the
+family-level cluster score, suppressed contextual hits, or machine-readable
+evidence.
+
+A non-zero required gate blocks completion. Report the command and failure; do
+not suppress or relabel it. `REVIEW` and `REVIEW_CLUSTER` intentionally keep
+exit code zero because they require contextual and rendered adjudication.
+Neither is a mechanical pass: inspect the named families against
+`anti-slop-gates.md` and the rendered result before making a quality claim.
+
+## Rendered web detector evidence
+
+For rendered web targets with read-only browser evaluation, load
+`rendered-slop-review.md` and capture `scripts/render-snapshot.js` for
+representative viewports. Prefer the existing `scripts/taste-evidence-receipt.mjs`
+for the final mechanical handoff when a source target is available: it runs
+the native source gate, `render-taste-gate.mjs` and
+`taste-evidence-fusion.mjs` itself. Do not run these again as separate steps
+for the same final inputs. The provider report is normalized, not a raw
+fusion input; the receipt's own native scan remains necessary when using it.
+If taking the manual diagnostic path instead, save the actual source and
+render JSON for the same candidate and run the fusion. The fusion layer
+deduplicates by semantic family and keeps the maximum family score across
+channels; the same G31/G64/etc. family must never count twice.
+A source `HOLD` remains blocking. `REVIEW_RENDER`, `REVIEW_RENDER_CLUSTER`,
+`REVIEW_FUSED` and `REVIEW_FUSED_CLUSTER` are contextual leads; adjudicate
+against the actual render, surface role and project intent.
+
+A single rendered candidate must declare the expected route explicitly, and the
+receipt verifies that route against `snapshot.url` before fusion:
+
+```shell
+node <skill-base-dir>/scripts/taste-evidence-receipt.mjs --path "<target>" --snapshot "<snapshot.json>" --route "/settings" --json
+```
+
+For work that genuinely spans two or more distinct rendered routes, use
+[Multi-route web evidence](#multi-route-web-evidence) instead of the single-route
+command. Skip that section for single-route work.
+
+Omit rendered snapshots only when rendered DOM measurement is genuinely
+unavailable. The receipt must then say `SOURCE_CLEAR_RENDER_NOT_MEASURED` or
+mark render coverage `not_measured` / `partial`; this is not a visual quality
+pass.
+
+If browser JavaScript evaluation is unavailable, do not invent DOM measurements.
+Continue with screenshot/live-render inspection and label DOM-derived evidence
+`not measured`. The absence of this optional mechanical assist is not itself a
+visual failure when equivalent rendered evidence is available.
+
+## Multi-route web evidence
+
+A multi-route handoff uses a receipt manifest so every source target, route, and
+snapshot is bound as one candidate:
+
+```json
+{
+  "schemaVersion": 1,
+  "candidates": [
+    { "id": "home", "path": "src/routes/home.tsx", "route": "/home", "snapshot": "home.json" },
+    { "id": "pricing", "path": "src/routes/pricing.tsx", "route": "/pricing", "snapshot": "pricing.json" }
+  ]
+}
+```
+
+```shell
+node <skill-base-dir>/scripts/taste-evidence-receipt.mjs --manifest "<receipt-manifest.json>" --cross-surface-report "<cross-surface.json>" --json
+```
+
+When a cross-surface report is attached, its snapshot paths and routes must match
+the route-bound rendered candidate set exactly. G02 remains a separate contextual
+lane and never contributes to the fused source/render family score.
+
+When the active task genuinely spans two or more distinct rendered routes in the
+same product, load `cross-surface-slop-review.md` after the per-route snapshots.
+Run `scripts/compare-render-snapshots.mjs` only across in-scope routes at the
+same viewport band. `REVIEW_CROSS_SURFACE` is a contextual G02 lead, not a
+mechanical failure: shared shells and related workflow families can justify
+macro similarity. Do not load or run this comparison for a single-route task.
+
+## Example partial iteration receipt
+
+The minimal structure is:
+
+```json
+{
+  "schemaVersion": 1,
+  "requiresPriorBaseline": true,
+  "changeSummary": {
+    "kind": "NO_CHANGE",
+    "addressedFindingIds": [],
+    "rationale": "Awaiting behavioral verification; no cosmetic substitution"
+  },
+  "scope": [{
+    "route": "/jobs",
+    "task": "Inspect and publish a completed video",
+    "coverage": "INSPECTED",
+    "semantics": {
+      "applicable": true,
+      "verdict": "NOT_VERIFIED",
+      "reason": "Publish handler and authorization state not yet exercised"
+    }
+  }],
+  "findings": [{
+    "id": "UX-01",
+    "route": "/jobs",
+    "symptom": "QA passed looks equivalent to publish-ready",
+    "acceptance": "Blocked publication visibly explains missing authorization",
+    "decision": "Verify and repair the publish affordance",
+    "disposition": "UNVERIFIED",
+    "reason": "No runtime evidence for the handler"
+  }],
+  "openCarryover": ["UX-01"],
+  "iterationVerdict": "PARTIAL",
+  "verdictReason": "Authorization-dependent interaction is not verified"
+}
+```

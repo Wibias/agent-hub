@@ -123,8 +123,8 @@ review and owner selection before qualifying the direction or writing production
 scratch exploration. Apply the existing ledger and
 repair workflow to the chosen direction, not to choose one by ease of repair.
 
-Use applicable sections of `references/verification-contract.md`; keep actual
-visual/functional evidence, unresolved findings, and explicit limits separate.
+Follow the phase-specific [verification route](references/verification-contract.md#read-by-applicable-section).
+Keep actual visual/functional evidence, unresolved findings and limits separate.
 Ordinary acceptance is local; no protected-signing setup unless explicitly
 requested or independently required by the repository. Never infer approval,
 complete evidence or a visual pass from a green mechanical check. For existing
