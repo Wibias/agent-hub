@@ -9,6 +9,11 @@ on:
       - 'skills/design-with-ai/scripts/reference-originality.mjs'
       - 'skills/design-with-ai/tests/reference-evidence.test.mjs'
       - 'skills/design-with-ai/tests/reference-capture-browser-smoke.mjs'
+      - 'skills/design-with-ai/scripts/assert-workflow-handoff.mjs'
+      - 'skills/design-with-ai/tests/workflow-handoff-browser.test.mjs'
+      - 'skills/design-with-ai/tests/fixtures/workflow-handoff.html'
+      - 'skills/design-with-ai/references/verification-contract.md'
+      - 'skills/design-with-ai/references/verification-specialized.md'
       - 'skills/design-with-ai/tests/evals/**'
       - 'skills/design-with-ai/references/settled-reference-capture.md'
       - 'skills/design-with-ai/references/reference-originality-review.md'
@@ -25,6 +30,11 @@ on:
       - 'skills/design-with-ai/scripts/reference-originality.mjs'
       - 'skills/design-with-ai/tests/reference-evidence.test.mjs'
       - 'skills/design-with-ai/tests/reference-capture-browser-smoke.mjs'
+      - 'skills/design-with-ai/scripts/assert-workflow-handoff.mjs'
+      - 'skills/design-with-ai/tests/workflow-handoff-browser.test.mjs'
+      - 'skills/design-with-ai/tests/fixtures/workflow-handoff.html'
+      - 'skills/design-with-ai/references/verification-contract.md'
+      - 'skills/design-with-ai/references/verification-specialized.md'
       - 'skills/design-with-ai/tests/evals/**'
       - 'skills/design-with-ai/references/settled-reference-capture.md'
       - 'skills/design-with-ai/references/reference-originality-review.md'
@@ -121,6 +131,8 @@ jobs:
           echo "DWA_PLAYWRIGHT_ROOT=$RUNNER_TEMP/dwa-reference-playwright/node_modules/playwright-core" >> "$GITHUB_ENV"
       - name: Capture actual Chrome viewports after lazy-load and reject gaps
         run: node skills/design-with-ai/tests/reference-capture-browser-smoke.mjs
+      - name: Replay state-changing workflow handoffs in Chrome
+        run: node --test skills/design-with-ai/tests/workflow-handoff-browser.test.mjs
       - name: Verify local probes and pixel-stable instancing in Chrome
         env:
           THREE_PACKAGE_DIR: ${{ runner.temp }}/dwa-reference-playwright/node_modules/three
