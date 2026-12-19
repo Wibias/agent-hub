@@ -131,14 +131,14 @@ function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null, bou
   if (gitMode && boundProject) artifactDirs.push(...gateArtifactDirectories(sourceRoot, true));
   try {
     const realRoot = realpathSync.native(sourceRoot);
-    // Keep an equivalent Windows spelling for the ledger's product and Git
-    // scratch. Check original artifact paths for junctions below those roots.
-    if (gitMode && process.platform === "win32") {
+    // Keep an equivalent Windows spelling for the product artifacts and, in
+    // Git mode, the worktree scratch. Still check for junctions below them.
+    if (process.platform === "win32" && (gitMode || boundProject)) {
       const ledgerWorkspace = dirname(dirname(proof.ledger.path));
       const owner = boundProject ?? sourceRoot;
       if (relative(owner, ledgerWorkspace) !== "" && sameExistingPath(owner, ledgerWorkspace)) {
-        artifactDirs.push(...gateArtifactDirectories(ledgerWorkspace, true));
-        if (boundProject) {
+        artifactDirs.push(...gateArtifactDirectories(ledgerWorkspace, gitMode));
+        if (gitMode && boundProject) {
           let lexicalRoot = ledgerWorkspace;
           const suffix = relative(realRoot, realpathSync.native(boundProject));
           if (suffix) for (const _part of suffix.split(sep)) lexicalRoot = dirname(lexicalRoot);

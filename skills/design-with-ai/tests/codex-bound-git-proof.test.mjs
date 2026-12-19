@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -54,7 +54,7 @@ async function fixture(run) {
       const result = runGate({ receipt, baseline, ledger, proof, workspaceCwd: product, nativeGateIndexRoot: indexRoot });
       assert.equal(result.exitCode, 0, JSON.stringify(result.proof.result));
       assert.equal(result.proof.sourceRoot, null);
-      assert.equal(result.proof.projectRoot, workspace);
+      assert.equal(realpathSync.native(result.proof.projectRoot), realpathSync.native(workspace));
       return result.proof;
     };
     return { product, ledger, baseline, receipt, proof, prove };
