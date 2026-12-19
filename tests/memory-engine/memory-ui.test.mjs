@@ -296,6 +296,30 @@ test('memory console args expose port/db only and keep host fixed internally', (
 });
 
 
+test('overview keeps evidence-only branches and empty projects isolated across shared branch names', () => {
+  const snapshot = {
+    projects: ['one', 'two', 'empty'].map((project_id) => ({ project_id })),
+    evidence: [
+      { id: 'a', project_id: 'one', branch: 'main', authority_class: 'user_direct' },
+      { id: 'b', project_id: 'one', branch: 'archive' },
+      { id: 'c', project_id: 'two', branch: 'main', authority_class: 'agent_inference' },
+    ],
+    claims: [
+      { project_id: 'one', branch_scope: 'main', state: 'active', created_from_evidence_id: 'a' },
+      { project_id: 'two', branch_scope: 'main', state: 'expired', created_from_evidence_id: 'c' },
+    ],
+  };
+  const { projects } = memoryUiOverview({ exportCanonical: () => snapshot });
+  assert.deepEqual(projects.map((item) => [item.projectId, item.defaultBranch, item.total]), [
+    ['empty', null, 0], ['one', 'main', 1], ['two', 'main', 1],
+  ]);
+  assert.deepEqual(projects.flatMap((item) => item.branches), [
+    { branch: 'main', total: 1, active: 1, userDirect: 1, agentInference: 0, latestAt: null },
+    { branch: 'archive', total: 0, active: 0, userDirect: 0, agentInference: 0, latestAt: null },
+    { branch: 'main', total: 1, active: 0, userDirect: 0, agentInference: 1, latestAt: null },
+  ]);
+});
+
 test('memory console overview groups durable memory by project and branch', async () => {
   const root = await mkdtemp(join(tmpdir(), 'agent-hub-memory-ui-overview-'));
   const memory = new MemoryEngine({

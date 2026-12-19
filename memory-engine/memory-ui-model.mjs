@@ -124,13 +124,17 @@ export function memoryUiOverview(memory) {
     exported.evidence.map((item) => [item.id, item]),
   );
 
+  // The console polls this overview. Partition the snapshot once, including
+  // evidence-only branches, instead of scanning all projects for each summary.
+  const claimsByProject = Map.groupBy(exported.claims, (claim) => claim.project_id);
+  const evidenceByProject = Map.groupBy(exported.evidence, (item) => item.project_id);
   const projects = exported.projects.map((project) => {
-    const claims = exported.claims.filter(
-      (claim) => claim.project_id === project.project_id,
-    );
-    const branches = projectBranches(exported, project.project_id);
+    const claims = claimsByProject.get(project.project_id) ?? [];
+    const evidence = evidenceByProject.get(project.project_id) ?? [];
+    const claimsByBranch = Map.groupBy(claims, (claim) => claim.branch_scope);
+    const branches = projectBranches({ claims, evidence }, project.project_id);
     const branchSummaries = branches.map((branch) => {
-      const scoped = claims.filter((claim) => claim.branch_scope === branch);
+      const scoped = claimsByBranch.get(branch) ?? [];
       return {
         branch,
         total: scoped.length,

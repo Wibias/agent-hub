@@ -90,8 +90,22 @@ test('D4 typed edges never display fabricated similarity weights', async () => {
 
 test('D4 resets authority group on both graph reset and project/branch switch', async () => {
   const js = await readFile(new URL('../../memory-ui/app.js', import.meta.url), 'utf8');
-  const resets = js.match(/state\.graphOrigin = 'all';\s*state\.graphGroup = 'all';\s*state\.graphNodeState = 'all';/g) ?? [];
-  assert.equal(resets.length, 2);
+  const { state, resetGraphState, loadScope } = vm.runInNewContext(
+    js.slice(0, js.indexOf('el.branchSelect.addEventListener('))
+      + `\nrenderProjects = renderScopeHeader = renderTabs = updateUrl = () => {};
+        ({ state, resetGraphState, loadScope });`,
+    { document: { querySelector: () => ({}) } },
+  );
+  state.projectId = 'example';
+  for (const reset of [resetGraphState, loadScope]) {
+    state.graphOrigin = 'typed';
+    state.graphGroup = 'agent_inference';
+    state.graphNodeState = 'active';
+    await reset();
+    assert.equal(state.graphOrigin, 'all');
+    assert.equal(state.graphGroup, 'all');
+    assert.equal(state.graphNodeState, 'all');
+  }
 });
 
 test('D4 displays typed truncation independently of omitted claims', async () => {

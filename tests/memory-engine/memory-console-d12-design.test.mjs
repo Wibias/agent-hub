@@ -297,7 +297,7 @@ test('D12 keeps the graph inside the mobile viewport with readable labels', () =
   assert.match(css, /@media \(max-width: 980px\)[\s\S]*?body\s*\{[^}]*min-width:\s*0/);
   assert.match(css, /\.graph-canvas-wrap\s*\{[^}]*min-width:\s*0/);
   assert.match(css, /@media \(max-width: 980px\)[\s\S]*?\.graph-canvas\s*\{[^}]*width:\s*100%/);
-  assert.match(css, /\.graph-node \.graph-node-label\s*\{[^}]*font:\s*600 11px/);
+  assert.match(css, /\.graph-node \.graph-node-label\s*\{[^}]*font:\s*600 14px/);
 });
 +
 test('D12 loadGraph ignores a stale response after a newer scope request', async () => {

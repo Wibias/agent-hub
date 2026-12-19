@@ -87,3 +87,79 @@ test('no n/a pipeline rows in the default inspector, but zero is preserved', () 
   assert.equal(fn([['Retrieved',0],['Candidate','n/a']]),'Retrieved=0');
   assert.match(app,/optionalInspectorSection\('Pipeline details'/);
 });
+
+function memoryView() {
+  const requests = [];
+  const context = {
+    document: { querySelector: () => null },
+    window: { location: { origin: 'http://localhost' } },
+    URL,
+    fetchJson(path) {
+      if (requests.length >= 2 && requests[0].path === '/api/overview') {
+        return Promise.resolve(path.includes('/api/scope')
+          ? { memories: [{ claimId: 'one' }] }
+          : { claim: { id: 'one' } });
+      }
+      const request = Promise.withResolvers();
+      requests.push({ ...request, path });
+      return request.promise;
+    },
+  };
+  const handlers = vm.runInNewContext(app.slice(0, app.indexOf('el.branchSelect.addEventListener('))
+    + `\nfetchJson = pending;
+      const renders = [];
+      renderMemories = () => renders.push(state.claim?.claim?.id);
+      renderMemoryDetails = renderMemories;
+      renderView = renderProjects = renderScopeHeader = renderTabs = loading = updateUrl = () => {};
+      state.projectId = 'alpha';
+      state.branch = 'main';
+      ({state, renders, selectClaim, loadScope, reloadCurrentData});`, { ...context, pending: context.fetchJson });
+  return { ...handlers, requests };
+}
+
+test('older detail responses cannot change the active record or replace another tab', async () => {
+  const { state, requests, renders, selectClaim } = memoryView();
+  const first = selectClaim('one');
+  const second = selectClaim('two');
+  requests[1].resolve({ claim: { id: 'two' } });
+  await second;
+  requests[0].resolve({ claim: { id: 'one' } });
+  await first;
+  assert.equal(state.claim.claim.id, 'two');
+  assert.equal(state.selectedClaimId, 'two');
+
+  const pending = selectClaim('three');
+  state.view = 'pipeline';
+  state.selectedClaimId = null;
+  const before = renders.length;
+  requests[2].reject(new Error('late error'));
+  await pending;
+  assert.equal(renders.length, before);
+  assert.equal(state.claim, null);
+});
+
+test('out-of-order branch loads keep the newest scope', async () => {
+  const { state, requests, loadScope } = memoryView();
+  state.view = 'pipeline';
+  const first = loadScope();
+  state.branch = 'preview';
+  const second = loadScope();
+  requests[1].resolve({ branch: 'preview', memories: [] });
+  await second;
+  requests[0].resolve({ branch: 'main', memories: [] });
+  await first;
+  assert.equal(state.scope.branch, 'preview');
+});
+
+test('refresh cannot restore an older selection over a newly opened memory', async () => {
+  const { state, requests, selectClaim, reloadCurrentData } = memoryView();
+  state.selectedClaimId = 'one';
+  const refresh = reloadCurrentData();
+  const selection = selectClaim('two');
+  requests[1].resolve({ claim: { id: 'two' } });
+  await selection;
+  requests[0].resolve({ projects: [{ projectId: 'alpha', branches: [{ branch: 'main' }] }] });
+  await refresh;
+  assert.equal(state.claim.claim.id, 'two');
+  assert.equal(requests.length, 2);
+});

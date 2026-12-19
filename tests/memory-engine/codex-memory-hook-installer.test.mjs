@@ -10,6 +10,7 @@ import {
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { releaseInstallLock } from '../../scripts/codex-memory-install-lock.mjs';
 
 import {
   installCodexMemoryHooks,
@@ -19,6 +20,19 @@ import {
 
 const HUB = '/opt/agent-hub';
 const NODE = '/usr/bin/node';
+
+test('lock cleanup preserves close and unlink failures together', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'memory-lock-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  // An invalid descriptor and a directory instead of a lock file fail independently.
+  assert.throws(() => releaseInstallLock(-1, dir), (error) => {
+    assert.ok(error instanceof AggregateError);
+    assert.equal(error.errors.length, 2);
+    assert.equal(error.errors[1].syscall, 'unlink');
+    return true;
+  });
+  assert.throws(() => releaseInstallLock(-1, join(dir, 'absent')), RangeError);
+});
 
 function managedPromptHook(config) {
   const entries = config.hooks.UserPromptSubmit;

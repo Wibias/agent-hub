@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import { Buffer } from 'node:buffer';
 import {
-  closeSync,
   copyFileSync,
   existsSync,
   lstatSync,
@@ -13,6 +12,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { defaultCodexHome } from './codex-home.mjs';
+import { releaseInstallLock } from './codex-memory-install-lock.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -469,18 +469,6 @@ function acquireInstallLock(lockPath, {
 
   unlinkSync(lockPath);
   return openSync(lockPath, 'wx');
-}
-
-function releaseInstallLock(fd, lockPath) {
-  try {
-    closeSync(fd);
-  } finally {
-    try {
-      unlinkSync(lockPath);
-    } catch (error) {
-      if (error?.code !== 'ENOENT') throw error;
-    }
-  }
 }
 
 export function installCodexMemoryHooks({
