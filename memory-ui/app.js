@@ -50,7 +50,9 @@ const state = {
   search: '',
   authority: 'all',
   claimState: 'all',
-  loading: false,
+  scopeRequestSeq: 0,
+  claimRequestSeq: 0,
+  refreshSeq: 0,
 };
 
 const el = {
@@ -101,17 +103,18 @@ function percent(value) {
   return Number.isFinite(parsed) ? parsed.toFixed(2) + '%' : '0.00%';
 }
 
+const memoryDate = new Intl.DateTimeFormat(undefined, {
+  year: 'numeric',
+  month: 'short',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
 function dateTime(value) {
   if (!value) return '—';
   const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return String(value);
-  return parsed.toLocaleString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return Number.isNaN(parsed.getTime()) ? String(value) : memoryDate.format(parsed);
 }
 
 function duration(value) {
@@ -181,8 +184,8 @@ function resetActionState() {
   state.actionError = '';
 }
 
-function resetGraphState({ keepData = false } = {}) {
-  if (!keepData) state.graph = null;
+function resetGraphState() {
+  state.graph = null;
   state.graphLoading = false;
   state.graphError = '';
   state.graphSearch = '';
@@ -193,6 +196,7 @@ function resetGraphState({ keepData = false } = {}) {
   state.graphScope = 'branch';
   state.graphBranchFilter = 'all';
   state.graphNodeType = 'all';
+  state.graphShowIsolated = false;
   state.graphRequestSeq += 1;
   state.selectedGraphEdgeId = null;
   state.graphSelectionExplicit = false;
@@ -237,7 +241,9 @@ function activeBranchSummary() {
 function updateUrl() {
   const url = new URL(window.location.href);
   if (state.projectId) url.searchParams.set('project', state.projectId);
+  else url.searchParams.delete('project');
   if (state.branch) url.searchParams.set('branch', state.branch);
+  else url.searchParams.delete('branch');
   if (state.view !== 'memories') url.searchParams.set('view', state.view);
   else url.searchParams.delete('view');
   if (state.selectedClaimId && state.view === 'memories') {
@@ -296,11 +302,6 @@ function renderProjects() {
       if (!project || project.projectId === state.projectId) return;
       state.projectId = project.projectId;
       state.branch = project.defaultBranch;
-      state.selectedClaimId = null;
-      state.selectedCandidateId = null;
-      state.claim = null;
-      resetActionState();
-      resetGraphState();
       loadScope();
     });
   });
@@ -358,6 +359,7 @@ function memoryFilters(memories) {
       memory.ref,
       memory.value,
       memory.authority,
+      graphAuthorityLabel(memory.authority),
       memory.state,
       memory.provenance?.label,
       memory.kind,
@@ -368,7 +370,8 @@ function memoryFilters(memories) {
 function memoryRow(memory) {
   return `
     <button
-      class="memory-row ${memory.claimId === state.selectedClaimId ? 'is-active' : ''}"
+      class="memory-row"
+      aria-pressed="false"
       data-claim="${escapeHtml(memory.claimId)}"
     >
       <span class="memory-row-top">
@@ -554,6 +557,9 @@ function renderClaimActions(claim) {
 
 function renderInspector() {
   if (!state.selectedClaimId) return inspectorEmpty();
+  if (state.claim?.error) {
+    return `<div class="error" role="alert">${escapeHtml(state.claim.error)}</div>`;
+  }
   if (!state.claim) {
     return '<div class="loading-row"><span></span><span></span><span></span></div>';
   }
@@ -670,96 +676,59 @@ function renderInspector() {
   `;
 }
 
-async function reloadCurrentData({
-  preserveClaim = true,
-  preserveCandidate = true,
-} = {}) {
-  const claimId = preserveClaim ? state.selectedClaimId : null;
-  const candidateId = preserveCandidate ? state.selectedCandidateId : null;
-  const evidenceId = preserveCandidate ? state.selectedEvidenceProposalId : null;
-  const graphNodeId = state.selectedGraphNodeId;
-
+async function reloadCurrentData({ background = false } = {}) {
+  const request = ++state.refreshSeq;
+  const current = () => request === state.refreshSeq
+    && !(background && pauseAutoRefresh());
+  const { projectId, branch, selectedClaimId } = state;
   const overview = await fetchJson('/api/overview');
+  if (!current()) return;
+
+  const project = overview.projects.find((item) => item.projectId === projectId);
+  if (!project || !project.branches.some((item) => item.branch === branch)) {
+    const next = project ?? overview.projects[0];
+    state.overview = overview;
+    state.actionToken = overview.actions?.token ?? null;
+    state.projectId = next?.projectId ?? null;
+    state.branch = next?.defaultBranch ?? null;
+    await loadScope();
+    return;
+  }
+
+  // Commit one coherent snapshot only if the user still wants this selection.
+  const scope = await fetchJson(api('/api/scope', { projectId, branch }));
+  if (!current()) return;
+  const claimId = selectedClaimId && scope.memories.some((item) => item.claimId === selectedClaimId)
+    ? selectedClaimId : null;
+  const claim = claimId
+    ? await fetchJson(api('/api/claim', { projectId, branch, claimId }))
+    : null;
+  if (!current()) return;
+
   state.overview = overview;
   state.actionToken = overview.actions?.token ?? null;
-
-  const project = overview.projects.find(
-    (item) => item.projectId === state.projectId,
-  ) ?? overview.projects[0] ?? null;
-
-  if (!project) {
-    state.projectId = null;
-    state.branch = null;
-    state.scope = null;
-    state.claim = null;
-    state.graph = null;
-    state.selectedClaimId = null;
+  state.scope = scope;
+  state.selectedClaimId = claimId;
+  state.claim = claim;
+  if (!claimId) state.memoryInspectorOpen = false;
+  if (!scope.candidates.some((item) => item.id === state.selectedCandidateId)) {
     state.selectedCandidateId = null;
+  }
+  if (!scope.evidenceBoundReview?.items?.some((item) => item.id === state.selectedEvidenceProposalId)) {
     state.selectedEvidenceProposalId = null;
-    state.selectedGraphNodeId = null;
-    renderProjects();
-    renderScopeHeader();
-    renderView();
-    return;
   }
 
-  state.projectId = project.projectId;
-  if (!project.branches.some((item) => item.branch === state.branch)) {
-    state.branch = project.defaultBranch;
+  if (state.view === 'graph' || state.view === 'quality') {
+    await loadGraph({ render: false });
+    if (!current()) return;
   }
-
-  if (!state.branch) {
-    state.scope = null;
-    state.claim = null;
-    state.graph = null;
-    state.selectedClaimId = null;
-    state.selectedCandidateId = null;
-    state.selectedEvidenceProposalId = null;
-    state.selectedGraphNodeId = null;
-    renderView();
-    return;
-  }
-
-  state.scope = await fetchJson(api('/api/scope', {
-    projectId: state.projectId,
-    branch: state.branch,
-  }));
-
-  state.selectedClaimId = (
-    claimId
-    && state.scope.memories.some((item) => item.claimId === claimId)
-  ) ? claimId : null;
-  state.selectedCandidateId = (
-    candidateId
-    && state.scope.candidates.some((item) => item.id === candidateId)
-  ) ? candidateId : null;
-  state.selectedEvidenceProposalId = (
-    evidenceId
-    && state.scope.evidenceBoundReview?.items?.some((item) => item.id === evidenceId)
-  ) ? evidenceId : null;
-
-  state.claim = null;
-  if (state.selectedClaimId) {
-    state.claim = await fetchJson(api('/api/claim', {
-      projectId: state.projectId,
-      branch: state.branch,
-      claimId: state.selectedClaimId,
-    }));
-  }
-
-  if (state.view === 'graph') {
-    await loadGraph({
-      render: false,
-      preferredNodeId: graphNodeId,
-    });
-  }
-
   updateUrl();
   renderView();
 }
 
 async function performConsoleAction(path, payload) {
   if (state.busy) return null;
+  state.refreshSeq += 1;
   state.busy = true;
   state.actionError = '';
   renderView();
@@ -779,14 +748,21 @@ async function performConsoleAction(path, payload) {
   }
 }
 
+function resetMemoryFilters() {
+  state.search = '';
+  state.authority = 'all';
+  state.claimState = 'all';
+}
+
 function renderMemories() {
+  const scrollTop = el.view.querySelector('.memory-list')?.scrollTop ?? 0;
+  const focusedClaim = document.activeElement?.dataset.claim;
   const memories = state.scope?.memories ?? [];
-  const filtered = memoryFilters(memories);
   const authorities = [...new Set(memories.map((item) => item.authority))].sort();
   const states = [...new Set(memories.map((item) => item.state))].sort();
 
   el.view.innerHTML = `
-    <div class="memory-layout ${state.memoryInspectorOpen ? 'is-details-open' : ''}">
+    <div class="memory-layout">
       <section class="memory-column">
         <div class="toolbar">
           <input
@@ -794,18 +770,19 @@ function renderMemories() {
             class="search"
             type="search"
             autocomplete="off"
-            placeholder="Search ref, value, authority, origin…"
+            aria-label="Search memories"
+            placeholder="Search memories…"
             value="${escapeHtml(state.search)}"
           >
-          <select id="authority-filter" class="filter">
+          <select id="authority-filter" class="filter" aria-label="Filter by authority">
             <option value="all">All authority</option>
             ${authorities.map((value) => `
               <option value="${escapeHtml(value)}" ${value === state.authority ? 'selected' : ''}>
-                ${escapeHtml(value.replaceAll('_', ' '))}
+                ${escapeHtml(graphAuthorityLabel(value))}
               </option>
             `).join('')}
           </select>
-          <select id="state-filter" class="filter">
+          <select id="state-filter" class="filter" aria-label="Filter by state">
             <option value="all">All states</option>
             ${states.map((value) => `
               <option value="${escapeHtml(value)}" ${value === state.claimState ? 'selected' : ''}>
@@ -814,16 +791,18 @@ function renderMemories() {
             `).join('')}
           </select>
         </div>
+        <div class="memory-results">
+          <span id="memory-count" role="status"></span>
+          <button type="button" class="text-action" id="memory-clear" hidden>Clear filters</button>
+        </div>
         <div class="memory-list">
-          ${filtered.length
-            ? filtered.map(memoryRow).join('')
-            : '<div class="empty">No memories match the current filters.</div>'}
+          ${memories.map(memoryRow).join('')}
+          <div class="empty" hidden>${memories.length
+            ? 'No memories match the current filters.'
+            : 'No memories on this branch.'}</div>
         </div>
       </section>
-      <aside class="inspector" aria-label="Selected memory details">
-        <div class="mobile-detail-heading"><strong>Memory details</strong><button class="text-action" id="memory-close-details" type="button">Close</button></div>
-        ${renderInspector()}
-      </aside>
+      <aside class="inspector" aria-label="Selected memory details"></aside>
     </div>
   `;
 
@@ -831,54 +810,108 @@ function renderMemories() {
   const authority = document.querySelector('#authority-filter');
   const claimState = document.querySelector('#state-filter');
 
-  search?.addEventListener('input', () => {
-    const selection = { start: search.selectionStart, end: search.selectionEnd };
+  const list = el.view.querySelector('.memory-list');
+  const rows = list.querySelectorAll('[data-claim]');
+  const clear = document.querySelector('#memory-clear');
+  const count = document.querySelector('#memory-count');
+
+  function applyFilters() {
     state.search = search.value;
-    renderMemories();
-    restoreGraphControlFocus('memory-search', selection);
-  });
-  authority?.addEventListener('change', () => {
     state.authority = authority.value;
-    renderMemories();
-    restoreGraphControlFocus('authority-filter');
-  });
-  claimState?.addEventListener('change', () => {
     state.claimState = claimState.value;
-    renderMemories();
-    restoreGraphControlFocus('state-filter');
-  });
-
-  el.view.querySelectorAll('[data-claim]').forEach((button) => {
-    button.addEventListener('click', () => {
+    const matches = new Set(memoryFilters(memories).map((item) => item.claimId));
+    for (const row of rows) {
+      const hidden = !matches.has(row.dataset.claim);
+      if (row.hidden !== hidden) row.hidden = hidden;
+    }
+    const filtering = state.search !== '' || state.authority !== 'all' || state.claimState !== 'all';
+    clear.hidden = !filtering;
+    count.textContent = (filtering ? number(matches.size) + ' of ' : '')
+      + number(memories.length) + (memories.length === 1 ? ' memory' : ' memories');
+    list.querySelector('.empty').hidden = matches.size > 0;
+    if (state.selectedClaimId && !matches.has(state.selectedClaimId)) {
+      state.refreshSeq += 1;
+      state.selectedClaimId = null;
+      state.claim = null;
+      state.memoryInspectorOpen = false;
       resetActionState();
-      selectClaim(button.dataset.claim);
-    });
-  });
+      updateUrl();
+      renderMemoryDetails();
+    }
+  }
 
-  document.querySelector('#memory-close-details')?.addEventListener('click', () => {
+  search.addEventListener('input', applyFilters);
+  authority.addEventListener('change', applyFilters);
+  claimState.addEventListener('change', applyFilters);
+  clear.addEventListener('click', () => {
+    search.value = '';
+    authority.value = 'all';
+    claimState.value = 'all';
+    applyFilters();
+    search.focus();
+  });
+  list.addEventListener('click', (event) => {
+    const row = event.target.closest('[data-claim]');
+    if (!row || row.hidden) return;
+    resetActionState();
+    selectClaim(row.dataset.claim);
+  });
+  applyFilters();
+  renderMemoryDetails();
+  list.scrollTop = scrollTop;
+  if (focusedClaim) {
+    list.querySelector('[data-claim="' + CSS.escape(focusedClaim) + '"]')?.focus({ preventScroll: true });
+  }
+}
+
+function renderMemoryDetails() {
+  const layout = el.view.querySelector('.memory-layout');
+  const inspector = layout.querySelector('.inspector');
+  const previous = layout.querySelector('.memory-row.is-active');
+  const selected = state.selectedClaimId
+    ? layout.querySelector('[data-claim="' + CSS.escape(state.selectedClaimId) + '"]')
+    : null;
+  if (previous !== selected) {
+    previous?.classList.remove('is-active');
+    previous?.setAttribute('aria-pressed', 'false');
+    selected?.classList.add('is-active');
+    selected?.setAttribute('aria-pressed', 'true');
+  }
+
+  layout.classList.toggle('is-details-open', state.memoryInspectorOpen);
+  inspector.innerHTML = `
+    <div class="mobile-detail-heading"><strong>Memory details</strong><button class="text-action" id="memory-close-details" type="button">Close</button></div>
+    ${renderInspector()}
+  `;
+  const close = inspector.querySelector('#memory-close-details');
+  if (state.memoryInspectorOpen && close.offsetHeight) close.focus({ preventScroll: true });
+  close.addEventListener('click', () => {
     state.memoryInspectorOpen = false;
-    renderMemories();
-    const selectedRow = [...el.view.querySelectorAll('[data-claim]')]
-      .find((item) => item.dataset.claim === state.selectedClaimId);
-    selectedRow?.focus({ preventScroll: true });
+    resetActionState();
+    renderMemoryDetails();
+    selected?.focus();
   });
 
   document.querySelector('#replace-memory')?.addEventListener('click', () => {
     state.claimActionMode = 'replace';
     state.actionError = '';
     state.actionMessage = '';
-    renderMemories();
+    renderMemoryDetails();
+    document.querySelector('#replace-memory-value')?.focus();
   });
   document.querySelector('#forget-memory')?.addEventListener('click', () => {
     state.claimActionMode = 'forget';
     state.actionError = '';
     state.actionMessage = '';
-    renderMemories();
+    renderMemoryDetails();
+    document.querySelector('#cancel-memory-action')?.focus();
   });
   document.querySelector('#cancel-memory-action')?.addEventListener('click', () => {
+    const mode = state.claimActionMode;
     state.claimActionMode = null;
     state.actionError = '';
-    renderMemories();
+    renderMemoryDetails();
+    document.querySelector('#' + mode + '-memory')?.focus();
   });
   document.querySelector('#confirm-replace-memory')?.addEventListener(
     'click',
@@ -1479,7 +1512,7 @@ function graphInspector(node, visibleEdges) {
                     <span class="graph-neighbor-name">${escapeHtml(memoryDisplayTitle(neighbor.value))}</span>
                     <span class="graph-origin ${escapeHtml(edge.origin)}">${escapeHtml(graphRelationOriginLabel(edge))}</span>
                   </span>
-                  <span class="graph-neighbor-relation">${escapeHtml(edge.relation.replaceAll('_', ' '))}</span>
+                  <span class="graph-neighbor-relation">${edge.from === node.id ? 'Outgoing' : 'Incoming'} · ${escapeHtml(graphRelationLabel(edge))}</span>
                   <span class="graph-neighbor-meta">
                     <span class="graph-neighbor-ref">${escapeHtml(neighbor.ref)}</span> · ${edge.relation === 'semantic_similarity' ? `weight ${Number(edge.weight ?? 0).toFixed(3)} · ` : ''}${escapeHtml(graphEdgeProvenance(edge))}
                   </span>
@@ -1792,8 +1825,10 @@ function renderGraph() {
                       <title>${escapeHtml(edge.relation)} · ${escapeHtml(edge.origin)}${edge.relation === 'semantic_similarity' && Number.isFinite(edge.weight) ? ` · ${edge.weight.toFixed(3)}` : ''}</title>
                     </path>
                     ${selectedEdge?.id === edge.id
-                      ? graphSelectedRelationNote(edge, from, to, selected)
-                      : ''}
+                      ? graphSelectedRelationNote(edge, from, to, { id: edge.from })
+                      : dimSelection && !selectedEdge && edge.source !== 'entity_projection'
+                        ? graphSelectedRelationNote(edge, from, to, selected)
+                        : ''}
                   `;
                 }).join('')}
               </g>
@@ -1855,6 +1890,9 @@ function renderGraph() {
   if (activeCanvas && priorScroll) {
     activeCanvas.scrollLeft = priorScroll.left;
     activeCanvas.scrollTop = priorScroll.top;
+  } else if (activeCanvas) {
+    activeCanvas.scrollLeft = (activeCanvas.scrollWidth - activeCanvas.clientWidth) / 2;
+    activeCanvas.scrollTop = (activeCanvas.scrollHeight - activeCanvas.clientHeight) / 2;
   }
 
   const search = document.querySelector('#graph-search');
@@ -2124,11 +2162,15 @@ function renderGraph() {
   document.querySelector('#graph-open-memory')?.addEventListener('click', async () => {
     if (!selected) return;
     state.view = 'memories';
-    state.selectedClaimId = null;
-    state.claim = null;
+    state.graphRequestSeq += 1;
+    state.graphInspectorOpen = false;
+    if (selected.branch && selected.branch !== state.branch) {
+      state.branch = selected.branch;
+      await loadScope({ preferredClaimId: selected.id });
+      return;
+    }
     resetActionState();
-    state.memoryInspectorOpen = true;
-    updateUrl();
+    resetMemoryFilters();
     renderView();
     await selectClaim(selected.id);
   });
@@ -2156,7 +2198,6 @@ async function loadGraph({
     if (requestSeq !== state.graphRequestSeq) return;
     state.graph = graph;
     state.graphApiMs = Math.round(perfNow() - loadStarted);
-    state.graphSelectionExplicit = false;
     if (state.graphGroup !== 'all' && !(graph.groups ?? []).some((item) => item.id === state.graphGroup)) {
       state.graphGroup = 'all';
     }
@@ -2183,6 +2224,7 @@ async function loadGraph({
     )
       ? preferredNodeId
       : highestDegree;
+    if (state.selectedGraphNodeId !== preferredNodeId) state.graphSelectionExplicit = false;
   } catch (error) {
     if (requestSeq !== state.graphRequestSeq) return;
     state.graph = null;
@@ -2191,7 +2233,7 @@ async function loadGraph({
   } finally {
     if (requestSeq === state.graphRequestSeq) state.graphLoading = false;
   }
-  if (render && requestSeq === state.graphRequestSeq) renderGraph();
+  if (render && state.view === 'graph' && requestSeq === state.graphRequestSeq) renderGraph();
 }
 
 function summaryStat(label, value) {
@@ -2921,45 +2963,42 @@ function renderView() {
   renderMemories();
 }
 
-async function selectClaim(claimId) {
+async function selectClaim(claimId, { explicit = true } = {}) {
+  const request = ++state.claimRequestSeq;
+  state.refreshSeq += 1;
   state.selectedClaimId = claimId;
-  state.memoryInspectorOpen = true;
+  if (explicit) state.memoryInspectorOpen = true;
   state.claim = null;
   updateUrl();
-  renderMemories();
+  renderMemoryDetails();
 
+  const current = () => request === state.claimRequestSeq
+    && state.view === 'memories' && state.selectedClaimId === claimId;
   try {
-    state.claim = await fetchJson(api('/api/claim', {
+    const detail = await fetchJson(api('/api/claim', {
       projectId: state.projectId,
       branch: state.branch,
       claimId,
     }));
+    if (!current()) return;
+    state.claim = detail;
   } catch (error) {
-    state.claim = {
-      claim: {
-        ref: 'error',
-        value: error.message,
-        provenance: {},
-      },
-      evidence: {},
-      lifecycle: [],
-      conflicts: [],
-    };
+    if (!current()) return;
+    state.claim = { error: error.message };
   }
-  renderMemories();
+  renderMemoryDetails();
 }
 
 /** Clear scope-specific state before loading another project or branch. */
 async function loadScope({
   preferredClaimId = null,
 } = {}) {
-  if (!state.projectId) return;
+  const request = ++state.scopeRequestSeq;
+  state.refreshSeq += 1;
+  state.claimRequestSeq += 1;
 
   state.scope = null;
   state.claim = null;
-  state.graph = null;
-  state.graphError = '';
-  state.graphLoading = false;
   state.selectedClaimId = null;
   state.selectedCandidateId = null;
   state.selectedEvidenceProposalId = null;
@@ -2967,25 +3006,23 @@ async function loadScope({
   state.evidencePreflightRef = null;
   state.evidencePreflightBusy = false;
   state.evidencePreflightError = '';
-  state.selectedGraphNodeId = null;
   state.memoryInspectorOpen = false;
-  state.graphInspectorOpen = false;
   resetActionState();
-  state.search = '';
-  state.authority = 'all';
-  state.claimState = 'all';
-  state.graphSearch = '';
-  state.graphOrigin = 'all';
-  state.graphGroup = 'all';
-  state.graphNodeState = 'all';
-  state.graphCommunity = 'all';
-  state.graphScope = 'branch';
-  state.graphBranchFilter = 'all';
-  state.graphNodeType = 'all';
-  state.graphRequestSeq += 1;
+  resetMemoryFilters();
+  resetGraphState();
   updateUrl();
   renderProjects();
   renderScopeHeader();
+  renderTabs();
+
+  if (!state.projectId) {
+    el.projectTitle.textContent = 'No memory projects';
+    el.projectKicker.textContent = 'Project';
+    el.scopeMeta.textContent = '';
+    el.branchSelect.replaceChildren();
+    el.view.innerHTML = '<div class="empty">The memory database has no registered projects.</div>';
+    return;
+  }
 
   if (!state.branch) {
     el.view.innerHTML = '<div class="empty">This project has no memory branches yet.</div>';
@@ -2995,10 +3032,12 @@ async function loadScope({
   loading();
 
   try {
-    state.scope = await fetchJson(api('/api/scope', {
+    const scope = await fetchJson(api('/api/scope', {
       projectId: state.projectId,
       branch: state.branch,
     }));
+    if (request !== state.scopeRequestSeq) return;
+    state.scope = scope;
 
     if (state.view === 'graph') {
       await loadGraph();
@@ -3006,25 +3045,26 @@ async function loadScope({
     }
     if (state.view === 'quality') {
       await loadGraph({ render: false });
+      if (request !== state.scopeRequestSeq || state.view !== 'quality') return;
     }
 
     if (state.view === 'memories' && state.scope.memories.length > 0) {
       const preferred = state.scope.memories.find(
         (item) => item.claimId === preferredClaimId,
       );
-      const active = state.scope.memories.find(
-        (item) => item.state === 'active',
-      );
-      await selectClaim(
-        preferred?.claimId
-        ?? active?.claimId
-        ?? state.scope.memories[0].claimId,
-      );
+      renderMemories();
+      if (preferred) {
+        await selectClaim(preferred.claimId);
+      } else if (!window.matchMedia('(max-width: 980px)').matches) {
+        const active = scope.memories.find((item) => item.state === 'active');
+        await selectClaim((active ?? scope.memories[0]).claimId, { explicit: false });
+      }
       return;
     }
 
     renderView();
   } catch (error) {
+    if (request !== state.scopeRequestSeq) return;
     el.view.innerHTML = `<div class="error">${escapeHtml(error.message)}</div>`;
   }
 }
@@ -3069,7 +3109,7 @@ async function bootstrap() {
     if (
       requestedCandidate
       && state.view === 'review'
-      && state.scope.candidates.some(
+      && state.scope?.candidates.some(
         (item) => item.id === requestedCandidate && item.reviewable,
       )
     ) {
@@ -3090,15 +3130,19 @@ el.branchSelect.addEventListener('change', () => {
 });
 
 el.refreshButton?.addEventListener('click', async () => {
-  if (state.busy) return;
+  if (state.busy || !state.overview) return;
+  el.refreshButton.disabled = true;
   const prior = el.refreshButton.textContent;
   el.refreshButton.textContent = 'Refreshing…';
   try {
-    await reloadCurrentData();
+    if (state.scope) await reloadCurrentData();
+    else if (state.projectId && state.branch) await loadScope();
+    else await bootstrap();
   } catch (error) {
     state.actionError = error.message;
     renderView();
   } finally {
+    el.refreshButton.disabled = false;
     el.refreshButton.textContent = prior;
   }
 });
@@ -3116,6 +3160,10 @@ el.projectShowEmpty?.addEventListener('change', () => {
 el.tabs.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-view]');
   if (!button || button.dataset.view === state.view) return;
+  state.refreshSeq += 1;
+  state.graphRequestSeq += 1;
+  state.graphLoading = false;
+  state.claimRequestSeq += 1;
   state.view = button.dataset.view;
   state.memoryInspectorOpen = false;
   state.graphInspectorOpen = false;
@@ -3125,13 +3173,14 @@ el.tabs.addEventListener('click', async (event) => {
   resetActionState();
   updateUrl();
   renderTabs();
+  if (!state.scope) return;
   if (state.view === 'graph') {
     await loadGraph();
     return;
   }
   if (state.view === 'quality') {
     await loadGraph({ render: false });
-    renderView();
+    if (state.view === 'quality' && state.scope) renderView();
     return;
   }
   renderView();
@@ -3139,16 +3188,21 @@ el.tabs.addEventListener('click', async (event) => {
 
 bootstrap();
 
-setInterval(async () => {
-  if (
-    document.visibilityState !== 'visible'
+function pauseAutoRefresh() {
+  return document.visibilityState !== 'visible'
     || !state.scope
     || actionsAreOpen()
-  ) {
-    return;
-  }
+    || state.graphLoading
+    || el.refreshButton.disabled
+    || (state.selectedClaimId && !state.claim)
+    || state.evidencePreflightBusy
+    || document.activeElement?.matches('input, select, textarea, .graph-node, .inspector *, .graph-inspector *');
+}
+
+setInterval(async () => {
+  if (pauseAutoRefresh()) return;
   try {
-    await reloadCurrentData();
+    await reloadCurrentData({ background: true });
   } catch {
     // Live refresh is best-effort; explicit Refresh remains available.
   }

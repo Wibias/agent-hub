@@ -264,6 +264,174 @@
       "disposition": "UNVERIFIED",
       "reason": "Current branch source provides full-size SVG cards, narrowed column layout and scrollable graph, but no matched post-edit 390px/760px screenshot exists.",
       "evidenceRef": "docs/memory-console-d12-1-readable-graph.md#verification-plan"
+    },
+    {
+      "type": "FOUND",
+      "id": "MC-STATE-01",
+      "route": "/",
+      "kind": "WORKFLOW",
+      "priority": "HIGH",
+      "symptom": "A delayed detail can replace a newer selection or tab.",
+      "acceptance": "After selection and navigation only the current claim and view can render, even when older requests settle later.",
+      "evidenceRef": ".cache/hub-check/before-race-1440.png"
+    },
+    {
+      "type": "FOUND",
+      "id": "MC-FILTER-01",
+      "route": "/",
+      "kind": "WORKFLOW",
+      "priority": "HIGH",
+      "symptom": "Filtering away a selected memory leaves its details and actions visible. Every keystroke reconstructs the list.",
+      "acceptance": "Only matching records stay actionable. Typing preserves input and matching rows. The displayed count matches visible records and filters can be reset.",
+      "evidenceRef": ".cache/hub-check/before-empty-1440.png"
+    },
+    {
+      "type": "FOUND",
+      "id": "MC-FILTER-02",
+      "route": "/",
+      "kind": "VISUAL",
+      "priority": "MEDIUM",
+      "symptom": "The narrow search field shrinks to 68px at 320px and clips its prompt.",
+      "acceptance": "Search and both selectors have readable labels, usable focus and no page overflow at 320px through desktop.",
+      "evidenceRef": ".cache/hub-check/before-empty-320.png"
+    },
+    {
+      "type": "FOUND",
+      "id": "MC-FOCUS-01",
+      "route": "/",
+      "kind": "WORKFLOW",
+      "priority": "MEDIUM",
+      "symptom": "Pressing Enter on a memory row drops keyboard focus onto the document body.",
+      "acceptance": "Keep keyboard focus on the desktop row and offer focused dismissal and return to the selected row on narrow screens.",
+      "evidenceRef": ".cache/hub-check/before.json"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "D12-UX-01",
+      "disposition": "KEEP_JUSTIFIED",
+      "reason": "Postgres typing retained focus and caret at character eight, with four matching nodes in the fixture.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "D12-UX-02",
+      "disposition": "KEEP_JUSTIFIED",
+      "reason": "Enter selected the SVG node and the replacement node had focus and aria-pressed.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "D12-UX-03",
+      "disposition": "KEEP_JUSTIFIED",
+      "reason": "The non-repository context and Agent interpretation were separate. Fresh, stale, unchecked and missing Git cases were checked in the D12 status suite.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "D12-UX-04",
+      "disposition": "RESOLVED",
+      "reason": "Graph labels are larger, the key separates evidence types and the node ring no longer covers its community color.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "D12-UX-05",
+      "disposition": "RESOLVED",
+      "reason": "No horizontal page overflow. The graph can scroll within its viewport while the inspector stays dismissible.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "D12-UX-06",
+      "disposition": "KEEP_JUSTIFIED",
+      "reason": "The connection key distinguishes recorded, advisory, similarity and derived evidence. Filtering was checked in the D12 suite.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "D12-1-01",
+      "disposition": "RESOLVED",
+      "reason": "The four-node filtered graph shows excerpts and the entity name. Selecting the claim exposes the full text.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "D12-1-02",
+      "disposition": "RESOLVED",
+      "reason": "Selected relations use the stored relation name, neighbors show direction, and the edge inspector identifies both endpoints.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "D12-1-03",
+      "disposition": "KEEP_JUSTIFIED",
+      "reason": "The graph starts without a sheet. Enter opens details, Close returns to the graph, and desktop detail stays alongside the canvas while inspecting.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "D12-1-04",
+      "disposition": "RESOLVED",
+      "reason": "Narrow screens now start on the list. Selecting a record or following a deep link opens details. Close returns focus, and guarded changes still require confirmation.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "D12-1-05",
+      "disposition": "KEEP_JUSTIFIED",
+      "reason": "The record, state and provenance are prominent. Absent candidate fields stay hidden. Technical and recall details remain available.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "D12-1-06",
+      "disposition": "RESOLVED",
+      "reason": "Narrow graph scrolling stays local. Claim and entity shapes are distinct and the phone key collapses.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "MC-STATE-01",
+      "disposition": "RESOLVED",
+      "reason": "After out-of-order results, row 13 and detail 13 agree. A late claim cannot overwrite Pipeline. The branch and refresh races also pass.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "MC-FILTER-01",
+      "disposition": "RESOLVED",
+      "reason": "Zero matches clear the detail and actions. Filtering to Postgres shows 3 of 15, and Clear filters restores all 15. Matching row identity survives typing.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "MC-FILTER-02",
+      "disposition": "RESOLVED",
+      "reason": "Search now has a full line on narrow screens. Both selects remain visible and keyboard focus is distinct.",
+      "evidenceRef": ".cache/hub-check/report.md"
+    },
+    {
+      "type": "REVIEWED",
+      "runId": "6d32263b-dd16-4733-b88c-34b9a01ef6b8",
+      "id": "MC-FOCUS-01",
+      "disposition": "RESOLVED",
+      "reason": "Enter retains desktop row focus and moves narrow-screen focus to Close. Closing refocuses the record.",
+      "evidenceRef": ".cache/hub-check/report.md"
     }
   ]
 }
