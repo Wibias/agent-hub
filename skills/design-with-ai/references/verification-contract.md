@@ -72,6 +72,14 @@ must correspond to the current candidate, not a stale earlier build.
 Where behavior determines acceptance, check real interaction and status
 changes as well as appearance.
 
+**Shared layout anchors:** When new or visually affected peer sections are
+meant to read as one row or grid, compare their rendered heading baselines or
+content start edges at the relevant sizes and states. Include a state where an
+action, badge, or wrapped header can change just one side, if applicable.
+Repair unintended drift in the shared layout; do not equalize bottom edges
+merely because independently sized sections share a start. Intentional
+asymmetry or a responsive stack is not a failed alignment check.
+
 **Single-line input text:** For new or visually affected single-line fields,
 inspect the empty placeholder (when present) and a representative entered
 value in the current rendered build, at relevant sizes and focus states.
