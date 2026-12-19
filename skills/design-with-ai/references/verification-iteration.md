@@ -46,6 +46,32 @@ agent must not regenerate this baseline from its own final report. An empty
 findings list is valid only when an actual pre-edit inspection found no
 known defects; it is not a way to discard earlier findings.
 
+For standard/deep work in a native Codex session with the DWA hooks installed,
+register this frozen baseline and the actual project root before edits:
+
+```shell
+node SKILL/scripts/codex-design-scope.mjs --mode start --project-root PRODUCT --baseline PRIOR_FINDINGS
+```
+
+Use the session, turn, and prompt-revision arguments from the hook when provided. On a
+follow-up, re-read the current verification contract and register the scope
+as `same`, `expanded`, or `new` (a genuinely separate design task). For added
+views, `expanded` requires a fresh baseline containing the old and new routes.
+For additional states within an existing route, retain the route and update its
+existing state/evidence obligations before verification. On each newly in-scope
+view, apply the rendered checklist to the complete working view and record a
+concrete observation for each applicable check. An inspection-only
+turn can register `inspect` without evidence arguments; it authorizes no edits.
+Reuse unchanged evidence only where it still applies. The existing Stop check
+requires the bound baseline and project root, not just a newly created proof.
+For non-Git native projects, pass the actual project path as `--source-root`
+when running the verification gate and keep the baseline, receipt and proof
+under the project's `.design-with-ai/` so Stop can find them even if the host
+does not expose nested tool results. Build candidates as needed for inspection;
+do not call a handoff verified before the gate passes. If host registration is
+unavailable, use ordinary verification and disclose that native scope
+enforcement was not checked.
+
 For iterative `improve-existing` and other multi-screen modification requests
 with known issues, write `requiresPriorBaseline: true` and a `changeSummary`.
 Use the baseline and ledger with [the executed gate](#executed-gate-evidence-standarddeep-modifying-work); it already invokes

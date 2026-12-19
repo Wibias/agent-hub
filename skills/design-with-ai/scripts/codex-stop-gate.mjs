@@ -14,6 +14,7 @@ import { isGitProject, discoverProjectLedger } from "./findings-ledger.mjs";
 import { discoverNativeSourceRoot, gitRoot } from "./project-source-snapshot.mjs";
 import { readTurnContext, classifyPrompt, gateCommand } from "./codex-turn-context.mjs";
 import { inspectPhaseForStop } from "./codex-preedit-guard.mjs";
+import { matchDesignScopeProof } from "./codex-design-scope.mjs";
 import { defaultNativeGateIndexRoot, gateArtifactDirectories, inspectRecentNativeGateProofs } from "./native-gate-proof-index.mjs";
 import { orderProofSources, orderStopCandidates, proofPayloadRejection } from "./proof-lookup.mjs";
 
@@ -73,7 +74,7 @@ function isValidArtifact(path) {
  * Never infer successful execution from JavaScript source or stdout prose.
  * Recover only a current, locally generated, source-bound gate artifact.
  */
-function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null) {
+function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null, boundProject = null) {
   const reject = (code) => { if (trace) trace.rejection = code; return null; };
   if (typeof proofPath !== "string" || !localAllowed(proofPath, cwd, home) ||
       !/\.json$/i.test(proofPath) || !isValidArtifact(proofPath)) {
@@ -129,7 +130,7 @@ function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null) {
         return reject("INDEX_PROOF_FILES_UNSAFE");
       }
     }
-    const discoveredRoot = gitMode ? gitRoot(cwd) : discoverNativeSourceRoot({
+    const discoveredRoot = gitMode ? gitRoot(cwd) : boundProject ?? discoverNativeSourceRoot({
       receipt: proof.receipt.path, ledger: proof.ledger.path,
     });
     if (!discoveredRoot ||
@@ -146,14 +147,14 @@ function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null) {
     ...(gitMode?{"project-root":sourceRoot}:{"source-root":sourceRoot}), proof: resolve(proofPath),
   };
 }
-function nativeProofFilesAt(root) {
+function nativeProofFilesAt(root, bound = false) {
   const artifacts = join(root, ".design-with-ai");
   try {
     if (lstatSync(root).isSymbolicLink() || !lstatSync(root).isDirectory() ||
         lstatSync(artifacts).isSymbolicLink() || !lstatSync(artifacts).isDirectory() ||
         !existsSync(join(artifacts, "findings-ledger.json")) ||
-        !readdirSync(root, { withFileTypes: true }).some(x =>
-          x.isFile() && /\.csproj$/i.test(x.name))) return [];
+        (!bound && !readdirSync(root, { withFileTypes: true }).some(x =>
+          x.isFile() && /\.csproj$/i.test(x.name)))) return [];
     // The proof filename is only a candidate hint. checkProof() later
     // authenticates its bound source, ledger, receipt and validator.
     const entries = readdirSync(artifacts, { withFileTypes: true });
@@ -164,7 +165,7 @@ function nativeProofFilesAt(root) {
       .sort((a, b) => b.time - a.time).slice(0, 32).map(x => x.path);
   } catch { return []; }
 }
-function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot = defaultNativeGateIndexRoot(), diagnostic = null) {
+function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot = defaultNativeGateIndexRoot(), diagnostic = null, boundProject = null) {
   if (!Number.isFinite(Date.parse(promptAt))) {
     if (diagnostic) diagnostic.indexStatus = "INDEX_TURN_TIME_INVALID";
     return [];
@@ -176,13 +177,17 @@ function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot
   const inspect = path => {
     if (!inspected.has(path)) {
       const status = {};
-      const options = nativeArtifactOptions(path, cwd, home, promptAt, status);
+      const options = nativeArtifactOptions(path, cwd, home, promptAt, status, boundProject);
       inspected.set(path, { options, rejection: status.rejection });
     }
     return inspected.get(path);
   };
   if (diagnostic) diagnostic.turnScopedDisjoint = hinted
     .some(path => inspect(path).rejection === "INDEX_PROOF_ROOT_DISJOINT");
+  if (boundProject) {
+    const anchored = nativeProofFilesAt(boundProject, true);
+    return orderProofSources({ anchored, hinted }).map(path => inspect(path).options).filter(Boolean);
+  }
   const anchored = [];
   let dir = resolve(cwd);
   for (let i = 0; i < 8; i++) {
@@ -295,8 +300,20 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
   if (!report.userBoundary) return allow("NO_TURN_BOUNDARY");
   const promptScope = classifyPrompt(report.userPrompt || "");
   const toolGate = report.gateCommands.length > 0 || report.structuralAttempt === true;
-  const skillObserved = report.explicit || promptScope.explicit || report.readsSkill;
-  const modifying = report.modifying === true || promptScope.modifying ||
+  const scope = report.designScope;
+  if (scope?.decision === "pending" || (scope?.decision === "inspect" &&
+      (report.projectPatched === true || report.modifying === true || promptScope.modifying || toolGate))) {
+    const explanation = "design-with-ai: DESIGN_SCOPE_RECHECK_REQUIRED. Reconcile this turn with the active design scope. " +
+      "Read the current verification contract; bind the actual affected routes and states before design edits. " +
+      "Do not reuse a narrower baseline after a scope expansion. If the required scope or proof cannot be established, report NOT_VERIFIED.";
+    const status = "DESIGN_SCOPE_RECHECK_REQUIRED";
+    return event.stop_hook_active === true
+      ? { continue: true, status, proofStatus: "NOT_CHECKED", systemMessage: explanation }
+      : { decision: "block", status, proofStatus: "NOT_CHECKED", reason: explanation };
+  }
+  const boundScope = scope?.decision === "bound";
+  const skillObserved = boundScope || report.explicit || promptScope.explicit || report.readsSkill;
+  const modifying = boundScope || report.modifying === true || promptScope.modifying ||
     (skillObserved && report.projectPatched === true) || toolGate;
   const requireStructural = report.structuralRequired === true || promptScope.structuralRequired === true;
   const hints = Array.isArray(report.proofHints) ? report.proofHints : [];
@@ -305,7 +322,7 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
   const cwd = resolve(event.cwd);
   const nativeDiagnostic = {};
   const artifactOptions = nativeArtifactCandidates(cwd, home, report.promptAt,
-    hints, gateIndexRoot, nativeDiagnostic);
+    hints, gateIndexRoot, nativeDiagnostic, boundScope ? scope.task.projectRoot : null);
   if (!modifying && !artifactOptions.some(x => hints.includes(x.proof)) &&
       nativeDiagnostic.turnScopedDisjoint !== true) return allow("READ_ONLY_OR_OUT_OF_SCOPE");
   const commands = orderStopCandidates(report.gateCommands, artifactOptions);
@@ -331,6 +348,10 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
       sourceRoot, options.proof].filter(Boolean);
     if (!raw.every((path) => localAllowed(path, cwd, home))) {
       proofStatus = "PATH_REJECTED";
+      continue;
+    }
+    if (boundScope && !matchDesignScopeProof(scope, { baseline: options.baseline, sourceRoot: sourceRoot ?? cwd })) {
+      proofStatus = "DESIGN_SCOPE_BASELINE_MISMATCH";
       continue;
     }
     if (!isValidArtifact(options.proof)) {
@@ -370,7 +391,7 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
       } catch { finished = NaN; }
       const started = Date.parse(report.promptAt);
       if (!Number.isFinite(started) || !Number.isFinite(finished) ||
-          finished < started - 1000) {
+          finished < (boundScope ? Math.max(started, scope.task.at) : started - 1000)) {
         proofStatus = "PROOF_TOO_OLD";
         continue;
       }
@@ -469,6 +490,7 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
       "Before finishing, write the iteration receipt and independent pre-edit baseline (if applicable), " +
       "initialize or locate the canonical .design-with-ai/findings-ledger.json in this project, import available earlier findings, then freeze a pre-edit snapshot. " +
       "Reconcile all old in-scope findings against the current receipt. " +
+    (boundScope ? "Use the baseline and product root bound for this turn; any other scope cannot complete this task. " : "") +
       "For a native desktop project, infer the source root from the canonical project-local ledger and C# project marker; keep the ancestor .git untouched. " +
       "Any newly observed visual anomaly requires a stable open finding in the receipt and durable ledger, including in verification-only passes. " +
       "Run scripts/run-iteration-gate.mjs with --receipt, --baseline, --ledger, and a new --proof path. " +

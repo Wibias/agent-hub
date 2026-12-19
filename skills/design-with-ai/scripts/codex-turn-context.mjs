@@ -12,6 +12,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { captureOwnerTurnApproval } from "./codex-preedit-guard.mjs";
 import { resolveNestedProofPath } from "./proof-lookup.mjs";
+import { beginDesignScope, inspectDesignScope, isDuplicateDesignPrompt } from "./codex-design-scope.mjs";
 
 const PATH_RE = /(?:^|[\\/])design-with-ai[\\/]SKILL\.md/i;
 const MODIFY = /\b(?:improve-existing|restyle-existing|redesign-existing|build-product-surface|verbesser(?:e|n|ung|t)?|überarbeit(?:e|en|ung)|optimier(?:e|en|ung)|redesign|rework|restyle|polish|implement|make .{0,35}better|fix .{0,35}(?:ui|design)|update .{0,35}(?:ui|design)|improve .{0,35}(?:ui|design))\b/i;
@@ -163,13 +164,21 @@ export function recordTurnHook(event, {
 
     let entry;
     if (event.hook_event_name === "UserPromptSubmit") {
+      if (isDuplicateDesignPrompt(event, { root, now }) && existsSync(target)) return { recorded: false, cause: "SAME_DESIGN_TURN" };
       let ownerIntent=null;
       try{ownerIntent=captureOwnerTurnApproval(event,preEditRoot?{root:preEditRoot}:{});}catch{}
       entry = { kind: "prompt", at: new Date(now).toISOString(), ...classifyPrompt(event.prompt), ...(ownerIntent?{modifying:true,explicit:true,structuralRequired:true}:{}) };
       // Start the current turn fresh: never reuse a previous prompt or gate.
       writeFileSync(target, JSON.stringify(entry) + "\n", { mode: 0o600, flag: "w" });
       cleanup(dir, now);
-      return { recorded: true, cause: "PROMPT_CONTEXT" };
+      let additionalContext = null;
+      try {
+        additionalContext = beginDesignScope(event, {
+          root, now, offerStart: entry.modifying && (entry.explicit || DESIGN_SCOPE.test(event.prompt ?? "")),
+          readOnly: READ_ONLY_ROUTE.test(event.prompt?.trim() ?? ""),
+        });
+      } catch { /* Scope continuity must not discard the current native turn record. */ }
+      return { recorded: true, cause: "PROMPT_CONTEXT", ...(additionalContext ? { additionalContext } : {}) };
     }
     const command = commandText(event);
     const toolName = String(event.tool_name ?? "");
@@ -238,6 +247,7 @@ export function readTurnContext(event, {
       projectPatched: parsed.some(x => x.kind === "project-patch"),
       readsSkill: parsed.some(x => x.kind === "skill"),
       gateCommands, proofHints, confidence: "NATIVE_TURN_EVENTS",
+      designScope: inspectDesignScope(event, { root, now }),
     };
   } catch { return null; }
 }
@@ -249,7 +259,13 @@ async function main() {
       raw += chunk;
       if (raw.length > MAX_INPUT) throw new Error("Too much hook input");
     }
-    recordTurnHook(JSON.parse(raw));
+    const event = JSON.parse(raw);
+    const result = recordTurnHook(event);
+    if (event.hook_event_name === "UserPromptSubmit" && result.additionalContext) {
+      process.stdout.write(JSON.stringify({ hookSpecificOutput: {
+        hookEventName: "UserPromptSubmit", additionalContext: result.additionalContext,
+      } }) + "\n");
+    }
   } catch { /* fail open; never report a tool hook failure for diagnostic state */ }
   // Successful empty stdout is supported by both UserPromptSubmit and
   // PostToolUse. Do not send unsupported continuation fields to tool hooks.
