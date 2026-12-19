@@ -57,7 +57,16 @@ function cleanup(root, now) {
   } catch { /* best effort; never change a hook response for cleanup */ }
 }
 
-export function beginDesignScope(event, { root = defaultRoot(), now = Date.now(), readOnly = false, offerStart = false } = {}) {
+function nearestProduct(session, workspace, root, now) {
+  for (let path = workspace; ; path = resolve(path, "..")) {
+    const key = pathKey(path);
+    const task = readState(session, root, now, "project:" + key)?.task;
+    if (task?.projectKey === key && now - task.at <= MAX_AGE) return task;
+    if (equal(path, resolve(path, ".."))) return null;
+  }
+}
+
+export function prepareDesignScope(event, { root = defaultRoot(), now = Date.now(), readOnly = false } = {}) {
   if (!token(event.session_id) || !token(event.turn_id) || event.agent_id) return null;
   const workspace = canonical(event.cwd);
   const workspaceKey = pathKey(workspace);
@@ -67,19 +76,29 @@ export function beginDesignScope(event, { root = defaultRoot(), now = Date.now()
   const priorTurn = readState(event.session_id, root, now, turn);
   const revised = Boolean(priorTurn && (priorTurn.revised || priorTurn.promptHash !== promptHash));
   const latest = readState(event.session_id, root, now, "project:" + (previous?.task?.projectKey ?? workspaceKey));
-  const active = latest?.task ?? previous?.task;
-  const task = active && now - active.at <= MAX_AGE ? active : null;
+  const workspaceTask = latest?.task ?? previous?.task;
+  const task = workspaceTask && now - workspaceTask.at <= MAX_AGE &&
+    containsProject(workspaceKey, workspaceTask.projectRoot)
+    ? workspaceTask : nearestProduct(event.session_id, workspace, root, now);
   const pending = Boolean(task) && !readOnly;
   const state = {
     version: 1, workspace: workspaceKey, turn, openedAt: now, task,
     promptHash, revised, decision: pending ? "pending" : null,
   };
+  return state;
+}
+
+export function beginDesignScope(event, { root = defaultRoot(), now = Date.now(), readOnly = false,
+    offerStart = false, prepared = prepareDesignScope(event, { root, now, readOnly }) } = {}) {
+  const state = prepared;
+  if (!state) return null;
+  const { task, promptHash, revised, decision } = state;
   writeState(event.session_id, root, state, state.turn);
   writeState(event.session_id, root, state, "workspace:" + state.workspace);
   cleanup(root, now);
   const identity = "Use --session " + event.session_id + " --turn " + event.turn_id +
     (revised ? " --prompt-revision " + promptHash : "") + ".";
-  if (!pending) return !task && !readOnly && offerStart
+  if (decision !== "pending") return !task && !readOnly && offerStart
     ? "For standard/deep Design-with-AI work, register the current project and frozen verification baseline before editing with codex-design-scope.mjs --mode start. " + identity
     : null;
   return "Design-with-AI is active for this project. Before editing, reconcile the latest user request with the previous scope. " +
@@ -110,9 +129,13 @@ function readBaseline(file) {
   return { routes: scope, digest: hash(bytes) };
 }
 
-export function isDuplicateDesignPrompt(event, options) {
-  const state = inspectDesignScope(event, options);
-  return Boolean(state?.decision && state.promptHash === hash(typeof event.prompt === "string" ? event.prompt : ""));
+export function isDuplicateDesignPrompt(event, { root = defaultRoot(), now = Date.now(), journalScope } = {}) {
+  const state = inspectDesignScope(event, { root, now });
+  if (!state?.decision || state.promptHash !== journalScope?.promptHash ||
+      state.openedAt !== journalScope.openedAt ||
+      state.promptHash !== hash(typeof event.prompt === "string" ? event.prompt : "")) return false;
+  const workspace = readState(event.session_id, root, now, "workspace:" + state.workspace);
+  return workspace?.turn === state.turn && workspace.openedAt === state.openedAt;
 }
 
 function startState(session, projectRoot, root, now) {
@@ -151,7 +174,10 @@ export function bindDesignScope({ session, turn, promptRevision, mode, baseline,
   if (state.task && latestTask?.at > state.task.at && state.task.projectKey === latestTask.projectKey) {
     throw new Error("Project scope changed since this turn began; requalify before binding");
   }
-  if (!lstatSync(project).isDirectory() || !containsProject(state.workspace, project)) throw new Error("Project is outside the native workspace");
+  const continuingAncestor = ["same", "expanded"].includes(mode) && state.task?.projectKey === pathKey(project);
+  if (!lstatSync(project).isDirectory() || (!continuingAncestor && !containsProject(state.workspace, project))) {
+    throw new Error("Project is outside the native workspace");
+  }
   const file = canonical(baseline);
   const current = readBaseline(file);
   if (["same", "expanded"].includes(mode)) {

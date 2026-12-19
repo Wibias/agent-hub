@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -179,6 +181,50 @@ test("a real user steering message reopens a bound scope even when Codex keeps t
   assert.equal(matchDesignScopeProof(inspectDesignScope(f.event("t1"), { root: f.root }),
     { baseline: expanded, sourceRoot: f.product }), true);
 }));
+
+test("bound product follows a new native turn into a descendant but not a sibling", () => fixture(f => {
+  const subdir = join(f.product, "src");
+  mkdirSync(subdir);
+  f.submit("first", "Improve the add-ons design");
+  f.bind("first", "start", f.baseline("initial", ["/addons"]));
+  assert.equal(f.submit("sibling", "I meant the entire design", { cwd: f.sibling }).additionalContext, undefined);
+  const local = { cwd: subdir };
+  assert.match(f.submit("local", "I meant the entire design", local).additionalContext, /expanded/);
+  assert.equal(f.stop("local", local).status, "DESIGN_SCOPE_RECHECK_REQUIRED");
+  const expanded = f.baseline("expanded", ["/addons", "/briefing"]);
+  f.bind("local", "expanded", expanded);
+  const state = inspectDesignScope(f.event("local", local), { root: f.root });
+  assert.equal(matchDesignScopeProof(state, { baseline: expanded, sourceRoot: f.product }), true);
+}));
+
+for (const failingWrite of [1, 2]) {
+  test("failed scope publication write " + failingWrite + " cannot leave the older same-turn decision usable", t => fixture(f => {
+    f.submit("steered", "Improve the add-ons design");
+    const narrow = f.baseline("initial", ["/addons"]);
+    f.bind("steered", "start", narrow);
+    const renamed = fs.renameSync;
+    let writes = 0;
+    const fault = t.mock.method(fs, "renameSync", (from, to) => {
+      if (to.startsWith(f.root) && /scope-[a-f0-9]{64}\.json$/.test(to) &&
+          ++writes === failingWrite) throw new Error("Scope write fault");
+      return renamed(from, to);
+    });
+    syncBuiltinESMExports();
+    try {
+      assert.equal(f.submit("steered", "I meant the entire design").recorded, true);
+      assert.equal(f.stop("steered").status, "DESIGN_SCOPE_RECHECK_REQUIRED");
+      assert.equal(f.stop("steered", { stop_hook_active: true }).continue, true);
+    } finally {
+      fault.mock.restore();
+      syncBuiltinESMExports();
+    }
+    const retried = f.submit("steered", "I meant the entire design");
+    const revision = retried.additionalContext.match(/--prompt-revision ([a-f0-9]{64})/)[1];
+    const expanded = f.baseline("expanded", ["/addons", "/briefing"]);
+    f.bind("steered", "expanded", expanded, f.product, undefined, revision);
+    assert.equal(f.stop("steered").status, "MISSING_VERIFIED_GATE_PROOF");
+  }));
+}
 
 test("switching to the already bound product folder preserves its active scope", () => fixture(f => {
   f.submit("first", "Improve the add-ons design");

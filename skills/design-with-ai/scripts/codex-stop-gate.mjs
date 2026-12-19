@@ -68,13 +68,36 @@ function isValidArtifact(path) {
   } catch { return false; }
 }
 
+function sameExistingPath(a, b) {
+  try { return relative(realpathSync.native(a), realpathSync.native(b)) === ""; }
+  catch { return false; }
+}
+
+function boundGitWorktree(cwd, product) {
+  if (!product) return null;
+  try {
+    const root = gitRoot(cwd);
+    return root && sameExistingPath(root, gitRoot(product)) ? root : null;
+  } catch { return null; }
+}
+
+function isBoundGitProof(options, worktree, cwd, home) {
+  if (!worktree || options["source-root"]) return false;
+  if (options["project-root"]) return sameExistingPath(options["project-root"], worktree);
+  if (!localAllowed(options.proof, cwd, home) || !isValidArtifact(options.proof)) return false;
+  try {
+    const recorded = JSON.parse(readFileSync(options.proof, "utf8"));
+    return recorded.sourceRoot === null && sameExistingPath(recorded.projectRoot, worktree);
+  } catch { return false; }
+}
+
 /**
  * Native proof fallback for host tools that execute Node through nested
  * functions.exec JavaScript rather than a direct Bash/exec_command call.
  * Never infer successful execution from JavaScript source or stdout prose.
  * Recover only a current, locally generated, source-bound gate artifact.
  */
-function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null, boundProject = null) {
+function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null, boundProject = null, boundWorktree = null) {
   const reject = (code) => { if (trace) trace.rejection = code; return null; };
   if (typeof proofPath !== "string" || !localAllowed(proofPath, cwd, home) ||
       !/\.json$/i.test(proofPath) || !isValidArtifact(proofPath)) {
@@ -95,23 +118,32 @@ function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null, bou
       !(within(cwd, sourceRoot) || (!gitMode && within(sourceRoot, cwd)))) {
     return reject("INDEX_PROOF_ROOT_DISJOINT");
   }
-  const artifactDirs = gateArtifactDirectories(sourceRoot, gitMode);
+  if (boundProject && !(gitMode ? sameExistingPath(sourceRoot, boundWorktree) :
+    sameExistingPath(sourceRoot, boundProject))) return reject("INDEX_PROOF_ROOT_DISJOINT");
+  const artifactDirs = gateArtifactDirectories(boundProject ?? sourceRoot, gitMode);
   const ledger = join(artifactDirs[0], "findings-ledger.json");
-  if (!(within(proof.ledger.path, ledger) && within(ledger, proof.ledger.path))) {
+  if (!(within(proof.ledger.path, ledger) && within(ledger, proof.ledger.path)) &&
+      !(boundProject && sameExistingPath(proof.ledger.path, ledger))) {
     return reject("INDEX_PROOF_ARTIFACT_PATH_INVALID");
   }
+  // The Git fingerprint covers the whole worktree; the ledger still belongs
+  // to the bound product. Indexed proofs may live in the worktree scratch.
+  if (gitMode && boundProject) artifactDirs.push(...gateArtifactDirectories(sourceRoot, true));
   try {
     const realRoot = realpathSync.native(sourceRoot);
-    // Git reports the physical worktree, while Windows may spell its
-    // canonical ledger and scratch paths under an 8.3 workspace alias.
-    // Admit the ledger's lexical workspace spelling only after proving it
-    // identifies the same root. Check the original artifact path below so
-    // a junction inside scratch still cannot redirect an input out of it.
+    // Keep an equivalent Windows spelling for the ledger's product and Git
+    // scratch. Check original artifact paths for junctions below those roots.
     if (gitMode && process.platform === "win32") {
       const ledgerWorkspace = dirname(dirname(proof.ledger.path));
-      if (relative(sourceRoot, ledgerWorkspace) !== "" &&
-          relative(realRoot, realpathSync.native(ledgerWorkspace)) === "") {
+      const owner = boundProject ?? sourceRoot;
+      if (relative(owner, ledgerWorkspace) !== "" && sameExistingPath(owner, ledgerWorkspace)) {
         artifactDirs.push(...gateArtifactDirectories(ledgerWorkspace, true));
+        if (boundProject) {
+          let lexicalRoot = ledgerWorkspace;
+          const suffix = relative(realRoot, realpathSync.native(boundProject));
+          if (suffix) for (const _part of suffix.split(sep)) lexicalRoot = dirname(lexicalRoot);
+          if (sameExistingPath(sourceRoot, lexicalRoot)) artifactDirs.push(...gateArtifactDirectories(lexicalRoot, true));
+        }
       }
     }
     for (const path of [proofPath, proof.receipt.path, proof.baseline.path,
@@ -130,7 +162,7 @@ function nativeArtifactOptions(proofPath, cwd, home, promptAt, trace = null, bou
         return reject("INDEX_PROOF_FILES_UNSAFE");
       }
     }
-    const discoveredRoot = gitMode ? gitRoot(cwd) : boundProject ?? discoverNativeSourceRoot({
+    const discoveredRoot = gitMode ? boundWorktree ?? gitRoot(cwd) : boundProject ?? discoverNativeSourceRoot({
       receipt: proof.receipt.path, ledger: proof.ledger.path,
     });
     if (!discoveredRoot ||
@@ -165,7 +197,7 @@ function nativeProofFilesAt(root, bound = false) {
       .sort((a, b) => b.time - a.time).slice(0, 32).map(x => x.path);
   } catch { return []; }
 }
-function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot = defaultNativeGateIndexRoot(), diagnostic = null, boundProject = null) {
+function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot = defaultNativeGateIndexRoot(), diagnostic = null, boundProject = null, boundWorktree = null) {
   if (!Number.isFinite(Date.parse(promptAt))) {
     if (diagnostic) diagnostic.indexStatus = "INDEX_TURN_TIME_INVALID";
     return [];
@@ -177,7 +209,7 @@ function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot
   const inspect = path => {
     if (!inspected.has(path)) {
       const status = {};
-      const options = nativeArtifactOptions(path, cwd, home, promptAt, status, boundProject);
+      const options = nativeArtifactOptions(path, cwd, home, promptAt, status, boundProject, boundWorktree);
       inspected.set(path, { options, rejection: status.rejection });
     }
     return inspected.get(path);
@@ -186,7 +218,12 @@ function nativeArtifactCandidates(cwd, home, promptAt, hints = [], gateIndexRoot
     .some(path => inspect(path).rejection === "INDEX_PROOF_ROOT_DISJOINT");
   if (boundProject) {
     const anchored = nativeProofFilesAt(boundProject, true);
-    return orderProofSources({ anchored, hinted }).map(path => inspect(path).options).filter(Boolean);
+    const index = inspectRecentNativeGateProofs({ cwd: boundProject, startedAt: promptAt, indexRoot: gateIndexRoot });
+    const indexed = index.proofPaths.map(inspect);
+    const registered = indexed.map(x => x.options?.proof).filter(Boolean);
+    if (diagnostic) diagnostic.indexStatus = registered.length ? "INDEX_PROOF_ACCEPTED" :
+      (diagnostic.turnScopedDisjoint ? "INDEX_PROOF_ROOT_DISJOINT" : indexed.at(-1)?.rejection ?? index.status);
+    return orderProofSources({ registered, anchored, hinted }).map(path => inspect(path).options).filter(Boolean);
   }
   const anchored = [];
   let dir = resolve(cwd);
@@ -320,26 +357,33 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
   if (!modifying && !(skillObserved && hints.length)) return allow("READ_ONLY_OR_OUT_OF_SCOPE");
   if (!skillObserved && !toolGate) return allow("SKILL_NOT_OBSERVED");
   const cwd = resolve(event.cwd);
+  const boundProject = boundScope ? scope.task.projectRoot : null;
+  const boundWorktree = boundGitWorktree(cwd, boundProject);
   const nativeDiagnostic = {};
   const artifactOptions = nativeArtifactCandidates(cwd, home, report.promptAt,
-    hints, gateIndexRoot, nativeDiagnostic, boundScope ? scope.task.projectRoot : null);
+    hints, gateIndexRoot, nativeDiagnostic, boundProject, boundWorktree);
   if (!modifying && !artifactOptions.some(x => hints.includes(x.proof)) &&
       nativeDiagnostic.turnScopedDisjoint !== true) return allow("READ_ONLY_OR_OUT_OF_SCOPE");
   const commands = orderStopCandidates(report.gateCommands, artifactOptions);
   let proofStatus = commands.length ? "NO_VALID_PROOF" : "NO_GATE_COMMAND";
   let turnScopedDisjoint = nativeDiagnostic.turnScopedDisjoint === true;
   for (const options of commands) {
-    const sourceRoot = options["source-root"] ??
+    const boundGit = isBoundGitProof(options, boundWorktree, cwd, home);
+    const sourceRoot = boundGit ? null : options["source-root"] ??
       discoverNativeSourceRoot({ receipt: options.receipt, ledger: options.ledger });
     if (sourceRoot !== null && !(within(cwd,sourceRoot) || within(sourceRoot,cwd))) {
       if (report.gateCommands.includes(options)) turnScopedDisjoint = true;
       proofStatus = "WORKSPACE_SCOPE_MISMATCH";
       continue;
     }
-    const canonicalLedger = discoverProjectLedger(sourceRoot ?? cwd);
+    const proofCwd = boundGit && typeof options.ledger === "string" ?
+      dirname(dirname(options.ledger)) : cwd;
+    const canonicalLedger = boundGit ? join(boundProject, ".design-with-ai", "findings-ledger.json") :
+      discoverProjectLedger(sourceRoot ?? cwd);
     const needsLedger = sourceRoot !== null || isGitProject(cwd);
     if (needsLedger && (!options.ledger ||
-        (canonicalLedger && resolve(options.ledger) !== resolve(canonicalLedger)) ||
+        (canonicalLedger && (boundGit ? !sameExistingPath(options.ledger, canonicalLedger) :
+          resolve(options.ledger) !== resolve(canonicalLedger))) ||
         (sourceRoot === null && !canonicalLedger))) {
       proofStatus = "NO_VALID_PROOF";
       continue;
@@ -350,7 +394,7 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
       proofStatus = "PATH_REJECTED";
       continue;
     }
-    if (boundScope && !matchDesignScopeProof(scope, { baseline: options.baseline, sourceRoot: sourceRoot ?? cwd })) {
+    if (boundScope && !matchDesignScopeProof(scope, { baseline: options.baseline, sourceRoot: sourceRoot ?? (boundGit ? boundProject : cwd) })) {
       proofStatus = "DESIGN_SCOPE_BASELINE_MISMATCH";
       continue;
     }
@@ -363,7 +407,7 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
       checked = checkProof({
         receipt: options.receipt, baseline: options.baseline ?? null,
         ledger: options.ledger ?? null, renderEvidence: options["render-evidence"] ?? null,
-        sourceRoot, checkProof: options.proof, workspaceCwd: event.cwd, requireStructural,
+        sourceRoot, checkProof: options.proof, workspaceCwd: proofCwd, requireStructural,
       });
     } catch {
       proofStatus = "PROOF_INVALID_OR_STALE";
