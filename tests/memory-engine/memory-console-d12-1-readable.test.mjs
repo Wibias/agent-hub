@@ -88,7 +88,6 @@ test('no n/a pipeline rows in the default inspector, but zero is preserved', () 
   assert.match(app,/optionalInspectorSection\('Pipeline details'/);
 });
 
-// Drive the browser's real request handlers with controlled response ordering.
 function memoryView() {
   const requests = [];
   const context = {
