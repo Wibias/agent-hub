@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.11.3",
-  "sourceCommit": "748bc62088a1356d4f78f48660f400eb714a2ce7",
+  "version": "1.12.0",
+  "sourceCommit": "7d4f8d33918d4f3a35ebeec1c9d517084d115534",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 108333,
+      "bytes": 109659,
       "mode": "0644",
-      "sha256": "b53fa0a2feed0b981f1521e97c97c4809c0e7005a484b0983a235de143f608cc"
+      "sha256": "bb1b12557d185f245f3db92f8c8e49c0063c2e75323ef8b1c6b1653ba2bba826"
     },
     {
       "path": "INSTALL.md",
@@ -25,9 +25,9 @@
     },
     {
       "path": "README.md",
-      "bytes": 42023,
+      "bytes": 42609,
       "mode": "0644",
-      "sha256": "12de49582fef6dc7f39f9e6f7be5a3e00f066dbdec088cdef506f856a36b8248"
+      "sha256": "77cc92489810673da14e871fba9467a203b853d90100dbe6e46d20b33440bf45"
     },
     {
       "path": "SECURITY.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "5c6a1e55582d32a34f9f5cc13a70f8e45659544508067b2ba9d8ee4020350949"
+      "sha256": "a4821c7e4636c35bc8824a8a4242289236d5b705f9a6e43f059043c4d73c3f7f"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -49,9 +49,9 @@
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/ActivityListItem.cs",
-      "bytes": 2785,
+      "bytes": 2505,
       "mode": "0644",
-      "sha256": "8af5e0b80f1b95653840979a39f038fa21d27d8aff72ef33bb7590e317fd8295"
+      "sha256": "e74b09c337e6c9c4337730baddf3e74b3736b5efc662fc5c3df69bce57e7a9f2"
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/ActivityListItemTemplateSelector.cs",
@@ -163,21 +163,21 @@
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/ControlCenterWindow.xaml",
-      "bytes": 46396,
+      "bytes": 48602,
       "mode": "0644",
-      "sha256": "13e51b2d221eb9e8adee82625366ecab2f2d7ad342e97f169621ccf0b73436ae"
+      "sha256": "f604c5274c340dffb7afd6b3449d5c0b50c5e10ef5015f5eb394a20482f4b94a"
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/ControlCenterWindow.xaml.cs",
-      "bytes": 15602,
+      "bytes": 21137,
       "mode": "0644",
-      "sha256": "907e8cfe2635ec683b75c19b67bf9cc4c971a46669109236d0027d241e09d46d"
+      "sha256": "84ebea63a956d4d353cf75c14845dc139f27d7545b2fa5e08b99b70faad7b07a"
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/ControlCenterXamlSelfTest.cs",
-      "bytes": 1451,
+      "bytes": 2029,
       "mode": "0644",
-      "sha256": "3b3086a8f8c8b11f1f70d654e72a5d826885d3f57806d2793db176a5f804cf1a"
+      "sha256": "97bd345baa3eb19356007d16ed2659710d86ea0d2deae2e67e6c4da755115c66"
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/GitHubDeliveryAuthority.csproj",
@@ -235,9 +235,9 @@
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/Program.cs",
-      "bytes": 2018,
+      "bytes": 2022,
       "mode": "0644",
-      "sha256": "6f3bd78355ff1baf873e090a1050dce24a2853558bf6f9fec82a599b5e5831eb"
+      "sha256": "2c28bfb7fd6bc6e6a9685b2c8b06d141a956e519cbbc3dfdbd7abc08ac8141c4"
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/ScopeCanonicalizer.cs",
@@ -247,9 +247,9 @@
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/SelfTest.cs",
-      "bytes": 31774,
+      "bytes": 37541,
       "mode": "0644",
-      "sha256": "5d8b5cf39460ad4058efe5dcbc259c25d25a0ae714510d1a51f669affdf67b0a"
+      "sha256": "57209ab19e7502c6e53d314cc5410afd6016465a5a9b77f978fa8e926c0df919"
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/SetupDialog.cs",
@@ -271,9 +271,9 @@
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/StateStore.cs",
-      "bytes": 41298,
+      "bytes": 42819,
       "mode": "0644",
-      "sha256": "c4bb8bfc451542f8efe135197a24d3ae89b609586ad3157be25b17992ea6e9f3"
+      "sha256": "05f05d12b1a77002731e3f0839e4a39de7d836cbd3c8399ab015784ee7409df6"
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/StatusPill.cs",
@@ -295,9 +295,9 @@
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/UserConfigStore.cs",
-      "bytes": 2758,
+      "bytes": 4793,
       "mode": "0644",
-      "sha256": "a518cf57c4afff3ae2a06f454c1b696b774ababfbffe3b892097d8cf7faec296"
+      "sha256": "8180b62ab8bb1d0e7d033348c33359bb409ad53a215fa9f616e730b871689cae"
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/WindowsSettings.cs",
@@ -313,9 +313,9 @@
     },
     {
       "path": "authority-host/windows/README.md",
-      "bytes": 12290,
+      "bytes": 13465,
       "mode": "0644",
-      "sha256": "0b39484aaca8196dbdcc978e25790ec67ff8263cece77ce0c6c70020d76358ed"
+      "sha256": "2dfe724e7b91f3b98d6d35c12d0e8150a4f625ecfdadbc82291979fb2d53acbe"
     },
     {
       "path": "authority-host/windows/install-release.ps1",
@@ -351,7 +351,7 @@
       "path": "package.json",
       "bytes": 3732,
       "mode": "0644",
-      "sha256": "c27eea2478cf5038c53e76c70c9cdb3347898044e0d335aa1e9d45635c359223"
+      "sha256": "29b875913c521f69ff18669de0f504d1e57f59cc2995d5c8f6f643ef1e8a2ec4"
     },
     {
       "path": "references/agent-brief.md",
@@ -361,9 +361,9 @@
     },
     {
       "path": "references/agent-debug-trace.md",
-      "bytes": 11467,
+      "bytes": 11947,
       "mode": "0644",
-      "sha256": "fac2a97af5ea06c3de946506cf7e9bb71811dd116973091405cd4353288322df"
+      "sha256": "7bba26239b3a9d6db1c5c0cb23fc85f4d36cc8ac7d8ea1769e4e131dc50a081e"
     },
     {
       "path": "references/agent-progress-watchdog.md",
@@ -445,9 +445,9 @@
     },
     {
       "path": "references/configuration.md",
-      "bytes": 5463,
+      "bytes": 5743,
       "mode": "0644",
-      "sha256": "7766b4c001960c3d52fa17597f69153c4a968019229e317f66340ccb39fbc2b9"
+      "sha256": "0cfd8fa90efc9441b9f4a552f6bc48df2c75637253c790c841502d9c9bd05145"
     },
     {
       "path": "references/consolidate-prs.md",
@@ -925,9 +925,9 @@
     },
     {
       "path": "scripts/check-syntax.mjs",
-      "bytes": 1666,
+      "bytes": 2614,
       "mode": "0755",
-      "sha256": "2fc5ca845ce62dfcfbff11fc14c41f22cc5651491382378c86af618ce293e2a8"
+      "sha256": "28610212460dc8f892a0e5711275652d348aafb8dd2bb69d2da9c8c964284067"
     },
     {
       "path": "scripts/ci-forensics.mjs",
@@ -1063,9 +1063,9 @@
     },
     {
       "path": "scripts/github-delivery-cli.mjs",
-      "bytes": 18837,
+      "bytes": 18775,
       "mode": "0755",
-      "sha256": "c4cc5a21075b14c1bfe9ea1bfc7c4bc5151be9e0ebb0bf1152a80208104c1778"
+      "sha256": "37df353282846071c5bcd97f3d79bbb921d799c6f4c03524c1a6377bcc1922cb"
     },
     {
       "path": "scripts/github-delivery-config.mjs",
@@ -1345,9 +1345,9 @@
     },
     {
       "path": "scripts/lib/config-command.mjs",
-      "bytes": 2742,
+      "bytes": 3223,
       "mode": "0755",
-      "sha256": "6132618d561fcd931782a90fa51cc4b07cf8ac0ad4eda35382922bd78bfe191e"
+      "sha256": "3768097bc489f9b8ca290dba1149de33330796b7a3a006d271eb15d0510ea6b1"
     },
     {
       "path": "scripts/lib/content-preserving-rewrite.mjs",
@@ -1411,9 +1411,9 @@
     },
     {
       "path": "scripts/lib/distribution.mjs",
-      "bytes": 29619,
+      "bytes": 29950,
       "mode": "0755",
-      "sha256": "4519fadc63af304912e2af87e879050f615d953f92a9573701543cd082f69400"
+      "sha256": "0ccd0879bc94fe1c1bd930c91974be5d0507a42ade6d87118b819a4320baac47"
     },
     {
       "path": "scripts/lib/eval-contracts.mjs",
@@ -1579,9 +1579,9 @@
     },
     {
       "path": "scripts/lib/local-ci-evidence.mjs",
-      "bytes": 9946,
+      "bytes": 10192,
       "mode": "0755",
-      "sha256": "bd303b309c624988acffd66df7e7c92c0c99c69efd828af9414d77875913f1c8"
+      "sha256": "105af6419f33c7929b8d442f789580b626045cf20b19a1423d44f3b06bf4bd2b"
     },
     {
       "path": "scripts/lib/merge-boundary.mjs",
@@ -1987,9 +1987,9 @@
     },
     {
       "path": "scripts/lib/trace-analyze.mjs",
-      "bytes": 9102,
+      "bytes": 9291,
       "mode": "0755",
-      "sha256": "3f06f6907fd551b3a483920f4b606609c93fe67ac11e49dae3d1fd574ed464c3"
+      "sha256": "b9db83985ee77b8ea4c8f2d71d497c9b3a680d5fa2041c6458b129d3ce3baad6"
     },
     {
       "path": "scripts/lib/update-user-experience.mjs",
