@@ -78,11 +78,10 @@ scattering generic props or adding global wear. Use a material family for
 coherence and vary finish by part and use. Spend detail on a silhouette, joint,
 or close surface the working views can actually reveal.
 
-If Blender suits the question, an available authorized Blender MCP connection can
-inspect the scene, run authored Blender Python where useful, and show the actual
-camera view after edits. Direct Blender editing or a local Python render can do
-the same work without MCP; use another suitable medium when it answers the question. An authorized image generator can supply a specific image or colour
-texture on an authored asset. Place it in the scene and inspect its scale and
+For an authored Blender scene, use the matching
+[optional tool route](optional-design-tools.md) to inspect the source and verify
+the final camera frame. An authorized image generator can supply a specific
+image or colour texture on an authored asset. Place it in the scene and inspect its scale and
 lighting with its surroundings; it is not evidence of geometry or interaction.
 
 Use the whole working frame to revise the arrangement, and take a targeted close

@@ -1,7 +1,8 @@
 # Paper as a 2D working canvas
 
-Use an already available Paper MCP connection when the user has selected a
-Paper design file for a 2D study or handoff. The useful question is one a
+Use an already available Paper MCP connection when the request or the
+active project's approved workflow identifies its authorized canvas for the
+2D study or handoff. No separate Paper command is needed. Choose a question a
 still layout can answer: for example, can someone compare a signal with its
 source without losing the selected item at the narrower working width?
 If the question is already settled, or needs real input, state or 3D geometry,
