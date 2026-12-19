@@ -504,7 +504,6 @@ button {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-}
 
 .memory-row.is-active {
   background: #102023;
