@@ -12,6 +12,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { captureOwnerTurnApproval } from "./codex-preedit-guard.mjs";
 import { resolveNestedProofPath } from "./proof-lookup.mjs";
+import { beginDesignScope, inspectDesignScope, isDuplicateDesignPrompt, prepareDesignScope } from "./codex-design-scope.mjs";
 
 const PATH_RE = /(?:^|[\\/])design-with-ai[\\/]SKILL\.md/i;
 const MODIFY = /\b(?:improve-existing|restyle-existing|redesign-existing|build-product-surface|verbesser(?:e|n|ung|t)?|überarbeit(?:e|en|ung)|optimier(?:e|en|ung)|redesign|rework|restyle|polish|implement|make .{0,35}better|fix .{0,35}(?:ui|design)|update .{0,35}(?:ui|design)|improve .{0,35}(?:ui|design))\b/i;
@@ -163,13 +164,30 @@ export function recordTurnHook(event, {
 
     let entry;
     if (event.hook_event_name === "UserPromptSubmit") {
+      if (existsSync(target) && isDuplicateDesignPrompt(event, {
+        root, now, journalScope: readTurnContext(event, { root, now })?.designScope,
+      })) return { recorded: false, cause: "SAME_DESIGN_TURN" };
       let ownerIntent=null;
       try{ownerIntent=captureOwnerTurnApproval(event,preEditRoot?{root:preEditRoot}:{});}catch{}
       entry = { kind: "prompt", at: new Date(now).toISOString(), ...classifyPrompt(event.prompt), ...(ownerIntent?{modifying:true,explicit:true,structuralRequired:true}:{}) };
-      // Start the current turn fresh: never reuse a previous prompt or gate.
+      const readOnly = READ_ONLY_ROUTE.test(event.prompt?.trim() ?? "");
+      const offerStart = entry.modifying && (entry.explicit || DESIGN_SCOPE.test(event.prompt ?? ""));
+      let prepared;
+      try { prepared = prepareDesignScope(event, { root, now, readOnly }); }
+      catch { prepared = null; }
+      if (prepared) entry.scopeRevision = { promptHash: prepared.promptHash, required: prepared.decision === "pending" };
+      // Publish the prompt revision before the scope record so Stop can reject an older binding.
       writeFileSync(target, JSON.stringify(entry) + "\n", { mode: 0o600, flag: "w" });
       cleanup(dir, now);
-      return { recorded: true, cause: "PROMPT_CONTEXT" };
+      let additionalContext = null;
+      try {
+        additionalContext = beginDesignScope(event, { root, now, offerStart, readOnly, prepared });
+      } catch {
+        if (entry.scopeRevision?.required) {
+          additionalContext = "Design-with-AI scope could not be recorded for the current prompt. Do not reuse the previous scope or claim verification; report NOT_VERIFIED if scope cannot be registered.";
+        }
+      }
+      return { recorded: true, cause: "PROMPT_CONTEXT", ...(additionalContext ? { additionalContext } : {}) };
     }
     const command = commandText(event);
     const toolName = String(event.tool_name ?? "");
@@ -228,6 +246,11 @@ export function readTurnContext(event, {
       .slice(-8).map(x => x.options);
     const proofHints = parsed.filter(x => x.kind === "proof-hint" && token(x.proofPath))
       .slice(-8).map(x => x.proofPath);
+    const scope = inspectDesignScope(event, { root, now });
+    const revision = parsed[0].scopeRevision;
+    const matchesRevision = !revision || (scope?.promptHash === revision.promptHash &&
+      scope.openedAt === Date.parse(parsed[0].at));
+    const designScope = matchesRevision ? scope : revision.required ? { decision: "pending" } : null;
     return {
       userBoundary: true, userPrompt: "", promptAt: parsed[0].at, modifying: parsed[0].modifying,
       explicit: parsed[0].explicit,
@@ -238,6 +261,7 @@ export function readTurnContext(event, {
       projectPatched: parsed.some(x => x.kind === "project-patch"),
       readsSkill: parsed.some(x => x.kind === "skill"),
       gateCommands, proofHints, confidence: "NATIVE_TURN_EVENTS",
+      designScope,
     };
   } catch { return null; }
 }
@@ -249,7 +273,13 @@ async function main() {
       raw += chunk;
       if (raw.length > MAX_INPUT) throw new Error("Too much hook input");
     }
-    recordTurnHook(JSON.parse(raw));
+    const event = JSON.parse(raw);
+    const result = recordTurnHook(event);
+    if (event.hook_event_name === "UserPromptSubmit" && result.additionalContext) {
+      process.stdout.write(JSON.stringify({ hookSpecificOutput: {
+        hookEventName: "UserPromptSubmit", additionalContext: result.additionalContext,
+      } }) + "\n");
+    }
   } catch { /* fail open; never report a tool hook failure for diagnostic state */ }
   // Successful empty stdout is supported by both UserPromptSubmit and
   // PostToolUse. Do not send unsupported continuation fields to tool hooks.

@@ -36,9 +36,9 @@ test("UserPromptSubmit stores only scope flags, not user prompt or IDs", () => f
   const sent = f.prompt("Verbessere die UI mit design-with-ai. secret API key abcdef");
   assert.equal(recordTurnHook(sent, { root: f.stateRoot }).recorded, true);
   const entries = readdirSync(f.stateRoot);
-  assert.equal(entries.length, 1);
-  assert.match(entries[0], /^[a-f0-9]{64}\.jsonl$/);
-  const state = readFileSync(join(f.stateRoot, entries[0]), "utf8");
+  assert.equal(entries.length, 3);
+  assert.equal(entries.filter(name => /^[a-f0-9]{64}\.jsonl$/.test(name)).length, 1);
+  const state = entries.map(name => readFileSync(join(f.stateRoot, name), "utf8")).join("");
   for (const secret of ["API key", "abcdef", "session-1", "turn-1", f.root]) {
     assert.equal(state.includes(secret), false, "leaked: " + secret);
   }
