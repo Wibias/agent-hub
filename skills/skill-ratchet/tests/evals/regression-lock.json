@@ -18,5 +18,37 @@
   {
     "id": "R-plugin-cache-readonly-2026-10-24",
     "sha256": "3007cca7bbd61bab6c3931da7ac7995d6c3247daeb2c693791ddd1750cf02470"
+  },
+  {
+    "id": "R-threshold-2026-12-19",
+    "sha256": "dcb81f66f4850b823ed42dafe459771a62c370344336355155ec7088660dd302"
+  },
+  {
+    "id": "R-options-2026-12-19",
+    "sha256": "418a7148681157d681aea0427f9d6963445478d2bc5aed13af0b3b35319c4bb8"
+  },
+  {
+    "id": "R-receipt-shape-2026-12-19",
+    "sha256": "b54a66431851a4d2f4608c7be7efd2258a81bec8a3cf461c3e07676f406540c6"
+  },
+  {
+    "id": "R-distinct-models-2026-12-19",
+    "sha256": "c592232638b7668d4fed40ab0c9749697f50dbb0ac9ca8aa948ed1414b468644"
+  },
+  {
+    "id": "R-case-ids-2026-12-19",
+    "sha256": "967844e48e9a27101f6c4720db0b97b9910e6050e15237d4e979eee3f7ef3fe3"
+  },
+  {
+    "id": "R-exclusion-2026-12-19",
+    "sha256": "6582576b9218b58225f876bbebe27ea86c4eda98aae55c8b84a3ad49eb623ba5"
+  },
+  {
+    "id": "R-review-commit-2026-12-19",
+    "sha256": "71facb66f7797be6879ace401056439be630c8bfd4f90fd3790890f9e75f230d"
+  },
+  {
+    "id": "R-case-shape-2026-12-19",
+    "sha256": "fa8a0bba26632c5647576d73fb2088b4d528ad58f8897c622ad9a1bc604485eb"
   }
 ]

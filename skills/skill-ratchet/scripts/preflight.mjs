@@ -2,8 +2,8 @@ import { homedir, tmpdir } from 'node:os';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
-  isExcluded, isInside, parseFrontmatter, pathExists, readText, score,
-  similarity, tokenize, walkFiles,
+  isExcluded, isInside, mapInventory, parseFrontmatter, pathExists, readText, score,
+  similarity, splitDiscovery, tokenize, walkFiles,
 } from './shared.mjs';
 
 function addRoot(roots, label, candidatePath, kind, priority, caller = false, mutationPolicy = null) {
@@ -29,24 +29,16 @@ async function candidateFromFile(filePath, source, kind, priority, discoveryOnly
     const metadata = parseFrontmatter(text);
     const name = metadata.name || path.basename(path.dirname(filePath));
     const description = metadata.description || '';
-    let surface;
-    let negative = '';
-    const negativeMatch = description.match(/^([\s\S]*?)\bdo not use for:\s*([\s\S]*)$/i);
-    if (discoveryOnly && negativeMatch) {
-      surface = `${name} ${name} ${name} ${negativeMatch[1]}`;
-      negative = negativeMatch[2];
-    } else {
-      surface = discoveryOnly
-        ? `${name} ${name} ${name} ${description}`
-        : `${name} ${name} ${name} ${description} ${text}`;
-    }
+    const { positive, negative } = discoveryOnly
+      ? splitDiscovery(description)
+      : { positive: `${description} ${text}`, negative: '' };
     return {
       path: filePath,
       source_root: source,
       kind,
       priority,
       canonical: name.toLowerCase(),
-      tokens: tokenize(surface),
+      tokens: tokenize(`${name} ${positive}`),
       negative_tokens: tokenize(negative),
       ...(mutationPolicy ? { mutation_policy: mutationPolicy } : {}),
       security_flags: [
@@ -76,7 +68,7 @@ export async function runPreflight(options) {
   const started = Date.now();
   const threshold = options.threshold ?? 0.4;
   if (!options.query?.trim()) throw new Error('preflight requires a non-empty query');
-  if (threshold < 0 || threshold > 1) throw new Error('threshold must be between 0 and 1');
+  if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) throw new Error('threshold must be between 0 and 1');
 
   const roots = { items: [], warnings: [] };
   const agentsHome = process.env.AGENTS_HOME || path.join(homedir(), '.agents');
@@ -149,30 +141,19 @@ export async function runPreflight(options) {
       continue;
     }
     const files = await walkFiles(root.path);
-    for (const file of files) {
-      if ((root.kind === 'skills' || root.kind === 'mixed') && path.basename(file) === 'SKILL.md') {
-        const candidate = await candidateFromFile(
-          file,
-          root.label,
-          'skill',
-          root.priority,
-          options.discoveryOnly,
-          root.mutation_policy,
-        );
-        if (candidate) candidates.push(candidate);
-      }
-      if ((root.kind === 'rules' || root.kind === 'mixed') && path.basename(file) !== 'SKILL.md' && ['.md', '.mdc'].includes(path.extname(file))) {
-        const candidate = await candidateFromFile(
-          file,
-          root.label,
-          'rule',
-          root.priority,
-          options.discoveryOnly,
-          root.mutation_policy,
-        );
-        if (candidate) candidates.push(candidate);
-      }
-    }
+    const matches = files.filter((file) => {
+      if (path.basename(file) === 'SKILL.md') return root.kind !== 'rules';
+      return root.kind !== 'skills' && ['.md', '.mdc'].includes(path.extname(file));
+    });
+    const entries = await mapInventory(matches, (file) => candidateFromFile(
+      file,
+      root.label,
+      path.basename(file) === 'SKILL.md' ? 'skill' : 'rule',
+      root.priority,
+      options.discoveryOnly,
+      root.mutation_policy,
+    ));
+    for (const entry of entries) if (entry) candidates.push(entry);
   }
 
   const queryTokens = tokenize(options.query);

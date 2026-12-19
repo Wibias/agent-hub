@@ -1,12 +1,12 @@
 ---
 name: diagnose
 description: >-
-  Diagnose defects that resist normal first-pass debugging, including repeated
-  false-success writes, concurrency failures, and performance regressions. Use
-  after an initial debugging pass fails, when repeated fixes share a material
-  assumption, when a write reports success but did not land, or when the user
-  explicitly asks for Diagnose. Not for straightforward first-pass bugs or
-  interface-design friction.
+  Diagnose hard failures that persist after a first debugging pass, including
+  backend crashes, concurrency failures, and performance regressions. Use for
+  false-success writes when a tool reports success but the file or state stays
+  unchanged, when repeated fixes share a material assumption, or when the user
+  explicitly asks for Diagnose. Not for straightforward bugs or interface-design
+  friction.
 ---
 
 # Diagnose

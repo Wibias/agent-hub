@@ -7,6 +7,44 @@ import test from 'node:test';
 
 const execFileAsync = promisify(execFile);
 
+test('misspelled evidence and misplaced options cannot silently downgrade the gate', async () => {
+  const cli = fileURLToPath(new URL('../scripts/skill-ratchet.mjs', import.meta.url));
+  const skill = fileURLToPath(new URL('../', import.meta.url));
+  for (const option of ['--run-evidnce', '--evidence']) {
+    await assert.rejects(execFileAsync(process.execPath, [
+      cli, 'validate', '--skill-root', skill, option, 'reviews',
+    ]), (error) => {
+      assert.equal(error.code, 1);
+      assert.ok(error.stderr.includes(option), error.stderr);
+      assert.equal(error.stdout, '');
+      return true;
+    });
+  }
+});
+
+test('help flags never require a value or run an inventory', async () => {
+  const cli = fileURLToPath(new URL('../scripts/skill-ratchet.mjs', import.meta.url));
+  for (const args of [['--help'], ['preflight', '--help'], ['validate', '-h']]) {
+    const { stdout } = await execFileAsync(process.execPath, [cli, ...args]);
+    assert.match(stdout, /preflight --query/);
+    assert.match(stdout, /validate --skill-root/);
+  }
+});
+
+test('preflight rejects invalid thresholds instead of reporting a successful empty inventory', async () => {
+  const cli = fileURLToPath(new URL('../scripts/skill-ratchet.mjs', import.meta.url));
+  for (const threshold of ['invalid', ' ', 'Infinity', '-0.1', '1.1']) {
+    await assert.rejects(execFileAsync(process.execPath, [
+      cli, 'preflight', '--no-defaults', '--query', 'widget', '--threshold', threshold, '--json',
+    ]), (error) => {
+      assert.equal(error.code, 1);
+      assert.match(error.stderr, /threshold/);
+      assert.equal(error.stdout, '');
+      return true;
+    });
+  }
+});
+
 test('repository Skill Ratchet CLI exposes deterministic preflight and validate only', async () => {
   const testsDir = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(testsDir, '../../..');

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { readdir, readFile, readlink, stat } from 'node:fs/promises';
@@ -15,7 +16,8 @@ const REQUIRED_FIELDS = [
 
 async function nonEmpty(target) {
   try {
-    return (await stat(target)).size > 0;
+    const info = await stat(target);
+    return info.isFile() && info.size > 0;
   } catch {
     return false;
   }
@@ -65,7 +67,32 @@ async function computeSkillDigest(skillRoot) {
     }
     hash.update('\0');
   }
-  return hash.digest('hex');
+  return { digest: hash.digest('hex'), files: entries.map((entry) => entry.relative) };
+}
+
+function verifyReviewedRevision(skillRoot, revision, files, errors) {
+  const env = { ...process.env, GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1', GIT_OPTIONAL_LOCKS: '0' };
+  for (const key of ['GIT_DIR', 'GIT_COMMON_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete env[key];
+  const git = (...args) => execFileSync('git', ['-c', 'core.fsmonitor=false', ...args], {
+    cwd: skillRoot, env, windowsHide: true, timeout: 15_000, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  try {
+    if (git('cat-file', '-t', revision).trim() !== 'commit') {
+      errors.push('Review revision must identify a Git commit');
+      return;
+    }
+    // A worktree diff alone misses untracked files included in the skill digest.
+    const tracked = new Set(git('ls-tree', '-r', '-z', '--name-only', revision, '--', '.').split('\0'));
+    if (files.some((file) => !tracked.has(file))) {
+      errors.push('Review revision does not contain every file in the target skill');
+      return;
+    }
+    git('diff', '--quiet', '--no-ext-diff', '--no-textconv', revision, '--', '.');
+  } catch (error) {
+    errors.push(error.status === 1
+      ? 'Review revision differs from the current target skill'
+      : `Cannot verify review revision as a local commit in the target skill repository (${error.code ?? error.status})`);
+  }
 }
 
 function validateCase(row, label, errors, includeAdded = false) {
@@ -75,8 +102,14 @@ function validateCase(row, label, errors, includeAdded = false) {
   for (const field of ['id', 'category', 'invocation', 'prompt', 'scenario']) {
     if (typeof row[field] !== 'string' || !row[field].trim()) errors.push(`${label} '${row.id || '<no id>'}' has invalid '${field}'`);
   }
+  const nonBlank = (value) => typeof value === 'string' && value.trim().length > 0;
+  if (row.expected_skill !== null && !nonBlank(row.expected_skill)) {
+    errors.push(`${label} '${row.id}' expected_skill must be a non-empty string or null`);
+  }
   for (const field of ['expected_resources', 'unnecessary_resources', 'assertion_ids']) {
-    if (!Array.isArray(row[field])) errors.push(`${label} '${row.id || '<no id>'}' '${field}' must be an array`);
+    if (!Array.isArray(row[field]) || !row[field].every(nonBlank)) {
+      errors.push(`${label} '${row.id}' '${field}' must be an array of non-empty strings`);
+    }
   }
   if (!row.assertion_ids?.length) errors.push(`${label} '${row.id || '<no id>'}' requires at least one assertion ID`);
   if (includeAdded && (typeof row.added !== 'string' || !row.added.trim())) errors.push(`${label} '${row.id || '<no id>'}' missing 'added'`);
@@ -103,18 +136,28 @@ async function readReceipt(runDir, filename, errors) {
   try {
     const info = await stat(target);
     if (!info.isFile()) throw new Error('not a file');
-    return JSON.parse(await readFile(target, 'utf8'));
+    const receipt = JSON.parse(await readFile(target, 'utf8'));
+    if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) {
+      errors.push(`review receipt '${filename}' must be a JSON object`);
+      return null;
+    }
+    return receipt;
   } catch (error) {
     errors.push(`review receipt missing '${filename}': ${error.message}`);
     return null;
   }
 }
 
+function modelId(receipt) {
+  return typeof receipt?.model === 'string' ? receipt.model.trim().toLowerCase() : '';
+}
+
 function validateReceipt(receipt, slotName, metadata, dataCases, expectedSkillDigest, errors) {
   if (!receipt) return;
   if (receipt.skill !== metadata.name) errors.push(`${slotName} review skill '${receipt.skill}' does not match '${metadata.name}'`);
   if (receipt.slot !== slotName) errors.push(`${slotName} review has slot '${receipt.slot}', expected '${slotName}'`);
-  if (!receipt.model || /^(?:unknown|placeholder|model[-_ ]?[ab12]?)$/i.test(receipt.model)) {
+  const model = modelId(receipt);
+  if (!model || /^(?:unknown|placeholder|model[-_ ]?[ab12]?)$/.test(model)) {
     errors.push(`${slotName} review lacks a concrete model`);
   }
   if (typeof receipt.revision !== 'string' || !/^[0-9a-f]{40}$/i.test(receipt.revision)) {
@@ -130,13 +173,18 @@ function validateReceipt(receipt, slotName, metadata, dataCases, expectedSkillDi
 
   const rows = Array.isArray(receipt.cases) ? receipt.cases : [];
   if (!Array.isArray(receipt.cases)) errors.push(`${slotName} review cases must be an array`);
-  const ids = rows.map((row) => row?.id).filter(Boolean);
-  const duplicateIds = ids.filter((id, index) => ids.indexOf(id) !== index);
-  for (const id of [...new Set(duplicateIds)]) errors.push(`${slotName} review has duplicate case '${id}'`);
-
   const expectedIds = dataCases.map((row) => row.id);
   const expected = new Set(expectedIds);
-  const reviewed = resultMap(rows);
+  const reviewed = new Map();
+  for (const row of rows) {
+    if (typeof row?.id !== 'string' || !row.id.trim()) {
+      errors.push(`${slotName} review case requires a non-empty ID`);
+      continue;
+    }
+    if (!expected.has(row.id)) errors.push(`${slotName} review contains undeclared case '${row.id}'`);
+    if (reviewed.has(row.id)) errors.push(`${slotName} review has duplicate case '${row.id}'`);
+    reviewed.set(row.id, row);
+  }
   for (const id of expectedIds) {
     const row = reviewed.get(id);
     if (!row) {
@@ -146,7 +194,6 @@ function validateReceipt(receipt, slotName, metadata, dataCases, expectedSkillDi
     if (row.result !== 'pass') errors.push(`${slotName} review case '${id}' is '${row.result}', expected pass`);
     if (typeof row.note !== 'string' || !row.note.trim()) errors.push(`${slotName} review case '${id}' requires a concise evidence note`);
   }
-  for (const id of ids) if (!expected.has(id)) errors.push(`${slotName} review contains undeclared case '${id}'`);
 }
 
 export async function validateSkill(options) {
@@ -160,8 +207,11 @@ export async function validateSkill(options) {
 
   const skillText = await readFile(skillMdPath, 'utf8');
   let skillDigest = null;
+  let skillFiles = [];
   try {
-    skillDigest = await computeSkillDigest(skillRoot);
+    const snapshot = await computeSkillDigest(skillRoot);
+    skillDigest = snapshot.digest;
+    skillFiles = snapshot.files;
   } catch (error) {
     errors.push(`Could not compute skill_digest: ${error.message}`);
   }
@@ -227,6 +277,7 @@ export async function validateSkill(options) {
     lock = JSON.parse(await readFile(lockPath, 'utf8'));
     if (!Array.isArray(lock)) throw new Error('root must be an array');
   } catch (error) {
+    lock = [];
     errors.push(`regression-lock.json invalid: ${error.message}`);
   }
   const rawRegressionLines = regressionText.split(/\r?\n/).filter((line) => line.trim());
@@ -234,7 +285,7 @@ export async function validateSkill(options) {
   for (const line of rawRegressionLines) {
     try {
       const row = JSON.parse(line);
-      const entry = lock.find((candidate) => candidate.id === row.id);
+      const entry = lock.find((candidate) => candidate?.id === row.id);
       if (!entry) errors.push(`regression lock missing '${row.id}'`);
       else if (entry.sha256 !== sha256(line)) errors.push(`retained regression '${row.id}' was mutated`);
     } catch (error) {
@@ -256,16 +307,17 @@ export async function validateSkill(options) {
     validateReceipt(strong, 'strong', metadata, dataCases, skillDigest, errors);
     validateReceipt(weaker, 'weaker', metadata, dataCases, skillDigest, errors);
 
-    if (strong?.model && weaker?.model && strong.model.toLowerCase() === weaker.model.toLowerCase()) {
+    if (modelId(strong) && modelId(strong) === modelId(weaker)) {
       errors.push('strong and weaker reviews must use distinct concrete models');
     }
     if (strong?.revision && weaker?.revision && strong.revision !== weaker.revision) {
       errors.push('strong and weaker reviews must cover the same committed revision');
     }
-    if (strong?.skill_digest && weaker?.skill_digest
+    if (typeof strong?.skill_digest === 'string' && typeof weaker?.skill_digest === 'string'
       && strong.skill_digest.toLowerCase() !== weaker.skill_digest.toLowerCase()) {
       errors.push('strong and weaker reviews must cover the same skill_digest');
     }
+    if (!errors.length) verifyReviewedRevision(skillRoot, strong.revision, skillFiles, errors);
   }
 
   return {

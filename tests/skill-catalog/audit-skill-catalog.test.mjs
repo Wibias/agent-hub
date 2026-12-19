@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ async function writeSkill(root, folder, name, description, extra = '') {
   await writeFile(path.join(skillDir, 'SKILL.md'), `---\nname: ${name}\ndescription: >-\n  ${description}\n${extra}---\n\n# ${name}\n`, 'utf8');
 }
 
-async function runAudit(root, cases = []) {
+async function runAudit(root, cases = [], ...flags) {
   const casesPath = path.join(root, 'cases.jsonl');
   await writeFile(casesPath, cases.map((row) => JSON.stringify(row)).join('\n') + (cases.length ? '\n' : ''), 'utf8');
   const { stdout } = await execFileAsync(process.execPath, [
@@ -26,6 +26,7 @@ async function runAudit(root, cases = []) {
     '--skills-root', path.join(root, 'skills'),
     '--cases', casesPath,
     '--json',
+    ...flags,
   ], { cwd: repoRoot });
   return JSON.parse(stdout);
 }
@@ -148,6 +149,65 @@ test('explicit hyphenated redirect aliases do not also activate their shorter pr
   assert.equal(result.cases[0].actual_skill, 'babysit-pr');
   assert.equal(result.cases[0].ambiguous, false);
   assert.equal(result.cases[0].pass, true);
+});
+
+test('only exact, affirmative skill invocations activate restricted names and redirects', async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), 'skill-catalog-mentions-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await writeSkill(root, 'trace', 'trace', 'Explicit-only diagnostic specialist.');
+  await writeSkill(root, 'trace-log', 'trace-log', 'Explicit-only log specialist.');
+  await writeSkill(root, 'watch', 'watch', 'Redirect for the explicit watch alias.');
+  const result = await runAudit(root, [
+    { id: 'D1', prompt: 'Use trace-log', expected_skill: 'trace-log' },
+    { id: 'D2', prompt: '/trace-log please', expected_skill: 'trace-log' },
+    { id: 'N1', prompt: 'Run trace-extra', expected_skill: null },
+    { id: 'N2', prompt: 'Do not use /watch', expected_skill: null },
+    { id: 'N3', prompt: "Don't invoke watch", expected_skill: null },
+    { id: 'N4', prompt: 'Never run /trace-log', expected_skill: null },
+    { id: 'N5', prompt: 'Inspect the other-trace skill', expected_skill: null },
+    { id: 'N6', prompt: 'Avoid watch', expected_skill: null },
+    { id: 'N7', prompt: 'Do not trigger watch', expected_skill: null },
+    { id: 'N8', prompt: 'Explain what the watch alias means', expected_skill: null },
+    { id: 'D3', prompt: 'Please use /watch on this PR', expected_skill: 'watch' },
+    { id: 'D4', prompt: 'watch this PR', expected_skill: 'watch' },
+    { id: 'D5', prompt: 'Use $trace-log for this issue', expected_skill: 'trace-log' },
+  ]);
+  assert.deepEqual(result.cases.filter((row) => !row.pass).map((row) => row.id), []);
+  const lowered = await runAudit(root, [
+    { id: 'N9', prompt: 'Avoid watch', expected_skill: null },
+    { id: 'N10', prompt: 'Never use trace', expected_skill: null },
+  ], '--threshold', '0.1');
+  assert.equal(lowered.summary.case_failures, 0);
+});
+
+test('tied candidates stay ambiguous and sort by active owner then name', async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), 'skill-catalog-tied-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await writeSkill(root, 'alpha', 'alpha', 'Explicit-only diagnostics.');
+  await writeSkill(root, 'beta', 'beta', 'Explicit-only diagnostics.');
+  await writeSkill(root, 'alias', 'alias', 'Redirect for the explicit alias.');
+  const result = await runAudit(root, [
+    { id: 'D1', prompt: '/beta /alpha /alias', expected_skill: 'alpha' },
+  ]);
+  const [row] = result.cases;
+  assert.deepEqual(row.candidates.map((entry) => entry.name), ['alpha', 'beta', 'alias']);
+  assert.equal(row.ambiguous, true);
+  assert.equal(row.pass, false);
+});
+
+test('strict audits require a nonempty case set with unique IDs and meaningful prompts', async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), 'skill-catalog-strict-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const row = { id: 'N1', prompt: 'Explain photosynthesis', expected_skill: null };
+  await assert.rejects(runAudit(root, [row], '--strict'), /no routable skills/i);
+  await writeSkill(root, 'trace', 'trace', 'Explicit-only diagnostic specialist.');
+  await assert.rejects(runAudit(root, [], '--strict'), /no routing cases/i);
+  await assert.rejects(runAudit(root, [row, row], '--strict'), /duplicate.*N1/i);
+  await assert.rejects(runAudit(root, [{ ...row, prompt: ' ' }], '--strict'), /prompt/i);
+  await assert.rejects(runAudit(root, [{ ...row, expected_skill: ' ' }], '--strict'), /expected_skill/);
+  await assert.rejects(runAudit(root, [row], '--threshold', ' '), /threshold/);
+  assert.equal((await runAudit(root, [row], '--threshold', '0')).cases[0].actual_skill, null);
+  assert.equal((await runAudit(root, [row], '--strict')).cases[0].pass, true);
 });
 
 test('explicit-only active specialist routes only when its exact skill name is invoked', async () => {
