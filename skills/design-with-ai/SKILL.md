@@ -155,6 +155,7 @@ other conditional resources.
 - references/source-evidence.md -- when to read: when the non-motion workflow meets the evidence trigger in hard-invariants.md
 - references/reference-library.md -- when to read: specific inspiration/construction question as useful; after source-evidence when the formal evidence trigger applies
 - references/penpot-integration.md -- when to read: resolved target/source is a Penpot file, design system, or MCP session for product-design work
+- references/paper-canvas.md -- when to read: an explicitly selected Paper design file is the working canvas for a 2D concept or design handoff; otherwise use the ordinary design route
 - references/design-guidance.md -- when to read: unresolved chart/native/interaction/text-layout/accessibility guidance question
 - references/ux-copy-research-evidence.md -- when to read: actual UI copy defect or supplied user research that affects a resolved product interface
 - references/perceptual-hierarchy.md -- when to read: concrete hierarchy, grouping, figure/ground, or visual-salience question remains unresolved
