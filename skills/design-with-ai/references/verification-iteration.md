@@ -65,9 +65,11 @@ turn can register `inspect` without evidence arguments; it authorizes no edits.
 Reuse unchanged evidence only where it still applies. The existing Stop check
 requires the bound baseline and project root, not just a newly created proof.
 For non-Git native projects, pass the actual project path as `--source-root`
-when running the verification gate and keep the baseline, receipt and proof
-under the project's `.design-with-ai/` so Stop can find them even if the host
-does not expose nested tool results. Build candidates as needed for inspection;
+when running the verification gate. Keep the receipt and proof under the
+product's `.design-with-ai/` so Stop can find them even if the host does not
+expose nested tool results. The exact frozen baseline may stay in the current
+workspace outside the product if it is still bound to this scope and its path
+does not pass through a linked subdirectory. Build candidates as needed for inspection;
 do not call a handoff verified before the gate passes. If host registration is
 unavailable, use ordinary verification and disclose that native scope
 enforcement was not checked.
