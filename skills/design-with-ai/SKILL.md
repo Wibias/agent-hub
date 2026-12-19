@@ -104,7 +104,7 @@ consumer contracts, not instructions to run a product workflow:
 
 Choose tools by the question and its authorized source or destination, not by
 whether the user names a tool. For a useful bounded canvas, design-source,
-authored scene or frame-review step, use the matching
+authored scene, frame review or targeted browser diagnosis, use the matching
 [optional tool route](references/optional-design-tools.md). Otherwise work
 in the project's existing medium without probing those tools.
 Use the Creative Library via `references/reference-library.md` for specific
@@ -158,7 +158,7 @@ other conditional resources.
 - references/source-evidence.md -- when to read: when the non-motion workflow meets the evidence trigger in hard-invariants.md
 - references/reference-library.md -- when to read: specific inspiration/construction question as useful; after source-evidence when the formal evidence trigger applies
 - references/penpot-integration.md -- when to read: resolved target/source is a Penpot file, design system, or MCP session for product-design work
-- references/optional-design-tools.md -- when to read: a resolved editable 2D canvas, design file, authored 3D scene, or product-motion capture could answer an in-scope question
+- references/optional-design-tools.md -- when to read: a resolved editable 2D canvas, design file, authored 3D scene, product-motion capture, or targeted browser trace could answer an in-scope question
 - references/paper-canvas.md -- when to read: the task or project identifies the authorized Paper destination for a 2D study or design handoff
 - references/design-guidance.md -- when to read: unresolved chart/native/interaction/text-layout/accessibility guidance question
 - references/ux-copy-research-evidence.md -- when to read: actual UI copy defect or supplied user research that affects a resolved product interface
