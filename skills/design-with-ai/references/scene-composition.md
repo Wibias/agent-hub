@@ -26,8 +26,10 @@ on that same product state. A local sightline or reach improvement is evidence
 for that relationship, not for the whole workflow.
 Preserve the job on smaller devices, not the same composition.
 
-If Paper is the chosen medium for a 2D study, use the [Paper canvas](paper-canvas.md)
-on the selected file. Otherwise keep working directly in the project's medium.
+If an editable 2D study could change the decision and the task or project
+identifies an authorized canvas, use the matching
+[optional tool route](optional-design-tools.md). Otherwise keep working directly
+in the project's medium.
 
 When a real state change opens or changes the work, try it on the object
 before planning a camera move. Hold the working view still. Keep a familiar
