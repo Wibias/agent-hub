@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "id": "R-catalog-D4-2026-12-19",
+    "sha256": "cf50caede1f52cb1e653a9963b258b3277f77c046e565efbeb1c78abb348bea9"
+  },
+  {
+    "id": "R-catalog-D23-2026-12-19",
+    "sha256": "cd74d2515a65a31dc5cdf9dce3aae1784af1c641b688feace7fd8539465b8fb6"
+  }
+]

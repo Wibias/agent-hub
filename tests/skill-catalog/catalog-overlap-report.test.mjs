@@ -29,6 +29,11 @@ test('default cases only target owners in the Hub tree; non-Hub expectations are
     assert.equal(catalog.has(row.expected_skill), false, row.id);
   }
   assert.ok(catalog.has('babysit-pr') && catalog.has('review-security'));
+  for (const id of ['D4', 'D23']) {
+    const row = local.cases.find((entry) => entry.id === id);
+    assert.equal(row?.actual_skill, 'diagnose', `${id} must reach Diagnose`);
+    assert.equal(row.pass, true, `${id} must have one clear owner`);
+  }
 });
 
 test('the overlap report agrees with the live Hub inventory and audit cases', async () => {

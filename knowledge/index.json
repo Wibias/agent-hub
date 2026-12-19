@@ -270,22 +270,22 @@
       "harness": "agents",
       "scope": "global",
       "name": "diagnose",
-      "description": "Diagnose defects that resist normal first-pass debugging, including repeated false-success writes, concurrency failures, and performance regressions. Use after an initial debugging pass fails, when repeated fixes share a material assumption, when a write reports success but did not land, or when the user explicitly asks for Diagnose. Not for straightforward first-pass bugs or interface-design friction.",
+      "description": "Diagnose hard failures that persist after a first debugging pass, including backend crashes, concurrency failures, and performance regressions. Use for false-success writes when a tool reports success but the file or state stays unchanged, when repeated fixes share a material assumption, or when the user explicitly asks for Diagnose. Not for straightforward bugs or interface-design friction.",
       "tags": [
         "diagnose"
       ],
       "triggers": [
-        "Diagnose defects that resist normal first-pass debugging",
-        "including repeated false-success writes",
+        "Diagnose hard failures that persist after a first debugging pass",
+        "including backend crashes",
         "concurrency failures",
-        "and performance regressions. Use after an initial debugging pass fails",
+        "and performance regressions.",
+        "false-success writes when a tool reports success but the file or state stays unchanged",
         "when repeated fixes share a material assumption",
-        "when a write reports success but did not land",
-        "or when the user explicitly asks for Diagnose. Not for straightforward first-pass bugs or interface-design friction"
+        "or when the user explicitly asks for Diagnose. Not for straightforward bugs or interface-design friction"
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "0f06edf65daeef8452d3d77620ea2fb01bd806d6e535599d731791b0da395d50"
+      "contentHash": "49d258b605a536a2c621d1008e26cba3b73c9d7c97f76ab9808e626b7723e614"
     },
     {
       "id": "agents/diagram-design",
