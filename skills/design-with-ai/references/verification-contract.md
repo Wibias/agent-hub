@@ -72,6 +72,16 @@ must correspond to the current candidate, not a stale earlier build.
 Where behavior determines acceptance, check real interaction and status
 changes as well as appearance.
 
+**Single-line input text:** For new or visually affected single-line fields,
+inspect the empty placeholder (when present) and a representative entered
+value in the current rendered build, at relevant sizes and focus states.
+Check optical vertical centering and clearance above and below the visible
+glyphs inside the field, not just the control rectangle, line box, CSS, or
+accessibility bounds. Cover each distinct affected field treatment; do not
+apply this check to intentionally top-aligned multiline editors. Fix a
+visible offset or clipping and replay the same states before signing off.
+Record any unavailable state as `NOT_VERIFIED`, not a visual pass.
+
 For web targets with browser evaluation, use
 [Rendered web detector evidence](verification-web.md#rendered-web-detector-evidence).
 Otherwise continue with screenshots/live renders and mark DOM-derived

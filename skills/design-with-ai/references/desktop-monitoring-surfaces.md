@@ -64,10 +64,9 @@ unavailable. Review both the entire window and legible crops for:
   `renderInspection.kpiBottomCrowding` or
   `currentVisualObservations[].issueCode: "KPI_BOTTOM_CROWDING"`;
   never invent the exact pixel gap.
-- Placeholder and entered-text **vertical centering inside each visible
-  search/filter input**, not just alignment of the input rectangle with its
-  neighboring dropdown. Inspect text top/bottom breathing room and focus
-  state. Record `renderInspection.misalignedInputText` or
+- Apply [single-line input text verification](verification-contract.md#rendered-verification)
+  to the visible search/filter fields. Record
+  `renderInspection.misalignedInputText` or
   `currentVisualObservations[].issueCode: "INPUT_TEXT_VERTICAL_ALIGNMENT"`.
   If exact rendered glyph rectangles exist, `captures[].textInputs[]` may
   provide `{ id, field: [x,y,w,h], text: [x,y,w,h] }` for the
