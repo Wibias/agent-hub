@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  normalizeSlash, parseFrontmatter, readText, score, similarity, tokenize, walkFiles,
+  mapInventory, normalizeSlash, parseFrontmatter, readText, score, similarity, splitDiscovery, tokenize, walkFiles,
 } from '../skills/skill-ratchet/scripts/shared.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -26,21 +26,12 @@ function parseArgs(argv) {
     else if (arg === '--strict') options.strict = true;
     else if (arg === '--review-prompt') options.reviewPrompt = true;
     else if (arg === '--overlap-report') options.overlapReport = true;
-    else if (arg === '--threshold') options.threshold = Number(argv[++i]);
+    else if (arg === '--threshold') options.threshold = Number(argv[++i]?.trim() || NaN);
     else if (arg === '--help' || arg === '-h') options.help = true;
     else throw new Error(`Unknown argument: ${arg}`);
   }
   if (!(options.threshold >= 0 && options.threshold <= 1)) throw new Error('--threshold must be between 0 and 1');
   return options;
-}
-
-function splitDiscovery(description) {
-  const marker = description.match(/\b(?:do not use(?: merely)?(?: as (?:the )?entry[- ]?point)? (?:for|to)|not for)\s*:?\s*/i);
-  if (!marker?.index && marker?.index !== 0) return { positive: description, negative: '' };
-  return {
-    positive: description.slice(0, marker.index).trim(),
-    negative: description.slice(marker.index + marker[0].length).trim(),
-  };
 }
 
 function classification(filePath, metadata, description) {
@@ -52,41 +43,44 @@ function classification(filePath, metadata, description) {
   return 'active';
 }
 
-function exactAliasMention(prompt, name) {
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(^|[^a-z0-9_-])${escaped}([^a-z0-9_-]|$)`, 'i').test(prompt);
-}
+function invocationMatcher(name, kind, description) {
+  const redirect = kind === 'redirect';
+  if (!redirect && !/\bexplicit(?:-only|\s+only)\b|\buse only when\b/i.test(description)) return null;
 
-function explicitActiveInvocation(prompt, name) {
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const negated = new RegExp(`\\b(?:do not|don't|never)\\s+(?:use|run|invoke|apply)\\s+/?${escaped}\\b`, 'i');
-  if (negated.test(prompt)) return false;
-  return [
-    new RegExp(`\\b(?:use|run|invoke|apply)\\s+/?${escaped}\\b`, 'i'),
-    new RegExp(`(?:^|\\s)/${escaped}\\b`, 'i'),
-    new RegExp(`\\b${escaped}\\s+(?:skill|specialist|workflow)\\b`, 'i'),
-  ].some((pattern) => pattern.test(prompt));
+  const exact = '(?<![\\w-])' + escaped + '(?![\\w-])';
+  const verb = '\\b(?:use|run|invoke|apply|trigger)\\s+(?:the\\s+)?[/$]?';
+  const negated = new RegExp(
+    "(?:\\b(?:do not|don['’]t|never)\\s+" + verb + '|\\b(?:avoid|skip|without)\\s+(?:(?:using|running|invoking)\\s+)?[/$]?)' + exact, 'i',
+  );
+  const explicit = '(?:' + verb + '|(?:^|\\s)[/$])' + exact;
+  const named = redirect ? '^\\s*(?:please\\s+)?' + exact : exact + '\\s+(?:skill|specialist|workflow)\\b';
+  const invoked = new RegExp(explicit + '|' + named, 'i');
+  return (prompt) => !negated.test(prompt) && invoked.test(prompt);
 }
 
 async function loadCatalog(skillsRoot) {
   const files = (await walkFiles(skillsRoot)).filter((file) => path.basename(file) === 'SKILL.md');
-  const catalog = [];
-  for (const file of files) {
+  const catalog = await mapInventory(files, async (file) => {
     const text = await readText(file, 16384);
     const metadata = parseFrontmatter(text);
     const description = metadata.description ?? '';
     const name = metadata.name || path.basename(path.dirname(file));
     const split = splitDiscovery(description);
-    catalog.push({
+    const kind = classification(file, metadata, description);
+    const negatives = tokenize(split.negative);
+    for (const token of tokenize(name)) negatives.delete(token);
+    return {
       name,
       path: normalizeSlash(path.relative(repoRoot, file) || file),
       root_relative: normalizeSlash(path.relative(skillsRoot, file)),
       description,
-      classification: classification(file, metadata, description),
-      positive_tokens: tokenize(`${name} ${name} ${name} ${split.positive}`),
-      negative_tokens: tokenize(split.negative),
-    });
-  }
+      classification: kind,
+      invocation: invocationMatcher(name, kind, description),
+      positive_tokens: tokenize(`${name} ${split.positive}`),
+      negative_tokens: negatives,
+    };
+  });
 
   const grouped = new Map();
   for (const entry of catalog) {
@@ -158,18 +152,29 @@ function findingsFor(catalog) {
   return findings;
 }
 
-async function loadCases(casesPath) {
+async function loadCases(casesPath, strict) {
   const text = await readFile(casesPath, 'utf8');
-  return text.split(/\r?\n/).filter((line) => line.trim()).map((line, index) => {
+  const ids = new Set();
+  const cases = [];
+  for (const [index, line] of text.split(/\r?\n/).entries()) {
+    if (!line.trim()) continue;
     try {
       const row = JSON.parse(line);
       if (!row.id || typeof row.prompt !== 'string' || !Object.hasOwn(row, 'expected_skill')) throw new Error('requires id, prompt, and expected_skill');
       if (row.expected_skill !== null && typeof row.expected_skill !== 'string') throw new Error('expected_skill must be string or null');
-      return row;
+      if (strict) {
+        if (typeof row.id !== 'string' || !row.id.trim() || !row.prompt.trim()) throw new Error('requires non-empty id and prompt');
+        if (row.expected_skill !== null && !row.expected_skill.trim()) throw new Error('expected_skill must be a non-empty name or null');
+        if (ids.has(row.id)) throw new Error(`duplicate case ID ${row.id}`);
+        ids.add(row.id);
+      }
+      cases.push(row);
     } catch (error) {
       throw new Error(`${casesPath}:${index + 1}: ${error.message}`);
     }
-  });
+  }
+  if (strict && !cases.length) throw new Error(`${casesPath}: no routing cases`);
+  return cases;
 }
 
 function routeCase(row, catalog, threshold) {
@@ -178,27 +183,18 @@ function routeCase(row, catalog, threshold) {
   for (const entry of catalog) {
     if (entry.classification === 'inactive' || entry.classification === 'vendored') continue;
     let candidateScore = score(queryTokens, entry.positive_tokens);
-    const identityTokens = tokenize(entry.name);
-    let negativeOverlap = 0;
-    for (const token of queryTokens) {
-      if (entry.negative_tokens.has(token) && !identityTokens.has(token)) negativeOverlap += 1;
-    }
-    if (negativeOverlap >= 2) candidateScore = 0;
-    const explicitOnly = /\bexplicit(?:-only|\s+only)\b|\buse only when\b/i.test(entry.description);
-    if (entry.classification === 'active' && explicitOnly) {
-      if (explicitActiveInvocation(row.prompt, entry.name)) candidateScore = Math.max(candidateScore, 0.95);
-      else candidateScore = Number((candidateScore * 0.35).toFixed(4));
-    }
-    if (entry.classification === 'redirect') {
-      if (exactAliasMention(row.prompt, entry.name)) candidateScore = Math.max(candidateScore, 0.95);
-      else candidateScore = Number((candidateScore * 0.35).toFixed(4));
+    if (sharedTokenCount(queryTokens, entry.negative_tokens) >= 2) candidateScore = 0;
+    if (entry.invocation) {
+      candidateScore = entry.invocation(row.prompt) ? Math.max(candidateScore, 0.95) : 0;
     }
     candidates.push({ name: entry.name, classification: entry.classification, score: candidateScore });
   }
-  candidates.sort((a, b) => b.score - a.score || (a.classification === 'active' ? -1 : 1) || a.name.localeCompare(b.name));
+  candidates.sort((a, b) => b.score - a.score
+    || Number(b.classification === 'active') - Number(a.classification === 'active')
+    || a.name.localeCompare(b.name));
   const top = candidates[0];
   const second = candidates[1];
-  const actualSkill = top && top.score >= threshold ? top.name : null;
+  const actualSkill = top?.score > 0 && top.score >= threshold ? top.name : null;
   const ambiguous = actualSkill !== null && second?.score >= threshold && second.score >= top.score * 0.9;
   return {
     id: row.id,
@@ -222,12 +218,15 @@ function reviewPrompt(result) {
 }
 
 export async function auditCatalog(options) {
+  const rawCases = await loadCases(options.cases, options.strict);
   const catalog = await loadCatalog(options.skillsRoot);
-  const rawCases = await loadCases(options.cases);
+  if (options.strict && !catalog.some((entry) => ['active', 'redirect'].includes(entry.classification))) {
+    throw new Error(`${options.skillsRoot}: no routable skills`);
+  }
   const cases = rawCases.map((row) => routeCase(row, catalog, options.threshold));
   const findings = findingsFor(catalog);
   return {
-    catalog: catalog.map(({ positive_tokens, negative_tokens, ...entry }) => entry),
+    catalog: catalog.map(({ positive_tokens, negative_tokens, invocation, ...entry }) => entry),
     findings,
     cases,
     summary: {

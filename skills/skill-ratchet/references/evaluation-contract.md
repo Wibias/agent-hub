@@ -195,7 +195,9 @@ The complete validator requires:
 - matching target skill names;
 - slots matching their filenames;
 - distinct concrete models;
-- the same full 40-character Git revision;
+- the same full 40-character Git revision, resolvable as a local commit in the
+  target repository with the reviewed skill files present and unchanged.
+  Later commits outside the skill do not invalidate the review.
 - the same 64-character `skill_digest` in both receipts;
 - a receipt digest that matches the current target skill digest;
 - every canonical non-config case exactly once in each receipt;

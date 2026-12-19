@@ -34,10 +34,11 @@ Tokenize the query and routing surface, remove common stopwords, then compute:
 score = max(jaccard(query, surface), query_recall * 0.85)
 ```
 
-Weight skill names by repeating them three times in the routing surface. In
-`--discovery-only` mode, inspect only name and description. When a description
-contains `Do not use for:`, two or more query-token matches in that negative
-clause set the candidate score to zero.
+Each distinct token counts once. In `--discovery-only` mode, rank skills by
+name and description. The catalog and preflight share the same boundaries
+for exclusions such as `Not for`, `Do not use for:` and `Do not use merely to`.
+Exclude that clause from positive matches. Two or more query tokens in the
+negative clause set the preflight score to zero.
 
 The plausible cutoff is the greater of the configured threshold and 75% of the
 top score. At most five near-best entries are marked plausible. Return the top

@@ -7,17 +7,24 @@ import { validateSkill } from './validate.mjs';
 
 function parseArgs(argv) {
   const [command, ...rest] = argv;
+  if (['--help', '-h'].includes(command)) return { command: 'help', values: {} };
+  const allowed = command === 'preflight'
+    ? ['query', 'root', 'project-root', 'threshold', 'evidence', 'discovery-only', 'no-defaults']
+    : ['skill-root', 'run-evidence'];
   const values = { roots: [] };
   for (let index = 0; index < rest.length; index += 1) {
     const token = rest[index];
+    if (token === '--help' || token === '-h') return { command: 'help', values: {} };
     if (!token.startsWith('--')) throw new Error(`Unexpected argument: ${token}`);
     const key = token.slice(2);
+    if (key !== 'json' && !allowed.includes(key)) throw new Error(`Unknown option for ${command}: ${token}`);
+    if (Object.hasOwn(values, key)) throw new Error(`Duplicate option: ${token}`);
     if (['json', 'discovery-only', 'no-defaults'].includes(key)) {
       values[key] = true;
       continue;
     }
     const value = rest[index + 1];
-    if (value === undefined || value.startsWith('--')) throw new Error(`Missing value for --${key}`);
+    if (!value?.trim() || value.startsWith('--')) throw new Error(`Missing value for --${key}`);
     index += 1;
     if (key === 'root') values.roots.push(value);
     else values[key] = value;
@@ -63,7 +70,7 @@ function printValidation(result, json, options = {}) {
 
 async function main() {
   const { command, values } = parseArgs(process.argv.slice(2));
-  if (!command || command === 'help' || values.help) {
+  if (!command || command === 'help') {
     process.stdout.write(help());
     return;
   }
