@@ -94,13 +94,18 @@ test("rejects COMPLETE when QA is done but publishing readiness has not been ver
   assert.match(validateIterationReceipt(payload).problems.join("\n"), /cannot claim unverified\/failed workflow semantics/);
 });
 
-test("rejects screenshot-only workflow interaction proof", () => {
-  const payload = validComplete();
-  payload.scope[0].semantics.checks.find((x) => x.kind === "action").method = "SCREENSHOT";
-  const result = validateIterationReceipt(payload);
-  assert.equal(result.valid, false);
-  assert.match(result.problems.join("\n"), /requires RUNTIME\/TEST evidence/);
-});
+for (const [method, evidenceRef] of [
+  ["SCREENSHOT", "artifacts/artboard.png"],
+  ["SOURCE", "artifacts/exported-artboard.jsx"],
+]) {
+  test(`rejects design-only ${method} evidence for workflow interaction proof`, () => {
+    const payload = validComplete();
+    Object.assign(payload.scope[0].semantics.checks.find((x) => x.kind === "action"), { method, evidenceRef });
+    const result = validateIterationReceipt(payload);
+    assert.equal(result.valid, false);
+    assert.match(result.problems.join("\n"), /action requires RUNTIME\/TEST evidence/);
+  });
+}
 
 test("rejects missing and contradictory semantic evidence", () => {
   const payload = validComplete();
