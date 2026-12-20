@@ -53,9 +53,13 @@ test('diagram arrows retain their own grammar and malformed sequence diagnostics
       assert.equal(diagram.edges[1].style, 'dashed');
       assert.equal(diagram.edges[2].undirected, true);
       assert.notEqual(run('mermaid', 'flowchart LR\nA --!> B\n').status, 0);
+      const styled = run('plantuml', '@startuml\nparticipant A\nA -[#red]> B: go\n@enduml\n');
+      assert.equal(styled.status, 0, styled.stderr || styled.stdout);
+      assert.equal(JSON.parse(styled.stdout).diagrams[0].edges.length, 1);
       for (const [language, text] of [
         ['mermaid', 'sequenceDiagram\nA -->>\n'],
         ['plantuml', '@startuml\nparticipant A\nA <--\n@enduml\n'],
+        ['plantuml', '@startuml\nparticipant A\n-[#red]> B\n@enduml\n'],
       ]) {
         const bad = run(language, text);
         assert.notEqual(bad.status, 0);

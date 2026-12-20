@@ -1477,8 +1477,7 @@ def _parse_sequence(diagram: Diagram, lines: list[tuple[int, str]]) -> None:
             continue
         if lowered.startswith("note "):
             _fail(f"malformed statement at line {line_number}")
-        # All sequence arrows with a head contain one of these two boundaries.
-        if "->" in text or "<-" in text:
+        if _scan_arrow(text, "sequence") is not None:
             _fail(f"malformed edge at line {line_number}")
         _fail(f"malformed statement at line {line_number}")
     if open_note is not None:

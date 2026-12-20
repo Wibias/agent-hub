@@ -13,9 +13,9 @@
 ## Local arrow parsing changes (2026-12-20)
 
 The Mermaid flowchart reader consumes the optional right arrowhead after a
-solid or dotted shaft. The Mermaid and PlantUML sequence readers use literal
-arrow tips to identify malformed messages. This preserves the diagram syntax
-independently of HTML comment conventions. See the import regressions in
+solid or dotted shaft. Mermaid checks for literal arrow tips in malformed
+messages. PlantUML reuses its sequence arrow scanner so styled and plain
+arrows receive the same diagnostic. See the import regressions in
 `tests/skill-catalog/diagram-design-upstream.test.mjs`.
 
 ## December 15 selective refresh
