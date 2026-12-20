@@ -885,18 +885,26 @@ def _edge_operators(text: str) -> list[_Operator]:
     # A dotted link grows by dots: `-.->`, `-..->`, `-...->` and `-.-`, `-..-`.
     # A single dash before x/o belongs to a node id such as `node-x`.
     pattern = re.compile(
-        r"[xo][-=.]{2,}[xo]|<[-=.]+>|-+\.+-+>|=+>|-+>|-{2,}[xo]|={2,}[xo]|-+\.+-+|={3,}|-{3,}|~{3,}"
+        r"[xo][-=.]{2,}[xo]|<[-=.]+>|=+>|-{2,}[xo]|={2,}[xo]|-+\.+-+|={3,}|-+|~{3,}"
     )
     for match in pattern.finditer(mask):
+        token = match.group()
+        end = match.end()
+        # Solid and dotted shafts share the same optional right arrowhead.
+        # Without a head, one or two plain dashes belong to the node text.
+        if token.endswith("-") and mask.startswith(">", end):
+            token += ">"
+            end += 1
+        elif token in ("-", "--"):
+            continue
+
         # Overlap, not just a contained start. An unlabeled token can begin
         # before a labeled operator and end inside it — `Ao-.x y.->B` offers
         # `o-.x` to `[xo][-=.]{2,}[xo]`, one character ahead of the `-.x y.->`
         # span already claimed above. Keeping both cuts the line into
         # segments that no longer reconstruct it.
-        if any(match.start() < end and start < match.end() for start, end in occupied):
+        if any(match.start() < stop and start < end for start, stop in occupied):
             continue
-        token = match.group()
-        end = match.end()
         label = ""
         # Mermaid allows whitespace between the link and its pipe label:
         # `A --> |yes| B` reads the same as `A -->|yes| B`.
@@ -1193,7 +1201,7 @@ def _parse_sequence(
                 undirected=arrowhead == "none",
             )
             continue
-        if re.search(r"<<--?>>|--?>>|--?>|--?\)|--?x", text):
+        if any(tip in text for tip in ("->", "-)", "-x")):
             _fail(f"malformed edge at line {line_number}")
 
 

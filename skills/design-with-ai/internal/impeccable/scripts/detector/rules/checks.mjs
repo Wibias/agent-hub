@@ -1706,10 +1706,7 @@ function checkHtmlPatterns(html, corpora) {
   // Lives here (regex-on-HTML) rather than in the text-content analyzers so it
   // runs in the bundled browser path too, not just the CLI/static path.
   {
-    const bodyText = html
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<[^>]+>/g, ' ');
+    const bodyText = stripHtmlToText(html);
     const tm = /\b(\w+)\s+theater\b/i.exec(bodyText);
     if (tm) findings.push({ id: 'theater-slop-phrase', snippet: `"${tm[0].trim()}"` });
   }
@@ -1734,6 +1731,15 @@ function checkHtmlPatterns(html, corpora) {
   }
 
   return findings;
+}
+
+// Plain-text analysis only. Keep boundaries where hidden content or tags
+// separate words, including HTML's alternate comment and raw-text endings.
+function stripHtmlToText(html) {
+  return html
+    .replace(/<!--[\s\S]*?--!?>|<script(?=[\s/>])[^>]*>[\s\S]*?<\/script(?=[\s/>])[^>]*>|<style(?=[\s/>])[^>]*>[\s\S]*?<\/style(?=[\s/>])[^>]*>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ');
 }
 
 // ─── Section 4: resolveBackground (unified) ─────────────────────────────────
@@ -5494,6 +5500,7 @@ export {
   scanHtmlForShapeAssembledIllustration,
   buildHtmlPatternCorpora,
   checkHtmlPatterns,
+  stripHtmlToText,
   readOwnBackgroundColor,
   resolveBackground,
   resolveBackgroundInfo,

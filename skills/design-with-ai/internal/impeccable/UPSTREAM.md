@@ -1,3 +1,21 @@
+## Local JavaScript security changes (2026-12-20)
+
+The Live server includes the installed detector and screenshot library in the
+token-protected script. It initializes both on demand and keeps the standalone
+routes for older clients. It accepts poll and lease durations from 1 through
+600000 milliseconds. The local `scripts/live-browser.js` Git blob changed from
+`4ab37e343e4f330106f101a2143f4f8d219110e1` to
+`dc6844b092d419938fc05b1f5ddb916ea5e1cecd`. The native engine pin stays at 0.1.36.
+
+The local source readers preserve boundaries between markup fragments, decode
+one layer of entities and compare variant IDs literally. The browser detector
+has local differences elsewhere in its generated rules. To refresh just the
+shared HTML check, copy the section from `function checkHtmlPatterns(` through
+the end of `stripHtmlToText` in `scripts/detector/rules/checks.mjs` into the
+matching section of `scripts/detector/detect-antipatterns-browser.js` before the
+Section 4 heading. The provider test `impeccable-source-boundaries.test.mjs`
+checks this section byte for byte.
+
 ## Impeccable 4.13.16 / engine 0.1.51 qualification candidate (2026-12-15)
 
 **Disposition: `BLOCKED_PENDING` for adoption; `NOT_VERIFIED` for native DWA Live.** The current AgentHub engine pin stays at 0.1.36. This review records candidate evidence; there is no binary, launcher, hook, route, scanner, or registry change.

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
 
 import { createMidasAdapter } from './midas.mjs';
 
@@ -58,7 +59,7 @@ test('setup creates one shared SQLite store for all projects', async () => {
 
   assert.equal(fake.calls.length, 1);
   assert.equal(fake.calls[0].op, 'setup');
-  assert.match(fake.calls[0].db_path, /\/tmp\/ratchet\/\.memory-ratchet-midas\.sqlite3$/);
+  assert.equal(fake.calls[0].db_path, join('/tmp/ratchet', '.memory-ratchet-midas.sqlite3'));
   assert.deepEqual(
     new Set(fake.calls[0].projects.map((project) => project.project_id)),
     new Set(['mr-project-a', 'mr-project-b']),

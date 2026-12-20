@@ -116,10 +116,10 @@ async function buildProjectA(path) {
     "}",
     "",
   ].join('\n'));
-  const feature_oauth = commit(path, 'auth: prototype OAuth on feature branch', '2026-01-01T00:06:00Z');
+  const feature_head = commit(path, 'auth: prototype OAuth on feature branch', '2026-01-01T00:06:00Z');
   git(path, ['checkout', '--quiet', 'main']);
 
-  return { bootstrap, auth_jwt, db_sqlite, db_postgres, auth_sessions, main_head, feature_oauth };
+  return { bootstrap, auth_jwt, db_sqlite, db_postgres, auth_sessions, main_head, feature_head };
 }
 
 async function buildProjectB(path) {

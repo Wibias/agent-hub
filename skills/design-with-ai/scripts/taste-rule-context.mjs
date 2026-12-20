@@ -235,10 +235,11 @@ export function sourceRuleContexts(lines, path) {
   const result = [];
   for (const original of lines) {
     const code = stripComments(original, state);
-    const startsStyle = mayEmbedStyle && /<style\b[^>]*>/i.test(code);
-    if (startsStyle) state.inStyle = true;
+    const opener = mayEmbedStyle && !state.inStyle && /<style(?=[\s>])[^>]*>/i.exec(code);
+    if (opener) state.inStyle = true;
     const css = onlyCss || state.inStyle;
-    const cssSource = css ? code.replace(/<style\b[^>]*>/ig, "").split(/<\/style\s*>/i)[0] : "";
+    const content = opener ? code.slice(opener.index + opener[0].length) : code;
+    const cssSource = onlyCss ? code : content.split(/<\/style\s*>/i, 1)[0];
     const segments = css ? cssLine(cssSource, state) :
       [{ code: withoutControlTags(code, state), functionalControl: false,
          hover: false, keyframes: false, entrance: ENTRY.test(code), blockRefs: [] }];

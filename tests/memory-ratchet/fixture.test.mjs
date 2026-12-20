@@ -38,7 +38,8 @@ test('fixture repository history is deterministic and exposes the required truth
   assert.match(show(projectA, rev.auth_jwt, 'src/auth.ts'), /verifyJwt/);
   assert.doesNotMatch(show(projectA, rev.auth_sessions, 'src/auth.ts'), /verifyJwt/);
   assert.match(show(projectA, rev.auth_sessions, 'src/auth.ts'), /sessionStore\.get/);
-  assert.match(show(projectA, rev.feature_oauth, 'src/auth.ts'), /oauth\.exchange/);
+  assert.equal(rev.feature_head, git(projectA, 'rev-parse', 'feature/oauth'));
+  assert.match(show(projectA, rev.feature_head, 'src/auth.ts'), /oauth\.exchange/);
 
   assert.match(show(projectA, rev.db_postgres, 'docs/adr/0001-database.md'), /Postgres/);
   assert.match(show(projectA, rev.db_postgres, 'docs/adr/0001-database.md'), /SQLite.*rejected/is);

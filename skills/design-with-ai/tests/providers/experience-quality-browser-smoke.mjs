@@ -12,6 +12,7 @@ const playwright=process.env.DWA_TEST_PLAYWRIGHT_ROOT;
 assert.ok(playwright,'DWA_TEST_PLAYWRIGHT_ROOT must name explicit test-only Playwright transport');
 const {chromium}=await import(pathToFileURL(resolve(playwright,'index.mjs')).href);
 const fixture=new URL('../fixtures/experience-surfaces.html',import.meta.url);
+const probe=readFileSync(new URL('../../scripts/audit-surface-probe.js',import.meta.url),'utf8');
 const out=mkdtempSync(join(tmpdir(),'dwa-experience-browser-'));
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const browser=await chromium.launch({...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'}),headless:true});
@@ -37,6 +38,22 @@ async function withPage(surface,style,viewport,fn,reducedMotion='no-preference')
 }
 const widths=[{width:1280,height:800},{width:390,height:844}];
 try{
+ await withPage('wheel','free',widths[0],async page=>{
+  await page.locator('#action').evaluate(button=>button.setAttribute('aria-expanded','false'));
+  await page.addStyleTag({content:'.draw[aria-selected="true"] > button[data-state="active"]:focus { color: red } .absent[aria-selected] > button:focus { color: blue }'});
+  const evidence=await page.evaluate(probe);
+  const focus=evidence.elements.find(element=>element.id==='action').rules.focus;
+  assert.ok(focus.some(rule=>rule.selector.includes('.draw[')));
+  assert.ok(!focus.some(rule=>rule.selector.includes('.absent[')));
+ });
+ for(const [surface,selector] of [['wheel','.draw'],['board','.scene']]){
+  const literal='test" data-extra="fixture & <plain>';
+  await withPage(surface,literal,widths[0],async page=>{
+   const section=page.locator(selector);
+   assert.equal(await section.getAttribute('data-style'),literal);
+   assert.equal(await section.getAttribute('data-extra'),null);
+  });
+ }
  for(const viewport of widths){
   const w=viewport.width;
   for(const style of ['buried','modal','free']){
