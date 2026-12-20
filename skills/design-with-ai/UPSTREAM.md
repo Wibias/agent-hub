@@ -345,3 +345,24 @@ Validate with the actual [GLB](references/blender-gltf.md) and
 [UI](references/local-ui-study.md) paths. Recheck online font resolution,
 icon lookup, child process flags and the motion probe's network scope when
 updating. The wrapper's local settings are not a system-wide telemetry block.
+
+## Interactive graphics and repeat use
+
+- [Rive agent guidance](https://github.com/rive-app/skills/tree/5f2a8e20c43bb63f470d4cabe259f20eee818f57)
+  (MIT, Rive, Inc.) informs project selection. The CLI has separate vendor
+  terms. The local adapter uses the Windows x64 release 1.15.0 from
+  [Rive](https://rive.app/docs/cli/getting-started). After approval, verify
+  the [manifest](https://releases.rive.app/cli/v1.15.0/manifest.json) and
+  archive SHA-256 `f977cded1644180dce6c996b07dd03589db968e4e9ad0f7ed3148600090e486c`.
+  Extract `rive.exe`, docs and samples into `rive/` below the same local tools
+  root. Keep the upstream guide and its MIT notice beside it as
+  `agent-guide.md` and `AGENT-LICENSE`, outside skill discovery.
+  Set process-local `RIVE_HOME` to that directory's isolated `home/`
+  and run the verified binary with `analytics off`. Keep it signed out.
+  Recheck the binary digest in the adapter, flags, analytics and local
+  captures on upgrade. Check font and artwork rights separately.
+- [LottieFiles motion quality checklist](https://github.com/LottieFiles/motion-design-skill/blob/d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb/skills/motion-design/reference/quality-checklist.md)
+  ([MIT](https://github.com/LottieFiles/motion-design-skill/blob/d77a9fc8cb371cab1ba5420df5bfd232cd14c9bb/LICENSE)).
+  Independent review questions on attention, event intensity and repeated
+  exposure inform [motion build](references/motion-build.md). No imported
+  scripts, numerical thresholds, hosted Creator MCP or generated assets.

@@ -56,3 +56,20 @@ test('loopback cannot fall back to an unknown Motion Debugger launcher', t => {
   assert.equal(result.status, 1)
   assert.match(result.stderr, /Unrecognized Motion Debugger/)
 })
+
+test('Rive requires a real local project and only accepts offline checks', t => {
+  const { put, call } = fixture(t)
+  put('../show/rive.yaml', 'name: show')
+  for (const flags of [
+    ['--publish'], ['--verify', '--publish=web'], ['--rev=private.rev'], ['--serve'],
+    ['--screenshot', '--allow-net'], ['--screenshot=//remote/output'], ['--data=phase=1'],
+  ]) {
+    assert.match(call('rive', 'show', ...flags).stderr, /offline checks/)
+  }
+  assert.match(call('rive', 'https://example.com', '--verify').stderr, /local Rive project/)
+  assert.match(call('rive', 'missing', '--verify').stderr, /local Rive project/)
+  assert.match(call('rive', 'show', '--verify').stderr, /Missing local tool/)
+  put('../rive/rive.exe', 'unreviewed')
+  assert.match(call('rive', 'show', '--advance=8', '--data=phase=2', '--screenshot').stderr,
+    /Unrecognized Rive/)
+})

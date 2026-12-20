@@ -73,6 +73,10 @@ not move the UI animation into the film workflow.
 6. For a reusable voxel cast, a seekable 3D camera study or an explicit local
    cinematic-3d-video render, use [Code-driven 3D shots](references/voxel-shots.md).
    A source shot can feed an existing composition without changing its renderer.
+7. For measured character work, use [Blender movement and contact](references/blender-character-motion.md).
+   For a block-by-block build or a BlockReel storyboard, use [BlockReel](references/blockreel.md).
+   For a selected Unreal project, use [Sequencer and Movie Render Queue](references/unreal-shot.md).
+   Load only the relevant route.
 
 A loose idea, renderer comparison, or planning-only request may stop after the
 relevant plan. Do not create code or claim a render when the user asked only for
@@ -145,6 +149,13 @@ the final render when a final render was requested and the renderer is available
 ## References
 
 <!-- eval:references -->
+- references/blender-character-motion.md -- when to read: local Blender character shots, rig qualification, foot placement, hand contacts or frame-sequence checks
+- scripts/character-motion.py -- when to read: building and probing a reviewed skinned humanoid using the provisioned Blender scripts
+- references/blockreel.md -- when to read: an authored BlockReel story or a construction timelapse from a voxel blueprint
+- scripts/blockreel.py -- when to read: rendering a local BlockReel shot with a verified software or hardware backend
+- references/unreal-shot.md -- when to read: an existing Unreal cinematic or an explicit Unreal render through EngineWire and Movie Render Queue
+- scripts/enginewire-msvc.mjs -- when to read: preparing the pinned private plugin copy for an Unreal 5.9.0 build with MSVC 14.44
+- scripts/unreal-shot.mjs -- when to read: checking the optional project plugin and connecting the local stdio proxy to a live Windows editor
 - references/voxel-shots.md -- when to read: local code-driven Three.js shots, editable voxel worlds, rigged actors or camera variants for a film
 - scripts/voxel-shot.mjs -- when to read: running a provisioned Froxel session, checking a character export or rendering a local cinematic-3d-video shot
 - references/renderer-selection.md -- when to read: every modifying or render-capable video request

@@ -82,3 +82,103 @@ generation, external asset pack or model weights are part of this route.
 On upgrade, repeat the [actor, camera and decode checks](references/voxel-shots.md)
 with the same inputs. Verify the actual browser sandbox flags, server binding,
 duration, clip names and GLB skin across the saved .vox round trip.
+
+## Procedural Blender motion
+
+Reviewed [v1.6.1](https://github.com/remi-kailli/blender-procedural-animation-skill/tree/180d3234fb0e9407037702ca95a1ce04930f6de5)
+([MIT](https://github.com/remi-kailli/blender-procedural-animation-skill/blob/180d3234fb0e9407037702ca95a1ce04930f6de5/LICENSE)).
+Keep the notice and these seven scripts flat in `blender-motion/` below the
+[local tool root](#local-voxel-shot-toolchain). From `skills/*/scripts/` use
+
+- `three-d-rigging` for `humanoid_control_rig.py` and `qualify_control_rig.py`,
+- `three-d-body-animation` for `gait_planner.py`, `apply_gait_rig.py` and `locomotion_probes.py`,
+- `three-d-hands-contacts` for `audit_contacts.py`,
+- `procedural-blender-animation` for `approval_manifest.py`.
+
+Use Blender separately (GPL) and the system Python for the audit tools.
+Check scene and prop rights separately. When changing releases, inspect
+the scripts and embedded text before updating the adapter hashes. Repeat
+[rig, contact and frame checks](references/blender-character-motion.md)
+including a colliding rig text name, a slipping foot, a displaced grip and
+a missing frame. Never register the upstream skills globally.
+
+## BlockReel on Windows
+
+Reviewed [v0.7.1](https://github.com/ViniciusNoetzold/mine-blockreel-skill/tree/52055242509ffd199c573afa9faeeaa4bddaac54)
+([MIT](https://github.com/ViniciusNoetzold/mine-blockreel-skill/blob/52055242509ffd199c573afa9faeeaa4bddaac54/LICENSE)).
+The upstream [asset notes](https://github.com/ViniciusNoetzold/mine-blockreel-skill/blob/52055242509ffd199c573afa9faeeaa4bddaac54/docs/LEGAL.md)
+identify the original built-in block textures and skins as CC0. Keep
+game downloads, third-party packs and speech models out of this route.
+
+In `blockreel/` keep `core/`, `styles/`, `examples/hello-world/story.json`,
+the local documentation, MIT notice, package and lock. Keep `tools/` with
+`render.py`, `audio.py`, `build_timelapse.py`, `city_timelapse.py`,
+`compose.py` and `score.py`. In a clean authorized staging directory
+`npm ci --ignore-scripts` resolves Three.js 0.170.0. Use a private `venv/`
+with Python 3.14.5, Playwright 1.66.1, NumPy 2.5.5 and Pillow 13.0.0 for
+the reviewed setup. Local Chrome, FFmpeg and ffprobe are separate.
+Check imported scripts, browser flags and licenses on upgrade. Retest
+[software and hardware](references/blockreel.md) against the same source
+and check a generated build with sound before accepting a new runtime.
+
+## EngineWire for local shots
+
+Reviewed [EngineWire 0.6.1-beta-c](https://github.com/ChiR24/Unreal_mcp/tree/c745adfbc1af8bcfb7dbf2d9260cb1841ab0c982)
+([MIT](https://github.com/ChiR24/Unreal_mcp/blob/c745adfbc1af8bcfb7dbf2d9260cb1841ab0c982/LICENSE)).
+Keep source and proxy on this same revision. In a dedicated approved
+checkout use `npm ci --ignore-scripts`, `npm run build:core` and
+`node scripts/fetch-ortools.mjs win64-x64` after reviewing the pinned
+download and hashes. Retain the OR-Tools 9.12.4544 runtime and notices
+(Apache-2.0 plus bundled component licenses). Use the core plugin only.
+
+Place the core under `enginewire/Plugins/EngineWire`. Keep `LICENSE`,
+`README.md`, `package.json` and the compiled CLI with its proxy, constants
+and imported utilities under `enginewire/dist/`. Use a supported Node version
+(the reviewed run used 24.22.1). No precompiled editor module, engine,
+account, project, authorization token or marketplace assets ship with
+this skill. When upgrading, recheck the [project-scoped launcher](references/unreal-shot.md),
+the compiler and the live Movie Render Queue schema. Validate the actual
+PNG sequence and MP4 for the intended Unreal minor before claiming a render.
+
+Windows build prerequisite for the reviewed UE 5.9.0 setup. The SwarmInterface
+module needs the .NET Framework SDK in addition to the bundled .NET SDK.
+Use an existing supported SDK first. For the private AutoSDK layout the
+local Visual Studio catalog supplied `Microsoft.Net.4.6.2.SDK` 4.6.1590.5.
+Verify both published payload hashes and the Microsoft signature. Keep only
+the headers and AMD64 libraries below `enginewire/AutoSDK/HostWin64/Win64/Windows Kits/NETFXSDK/4.6.2`
+under `Include/um` and `Lib/um/x64`. Preserve existing SDK selections and
+use a dedicated build shell. Microsoft terms apply. Do not redistribute
+those files with the skill.
+
+Local source compatibility for UE 5.9.0 with MSVC 14.44. The upstream
+revision is the starting point. Record and replay these narrow changes
+only against matching source in the private plugin copy.
+
+- In `Source/EngineWire/Public/McpEGraph.h`, `FMcpEGraph` owns its
+  classes via unique pointers. Explicitly delete its copy constructor
+  and copy assignment, and default its move constructor and move
+  assignment. This prevents MSVC from generating an invalid DLL copy.
+- In `Source/EngineWire/Private/Domains/ControlActor/Placement/Coplanar/McpCoplanarPairs.cpp`,
+  use `FMath::RoundToInt32` for the four `int32` fields returned by
+  `KeyOf`. The double overload of `RoundToInt` returns a wider integer here.
+
+- In `McpSystemProcessRun.cpp` rename the two local `LogPath` parameters
+  and their uses to `ProcessLogPath`. In `McpSouffleLowering.cpp` rename
+  the `LoadSouffle` parameter to `SourceProgram`. Both address C4459.
+- In `EngineWireFabModule.cpp` use the upstream unavailable branch of the
+  optional Fab adapter on UE 5.9. Its `FFabDownloadQueue` lives in a
+  private engine header. This build cannot search or import through Fab.
+  Leave the user's engine and marketplace configuration untouched.
+- Rename the `Solver` local in `McpLagCompProbe.h` to `RigidSolver` to
+  avoid shadowing the inherited member (C4458).
+- Add the `Slate` and `SlateCore` link dependencies to the enabled IK
+  branch of `EngineWireFullBodyIK.Build.cs`. Its widgets use both.
+- In `EngineWire.Build.cs` keep `ControlRig` conditional and remove
+  delay loading for that library. The modular rig uses the imported
+  data symbol `FRigName::EmptyName`, which caused LNK1194 on Windows.
+  Use the matching engine distribution with Control Rig available.
+
+The [MSVC helper](scripts/enginewire-msvc.mjs) pins the descriptor and
+the input and output hashes for these changes. Run it only on a private
+copy of the reviewed source. Recheck upstream on a different revision.
+Do not change Unreal headers or suppress compiler errors.

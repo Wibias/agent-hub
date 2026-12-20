@@ -58,6 +58,10 @@ Do not install a motion dependency for a fade/press treatment, and do not replac
 an established project motion stack merely because another library is preferred
 upstream.
 
+For an existing Rive surface or a reusable graphic with its own authored
+states, see [Interactive Rive](interactive-rive.md). Keep a press, fade or
+ordinary layout change in the current stack.
+
 If the request is really for an accessible component primitive (dialog, popover,
 select, toast, etc.), use the project's component-system owner rather than
 hand-rolling focus/dismissal semantics inside this route.
@@ -99,6 +103,14 @@ locked out while decorative motion finishes.
 - keep content usable when entrance JavaScript or an animation callback fails.
 
 ### 7. Verify the actual motion
+
+For a frequent interaction, watch the feedback in a run of ordinary work.
+Would its hundredth appearance still help? Check that the important change
+reads at normal speed, the response feels proportionate to the event, and
+secondary movement lets attention return to the next action. Compare the
+same action elsewhere. Trim repetition, delays or competing motion before
+adding more emphasis. Keep the actual status readable with motion off.
+See the [motion review source](../UPSTREAM.md#interactive-graphics-and-repeat-use).
 
 A [local Motion Debugger sweep](local-ui-study.md#check-a-disposable-preview)
 can flag viewport and motion issues. Replay the actual trigger before accepting
