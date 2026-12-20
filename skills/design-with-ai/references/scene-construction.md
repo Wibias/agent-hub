@@ -80,7 +80,10 @@ or close surface the working views can actually reveal.
 
 For an authored Blender scene, use the matching
 [optional tool route](optional-design-tools.md) to inspect the source and verify
-the final camera frame. An authorized image generator can supply a specific
+the final camera frame. For Geometry Nodes variants, PBR baking or a GLB
+handoff to Three.js, follow [Blender to Three.js](blender-gltf.md). Keep
+the editable graph and verify the evaluated mesh and its behavior separately.
+An authorized image generator can supply a specific
 image or colour texture on an authored asset. Place it in the scene and inspect its scale and
 lighting with its surroundings; it is not evidence of geometry or interaction.
 

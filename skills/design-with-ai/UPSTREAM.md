@@ -286,3 +286,62 @@ See `internal/impeccable/UPSTREAM.md` for the tagged-source, release checksum an
 
 See `docs/upstream-reviews/2026-11-30-selective-sources.md` for exact reviewed
 commits, local owners, adoption decisions and remaining managed-release work.
+
+## Local design toolchain
+
+Reviewed 2026-12-20 for optional Windows use. Keep the packages outside the
+skill catalog. No upstream discovery prompts, global MCP wiring or production
+dependencies are introduced. The local adapter uses Node, the installed
+Python/Blender for headless work and a separate browser for critiques.
+
+| Local dependency | Purpose |
+| --- | --- |
+| [@el4cteo/blender-skills 2.1.1](https://www.npmjs.com/package/@el4cteo/blender-skills/v/2.1.1) | Headless runner, node builder, baking, GLB export and import checks |
+| [@gltf-transform/cli 4.5.1](https://www.npmjs.com/package/@gltf-transform/cli/v/4.5.1) | GLB inspection, deduplication and texture encoding |
+| [@open-pencil/cli 0.18.0](https://www.npmjs.com/package/@open-pencil/cli/v/0.18.0) | Local HTML/CSS import, editable file, document inspection and JSX study |
+| [@chenglou/pretext 1.0.0](https://www.npmjs.com/package/@chenglou/pretext/v/1.0.0) | Browser text layout entry |
+| [Motion Debugger 0.6.0](https://github.com/ShadowKingYT444/motion-debugger/releases/tag/v0.6.0) | Advisory loopback critique with sandboxed Chromium |
+
+These five packages declare MIT. Preserve their license files and dependency
+notices. Blender has its own GPL terms. Verify the licenses for fonts, models
+and assets separately. None of these operations needs model weights.
+
+### Reproduce a provisioned host
+
+Installation needs separate authority. The launcher checks
+`AGENTHUB_DESIGN_TOOLS` first, then the user's local app data under
+`AgentHub/design-tools`. Use a trusted absolute root. Keep the lockfile,
+reviewed archives and notices there. Reuse an existing verified install.
+For fresh provisioning, verify the release asset `motion-debugger-0.6.0.tgz`
+(SHA-256 `1d210a28faf01c9caadf67411cf8178ff8aa2e6b045ada1d12cbf107732c89cc`),
+store as `motion-debugger.tgz` next to a private package manifest, then
+install in that directory. Review transitive changes when rebuilding the lock.
+
+```powershell
+npm install --save-exact --ignore-scripts --no-audit --no-fund @el4cteo/blender-skills@2.1.1 @gltf-transform/cli@4.5.1 @open-pencil/cli@0.18.0 @chenglou/pretext@1.0.0 ./motion-debugger.tgz
+```
+
+The reviewed upstream Motion Debugger CLI turns off the Chromium sandbox.
+Use a sibling launcher only. Reproduce it once in the tool root with this
+Node ES module. Leave the upstream file intact. The skill verifies the new
+digest on each invocation. Re-review on every version change.
+
+```js
+import { createHash } from 'node:crypto'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { strict as assert } from 'node:assert'
+
+const dir = 'node_modules/motion-debugger/build/cli/'
+const digest = data => createHash('sha256').update(data).digest('hex')
+const src = readFileSync(dir + 'index.js', 'utf8')
+assert.equal(digest(src), 'b63ad7186fdea923e23b92a7f63f5d1da88e89fe0d31ea151803f62f0498481d')
+const safe = src.replace('args: ["--no-sandbox", "--disable-dev-shm-usage"]',
+  'chromiumSandbox: true, args: ["--disable-dev-shm-usage"]')
+assert.equal(digest(safe), 'f16bccc131ae6204aac7bf07857afd85ae1f1f0ab0989cd9e34674293a63ef59')
+writeFileSync(dir + 'agenthub-sandbox.js', safe, { flag: 'wx' })
+```
+
+Validate with the actual [GLB](references/blender-gltf.md) and
+[UI](references/local-ui-study.md) paths. Recheck online font resolution,
+icon lookup, child process flags and the motion probe's network scope when
+updating. The wrapper's local settings are not a system-wide telemetry block.

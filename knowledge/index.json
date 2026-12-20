@@ -261,7 +261,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "0f718c9635206d4976466d5bf7206951090674666b14f0481d7df3cb44c7d7f1"
+      "contentHash": "aea951d24d91e8548b9ad0600f5d570f3f8c1c9c6cccd711d18ea63469a7ab3c"
     },
     {
       "id": "agents/diagnose",
@@ -988,7 +988,7 @@
       "harness": "agents",
       "scope": "global",
       "name": "video-production",
-      "description": "Canonical owner for authored video production and final video rendering. Use for requests to create or render a cinematic launch film, product promo, feature video, explainer, social clip, data video, or finished MP4 from a brief, website, real product screenshots, or an existing video project; includes captions, sound design, storyboards, renderer selection, preview, and review with HyperFrames or Remotion. Not for browser-session recording or debug capture (playwright), YouTube transcript extraction, or in-app UI/component animation.",
+      "description": "Canonical owner for authored video production and final video rendering. Use for requests to create or render a cinematic launch film, product promo, feature video, explainer, social clip, data video, or finished MP4 from a brief, website, real product screenshots, or an existing video project; includes captions, sound design, storyboards, renderer selection, preview, and review with HyperFrames or Remotion, and local code-driven 3D or voxel shots with Froxel and cinematic-3d-video. Not for browser-session recording or debug capture (playwright), YouTube transcript extraction, or in-app UI/component animation.",
       "tags": [
         "video",
         "production"
@@ -1005,7 +1005,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "2c39efc47f6e7f50b32700c82e255a50451a390e5ba98595608fa176a3a63ff4"
+      "contentHash": "b5749a679dedcfbdb3b148461007bada805bac055a15ed5bfc6fc17b44aa782e"
     },
     {
       "id": "agents/writing-ticks",

@@ -54,3 +54,31 @@ When refreshing:
 3. preserve explicit renderer choice, existing-stack authority, design-contract
    authority, privacy rules, and verification semantics;
 4. update this provenance file with the newly reviewed immutable commit.
+
+## Local voxel shot toolchain
+
+Reviewed 2026-12-20 for an optional source-shot path, subject to
+[renderer selection](references/renderer-selection.md). No additional skill,
+bridge or account is required. Provision only with separate installation
+authority. Use the same trusted host root as the local design tools, either
+an absolute `AGENTHUB_DESIGN_TOOLS` or `AgentHub/design-tools` under the user's
+local app data. Keep runtime files outside the skill catalog.
+
+- [Froxel v0.8.1](https://github.com/theromis/Froxel/releases/tag/v0.8.1).
+  Windows x64 archive `froxel-0.8.1-windows-x64.zip` SHA-256
+  `89c3ae2c56f9c5a163a1783ef0fc580897cf68f03da4e3436d353370f7fac7b9`.
+  Place the executable at `froxel/froxel.exe`, preserving adjacent DLLs,
+  license and OIDN/oneTBB notices.
+- [cinematic-3d-video source](https://github.com/cumalibilgic/cinematic-3d-video/tree/0420aa7432b516206d0c2c6f98de7dc836158282).
+  Pin commit `0420aa7432b516206d0c2c6f98de7dc836158282`. Preserve the layout
+  under `cinematic-3d-video/` with `scripts/`, `templates/starter/`,
+  `templates/smoke-test.html`, `package.json`, `LICENSE`, `docs/guide.md` and
+  `references/contract.md`. This is the local Three.js starter and renderer
+  subset. Do not register upstream skill files or assume other templates exist.
+
+Both projects declare MIT. Keep the starter Three.js and font notices.
+Check assets, audio, browser and FFmpeg build terms independently. No hosted
+generation, external asset pack or model weights are part of this route.
+On upgrade, repeat the [actor, camera and decode checks](references/voxel-shots.md)
+with the same inputs. Verify the actual browser sandbox flags, server binding,
+duration, clip names and GLB skin across the saved .vox round trip.

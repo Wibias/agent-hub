@@ -6,7 +6,8 @@ description: >-
   feature video, explainer, social clip, data video, or finished MP4 from a
   brief, website, real product screenshots, or an existing video project;
   includes captions, sound design, storyboards, renderer selection, preview, and
-  review with HyperFrames or Remotion. Not for browser-session recording or
+  review with HyperFrames or Remotion, and local code-driven 3D or voxel
+  shots with Froxel and cinematic-3d-video. Not for browser-session recording or
   debug capture (playwright), YouTube transcript extraction, or in-app
   UI/component animation.
 ---
@@ -35,7 +36,7 @@ or expand scope.
 This skill owns:
 
 - authored film planning and production;
-- renderer selection for HyperFrames versus Remotion;
+- renderer selection, including local 3D shots inside an existing film,
 - product-promo capture/storyboard/shot methodology;
 - film captions, sound-design planning, edit rhythm, preview/review, and render
   completion evidence.
@@ -69,6 +70,9 @@ not move the UI animation into the film workflow.
 4. Load only current upstream documentation/source needed for renderer-specific
    APIs. Do not vendor a renderer corpus into this skill.
 5. For short authored sounds or audio-driven timing, use [sound effects](references/sound-effects.md) or [local audio analysis](references/audio-analysis.md), respectively.
+6. For a reusable voxel cast, a seekable 3D camera study or an explicit local
+   cinematic-3d-video render, use [Code-driven 3D shots](references/voxel-shots.md).
+   A source shot can feed an existing composition without changing its renderer.
 
 A loose idea, renderer comparison, or planning-only request may stop after the
 relevant plan. Do not create code or claim a render when the user asked only for
@@ -141,6 +145,8 @@ the final render when a final render was requested and the renderer is available
 ## References
 
 <!-- eval:references -->
+- references/voxel-shots.md -- when to read: local code-driven Three.js shots, editable voxel worlds, rigged actors or camera variants for a film
+- scripts/voxel-shot.mjs -- when to read: running a provisioned Froxel session, checking a character export or rendering a local cinematic-3d-video shot
 - references/renderer-selection.md -- when to read: every modifying or render-capable video request
 - references/product-promo.md -- when to read: product, website, app, feature-launch, or named shot/recipe video work
 - references/verification.md -- when to read: before completion claims for modifying or rendered video work

@@ -105,8 +105,10 @@ consumer contracts, not instructions to run a product workflow:
 Choose tools by the question and its authorized source or destination, not by
 whether the user names a tool. For a useful bounded canvas, design-source,
 authored scene, frame review or targeted browser diagnosis, use the matching
-[optional tool route](references/optional-design-tools.md). Otherwise work
-in the project's existing medium without probing those tools.
+[optional tool route](references/optional-design-tools.md). This includes local
+HTML to editable design studies, text fitting and motion checks, or an authored
+Blender to Three.js handoff. Keep linear shots and MP4s in `video-production`.
+Otherwise work in the project's existing medium without probing those tools.
 Use the Creative Library via `references/reference-library.md` for specific
 inspiration, evidence or a technique. Use `references/scene-construction.md`
 for an editable study when spatial relationships can change an open direction,
@@ -145,6 +147,9 @@ other conditional resources.
 - `references/verification-contract.md`: product evidence and completion.
 
 <!-- eval:references -->
+- references/blender-gltf.md -- when to read: a local procedural Blender asset, baked PBR map or exported GLB needs checking in an interactive Three.js view
+- references/local-ui-study.md -- when to read: a local editable OpenPencil study, Pretext measurement or isolated Motion Debugger critique answers a distinct question
+- scripts/local-design.mjs -- when to read: invoking an already provisioned local tool for one of these two routes
 - references/concept-resume.md -- when to read: same-task continuation of an existing armed concept phase or already implemented PARTIAL; protected review handoff, focused repair or approval record; no new brief or direction
 - references/post-edit-acceptance.md -- when to read: actual post-edit canonical scope correction, formal acceptance reconciliation or consumer-authority enrollment
 - references/authority-coordinator.md -- when to read: explicitly requested protected consumer registration or maintenance of the optional existing authority host only; never ordinary design completion
