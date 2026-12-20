@@ -135,3 +135,40 @@ test('reviewer usage only reports actual host counters, not guesses or inherited
  assert.equal(reviewerUsage(line({input_tokens:-1,output_tokens:1})),null);
  assert.equal(reviewerUsage(line({input_tokens:1,output_tokens:1})+'\n'+line({input_tokens:1,output_tokens:1})),null);
 });
+
+test('structured host response may exceed the individual field limit',()=>{
+ for(const size of [12000,12001,12362]){
+  const f=response(),value=f.assessment.value;
+  value.checks.inventory.reason='a'.repeat(6000);
+  value.summary='';
+  value.summary='b'.repeat(size-JSON.stringify(value).length);
+  const payload=JSON.stringify(value);
+  assert.equal(payload.length,size);
+  const stream=events().split(String.fromCharCode(10)).map(line=>{
+   const row=JSON.parse(line);
+   if(row.item?.type==='agent_message')row.item.text=payload;
+   return JSON.stringify(row);
+  }).join(String.fromCharCode(10));
+  const parsed=parseReviewerEvents(stream);
+  assert.deepEqual(parsed.value,value);
+  assert.equal(normalizeIndependentReview({...f,assessment:parsed}).status,"REVIEW_READY");
+ }
+ const f=response();
+ f.assessment.value.checks.inventory.reason='b'.repeat(12001);
+ assert.throws(()=>normalizeIndependentReview(f),/REVIEW_CHECK_INVALID/);
+});
+
+test('missing, malformed and oversized UTF-8 responses remain distinct failures',()=>{
+ const stream=text=>events().split(String.fromCharCode(10)).map(line=>{
+  const row=JSON.parse(line);
+  if(row.item?.type==='agent_message')row.item.text=text;
+  return JSON.stringify(row);
+ }).join(String.fromCharCode(10));
+ assert.throws(()=>parseReviewerEvents(stream(undefined)),/REVIEW_HOST_NO_RESPONSE/);
+ assert.throws(()=>parseReviewerEvents(stream('  ')),/REVIEW_HOST_NO_RESPONSE/);
+ assert.throws(()=>parseReviewerEvents(stream('}synthetic-private-fixture')),{message:'REVIEW_HOST_MALFORMED_RESPONSE'});
+ const oversize=stream(JSON.stringify({summary:'ä'.repeat(1100000)}));
+ assert.ok(oversize.length<2*1024*1024);
+ assert.throws(()=>parseReviewerEvents(oversize),/REVIEW_OUTPUT_BUDGET/);
+ assert.throws(()=>parseReviewerEvents(events([{type:'turn.failed'}])),/REVIEW_HOST_INCOMPLETE/);
+});

@@ -138,7 +138,7 @@ export function captureReviewInputs({packet,evidenceRoot,reviewRoot,project,blen
 }
 
 export function parseReviewerEvents(stdout){
- demand(typeof stdout==='string'&&stdout.length<=MAX_MODEL_OUTPUT,'REVIEW_OUTPUT_BUDGET');
+ demand(typeof stdout==='string'&&Buffer.byteLength(stdout,'utf8')<=MAX_MODEL_OUTPUT,'REVIEW_OUTPUT_BUDGET');
  const events=stdout.split(/\r?\n/).filter(Boolean).map(line=>JSON.parse(line));
  const started=events.filter(e=>e.type==='thread.started');
  const completed=events.filter(e=>e.type==='turn.completed');
@@ -148,8 +148,12 @@ export function parseReviewerEvents(stdout){
   else demand(['thread.started','turn.started','turn.completed'].includes(event.type),'REVIEW_HOST_UNEXPECTED_EVENT: '+event.type);
  }
  const messages=events.filter(e=>e.type==='item.completed'&&e.item?.type==='agent_message');
- demand(messages.length>0&&text(messages.at(-1).item.text),'REVIEW_HOST_NO_RESPONSE');
- return {threadId:started[0].thread_id,value:JSON.parse(messages.at(-1).item.text)};
+ const payload=messages.at(-1)?.item.text;
+ demand(typeof payload==='string'&&payload.trim().length>0,'REVIEW_HOST_NO_RESPONSE');
+ let value;
+ try {value=JSON.parse(payload);}
+ catch {throw Error('REVIEW_HOST_MALFORMED_RESPONSE');}
+ return {threadId:started[0].thread_id,value};
 }
 function invokeCodex({codex,root,stage,schema,prompt,images}){
  const schemaPath=join(root,stage+'-schema.json');
