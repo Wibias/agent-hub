@@ -28,3 +28,17 @@ Verify export template, plugin and asset rights separately.
    contact, stop and reset in play mode. Check actual positions and collision
    flags against the visible result. Editor connectivity alone proves none
    of these. Keep programmatic simulations distinct from human input checks.
+
+For directional animations and levels use [pixel art](pixel-art.md) and [Tiled handoff](tilesets-and-levels.md). Verify the game imports the checked data and the player can leave a collision.
+
+## Humanoid animation
+
+Use [character creation](character-creation.md) for weighted GLBs. For native
+[Godot retargeting](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/retargeting_3d_skeletons.html)
+assign SkeletonProfileHumanoid and a BoneMap per skeleton. Check actual imported
+names, left/right chains, hips, rest orientations and root motion before reuse.
+Resolve missing or duplicate mappings before saving import settings. Test the
+same action on both actors in the intended scene. For an already retargeted
+GLB play its baked clip directly and avoid a second rest correction. Sample all
+poses for finite transforms, hip travel and planted feet. A headless BoneMap
+and playback check does not verify native cross-rig transfer or visible skin.

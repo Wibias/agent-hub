@@ -83,3 +83,5 @@ both ends under the same lighting. Inspect the transition, narrow view and
 first real action, including return and reduced motion. Report bytes and
 observed differences. A smaller WebP transfer does not imply less GPU memory.
 Keep the original if a required node, look or behavior changes.
+
+For new rigged actors use [character creation](character-creation.md). Check joint mapping, scale, rest pose and normalized weights again after any mesh optimization.

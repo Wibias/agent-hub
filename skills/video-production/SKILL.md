@@ -74,6 +74,8 @@ not move the UI animation into the film workflow.
    cinematic-3d-video render, use [Code-driven 3D shots](references/voxel-shots.md).
    A source shot can feed an existing composition without changing its renderer.
 7. For measured character work, use [Blender movement and contact](references/blender-character-motion.md).
+   For a shared gait across actors, use [animation retargeting](references/animation-retargeting.md).
+   For a fixed frontal performance with planted feet, use [local pose capture](references/motion-capture.md).
    For a block-by-block build or a BlockReel storyboard, use [BlockReel](references/blockreel.md).
    For a selected Unreal project, use [Sequencer and Movie Render Queue](references/unreal-shot.md).
    For Godot Movie Maker, an optional Unity Recorder take or a Spark camera
@@ -152,8 +154,12 @@ the final render when a final render was requested and the renderer is available
 ## References
 
 <!-- eval:references -->
+- references/motion-capture.md -- when to read: a frontal planted performance to an editable timing proxy
+- scripts/pose-capture.py -- when to read: local OpenCV landmark tracking and Blender proxy playback
+- tests/test_pose_capture.py -- when to read: pose capture regression checks
 - references/engine-shots.md -- when to read: a Godot, Unity Recorder or Spark source shot for a film
 - scripts/engine-frames.py -- when to read: checking and encoding a fresh silent PNG take at integer fps
+- references/animation-retargeting.md -- when to read: reuse a gait across actors with different proportions
 - references/blender-character-motion.md -- when to read: local Blender character shots, rig qualification, foot placement, hand contacts or frame-sequence checks
 - scripts/character-motion.py -- when to read: building and probing a reviewed skinned humanoid using the provisioned Blender scripts
 - references/blockreel.md -- when to read: an authored BlockReel story or a construction timelapse from a voxel blueprint

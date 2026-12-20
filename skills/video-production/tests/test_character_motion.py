@@ -13,6 +13,21 @@ spec.loader.exec_module(motion)
 
 
 class MotionTests(unittest.TestCase):
+    def test_retarget_requires_both_sides_and_intact_skin(self):
+        limits = dict(drift=.004, floor=.001, clearance=.04, min=.5, max=1.5)
+        rows = [dict(i=i, side=i, drift=.002, floor=0, swing=.05,
+                     min=.7, p99=1.1, max=1.2) for i in range(2)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "samples.json"
+            path.write_text(json.dumps(rows))
+            motion.audit_retarget(path, 2, 30, limits)
+            for change, error in [({"side": False}, "Invalid"), ({"side": 0}, "bilateral"),
+                                  ({"max": 2}, "deformation"), ({"drift": .02}, "drift"),
+                                  ({"floor": -.01}, "ground"), ({"i": 0}, "Invalid")]:
+                path.write_text(json.dumps([rows[0], {**rows[1], **change}]))
+                with self.assertRaisesRegex(ValueError, error):
+                    motion.audit_retarget(path, 2, 30, limits)
+
     def test_check_saved_take_probes_full_scene_without_rigging(self):
         with tempfile.TemporaryDirectory() as tmp:
             take = Path(tmp).resolve() / "Final take.blend"

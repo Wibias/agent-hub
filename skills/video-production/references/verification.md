@@ -95,3 +95,5 @@ Keep the final production report compact:
 - **Visual/audio review:** what was actually previewed or inspected.
 - **Render:** output verified, or exact blocker.
 - **Limitations:** anything not measured or not executable.
+
+For reconstructed shots verify the [camera pass](engine-shots.md) against held-out views. Review segment boundaries and the actual cut for interpenetration, changes in detail and stale frames.

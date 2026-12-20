@@ -48,12 +48,46 @@ def settings(raw):
     return obj
 
 
+def audit_retarget(path, frames, fps, limits):
+    """Check a full, fixed-rate series measured from a reloaded skin."""
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    keys = ("drift", "floor", "swing", "min", "p99", "max")
+    if not isinstance(rows, list) or len(rows) != frames:
+        raise ValueError("Missing or extra retarget frames")
+    if set(limits) != {"drift", "floor", "clearance", "min", "max"} or not (
+            limits["drift"] >= 0 and limits["floor"] >= 0 and limits["clearance"] > 0
+            and 0 < limits["min"] <= 1 <= limits["max"]):
+        raise ValueError("Set drift, floor, clearance and min/max edge ratios")
+    seen = set()
+    for i, row in enumerate(rows):
+        if (not isinstance(row, dict) or type(row.get("i")) is not int or row["i"] != i
+                or type(row.get("side")) is not int or row["side"] not in (0, 1)
+                or any(type(row.get(k)) not in (int, float) or not math.isfinite(row[k]) for k in keys)
+                or row["drift"] < 0 or not 0 <= row["min"] <= row["p99"] <= row["max"]):
+            raise ValueError(f"Invalid frame {i}")
+        if row["swing"] >= limits["clearance"]:
+            seen.add(row["side"])
+    bounds = {k: [min(r[k] for r in rows), max(r[k] for r in rows)] for k in keys}
+    print(json.dumps(dict(frames=frames, fps=fps, bounds=bounds, limits=limits)))
+    failures = []
+    if bounds["drift"][1] > limits["drift"]:
+        failures.append("plant drift")
+    if max(map(abs, bounds["floor"])) > limits["floor"] or bounds["swing"][0] < -limits["floor"]:
+        failures.append("ground")
+    if len(seen) != 2:
+        failures.append("bilateral clearance")
+    if bounds["min"][0] < limits["min"] or bounds["max"][1] > limits["max"]:
+        failures.append("edge deformation")
+    if failures:
+        raise ValueError("REVISE " + ", ".join(failures))
+
+
 def main():
     default = Path.home() / "AppData" / "Local" / "AgentHub" / "design-tools"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("--blender", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--blender", type=Path)
+    parser.add_argument("--out", type=Path)
     parser.add_argument("--check-take", action="store_true",
                         help="Measure the full saved scene range on an already qualified rig.")
     parser.add_argument("--map", choices=["auto", "ue", "mixamo"])
@@ -61,7 +95,17 @@ def main():
     parser.add_argument("--set", type=settings)
     parser.add_argument("--frames", type=int)
     parser.add_argument("--fps", type=int)
+    parser.add_argument("--audit-retarget", action="store_true",
+                        help="Check measured skin samples using explicit --set limits")
     args = parser.parse_args()
+    if args.audit_retarget:
+        if (args.check_take or args.map or args.kind or args.out or args.blender or not args.set
+                or not args.frames or args.frames < 2 or not args.fps or args.fps < 1):
+            parser.error("Use only source JSON, --frames, --fps and --set for --audit-retarget.")
+        audit_retarget(args.source, args.frames, args.fps, args.set)
+        return
+    if not args.blender or not args.out:
+        parser.error("--blender and --out are required for Blender runs.")
     if args.source.suffix.lower() != ".blend" or not args.source.is_file() or not args.blender.is_file():
         parser.error("Provide a reviewed .blend and a local Blender executable.")
     if args.check_take and any(x is not None for x in (args.map, args.kind, args.set, args.frames, args.fps)):
