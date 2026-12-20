@@ -8,9 +8,9 @@ strongest fit to the actual artifact.
 
 Apply these rules in order. Stop at the first rule that resolves ownership.
 
-1. **Explicit choice wins.** If the user explicitly requests HyperFrames or
-   Remotion, use that renderer unless execution is impossible or unsafe. Surface
-   the blocker rather than silently switching renderers.
+1. **Explicit choice wins.** Honor the selected renderer for its stated scope,
+   including HyperFrames, Remotion or a local cinematic-3d-video shot. Surface
+   any execution or safety blocker before changing renderers.
 2. **Existing project renderer wins.** Detect the actual project before choosing.
    Existing Remotion compositions stay Remotion. Existing HyperFrames
    compositions stay HyperFrames. Do not migrate merely because another backend
@@ -38,6 +38,16 @@ React is not automatically a Remotion video project.
 When both renderers genuinely coexist, bind the task to the existing composition
 or output path the user named. If the target remains ambiguous, do not migrate or
 rewrite both stacks on speculation.
+
+## Local 3D source or selected renderer
+
+For a programmable shot, separate who builds the scene from who owns the
+finished edit. [Code-driven 3D shots](voxel-shots.md) covers Froxel assets,
+camera variants and a local MP4 from cinematic-3d-video. Use the existing or
+explicitly selected shot project for that output. When the shot feeds a film,
+return it to the film's selected renderer at the agreed frame rate and duration.
+An existing GLB, Three.js app or request for voxel styling alone does not choose
+the final renderer. Preserve the standalone default above.
 
 ## HyperFrames lane
 
