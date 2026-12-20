@@ -25,7 +25,6 @@ for (let i = 0; i < frames; ++i) {
     localOffsets, preserveBonePositions: true
   })
   targetScene.updateMatrixWorld(true)
-  // Fit stance and record the corrected local transforms here.
 }
 ~~~
 

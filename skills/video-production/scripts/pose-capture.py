@@ -37,7 +37,6 @@ def models(folder):
 
 def smooth(points):
     import numpy as np
-    # Symmetric offline binomial filter, preserving the original frame count.
     padded = np.pad(points, ((2, 2), (0, 0), (0, 0)), mode="edge")
     return sum(w * padded[i:i+len(points)] for i, w in enumerate((1, 4, 6, 4, 1))) / 16
 
@@ -200,7 +199,6 @@ def rig(track, out):
         for j, (side, _) in enumerate(sides):
             for name, idx in [("Arm", 11+j), ("Forearm", 13+j)]:
                 dx, dy = [b-a for a, b in zip(points[idx], points[idx+2])]
-                # Absolute image angle minus the parent's angle for the connected elbow.
 
                 angle = math.atan2(dx, dy)
                 bone = pose[name+side]

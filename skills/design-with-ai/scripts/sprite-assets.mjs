@@ -1,4 +1,3 @@
-// Narrow, read-only validator for Pixel Art MCP indexed exports and Tiled JSON.
 import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
