@@ -58,7 +58,13 @@ sweep uses `motion-opportunities` rather than bloating the audit.
 ## `motion-review`
 
 Load `standards.md`. Review a bounded diff/surface only. Confirm every finding
-against current source evidence. For multiple-element timing, exit or layout
+against current source evidence. For repeated feedback, also use the first
+paragraph of [Verify the actual motion](motion-build.md#7-verify-the-actual-motion).
+Watch several real triggers at normal speed and compare reduced motion.
+When playback is unavailable, state which timing judgments remain unverified.
+Stay read-only, keep the current implementation and use no Creator service.
+
+For multiple-element timing, exit or layout
 coordination in the reviewed scope, load `motion-choreography.md` conditionally;
 otherwise keep the review bounded. Use one row per issue:
 

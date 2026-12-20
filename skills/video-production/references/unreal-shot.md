@@ -26,15 +26,18 @@ editor target. The following PowerShell assumes `$skill`, `$project`
 
 For UE 5.9.0 with MSVC 14.44 only, first run the read-only compatibility
 check against the private copy. Review the [pinned edits](../UPSTREAM.md#enginewire-for-local-shots).
-If files are listed and changing that copy is approved, repeat this
-command with `apply` in place of `check` while the editor and build are
-stopped. An empty file list means all changes are present.
+Stop the editor and builds and keep the copy idle. Both modes check the
+complete pinned plugin tree before any edit. On a mismatch, preserve the
+local copy and compare it with the pinned revision. Never force the patch.
+If the check succeeds and lists files, repeat the command with `apply` in
+place of `check` only when changing that private copy is authorized.
+A successful check with an empty file list means all eight edits are present.
 
 ```powershell
 $tools = if ($env:AGENTHUB_DESIGN_TOOLS) { $env:AGENTHUB_DESIGN_TOOLS } else { Join-Path $env:LOCALAPPDATA 'AgentHub\design-tools' }
 $plugin = Join-Path $tools 'enginewire\Plugins\EngineWire'
 node (Join-Path $skill 'scripts/enginewire-msvc.mjs') check $plugin
-if ($LASTEXITCODE) { throw 'Check plugin revision and local changes.' }
+if ($LASTEXITCODE) { throw "EngineWire check exited $LASTEXITCODE. Inspect stderr before applying changes." }
 ```
 
 In the same dedicated shell, verify the project and build. A single
@@ -43,13 +46,13 @@ compiler worker limits memory pressure during the first build.
 ```powershell
 $ue = Join-Path $skill 'scripts/unreal-shot.mjs'
 node $ue status $project
-if ($LASTEXITCODE) { throw 'Check project and tool layout.' }
+if ($LASTEXITCODE) { throw "Project check exited $LASTEXITCODE. Inspect stderr and tool layout." }
 $sdk = Join-Path $tools 'enginewire\AutoSDK'
 if (!$env:UE_SDKS_ROOT -and (Test-Path "$sdk\HostWin64\Win64\Windows Kits\NETFXSDK\4.6.2\Include\um\mscoree.h")) {
     $env:UE_SDKS_ROOT = $sdk
 }
 & "$engine\Engine\Build\BatchFiles\Build.bat" $editorTarget Win64 Development "-Project=$project" -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=1
-if ($LASTEXITCODE) { throw 'Check Unreal build logs.' }
+if ($LASTEXITCODE) { throw "Unreal build exited $LASTEXITCODE. Inspect stderr and the build log." }
 ```
 
 Status checks files offline. It cannot verify compatibility or an editor.
@@ -81,7 +84,7 @@ the compiled plugin to write its endpoint. Use a short-lived stdio client.
 
 ```powershell
 node $ue doctor $project $engine
-if ($LASTEXITCODE) { throw 'No verified live editor.' }
+if ($LASTEXITCODE) { throw "Editor check exited $LASTEXITCODE. See stderr. No verified live editor." }
 ```
 
 Launch `node $ue mcp $project $engine` as the MCP subprocess. No global

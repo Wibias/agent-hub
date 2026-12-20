@@ -1,12 +1,18 @@
 // Replay only the reviewed EngineWire 0.6.1-beta-c changes for UE 5.9.0 / MSVC 14.44.
 // Source and license in UPSTREAM.md, copyright (c) 2025 EngineWire Contributors (MIT).
 import { createHash } from 'node:crypto'
-import { lstatSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { lstatSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const digest = text => createHash('sha256').update(text).digest('hex')
 const descriptor = 'e5d0c8b76f4890654c343c36eced3583a8b809eb43255a5008ce0ff8e6c07826'
+const revision = 'c745adfbc1af8bcfb7dbf2d9260cb1841ab0c982'
+// The tracked plugin on its own, or with the nine pinned Win64 OR-Tools files.
+const sourceTrees = new Set([
+  'ec06b64f1e070d9d5e91282f4979d9cd6b7855c5c34141ed3a5db28ef770fa5b',
+  '66e4f13de7f49187320928aea2afa4e28ab4f2e55d83ee0bb0be8e14908c0e4e',
+])
 const graph = '\texplicit FMcpEGraph(const IMcpEGraphAnalysis* InAnalysis = nullptr);'
 const fixes = [
   ['EngineWire/Public/McpEGraph.h',
@@ -56,11 +62,35 @@ const fixes = [
     [['"D|ControlRig|ControlRig"', '"C|ControlRig|ControlRig"']]],
 ]
 
-function readLocal(file) {
+function readLocal(file, encoding = 'utf8') {
   const stat = lstatSync(file)
   if (realpathSync(file) !== file || !stat.isFile() || stat.nlink !== 1)
     throw Error('Expected an unlinked file in a private plugin copy: ' + file)
-  return readFileSync(file, 'utf8')
+  return readFileSync(file, encoding)
+}
+
+function verifySourceTree(root) {
+  const known = new Map(fixes.map(([path, before, after]) => ['Source/' + path, { before, after }]))
+  const entries = []
+  function visit(folder, prefix) {
+    for (const item of readdirSync(folder, { withFileTypes: true })) {
+      const file = join(folder, item.name)
+      const path = prefix + item.name
+      if (item.isSymbolicLink()) throw Error('Linked EngineWire source tree entry: ' + path)
+      if (item.isDirectory()) {
+        if (path !== 'Intermediate' && path !== 'Binaries') visit(file, path + '/')
+        continue
+      }
+      const bytes = readLocal(file, null)
+      // Latin-1 round-trips every byte while normalizing text checkouts.
+      const hash = digest(bytes.includes(0) ? bytes : Buffer.from(bytes.toString('latin1').replaceAll('\r\n', '\n'), 'latin1'))
+      const fix = known.get(path)
+      entries.push(path + '\0' + (fix?.after === hash ? fix.before : hash) + '\n')
+    }
+  }
+  visit(root, '')
+  if (!sourceTrees.has(digest(entries.sort().join(''))))
+    throw Error('EngineWire source tree differs from ' + revision + '. Check local edits and the Win64 runtime.')
 }
 
 export function prepare(plugin, mode = 'check') {
@@ -81,6 +111,7 @@ export function prepare(plugin, mode = 'check') {
     if (digest(patched) !== after) throw Error('Unexpected transformation: ' + path)
     pending.push({ path, file, raw, next: raw.includes('\r\n') ? patched.replaceAll('\n', '\r\n') : patched })
   }
+  verifySourceTree(root)
   if (mode === 'apply') {
     for (const { file, raw, next } of pending) {
       if (readLocal(file) !== raw) throw Error('Source changed during preparation: ' + file)

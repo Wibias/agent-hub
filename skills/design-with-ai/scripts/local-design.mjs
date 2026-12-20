@@ -51,17 +51,23 @@ function run(binary, argv, env = {}) {
   process.exitCode = result.status ?? 1
 }
 
+function localRivePath(value) {
+  if (!value || /^[\\/]{2}/.test(value)) return false
+  // Only a rooted Windows drive may contain a colon. Never treat x:// as x:/.
+  const path = value.replace(/^[a-z]:[\\/](?![\\/])/i, '')
+  return !path.includes(':')
+}
+
 // Never pass a CLI verb, cloud flag, or an implicit watch session through this adapter.
 function checkRive([project, ...flags]) {
-  const remote = /^(?:[\\/]{2}|[a-z][a-z0-9+.-]+:)/i
-  if (!project || remote.test(project) || !existsSync(resolve(project, 'rive.yaml'))) {
+  if (!localRivePath(project) || !existsSync(resolve(project, 'rive.yaml'))) {
     throw new Error('Expected a local Rive project containing rive.yaml')
   }
   const mode = /^--(?:verify|test|bench=\d+|(?:screenshot|semantics|data-dump)(?:=.+)?)$/
   const option = /^--(?:format=json|viewport=\d+x\d+|(?:data|advance|pointer|scale)=.+)$/
   if (!flags.some(f => mode.test(f)) || flags.some(f =>
     (!mode.test(f) && !option.test(f)) ||
-    (/^--(?:screenshot|semantics|data-dump)=/.test(f) && remote.test(f.slice(f.indexOf('=') + 1))))) {
+    (/^--(?:screenshot|semantics|data-dump)=/.test(f) && !localRivePath(f.slice(f.indexOf('=') + 1))))) {
     throw new Error('Only explicit Rive offline checks are supported.')
   }
   const binary = entry('rive')

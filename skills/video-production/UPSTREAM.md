@@ -178,7 +178,19 @@ only against matching source in the private plugin copy.
   data symbol `FRigName::EmptyName`, which caused LNK1194 on Windows.
   Use the matching engine distribution with Control Rig available.
 
-The [MSVC helper](scripts/enginewire-msvc.mjs) pins the descriptor and
-the input and output hashes for these changes. Run it only on a private
-copy of the reviewed source. Recheck upstream on a different revision.
+The [MSVC helper](scripts/enginewire-msvc.mjs) checks the complete plugin
+against the pinned revision. It accepts the 4,442 upstream files alone or
+with all nine reviewed Win64 OR-Tools files. The runtime is required for
+the render setup. Generated top-level `Intermediate` and `Binaries` folders
+are outside this source check. Verify the proxy and build outputs separately.
+Run only on a private, idle copy. Keep local changes intact on mismatch.
 Do not change Unreal headers or suppress compiler errors.
+
+To reproduce the pin from a verified upstream tree, hash each file with
+SHA-256, normalizing CRLF to LF only for files without NUL bytes. Map an
+exact patched hash back to its original hash at that same path. Sort rows
+of plugin-relative path (forward slashes), NUL, lowercase hex hash and LF
+by path and hash their concatenation with SHA-256. For the integration
+test set `ENGINEWIRE_TEST_PLUGIN` to an unmodified pinned plugin directory
+and run `node --test tests/unreal-shot.test.mjs` from this skill directory.
+The drift test edits a temporary copy only.

@@ -192,7 +192,7 @@ other conditional resources.
 - references/micro-craft.md -- when to read: craft quality pass
 - references/design-first-prompting.md -- when to read: design-spec
 - references/developer-handoff.md -- when to read: explicit design-spec handoff or a developer implementation handoff for a resolved UI design
-- references/motion-build.md -- when to read: motion-build
+- references/motion-build.md -- when to read: motion-build, or only the repeat-use check in section 7 for motion-review of frequent feedback
 - references/motion-workflows.md -- when to read: motion-opportunities; motion-audit; motion-review
 - references/motion-performance.md -- when to read: motion-optimize
 - references/motion-vocabulary.md -- when to read: motion-name

@@ -2,5 +2,13 @@
   {
     "id": "R1",
     "sha256": "6d7fc075f4d7b491715e704f79be33b58de5662d05ab2897d551692ed77fbca0"
+  },
+  {
+    "id": "R2",
+    "sha256": "0f799f54e02b9d226dfb54f969ec9db31f5da9bc96439b913db5aec4ad20ffd4"
+  },
+  {
+    "id": "R3",
+    "sha256": "0189196a37dab79227de089417157a3c6b3c2f116610082ac7bcc44393fadcd9"
   }
 ]

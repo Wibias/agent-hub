@@ -24,12 +24,12 @@ $br = Join-Path $env:LOCALAPPDATA 'AgentHub\design-tools\blockreel'
 $py = Join-Path $br 'venv\Scripts\python.exe'
 $render = Join-Path $skill 'scripts\blockreel.py'
 & $py -I -B "$br\tools\build_timelapse.py" .\beacon.json --out .\build
-if ($LASTEXITCODE) { throw 'Review block IDs and placement order.' }
+if ($LASTEXITCODE) { throw "BlockReel build exited $LASTEXITCODE. Review stderr and placement order." }
 $story = '.\build\story.json'
 & $py -I -B $render $story --preset preview --out .\software.mp4
-if ($LASTEXITCODE) { throw 'Software render failed.' }
+if ($LASTEXITCODE) { throw "Software render exited $LASTEXITCODE. See stderr." }
 & $py -I -B $render $story --preset preview --gpu --out .\hardware.mp4
-if ($LASTEXITCODE) { throw 'GPU render failed.' }
+if ($LASTEXITCODE) { throw "GPU render exited $LASTEXITCODE. See stderr." }
 ```
 
 Keep both checks when qualifying a Windows setup or changing Chrome, the
@@ -50,8 +50,9 @@ approved take use the storyboard's own settings. Measure the output again.
 
 ```powershell
 & $py -I -B $render $story --gpu --out .\take.mp4
-if ($LASTEXITCODE) { throw 'Render or decode failed.' }
+if ($LASTEXITCODE) { throw "BlockReel render or decode exited $LASTEXITCODE. See stderr." }
 ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration,r_frame_rate -of compact .\take.mp4
+if ($LASTEXITCODE) { throw "FFprobe exited $LASTEXITCODE. See stderr." }
 ```
 
 Compare the encoded audio with `mix.wav` and the phase times in

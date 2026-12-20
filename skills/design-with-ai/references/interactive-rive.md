@@ -35,7 +35,9 @@ It is not a security sandbox or a guarantee against version checks.
 ## Exercise the project
 
 PowerShell from a disposable output directory. Set `$project` to the local
-folder. Replace the illustrative `phase` and `reduced` paths with the actual
+folder. Use relative paths or full drive paths such as `C:\Shots\Local Scene`
+for the project and files. Reject URLs, UNC shares and drive-relative paths.
+Replace the illustrative `phase` and `reduced` paths with the actual
 view-model properties. Give each capture fresh output paths.
 
 ```powershell

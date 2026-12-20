@@ -76,11 +76,15 @@ Report:
 
 - selected renderer;
 - command/tool or capability that is unavailable or failed;
+- numeric exit code captured immediately after a failed command, plus the
+  relevant redacted stderr or the exact local log path. If nothing launched
+  or a service returned no exit code, report the actual error instead;
 - last successfully verified layer;
 - what remains unverified;
 - the concrete next executable step.
 
-Do not switch renderer silently just to obtain a green result.
+Stop before the next dependent step. A partial file cannot establish
+delivery. Do not switch renderer silently just to obtain a green result.
 
 ## Completion summary
 

@@ -1,8 +1,10 @@
 # Motion build
 
-Use only for `motion-build <target-or-description>` after the target is resolved.
-This is the construction route: it decides whether motion should exist and, when
-it should, implements the smallest appropriate motion that fits the product.
+For a read-only review of repeated feedback, use only the first paragraph
+of [section 7](#7-verify-the-actual-motion) and return to `motion-review`.
+The construction workflow below is for `motion-build <target-or-description>`
+after the target is resolved. Decide whether motion should exist and, when
+it should, implement the smallest appropriate motion that fits the product.
 
 Load `standards.md` first. Load `spring-decision.md` only when physics vs easing
 is materially open. Load `motion-systems.md` when the work defines or extends a
@@ -108,8 +110,9 @@ For a frequent interaction, watch the feedback in a run of ordinary work.
 Would its hundredth appearance still help? Check that the important change
 reads at normal speed, the response feels proportionate to the event, and
 secondary movement lets attention return to the next action. Compare the
-same action elsewhere. Trim repetition, delays or competing motion before
-adding more emphasis. Keep the actual status readable with motion off.
+same action elsewhere. Identify repetition, delays or competing motion
+that distract from the task. Check that the actual status stays readable
+with reduced motion. In a review, report the issue without editing.
 See the [motion review source](../UPSTREAM.md#interactive-graphics-and-repeat-use).
 
 A [local Motion Debugger sweep](local-ui-study.md#check-a-disposable-preview)

@@ -17,7 +17,7 @@ Blender executable. Example for a UE-named rig on the test fixture only.
 ```powershell
 $motion = Join-Path $skill 'scripts/character-motion.py'
 python -I -B $motion .\base.blend --blender $blender --out .\take01 --map ue --kind walk --frames 96 --fps 24 --set '{"step":0.63,"step_frames":10,"lift":0.16}'
-if ($LASTEXITCODE) { throw 'Inspect the take logs and JSON reports.' }
+if ($LASTEXITCODE) { throw "Character motion exited $LASTEXITCODE. Inspect stderr and the take logs." }
 ```
 
 The adapter builds fresh controls, qualifies them and applies the gait
@@ -52,7 +52,7 @@ and leave penetration unverified. Run one file per tracked point.
 ```powershell
 $tools = Join-Path $env:LOCALAPPDATA 'AgentHub\design-tools\blender-motion'
 python -I -B "$tools\audit_contacts.py" .\grasp.json --report .\grip-review.json
-if ($LASTEXITCODE) { throw 'Check contact samples and coverage.' }
+if ($LASTEXITCODE) { throw "Contact audit exited $LASTEXITCODE. Inspect stderr and grip-review.json." }
 ```
 
 A pass covers the supplied active samples. Check their count and interval.
@@ -69,12 +69,13 @@ from 1. Adapt the range, audio and color handling to the brief.
 
 ```powershell
 python -I -B "$tools\approval_manifest.py" sequence --dir .\frames --pattern 'acorn_####.png' --first 1 --count 144 --fps 24 --duration 6
-if ($LASTEXITCODE) { throw 'Inspect frame numbers, duplicates and gaps.' }
+if ($LASTEXITCODE) { throw "Frame check exited $LASTEXITCODE. Inspect stderr for numbering, duplicates and gaps." }
 ffmpeg -v error -xerror -n -framerate 24 -start_number 1 -i frames/acorn_%04d.png -frames:v 144 -c:v libx264 -pix_fmt yuv420p -movflags +faststart take.mp4
-if ($LASTEXITCODE) { throw 'Encode failed.' }
+if ($LASTEXITCODE) { throw "FFmpeg encode exited $LASTEXITCODE. See stderr." }
 ffmpeg -v error -xerror -i take.mp4 -f null -
-if ($LASTEXITCODE) { throw 'Decode failed.' }
+if ($LASTEXITCODE) { throw "FFmpeg decode exited $LASTEXITCODE. See stderr." }
 ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of compact take.mp4
+if ($LASTEXITCODE) { throw "FFprobe exited $LASTEXITCODE. See stderr." }
 ```
 
 Review intentional holds before adjusting the duplicate-frame policy.

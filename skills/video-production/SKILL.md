@@ -135,8 +135,9 @@ the final render when a final render was requested and the renderer is available
 
 - Missing target: state what is required and stop execution.
 - Missing declared reference: report the exact path and stop the affected path.
-- Renderer unavailable or render command fails: report the blocker/output; do
-  not call the film rendered or delivered.
+- On a failed command stop and report its exit code and relevant error or
+  log location per [blocked execution](references/verification.md#blocked-execution).
+  If the renderer is unavailable, name the blocker. Keep delivery blocked.
 - Read-only project or denied write: make no workaround outside authority and do
   not claim edits landed.
 - Product capture contains credentials, personal/customer data, internal secrets,

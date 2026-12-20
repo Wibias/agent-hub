@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, rmSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { checkProject, endpoint, matchesProject, proxyEnv } from '../scripts/unreal-shot.mjs'
 import { prepare } from '../scripts/enginewire-msvc.mjs'
@@ -23,6 +23,32 @@ test('compatibility edits require the pinned descriptor and an explicit mode', t
   writeFileSync(join(folder, 'EngineWire.uplugin'), JSON.stringify({ VersionName: pin }))
   assert.throws(() => prepare(folder, 'force'), /Usage/)
   assert.throws(() => prepare(folder, 'apply'), /descriptor/)
+})
+
+test('reject unrelated EngineWire source drift before any compatibility edit', {
+  skip: !process.env.ENGINEWIRE_TEST_PLUGIN && 'Set ENGINEWIRE_TEST_PLUGIN to the original pinned plugin.',
+}, t => {
+  const folder = mkdtempSync(join(tmpdir(), 'wire-source-'))
+  t.after(() => rmSync(folder, { recursive: true, force: true }))
+  cpSync(process.env.ENGINEWIRE_TEST_PLUGIN, folder, { recursive: true })
+  const pending = prepare(folder).files
+  assert.equal(pending.length, 8)
+  const snapshot = () => pending.map(name => readFileSync(join(folder, 'Source', name)))
+  const before = snapshot()
+  const other = join(folder, 'Source/EngineWire/Public/EngineWireLog.h')
+  const original = readFileSync(other)
+  const changed = Buffer.concat([original, Buffer.from('\n// local edit\n')])
+  writeFileSync(other, changed)
+  for (const mode of ['check', 'apply']) {
+    assert.throws(() => prepare(folder, mode), /source tree/i)
+    assert.deepEqual(snapshot(), before)
+    assert.deepEqual(readFileSync(other), changed)
+  }
+  writeFileSync(other, original)
+  assert.deepEqual(prepare(folder, 'apply').files, pending)
+  assert.deepEqual(prepare(folder, 'apply').files, [])
+  writeFileSync(join(folder, 'Source/EngineWire/Private/Extra.cpp'), '// extra source')
+  assert.throws(() => prepare(folder), /source tree/i)
 })
 
 test('reject a stale endpoint, an unpinned peer and invalid ports', () => {
