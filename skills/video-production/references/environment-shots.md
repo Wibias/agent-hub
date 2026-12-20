@@ -1,0 +1,16 @@
+# Environment shots
+
+Use this source when a linear camera move needs an editable landscape. Reuse an
+existing environment first. For a new procedural set use design-with-ai's
+references/procedural-worlds.md and its isolated terrain generator. Preserve
+seed, height scale, placements, lighting and source assets. Export a bounded
+GLB and maps and reload them in the chosen shot renderer. Runtime instancing,
+clouds and lightmaps require separate transfer or an authored Three.js shot.
+
+Lock projection, aspect, fps and duration. Render from frame time rather than
+wall clock. Sample the whole path against evaluated terrain and obstacles
+including tree crowns. Check the nearest camera clearance, road continuity,
+ground contact, LOD transitions and foliage shimmer. Freeze or precompute
+progressive lighting before frame one. Review opening, closest pass and ending.
+Use [code-driven shots](voxel-shots.md) for the local rendering and MP4 checks.
+Keep the selected film renderer for the receiving edit.
