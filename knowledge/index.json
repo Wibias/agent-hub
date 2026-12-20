@@ -261,7 +261,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "380c685f2a5ee5d6f2da55c50c49ba2fba84860645c7874e8e4843dd1eb12db5"
+      "contentHash": "60d8bfc7e4f3cdd706ffa3fd64d2fd6cd7e99461df1c740abcbd129f4ec08ff7"
     },
     {
       "id": "agents/diagnose",

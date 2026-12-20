@@ -85,3 +85,7 @@ observed differences. A smaller WebP transfer does not imply less GPU memory.
 Keep the original if a required node, look or behavior changes.
 
 For new rigged actors use [character creation](character-creation.md). Check joint mapping, scale, rest pose and normalized weights again after any mesh optimization.
+
+For editable procedural maps, follow [Material Maker](material-maker.md) before
+wiring Principled BSDF. Preserve the source graph and verify packed channels
+again after GLB export.
