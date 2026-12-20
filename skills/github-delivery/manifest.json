@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.12.0",
-  "sourceCommit": "7d4f8d33918d4f3a35ebeec1c9d517084d115534",
+  "version": "1.12.1",
+  "sourceCommit": "66522f29205d7b54c1f708ca3656b1c0adbdf17a",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 109659,
+      "bytes": 110282,
       "mode": "0644",
-      "sha256": "bb1b12557d185f245f3db92f8c8e49c0063c2e75323ef8b1c6b1653ba2bba826"
+      "sha256": "84be6268b2c90749b75687afd9640fb0160df123961d1fbbe6d0245c14f0f507"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "a4821c7e4636c35bc8824a8a4242289236d5b705f9a6e43f059043c4d73c3f7f"
+      "sha256": "bce162b516e632f67901c1ffcad9551cf5d1b523b5b2aa31b6481f4d0cee581c"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -351,7 +351,7 @@
       "path": "package.json",
       "bytes": 3732,
       "mode": "0644",
-      "sha256": "29b875913c521f69ff18669de0f504d1e57f59cc2995d5c8f6f643ef1e8a2ec4"
+      "sha256": "49c184dbd0ccacff03cbe9917f2c711ab769787b9aa5f8fd23ae1c60158b3351"
     },
     {
       "path": "references/agent-brief.md",
@@ -367,9 +367,9 @@
     },
     {
       "path": "references/agent-progress-watchdog.md",
-      "bytes": 20839,
+      "bytes": 21889,
       "mode": "0644",
-      "sha256": "29ec2b5141e4c9d4d9635619e07225bb910c067283a4b38a03162be4f828bb6a"
+      "sha256": "e6a5ff252ca91aa265a3e68b262ec92d0a5aeca2152b378b8fb6e88f79434865"
     },
     {
       "path": "references/agentic-skills-top10.md",
@@ -517,9 +517,9 @@
     },
     {
       "path": "references/merge-pr.md",
-      "bytes": 11400,
+      "bytes": 11690,
       "mode": "0644",
-      "sha256": "6933d3c355d34ea94b86708555e4faac20e2365e54dc9d5bc8e263dcd454be39"
+      "sha256": "07d2091cec720b2fcfb3514c84f14999dbad1e8f4d93c06a186a1dd6027afa49"
     },
     {
       "path": "references/merge-stack.md",
@@ -541,9 +541,9 @@
     },
     {
       "path": "references/mutation-modes.md",
-      "bytes": 14386,
+      "bytes": 14951,
       "mode": "0644",
-      "sha256": "7621fc5bfc588ea16b8bd03b1a0909bb722891f1b88cc96f55191a12327e3b8f"
+      "sha256": "a79108e811b22046bde0004b19c48fc4785231c524e18ccc98164b71568c42ac"
     },
     {
       "path": "references/no-comments.md",
@@ -979,9 +979,9 @@
     },
     {
       "path": "scripts/codex-watchdog-hook.mjs",
-      "bytes": 9089,
+      "bytes": 9580,
       "mode": "0755",
-      "sha256": "dea9f6d95e297d04c342be30c0b0cf1aa7dfd2b8435214abcc2d6ca68fccff75"
+      "sha256": "a2a4e582f5400a52512f59d836f2f9f449508b231e26c729e4ddd6b1de16326e"
     },
     {
       "path": "scripts/codex-with-watchdog.mjs",
@@ -1141,9 +1141,9 @@
     },
     {
       "path": "scripts/lib/agent-progress-watchdog.mjs",
-      "bytes": 19439,
+      "bytes": 19635,
       "mode": "0755",
-      "sha256": "fb6162252c12d3c394e03f34752947f4045c09be57666811a48fda9ce248638c"
+      "sha256": "b13a58f490ced0e47a81827438f73e91835460d86538bb15bcdd23760149b329"
     },
     {
       "path": "scripts/lib/agent-trace-launcher.mjs",
@@ -1315,9 +1315,9 @@
     },
     {
       "path": "scripts/lib/codex-watchdog-hook.mjs",
-      "bytes": 16810,
+      "bytes": 18485,
       "mode": "0755",
-      "sha256": "e37f29eb5f3d47a851c2d1af51e50d6786228c0819435202a13f03dc69cbd55a"
+      "sha256": "b74da69b45b9b7d6168c5a02664c547aaf64a2d6822ebcf98cfbccb4c595b69b"
     },
     {
       "path": "scripts/lib/codex-watchdog-remote-bridge.mjs",
@@ -1609,9 +1609,9 @@
     },
     {
       "path": "scripts/lib/merge-review-evidence.mjs",
-      "bytes": 3966,
+      "bytes": 5071,
       "mode": "0755",
-      "sha256": "993b7f255b3296af8902f84d59b52a7a251e83453e7ffd16ed9728bb2c0f6a92"
+      "sha256": "56096bb5dfe691f73502d153c100dd15bf4f908639d3fcbe506ded7c61ce7683"
     },
     {
       "path": "scripts/lib/merge-stack-policy.mjs",
