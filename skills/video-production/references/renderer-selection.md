@@ -49,6 +49,18 @@ return it to the film's selected renderer at the agreed frame rate and duration.
 An existing GLB, Three.js app or request for voxel styling alone does not choose
 the final renderer. Preserve the standalone default above.
 
+Choose a specialist source only for its actual job.
+
+| Need | Source and delivery check |
+| --- | --- |
+| A skinned actor walking, stopping or handling a prop | [Blender](blender-character-motion.md) for evaluated feet and grip, then review the rendered action. |
+| An ordered block build or an existing BlockReel story | [BlockReel](blockreel.md) for a local storyboard and generated placement audio. Check the actual WebGL backend. |
+| An Unreal scene or a user-selected engine cinematic | [Unreal](unreal-shot.md) for Sequencer and Movie Render Queue. Check the bound editor, output frames and encode. |
+
+These are optional local tools. Keep existing Froxel work editable there.
+Do not install an engine, change a project or add a server to global client
+settings just to compare renderers.
+
 ## HyperFrames lane
 
 HyperFrames is a web-native authored-video backend. Current upstream provides an

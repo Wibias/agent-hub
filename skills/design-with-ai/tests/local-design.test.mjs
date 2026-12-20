@@ -56,3 +56,35 @@ test('loopback cannot fall back to an unknown Motion Debugger launcher', t => {
   assert.equal(result.status, 1)
   assert.match(result.stderr, /Unrecognized Motion Debugger/)
 })
+
+test('Rive requires a real local project and only accepts offline checks', t => {
+  const { put, call } = fixture(t)
+  put('../show/rive.yaml', 'name: show')
+  for (const flags of [
+    ['--publish'], ['--verify', '--publish=web'], ['--rev=private.rev'], ['--serve'],
+    ['--screenshot', '--allow-net'], ['--screenshot=//remote/output'], ['--data=phase=1'],
+  ]) {
+    assert.match(call('rive', 'show', ...flags).stderr, /offline checks/)
+  }
+  assert.match(call('rive', 'https://example.com', '--verify').stderr, /local Rive project/)
+  assert.match(call('rive', 'missing', '--verify').stderr, /local Rive project/)
+  assert.match(call('rive', 'show', '--verify').stderr, /Missing local tool/)
+  put('../rive/rive.exe', 'unreviewed')
+  assert.match(call('rive', 'show', '--advance=8', '--data=phase=2', '--screenshot').stderr,
+    /Unrecognized Rive/)
+})
+
+test('Rive accepts absolute capture paths but refuses URI, UNC and drive-relative output', t => {
+  const { put, call } = fixture(t)
+  const project = dirname(put('../Local Scene/rive.yaml', 'name: show'))
+  const captures = ['--data=phase=1', '--advance=2', '--data=phase=2', '--advance=10',
+    '--viewport=640x216', '--screenshot=C:\\My shots\\live.png', '--semantics=C:/My shots/live.json',
+    '--data-dump=' + join(project, 'state.json')]
+  // Valid arguments reach the binary pin. Never execute an unreviewed CLI.
+  put('../rive/rive.exe', 'unreviewed')
+  assert.match(call('rive', project, ...captures).stderr, /Unrecognized Rive/)
+  for (const flag of ['--screenshot=\\\\server\\share\\live.png', '--data-dump=file:///release.json',
+    '--semantics=https://example.com/data', '--screenshot=x://remote/live.png', '--data-dump=D:state.json']) {
+    assert.match(call('rive', project, flag).stderr, /offline checks/, flag)
+  }
+})

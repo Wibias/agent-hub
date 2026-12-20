@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
 const [command, ...args] = process.argv.slice(2)
-const usage = 'local-design.mjs status [scene|ui] | blender ... | gltf ... | pencil ... | pretext | critique <loopback-url> <output-directory>'
+const usage = 'local-design.mjs status [scene|ui|rive] | blender ... | gltf ... | pencil ... | pretext | critique <loopback-url> <output-directory> | rive <project> <offline checks>'
 const files = {
   blender: '@el4cteo/blender-skills/skills/blender-core/scripts/run_in_blender.py',
   gltf: '@gltf-transform/cli/bin/cli.js',
@@ -18,18 +18,21 @@ const files = {
   pretext: '@chenglou/pretext/dist/layout.js',
   critique: 'motion-debugger/build/cli/agenthub-sandbox.js',
 }
-const groups = { scene: ['blender', 'gltf'], ui: ['pencil', 'pretext', 'critique'] }
+const groups = { scene: ['blender', 'gltf'], ui: ['pencil', 'pretext', 'critique'], rive: ['rive'] }
 
-function location(name) {
+function toolRoot() {
   const local = process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'AgentHub', 'design-tools')
-  const root = process.env.AGENTHUB_DESIGN_TOOLS ||
+  return process.env.AGENTHUB_DESIGN_TOOLS ||
     (local && existsSync(local) ? local : join(homedir(), 'AppData', 'Local', 'AgentHub', 'design-tools'))
-  return resolve(root, 'node_modules', files[name])
 }
 
 function entry(name) {
-  const path = location(name)
+  const path = name === 'rive' ? resolve(toolRoot(), 'rive', 'rive.exe') : resolve(toolRoot(), 'node_modules', files[name])
   if (!existsSync(path)) throw new Error('Missing local tool: ' + path)
+  if (name === 'rive' && createHash('sha256').update(readFileSync(path)).digest('hex') !==
+      '071f6875733a377c0b80b7fda7d17456a193bb3169333133c906884e25ac1f76') {
+    throw new Error('Unrecognized Rive binary: ' + path)
+  }
   if (name === 'critique') {
     // Refuse the unmodified upstream CLI, which explicitly disables the browser sandbox.
     const hash = createHash('sha256').update(readFileSync(path)).digest('hex')
@@ -48,6 +51,33 @@ function run(binary, argv, env = {}) {
   process.exitCode = result.status ?? 1
 }
 
+function localRivePath(value) {
+  if (!value || /^[\\/]{2}/.test(value)) return false
+  // Only a rooted Windows drive may contain a colon. Never treat x:// as x:/.
+  const path = value.replace(/^[a-z]:[\\/](?![\\/])/i, '')
+  return !path.includes(':')
+}
+
+// Never pass a CLI verb, cloud flag, or an implicit watch session through this adapter.
+function checkRive([project, ...flags]) {
+  if (!localRivePath(project) || !existsSync(resolve(project, 'rive.yaml'))) {
+    throw new Error('Expected a local Rive project containing rive.yaml')
+  }
+  const mode = /^--(?:verify|test|bench=\d+|(?:screenshot|semantics|data-dump)(?:=.+)?)$/
+  const option = /^--(?:format=json|viewport=\d+x\d+|(?:data|advance|pointer|scale)=.+)$/
+  if (!flags.some(f => mode.test(f)) || flags.some(f =>
+    (!mode.test(f) && !option.test(f)) ||
+    (/^--(?:screenshot|semantics|data-dump)=/.test(f) && !localRivePath(f.slice(f.indexOf('=') + 1))))) {
+    throw new Error('Only explicit Rive offline checks are supported.')
+  }
+  const binary = entry('rive')
+  const home = resolve(toolRoot(), 'rive', 'home')
+  if (readFileSync(join(home, 'analytics'), 'utf8').trim() !== 'off') {
+    throw new Error('Expected analytics off in the isolated Rive home.')
+  }
+  run(binary, [resolve(project), ...flags], { RIVE_HOME: home })
+}
+
 async function main() {
   if (command === 'status') {
     if (args.length > 1 || (args.length && !Object.hasOwn(groups, args[0]))) throw new Error(usage)
@@ -55,6 +85,7 @@ async function main() {
     console.log(JSON.stringify(Object.fromEntries(tools.map(name => [name, entry(name)])), null, 2))
     return
   }
+  if (command === 'rive') return checkRive(args)
   if (!Object.hasOwn(files, command)) throw new Error(usage)
   if (command === 'pretext') {
     if (args.length) throw new Error(usage)
