@@ -107,7 +107,8 @@ whether the user names a tool. For a useful bounded canvas, design-source,
 authored scene, frame review or targeted browser diagnosis, use the matching
 [optional tool route](references/optional-design-tools.md). This includes local
 HTML to editable design studies, text fitting, interactive Rive graphics,
-motion checks, rigged actors, optional automatic skinning, Blender to Three.js, photo reconstruction, camera clearance,
+motion checks, rigged actors, optional automatic skinning,
+procedural PBR with Material Maker and Codex Material Maker, Blender to Three.js, photo reconstruction, camera clearance,
 captured Gaussian splats, pixel art, Tiled levels, Godot scenes
 and optional Unity projects. Keep linear shots
 and MP4s in `video-production`.
@@ -168,6 +169,10 @@ other conditional resources.
 - scripts/native_mha.py -- when to read: preparing the reviewed UniRig SDPA adapter
 - references/character-creation.md -- when to read: reusable MPFB actors with weighted rigs
 - scripts/character-assets.py -- when to read: probe the local bridge or explicitly create a test pair
+- references/material-maker.md -- when to read: authoring editable PBR maps or diagnosing Windows Material Maker exports
+- scripts/material-export.py -- when to read: preparing the private Windows renderer or exporting a reviewed .ptex graph
+- scripts/material-validation.py -- when to read: checking decoded texture size, normal and packed ORM channels
+- tests/test_material_export.py -- when to read: regression testing startup, export logs and PNG checks
 - references/blender-gltf.md -- when to read: a local procedural Blender asset, baked PBR map or exported GLB needs checking in an interactive Three.js view
 - references/local-ui-study.md -- when to read: a local editable OpenPencil study, Pretext measurement or isolated Motion Debugger critique answers a distinct question
 - scripts/local-design.mjs -- when to read: invoking a provisioned Blender, glTF, UI study or Rive tool
