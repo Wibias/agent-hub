@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.12.1",
-  "sourceCommit": "66522f29205d7b54c1f708ca3656b1c0adbdf17a",
+  "version": "1.12.2",
+  "sourceCommit": "e38a11e716545929d1f9dbf8954eb7ad524feca2",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 110282,
+      "bytes": 110641,
       "mode": "0644",
-      "sha256": "84be6268b2c90749b75687afd9640fb0160df123961d1fbbe6d0245c14f0f507"
+      "sha256": "ae098f39f028902c077230cf592b233391dfe798d7b764c20192970a94d11d66"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "bce162b516e632f67901c1ffcad9551cf5d1b523b5b2aa31b6481f4d0cee581c"
+      "sha256": "d72754c2c42552cc817bd0edc5afcbd819af24cad005b05d852e88c10cb603fc"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -351,7 +351,7 @@
       "path": "package.json",
       "bytes": 3732,
       "mode": "0644",
-      "sha256": "49c184dbd0ccacff03cbe9917f2c711ab769787b9aa5f8fd23ae1c60158b3351"
+      "sha256": "4d1b473cb8f444b0b2cb2ec031f4278e97edef6e87a865971a8b5d76b0d65a3d"
     },
     {
       "path": "references/agent-brief.md",
@@ -2191,9 +2191,9 @@
     },
     {
       "path": "scripts/publish-npm-idempotent.mjs",
-      "bytes": 6819,
+      "bytes": 9008,
       "mode": "0755",
-      "sha256": "be6f91630c5856c8d9e40cc91fb6cc61fb7bdf057b96ad4fd19a0097cd378498"
+      "sha256": "124e14d0d239e4ba1d30537fd0cf9cd1da9f6b8fcba7ba06dcd7f9392d72c5da"
     },
     {
       "path": "scripts/repository-context.mjs",
@@ -2212,6 +2212,12 @@
       "bytes": 593,
       "mode": "0755",
       "sha256": "a612a6502e88732b23dbac089c3cb4674a07e3c8ba955594a1115bb6e8697fc9"
+    },
+    {
+      "path": "scripts/resolve-npm-recovery.mjs",
+      "bytes": 2352,
+      "mode": "0755",
+      "sha256": "92d49122a78e6171a9e9ff996a8e4857cda73897cefb481d105d644e7f433de5"
     },
     {
       "path": "scripts/review-brief.mjs",
@@ -2323,9 +2329,9 @@
     },
     {
       "path": "scripts/verify-npm-publish-tree.mjs",
-      "bytes": 2633,
+      "bytes": 3357,
       "mode": "0755",
-      "sha256": "2c7a6e83735391ade6769678347c86f9fbe2ac7e1897277d350a3be76e866267"
+      "sha256": "3a0d40102e6ca1e8b633e98256a2dbd01cbea1ff3ecb3a6ec877b93bbb0ba248"
     },
     {
       "path": "scripts/verify-pr-head.mjs",
