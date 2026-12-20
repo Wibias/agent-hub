@@ -100,6 +100,10 @@ locked out while decorative motion finishes.
 
 ### 7. Verify the actual motion
 
+A [local Motion Debugger sweep](local-ui-study.md#check-a-disposable-preview)
+can flag viewport and motion issues. Replay the actual trigger before accepting
+a claim of missing movement. A quiet resting state can be intentional.
+
 Mechanical tests are necessary but not sufficient. When rendered tooling exists,
 check the result in context and exercise:
 

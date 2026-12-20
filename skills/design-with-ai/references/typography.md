@@ -4,6 +4,10 @@ Type direction and rendering details for working interfaces.
 
 ## Text Wrapping
 
+For a layout that must predict line breaks before rendering, see
+[Pretext and the rendered result](local-ui-study.md#predict-the-wrap).
+Prefer ordinary responsive CSS when a prediction adds no value.
+
 ### text-wrap: balance
 
 Distributes text evenly across lines, preventing orphaned words on headings and short text blocks. **Only works on blocks of 6 lines or fewer** (Chromium) or 10 lines or fewer (Firefox)  -  the balancing algorithm is computationally expensive, so browsers limit it to short text.
