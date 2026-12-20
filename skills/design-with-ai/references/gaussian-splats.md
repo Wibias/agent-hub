@@ -14,7 +14,7 @@ Keep sensitive scans, poses and evaluation images out of public build folders.
 - For local reconstruction, [Brush](https://github.com/ArthurBrussee/brush)
   (Apache-2.0) needs posed images. Verify COLMAP or Nerfstudio intrinsics,
   camera-to-world conventions, file paths and overlapping coverage. Raw photos
-  alone still need pose estimation. Use a reviewed native release in a fresh
+  alone still need [pose estimation](reality-capture.md). Use a reviewed native release in a fresh
   working directory with local paths. Never download weights or send photos
   to a service as a fallback.
 
@@ -58,3 +58,5 @@ a turn, the first interaction and a return visit. Reject lost detail or
 stale sorting even when counts agree. Measure peak usage and work-view frame
 time before increasing resolution or LOD. Respect reduced motion. For a
 linear shot hand the asset and camera contract to video-production.
+
+For fine detail lost in both PLY and SOG, compare the same poses in Spark 2.4 with `sortRadial: false`, `preBlurAmount: 0.3`, `blurAmount: 0`, `accumExtSplats: true` on SparkRenderer and `extSplats: true` on SplatMesh. Check held-out images, edge shimmer, memory and timing before keeping these scene-specific settings. For a moving camera check [proxy clearance](spatial-quality.md).

@@ -106,3 +106,10 @@ their numbered sources at each contact change and at the final pose.
 Review intentional holds before adjusting the duplicate-frame policy.
 Follow [video verification](verification.md) on the decoded file. Keep
 contact and gait measurements separate from final image and sound review.
+
+## Transfer to a second character
+
+For a shared gait across two GLBs use [animation retargeting](animation-retargeting.md).
+Check the reloaded target skin after contact correction. Keep the original
+Blender qualification report separate from the target measurement series.
+The script's --audit-retarget mode reads that series without launching Blender.

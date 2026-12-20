@@ -107,7 +107,8 @@ whether the user names a tool. For a useful bounded canvas, design-source,
 authored scene, frame review or targeted browser diagnosis, use the matching
 [optional tool route](references/optional-design-tools.md). This includes local
 HTML to editable design studies, text fitting, interactive Rive graphics,
-motion checks, Blender to Three.js, captured Gaussian splats, Godot scenes
+motion checks, rigged actors, optional automatic skinning, Blender to Three.js, photo reconstruction, camera clearance,
+captured Gaussian splats, pixel art, Tiled levels, Godot scenes
 and optional Unity projects. Keep linear shots
 and MP4s in `video-production`.
 Otherwise work in the project's existing medium without probing those tools.
@@ -149,10 +150,24 @@ other conditional resources.
 - `references/verification-contract.md`: product evidence and completion.
 
 <!-- eval:references -->
+- references/reality-capture.md -- when to read: unposed overlapping photographs for a static 3D view
+- scripts/camera-reconstruction.py -- when to read: CPU pose recovery and undistortion before Brush
+- references/spatial-quality.md -- when to read: camera clearance, proxy surfaces or animated contact
+- scripts/geometry-validation.mjs -- when to read: swept camera clearance against world-space triangles
 - references/gaussian-splats.md -- when to read: a captured environment, posed Brush training set or Spark and SplatTransform handoff
+- references/pixel-art.md -- when to read: a directional sprite sheet, shared palette or tile art
+- references/tilesets-and-levels.md -- when to read: Tiled maps and Godot runtime collision
+- scripts/sprite-assets.mjs -- when to read: validate indexed sprites and orthogonal map data
+- tests/sprite-assets.test.mjs -- when to read: regression testing the sprite and map validator
 - references/godot.md -- when to read: interactive Godot scenes, editor connection and play checks
 - references/unity.md -- when to read: an existing or explicitly chosen Unity interactive project
 - references/interactive-rive.md -- when to read: building or checking a data-driven Rive component or a local interactive graphic with its own state machine
+- references/unirig.md -- when to read: explicit automatic skinning for an existing unrigged mesh on a prepared Windows runtime
+- scripts/unirig-local.py -- when to read: a local two-stage UniRig job with pinned checkpoints
+- scripts/unirig-check.py -- when to read: verify exported weights and a local pose in bpy
+- scripts/native_mha.py -- when to read: preparing the reviewed UniRig SDPA adapter
+- references/character-creation.md -- when to read: reusable MPFB actors with weighted rigs
+- scripts/character-assets.py -- when to read: probe the local bridge or explicitly create a test pair
 - references/blender-gltf.md -- when to read: a local procedural Blender asset, baked PBR map or exported GLB needs checking in an interactive Three.js view
 - references/local-ui-study.md -- when to read: a local editable OpenPencil study, Pretext measurement or isolated Motion Debugger critique answers a distinct question
 - scripts/local-design.mjs -- when to read: invoking a provisioned Blender, glTF, UI study or Rive tool

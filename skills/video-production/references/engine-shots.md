@@ -62,3 +62,12 @@ Requires local FFmpeg with libx264 and ffprobe. Use a new destination.
 A failed encoder may leave a partial file. This checks numbering and decoded
 timing only. Review framing, motion and cuts, preserve any separate audio,
 and follow [verification](verification.md) on the final edit.
+
+## Reconstructed camera pass
+
+For unposed stills, first use design-with-ai's reality-capture procedure.
+Receive rectified images, matched intrinsics, world alignment and collision
+proxies. Use its spatial-quality check on each continuous camera move before
+rendering. Re-evaluate the edited move after reframing, retiming or cuts.
+Reject incorrect parallax or texture loss against held-out views even if the
+path clears. Keep source imagery and pose data private.

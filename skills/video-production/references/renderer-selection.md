@@ -53,6 +53,7 @@ Choose a specialist source only for its actual job.
 
 | Need | Source and delivery check |
 | --- | --- |
+| A frontal gesture from a fixed camera with planted feet | [OpenCV pose capture](motion-capture.md) for timing on a Blender proxy. Review visibility and contact before retargeting. |
 | A skinned actor walking, stopping or handling a prop | [Blender](blender-character-motion.md) for evaluated feet and grip, then review the rendered action. |
 | An ordered block build or an existing BlockReel story | [BlockReel](blockreel.md) for a local storyboard and generated placement audio. Check the actual WebGL backend. |
 | A Godot scene, explicit Unity Recorder take or captured Three.js environment | [Engine and scan shots](engine-shots.md) for Movie Maker, optional Unity or Spark. Verify the take in its receiving edit. |
