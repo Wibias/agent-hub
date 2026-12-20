@@ -107,7 +107,8 @@ whether the user names a tool. For a useful bounded canvas, design-source,
 authored scene, frame review or targeted browser diagnosis, use the matching
 [optional tool route](references/optional-design-tools.md). This includes local
 HTML to editable design studies, text fitting, interactive Rive graphics,
-motion checks and an authored Blender to Three.js handoff. Keep linear shots
+motion checks, Blender to Three.js, captured Gaussian splats, Godot scenes
+and optional Unity projects. Keep linear shots
 and MP4s in `video-production`.
 Otherwise work in the project's existing medium without probing those tools.
 Use the Creative Library via `references/reference-library.md` for specific
@@ -148,6 +149,9 @@ other conditional resources.
 - `references/verification-contract.md`: product evidence and completion.
 
 <!-- eval:references -->
+- references/gaussian-splats.md -- when to read: a captured environment, posed Brush training set or Spark and SplatTransform handoff
+- references/godot.md -- when to read: interactive Godot scenes, editor connection and play checks
+- references/unity.md -- when to read: an existing or explicitly chosen Unity interactive project
 - references/interactive-rive.md -- when to read: building or checking a data-driven Rive component or a local interactive graphic with its own state machine
 - references/blender-gltf.md -- when to read: a local procedural Blender asset, baked PBR map or exported GLB needs checking in an interactive Three.js view
 - references/local-ui-study.md -- when to read: a local editable OpenPencil study, Pretext measurement or isolated Motion Debugger critique answers a distinct question

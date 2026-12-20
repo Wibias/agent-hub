@@ -55,7 +55,8 @@ Choose a specialist source only for its actual job.
 | --- | --- |
 | A skinned actor walking, stopping or handling a prop | [Blender](blender-character-motion.md) for evaluated feet and grip, then review the rendered action. |
 | An ordered block build or an existing BlockReel story | [BlockReel](blockreel.md) for a local storyboard and generated placement audio. Check the actual WebGL backend. |
-| An Unreal scene or a user-selected engine cinematic | [Unreal](unreal-shot.md) for Sequencer and Movie Render Queue. Check the bound editor, output frames and encode. |
+| A Godot scene, explicit Unity Recorder take or captured Three.js environment | [Engine and scan shots](engine-shots.md) for Movie Maker, optional Unity or Spark. Verify the take in its receiving edit. |
+| An Unreal scene or an explicit Unreal cinematic | [Unreal](unreal-shot.md) for Sequencer and Movie Render Queue. Check the bound editor, output frames and encode. |
 
 These are optional local tools. Keep existing Froxel work editable there.
 Do not install an engine, change a project or add a server to global client

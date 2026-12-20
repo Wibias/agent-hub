@@ -78,6 +78,9 @@ scattering generic props or adding global wear. Use a material family for
 coherence and vary finish by part and use. Spend detail on a silhouette, joint,
 or close surface the working views can actually reveal.
 
+For a photographed environment, check [Gaussian splats](gaussian-splats.md)
+against the captured views and keep collision geometry separate.
+
 For an authored Blender scene, use the matching
 [optional tool route](optional-design-tools.md) to inspect the source and verify
 the final camera frame. For Geometry Nodes variants, PBR baking or a GLB

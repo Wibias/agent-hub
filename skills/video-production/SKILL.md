@@ -76,6 +76,8 @@ not move the UI animation into the film workflow.
 7. For measured character work, use [Blender movement and contact](references/blender-character-motion.md).
    For a block-by-block build or a BlockReel storyboard, use [BlockReel](references/blockreel.md).
    For a selected Unreal project, use [Sequencer and Movie Render Queue](references/unreal-shot.md).
+   For Godot Movie Maker, an optional Unity Recorder take or a Spark camera
+   pass, use [Local engine and scan shots](references/engine-shots.md).
    Load only the relevant route.
 
 A loose idea, renderer comparison, or planning-only request may stop after the
@@ -150,6 +152,8 @@ the final render when a final render was requested and the renderer is available
 ## References
 
 <!-- eval:references -->
+- references/engine-shots.md -- when to read: a Godot, Unity Recorder or Spark source shot for a film
+- scripts/engine-frames.py -- when to read: checking and encoding a fresh silent PNG take at integer fps
 - references/blender-character-motion.md -- when to read: local Blender character shots, rig qualification, foot placement, hand contacts or frame-sequence checks
 - scripts/character-motion.py -- when to read: building and probing a reviewed skinned humanoid using the provisioned Blender scripts
 - references/blockreel.md -- when to read: an authored BlockReel story or a construction timelapse from a voxel blueprint
