@@ -25,8 +25,9 @@ in separate background Blender runs. The pinned control and mesh reports
 must pass all 34 and 10 checks respectively. Inspect both JSONs even if
 the application exited cleanly. The motion probe reads evaluated weighted
 vertices. Diagnose sole height, sliding, scraping, hyperextension and knee
-direction before retuning the gait for the actual proportions. Never hide
-a failed test by increasing its tolerance.
+direction before retuning the gait for the actual proportions. If knees
+turn sideways, check bone roll and the hinge axes against the character's
+forward direction. Never hide a failed test by increasing its tolerance.
 
 The qualifier runs a Blender text block explicitly. The launcher checks
 that block against the pinned source before qualification. Factory startup,
@@ -38,9 +39,12 @@ Blender and assets. Review script changes before updating the pin.
 
 Mark approach, last planted step, reach, contact, load transfer and settle.
 Preserve the prop's world transform when switching its parent or constraint.
-Inspect the contact frame and both neighbors. For each evaluated contact
-track export a UTF-8 JSON object with `schema_version` 1, `units` `m`,
-`fps`, `position_tolerance`, `angle_tolerance_degrees`, `penetration_tolerance`,
+Inspect contact and release with their neighboring frames. If the character
+ends holding the prop, check the last frame and report the hold.
+
+For each evaluated contact track export a UTF-8 JSON object with
+`schema_version` 1, `units` `m`, `fps`, `position_tolerance`,
+`angle_tolerance_degrees`, `penetration_tolerance`,
 `require_clearance` and increasing `samples`. Record the measurement method.
 
 Each sample needs `frame` and `active`. For active frames supply `contact_id`,
@@ -60,6 +64,25 @@ A pass covers the supplied active samples. Check their count and interval.
 distance cannot rule out fingers intersecting a rim or a missing contact
 between samples. Check close-ups and evaluated meshes if needed.
 
+## Recheck the edited take
+
+A clean walk cycle does not qualify a retargeted stop. Confirm the saved
+scene range and fps cover the intended shot. For the same qualified
+humanoid rig, recheck the complete saved take in a fresh output directory.
+
+```powershell
+python -I -B $motion .\Acorn.blend --blender $blender --out .\shot-check --check-take
+if ($LASTEXITCODE) { throw "Shot probe exited $LASTEXITCODE. Inspect stderr and the shot-check logs." }
+```
+
+This reopens the scene with automatic scripts disabled and runs only
+the pinned `locomotion_probes.py`. Check all ten results in `motion.json`.
+Blender can exit successfully with `REVISE`. Inspect the weighted sole
+vertices through heel strikes and after the stop. Adjust the
+approach to a sliding plant before testing again. Re-export the contact
+track from this take. Keep the rig and gait reports, shot identity, camera,
+frame range and rate together so each measurement traces to the render.
+
 ## Deliver frames
 
 Use the approved camera, take and frame rate. Test the heaviest frame on
@@ -78,6 +101,8 @@ ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration
 if ($LASTEXITCODE) { throw "FFprobe exited $LASTEXITCODE. See stderr." }
 ```
 
+Check the sequence against the reopened shot. Compare decoded images with
+their numbered sources at each contact change and at the final pose.
 Review intentional holds before adjusting the duplicate-frame policy.
 Follow [video verification](verification.md) on the decoded file. Keep
 contact and gait measurements separate from final image and sound review.

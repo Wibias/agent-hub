@@ -1,4 +1,4 @@
-"""Build, qualify and measure one trusted skinned humanoid in a fresh directory."""
+"""Build and qualify a trusted skinned humanoid or recheck a saved take."""
 import argparse
 import hashlib
 import json
@@ -54,21 +54,27 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("--blender", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--map", choices=["auto", "ue", "mixamo"], default="auto")
-    parser.add_argument("--kind", choices=["walk", "run", "jump"], default="walk")
-    parser.add_argument("--set", type=settings, default={})
-    parser.add_argument("--frames", type=int, default=96)
-    parser.add_argument("--fps", type=int, default=24)
+    parser.add_argument("--check-take", action="store_true",
+                        help="Measure the full saved scene range on an already qualified rig.")
+    parser.add_argument("--map", choices=["auto", "ue", "mixamo"])
+    parser.add_argument("--kind", choices=["walk", "run", "jump"])
+    parser.add_argument("--set", type=settings)
+    parser.add_argument("--frames", type=int)
+    parser.add_argument("--fps", type=int)
     args = parser.parse_args()
     if args.source.suffix.lower() != ".blend" or not args.source.is_file() or not args.blender.is_file():
         parser.error("Provide a reviewed .blend and a local Blender executable.")
-    if args.frames < 2 or args.fps < 1:
+    if args.check_take and any(x is not None for x in (args.map, args.kind, args.set, args.frames, args.fps)):
+        parser.error("--check-take uses the saved rig, animation, frame range and fps. Omit gait options.")
+    frames = 96 if args.frames is None else args.frames
+    fps = 24 if args.fps is None else args.fps
+    if frames < 2 or fps < 1:
         parser.error("Use positive fps and two or more frames.")
     tools = Path(os.environ.get("AGENTHUB_DESIGN_TOOLS") or default).resolve() / "blender-motion"
     verify_tools(tools)
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
-    control, animation = out / "control.blend", out / f"{args.kind}.blend"
+    control = out / "control.blend"
 
     def run(script, *params, guard=False):
         cmd = [args.blender.resolve(), "--background", "--factory-startup", "--disable-autoexec",
@@ -82,12 +88,20 @@ def main():
         if result.returncode:
             raise RuntimeError(f"Blender failed ({result.returncode}). Inspect {log}")
 
-    run("humanoid_control_rig.py", args.source.resolve(), control, "--map", args.map)
+    if args.check_take:
+        # With no --frames, the pinned probe uses scene.frame_start through scene.frame_end.
+        run("locomotion_probes.py", args.source.resolve(), "--json", out / "motion.json")
+        passed(out / "motion.json", 10)
+        return
+
+    kind = args.kind or "walk"
+    animation = out / f"{kind}.blend"
+    run("humanoid_control_rig.py", args.source.resolve(), control, "--map", args.map or "auto")
     run("qualify_control_rig.py", control, "--json", out / "rig.json", guard=True)
     passed(out / "rig.json", 34)
-    run("apply_gait_rig.py", control, animation, args.kind, "--frames", str(args.frames),
-        "--fps", str(args.fps), "--set", json.dumps(args.set))
-    run("locomotion_probes.py", animation, "--frames", f"1-{args.frames}", "--json", out / "motion.json")
+    run("apply_gait_rig.py", control, animation, kind, "--frames", str(frames),
+        "--fps", str(fps), "--set", json.dumps(args.set or {}))
+    run("locomotion_probes.py", animation, "--frames", f"1-{frames}", "--json", out / "motion.json")
     passed(out / "motion.json", 10)
     print(f"Review the evaluated animation in {animation}")
 

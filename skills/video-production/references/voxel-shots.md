@@ -15,8 +15,11 @@ describe optional provisioning. These commands do not install packages.
 ```powershell
 $shot = Join-Path $skill 'scripts/voxel-shot.mjs'
 node $shot status
+if ($LASTEXITCODE) { throw "Shot tool status exited $LASTEXITCODE. Inspect stderr." }
 node $shot render --doctor
+if ($LASTEXITCODE) { throw "Renderer check exited $LASTEXITCODE. Inspect stderr." }
 node $shot render --init sequence
+if ($LASTEXITCODE) { throw "Shot initialization exited $LASTEXITCODE. Inspect stderr." }
 ```
 
 Status checks paths. The local Three.js route needs a working browser and
@@ -50,14 +53,22 @@ Save with `save_file`, reopen with `open_file`, then confirm the rig and export.
 
 ```powershell
 node $shot run list_bones --input actor.vox
+if ($LASTEXITCODE) { throw "Bone query exited $LASTEXITCODE. Inspect stderr." }
 node $shot run list_clips --input actor.vox
+if ($LASTEXITCODE) { throw "Clip query exited $LASTEXITCODE. Inspect stderr." }
 node $shot run export_mesh --input actor.vox --path sequence/actor.glb --vertex-colors true
+if ($LASTEXITCODE) { throw "Mesh export exited $LASTEXITCODE. Inspect stderr." }
 node $shot character sequence/actor.glb Stride
+if ($LASTEXITCODE) { throw "Clip check exited $LASTEXITCODE. Inspect stderr." }
 ```
 
 `character` checks GLB structure for a skinned mesh and joint channels in
 the requested clip. It cannot certify playback, weight quality or foot contact.
 A static arch belongs in a separate scenery export and needs no rig.
+Keep the export arguments for each asset, including vertex colors and any
+ambient occlusion settings. Reopen both editable sources and export to fresh
+paths with those settings. Compare them with the assets used in the render.
+Investigate differences before attributing a visual change to the camera.
 
 ## Animate by absolute time
 
@@ -84,13 +95,19 @@ Reset every animated transform from time on each seek. Avoid incremental
 rotation, wall clocks and new random values. Sample out of order, including
 frames 77 and 78 for this example. Compare actor and camera transforms. Check
 silhouettes, contact, occlusion and light at the cut, during motion and at rest.
+For a camera study, save the sampled poses and views. Repeat the same times
+in a different order. Check that the joints and world transforms match across
+takes and that the sampled images in each decoded film match its own view.
 
 ## Preview, render and inspect
 
 ```powershell
 node $shot render sequence/index.html --stills 0,1.5,3.208333,3.25,5.95 --sheet --out review
+if ($LASTEXITCODE) { throw "Preview exited $LASTEXITCODE. Inspect stderr." }
 node $shot render sequence/index.html --width 1280 --height 720 --fps 24 --workers 1 --gl gpu --qa --qa-strict --out take-a.mp4
+if ($LASTEXITCODE) { throw "Shot render exited $LASTEXITCODE. Inspect stderr." }
 ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_name,width,height,pix_fmt,avg_frame_rate,duration,nb_read_frames -of json take-a.mp4
+if ($LASTEXITCODE) { throw "FFprobe exited $LASTEXITCODE. Inspect stderr." }
 ```
 
 For a scene reading `second` from the URL, add `--query second=1` and give the
@@ -99,5 +116,14 @@ limits the shot, reduce preview size or use an explicit software preview and
 record that choice. Verify the actual GPU and encoder from the render log.
 A six-second 24 fps file should decode to 144 frames. Review the decoded
 result, intended audio or silence and any QA warnings using
-[video verification](verification.md). For an insert, also review timing,
-color and sound in the receiving edit before claiming final delivery.
+[video verification](verification.md).
+
+## Verify the receiving edit
+
+Keep the existing composition and soundtrack. Record the source trim,
+timeline in and out frames and frame rates. Four seconds at 24 fps spans
+96 frames. Compare the decoded full film with the original edit outside
+the insert and the intended source inside it. Inspect the frames on both
+sides of each cut for timing and color. Listen across both cuts and compare
+the decoded audio with the original for silence, a doubled track or drift.
+Keep the comparison with the full export.
