@@ -506,6 +506,16 @@ test('memory console HTTP surface keeps reads loopback-only and protects explici
     assert.match(payload.actions.token, /^[0-9a-f]{48}$/);
     const actionToken = payload.actions.token;
 
+    response = await fetch(base + '/api/actions/replace', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Agent-Hub-Action-Token': actionToken },
+      body: '{}',
+    });
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), {
+      error: 'memory_console_error', message: 'projectId and branch are required.',
+    });
+
     const rebound = await requestWithHost({
       port: address.port,
       path: '/api/overview',
@@ -696,6 +706,18 @@ test('memory console HTTP surface keeps reads loopback-only and protects explici
     const css = await response.text();
     assert.doesNotMatch(css, /linear-gradient|radial-gradient/i);
     assert.match(css, /border-bottom: 1px solid var\(--line\)/);
+
+    memory.exportCanonical = () => {
+      const failure = new Error('fixture database path\n    at internalFixture (private.js:1:1)');
+      failure.statusCode = 400;
+      throw failure;
+    };
+    response = await fetch(base + '/api/overview');
+    assert.equal(response.status, 500);
+    assert.deepEqual(await response.json(), {
+      error: 'memory_console_error',
+      message: 'Memory Console could not complete the request.',
+    });
   } finally {
     await new Promise((resolvePromise) => {
       runtime.server.close(resolvePromise);

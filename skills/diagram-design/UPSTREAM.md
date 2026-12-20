@@ -10,6 +10,14 @@
 - Reviewed: 2026-11-18
 - Licence: MIT, preserved in `LICENSE.upstream`
 
+## Local arrow parsing changes (2026-12-20)
+
+The Mermaid flowchart reader consumes the optional right arrowhead after a
+solid or dotted shaft. The Mermaid and PlantUML sequence readers use literal
+arrow tips to identify malformed messages. This preserves the diagram syntax
+independently of HTML comment conventions. See the import regressions in
+`tests/skill-catalog/diagram-design-upstream.test.mjs`.
+
 ## December 15 selective refresh
 
 Reviewed [upstream commit `649625125295c9befca4151a6c06838d2f735fd4`](https://github.com/cathrynlavery/diagram-design/tree/649625125295c9befca4151a6c06838d2f735fd4) (manifest 2.6.259) for three existing helpers:

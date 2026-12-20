@@ -3,6 +3,25 @@ import assert from 'node:assert/strict';
 import { inspectMemoryTextSensitivity, REDACTED_SECRET } from '../../memory-engine/index.mjs';
 import { redactString, isSensitiveMetadataKey } from '../../memory-engine/secret-redaction.mjs';
 
+test('key redaction pairs matching labels and preserves ordinary text around incomplete blocks', () => {
+  const marker = (side, label) => ['-----' + side, label, 'KEY-----'].join(' ');
+  const begin = label => marker('BEGIN', label);
+  const end = label => marker('END', label);
+  const incomplete = (begin('PRIVATE') + '\n').repeat(32) + end('EC PRIVATE');
+  const first = begin('RSA PRIVATE') + '\nfixture\n' + end('RSA PRIVATE');
+  const second = begin('ENCRYPTED PRIVATE') + 'fixture' + end('ENCRYPTED PRIVATE');
+  assert.deepEqual(redactString(incomplete), { value: incomplete, redacted: false });
+  assert.deepEqual(redactString(incomplete + first + ' text ' + second), {
+    value: incomplete + REDACTED_SECRET + ' text ' + REDACTED_SECRET, redacted: true,
+  });
+  const nested = begin('PRIVATE') + first + end('PRIVATE');
+  assert.deepEqual(redactString(nested), { value: REDACTED_SECRET, redacted: true });
+  assert.deepEqual(redactString(begin('PRIVATE') + nested), { value: REDACTED_SECRET, redacted: true });
+  const overlap = begin('PRIVATE') + begin('EC PRIVATE') + end('PRIVATE')
+    + begin('EC PRIVATE') + 'fixture' + end('EC PRIVATE');
+  assert.deepEqual(redactString(overlap + ' tail'), { value: REDACTED_SECRET + ' tail', redacted: true });
+});
+
 test('structured and vendor credential fixtures are redacted at both memory boundaries', () => {
   const key = 'AK' + 'IA' + 'Z'.repeat(16);
   const slack = 'xox' + 'b-' + 'synthetic-'.repeat(3);

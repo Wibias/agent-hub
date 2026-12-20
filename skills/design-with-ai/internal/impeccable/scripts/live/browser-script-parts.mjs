@@ -37,6 +37,8 @@ export function readLiveBrowserScriptParts(parts, readFile = (filePath) => fs.re
 export function assembleLiveBrowserScript({
   token,
   port,
+  detectScript,
+  screenshotScript,
   vocabulary,
   commandPrefix = '/',
   appRoot = null,
@@ -73,5 +75,18 @@ export function assembleLiveBrowserScript({
     return `// --- impeccable live script part: ${part.name} (${file}) ---\n${part.source}`;
   }).join('\n');
 
-  return prelude + body;
+  // Keep the helpers private and lazy inside the token-gated response.
+  // Give the UMD module a local export target even on pages with AMD loaders.
+  return prelude + `(function () {
+function createLiveScreenshot() {
+  const module = { exports: {} };
+  const exports = module.exports;
+  ${screenshotScript}
+  return module.exports;
+}
+function startLiveDetector() {
+  ${detectScript}
+}
+${body}
+})();`;
 }

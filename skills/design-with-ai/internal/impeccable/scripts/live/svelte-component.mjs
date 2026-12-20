@@ -135,17 +135,15 @@ export function substitutePropsWithExprs(markup, contract) {
 
 export function parseSvelteComponentFile(content) {
   const text = String(content || '');
-  const scriptMatch = text.match(/^([\s\S]*?)<script\b[^>]*>[\s\S]*?<\/script>/i);
-  const withoutScript = scriptMatch ? text.slice(scriptMatch[0].length) : text;
-  const styleMatch = withoutScript.match(/<style\b[^>]*>[\s\S]*?<\/style\s*>/i);
+  const scriptMatch = /<script(?=[\s/>])[^>]*>[\s\S]*?<\/script(?=[\s/>])[^>]*>/i.exec(text);
+  const withoutScript = scriptMatch ? text.slice(scriptMatch.index + scriptMatch[0].length) : text;
+  const styleMatch = withoutScript.match(/<style(?=[\s/>])[^>]*>([\s\S]*?)<\/style(?=[\s/>])[^>]*>/i);
   const styleBlock = styleMatch ? styleMatch[0] : '';
   const markup = styleMatch
     ? withoutScript.slice(0, styleMatch.index).trim()
     : withoutScript.trim();
-  const cssLines = styleBlock
-    ? styleBlock
-      .replace(/^<style\b[^>]*>/i, '')
-      .replace(/<\/style\s*>$/i, '')
+  const cssLines = styleMatch
+    ? styleMatch[1]
       .split('\n')
       .map((line) => line.trimEnd())
     : [];
@@ -758,7 +756,7 @@ export function inlineSvelteComponentAccept(manifest, variantNum, paramValues = 
   // region; deleting it breaks the rest of the route. Keep it.
   const outsideMarkup = [...sourceLines.slice(0, start), ...sourceLines.slice(end + 1)]
     .join('\n')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, '');
+    .replace(/<style(?=[\s/>])[^>]*>[\s\S]*?<\/style(?=[\s/>])[^>]*>/gi, ' ');
   const outsideClasses = new Set();
   {
     const attrRe = /class\s*=\s*(["'])(.*?)\1/g;
@@ -1013,15 +1011,12 @@ function inlineSvelteComponentInsertAccept({
 }
 
 function svelteMarkupHasVisibleContent(markup) {
-  const text = String(markup || '')
-    .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<style[\s\S]*?<\/style>/gi, '')
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (text.length > 0) return true;
-  return /<(img|svg|canvas|video|audio|picture|input|button|select|textarea)\b/i.test(markup || '');
+  const visible = String(markup || '')
+    .replace(/<!--[\s\S]*?--!?>/g, ' ')
+    .replace(/<script(?=[\s/>])[^>]*>[\s\S]*?<\/script(?=[\s/>])[^>]*>/gi, ' ')
+    .replace(/<style(?=[\s/>])[^>]*>[\s\S]*?<\/style(?=[\s/>])[^>]*>/gi, ' ');
+  if (visible.replace(/<[^>]+>/g, ' ').trim()) return true;
+  return /<(img|svg|canvas|video|audio|picture|input|button|select|textarea)\b/i.test(visible);
 }
 
 function mergeOriginalTopLevelAttrs(markup, originalMarkup) {

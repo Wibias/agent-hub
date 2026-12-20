@@ -112,10 +112,7 @@ Output (JSON):
   // every downstream sink.
   try { safeSessionId(id); } catch { console.error('Invalid --id'); process.exit(1); }
   if (!isDiscard && !variantNum) { console.error('Need --discard or --variant N'); process.exit(1); }
-  // `variantNum` is interpolated into a RegExp and into the markup written back
-  // to source. The browser and the /events schema both constrain it to digits;
-  // enforce the same here, or `--variant '.*'` matches the `original` block
-  // first and silently accepts the original while reporting success.
+  // Keep the CLI, browser and /events schema on the same numeric variant IDs.
   if (!isDiscard && !VARIANT_NUM_PATTERN.test(variantNum)) {
     console.error('Invalid --variant');
     process.exit(1);
@@ -653,68 +650,43 @@ function hasVariantWrapperAttr(line, id) {
  *   - Multi-line `<style>\n…\n</style>` blocks
  */
 function stripStyleAndJoin(lines, block) {
+  const text = lines.slice(block.start, block.end + 1).join('\n');
+  const open = /<style(?=[\s/>])[^>]*>/gi;
+  const close = /<\/style(?=[\s/>])[^>]*>/gi;
   const out = [];
-  let inStyle = false;
-  for (let i = block.start; i <= block.end; i++) {
-    let line = lines[i];
-
-    if (!inStyle) {
-      // Strip any complete <style> elements on this line (self-closed or
-      // same-line-closed), including their body content.
-      line = line
-        .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/g, '')
-        .replace(/<style\b[^>]*\/\s*>/g, '');
-
-      // If a <style> opener remains (multi-line body starts here), strip from
-      // the opener to end-of-line and flip into skip mode.
-      const openerIdx = line.search(/<style\b/);
-      if (openerIdx !== -1) {
-        line = line.slice(0, openerIdx);
-        inStyle = true;
-      }
-      out.push(line);
-    } else {
-      // In multi-line style body; drop everything until we see </style>.
-      const closeIdx = line.search(/<\/style\s*>/);
-      if (closeIdx !== -1) {
-        inStyle = false;
-        out.push(line.slice(closeIdx).replace(/<\/style\s*>/, ''));
-      }
-      // else: skip line entirely
+  let cursor = 0;
+  let match;
+  while ((match = open.exec(text))) {
+    out.push(text.slice(cursor, match.index));
+    if (!/\/\s*>$/.test(match[0])) {
+      close.lastIndex = open.lastIndex;
+      if (!close.test(text)) return out.join(' ');
+      open.lastIndex = close.lastIndex;
     }
+    cursor = open.lastIndex;
   }
-  return out.join('\n');
+  out.push(text.slice(cursor));
+  return out.join(' ');
 }
 
-/**
- * Find the inner content of `<TAG ...attrMatch...>…</TAG>` inside `text`,
- * handling nested same-tag elements via depth counting. `attrMatch` is a
- * regex source fragment that must appear inside the opener tag.
- * Returns the inner string (may be empty), or null if not found.
- */
-function extractInnerByAttr(text, attrMatch) {
-  const openerRe = new RegExp('<([A-Za-z][A-Za-z0-9]*)\\b[^>]*' + attrMatch + '[^>]*>');
-  const openMatch = text.match(openerRe);
-  if (!openMatch) return null;
-
-  const tagName = openMatch[1];
-  const innerStart = openMatch.index + openMatch[0].length;
-
-  // Match any opener or closer of this tag name after innerStart.
-  // (Does not match self-closing <TAG … />, which doesn't contribute to depth.)
-  const tagRe = new RegExp('<(?:/)?' + tagName + '\\b[^>]*>', 'g');
-  tagRe.lastIndex = innerStart;
-
-  let depth = 1;
-  let m;
-  while ((m = tagRe.exec(text))) {
-    const isClose = m[0].startsWith('</');
-    const isSelfClose = !isClose && /\/\s*>$/.test(m[0]);
-    if (isClose) {
-      depth--;
-      if (depth === 0) return text.slice(innerStart, m.index);
-    } else if (!isSelfClose) {
-      depth++;
+// Compare the literal attribute value. Neither the requested ID nor a tag
+// name from the source becomes part of a regular expression.
+function extractVariantBody(text, id) {
+  const tags = /<(\/?)([A-Za-z][\w:-]*)(?=[\s/>])[^<>]*>/g;
+  let tagName;
+  let innerStart;
+  let depth = 0;
+  for (const match of text.matchAll(tags)) {
+    const [tag, closing, name] = match;
+    if (/\/\s*>$/.test(tag)) continue;
+    if (!depth) {
+      if (closing || readHtmlAttr(tag, 'data-impeccable-variant') !== id) continue;
+      tagName = name;
+      innerStart = match.index + tag.length;
+      depth = 1;
+    } else if (name === tagName) {
+      depth += closing ? -1 : 1;
+      if (!depth) return text.slice(innerStart, match.index);
     }
   }
   return null;
@@ -726,7 +698,7 @@ function extractInnerByAttr(text, attrMatch) {
  */
 function extractOriginal(lines, block) {
   const text = stripStyleAndJoin(lines, block);
-  const inner = extractInnerByAttr(text, 'data-impeccable-variant="original"');
+  const inner = extractVariantBody(text, 'original');
   if (inner === null) return [];
   return inner.split('\n');
 }
@@ -736,8 +708,9 @@ function extractOriginal(lines, block) {
  * Returns an array of lines, or null if not found.
  */
 function extractVariant(lines, block, variantNum) {
+  if (!VARIANT_NUM_PATTERN.test(String(variantNum))) return null;
   const text = stripStyleAndJoin(lines, block);
-  const inner = extractInnerByAttr(text, 'data-impeccable-variant="' + variantNum + '"');
+  const inner = extractVariantBody(text, String(variantNum));
   if (inner === null) return null;
   const result = inner.split('\n');
   // Collapse a lone empty leading/trailing line (common after string splice).

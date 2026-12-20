@@ -640,19 +640,10 @@ function getManualEditStatus() {
 // ---------------------------------------------------------------------------
 
 function loadBrowserScripts() {
-  // Detection script: prefer the skill-bundled detector, then fall back to
-  // source/npm package locations for local development and older installs.
-  // This one IS cached — detect.js rarely changes during a session.
-  const detectPaths = [
-    path.join(__dirname, 'detector', 'detect-antipatterns-browser.js'),
-    path.join(__dirname, '..', '..', 'cli', 'engine', 'detect-antipatterns-browser.js'),
-    path.join(__dirname, '..', '..', '..', '..', 'cli', 'engine', 'detect-antipatterns-browser.js'),
-    path.join(process.cwd(), 'node_modules', 'impeccable', 'cli', 'engine', 'detect-antipatterns-browser.js'),
-  ];
-  let detectScript = '';
-  for (const p of detectPaths) {
-    try { detectScript = fs.readFileSync(p, 'utf-8'); break; } catch { /* try next */ }
-  }
+  // Only serve the two helpers shipped with this installation. The page
+  // being inspected and its dependencies cannot supply executable code.
+  const detectScript = fs.readFileSync(path.join(__dirname, 'detector', 'detect-antipatterns-browser.js'), 'utf8');
+  const screenshotScript = fs.readFileSync(path.join(__dirname, 'modern-screenshot.umd.js'), 'utf8');
 
   // Browser script parts: DO NOT cache. Return paths so the /live.js handler
   // can re-read every part on each request. Editing browser code during
@@ -665,7 +656,7 @@ function loadBrowserScripts() {
     process.exit(1);
   }
 
-  return { detectScript, liveScriptParts };
+  return { detectScript, screenshotScript, liveScriptParts };
 }
 
 function hasProjectContext() {
@@ -694,7 +685,7 @@ function isLoopbackOrigin(origin) {
 // HTTP request handler
 // ---------------------------------------------------------------------------
 
-function createRequestHandler({ detectScript, liveScriptParts }) {
+function createRequestHandler({ detectScript, screenshotScript, liveScriptParts }) {
   return (req, res) => {
     const url = new URL(req.url, `http://localhost:${state.port}`);
     // Token-or-loopback CORS. Reflect the caller's Origin when it is a
@@ -755,6 +746,8 @@ function createRequestHandler({ detectScript, liveScriptParts }) {
         // Surface the callable DWA command, not the retired standalone skill.
         commandPrefix: `${IMPECCABLE_COMMAND_PREFIX}design-with-ai `,
         appRoot: process.cwd(),
+        detectScript,
+        screenshotScript,
         parts,
       });
       res.writeHead(200, {
@@ -766,26 +759,15 @@ function createRequestHandler({ detectScript, liveScriptParts }) {
       return;
     }
     if (p === '/detect.js' || p === '/') {
-      if (!detectScript) { res.writeHead(404); res.end('Not available'); return; }
       res.writeHead(200, { 'Content-Type': 'application/javascript' });
       res.end(detectScript);
       return;
     }
 
-    // --- Vendored modern-screenshot (UMD build) ---
-    // Lazy-loaded by live.js when the user clicks Go; exposes
-    // window.modernScreenshot.domToBlob(...) for capture.
+    // Legacy standalone route. Live itself uses only its bundled copy.
     if (p === '/modern-screenshot.js') {
-      const vendorPath = path.join(__dirname, 'modern-screenshot.umd.js');
-      try {
-        res.writeHead(200, {
-          'Content-Type': 'application/javascript',
-          'Cache-Control': 'public, max-age=31536000, immutable',
-        });
-        res.end(fs.readFileSync(vendorPath));
-      } catch {
-        res.writeHead(404); res.end('Vendor script not found');
-      }
+      res.writeHead(200, { 'Content-Type': 'application/javascript' });
+      res.end(screenshotScript);
       return;
     }
 
@@ -1154,9 +1136,15 @@ function handlePollGet(req, res, url) {
     res.end(JSON.stringify({ error: 'Unauthorized' }));
     return;
   }
+  const timeout = Number(url.searchParams.get('timeout') ?? DEFAULT_POLL_TIMEOUT);
+  const leaseMs = Number(url.searchParams.get('leaseMs') ?? 30_000);
+  if (!Number.isSafeInteger(timeout) || timeout < 1 || timeout > DEFAULT_POLL_TIMEOUT ||
+      !Number.isSafeInteger(leaseMs) || leaseMs < 1 || leaseMs > DEFAULT_POLL_TIMEOUT) {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Poll timeout and lease must be 1 to 600000 milliseconds' }));
+    return;
+  }
   state.lastPollAt = Date.now();
-  const timeout = parseInt(url.searchParams.get('timeout') || DEFAULT_POLL_TIMEOUT, 10);
-  const leaseMs = parseInt(url.searchParams.get('leaseMs') || '30000', 10);
   const types = parsePollTypes(url.searchParams.get('types'));
   const available = findAvailablePendingEvent(Date.now(), types);
   if (available) {
@@ -1555,7 +1543,7 @@ Options:
 Endpoints:
   /live.js             Browser script (element picker + variant cycling)
   /detect.js           Detection overlay (backwards compatible)
-  /modern-screenshot.js Vendored modern-screenshot UMD build (lazy-loaded by live.js)
+  /modern-screenshot.js Vendored modern-screenshot UMD build (backwards compatible)
   /annotation          POST raw image/png to stage a variant screenshot
   /events              SSE stream (server→browser) + POST (browser→server)
   /poll                Long-poll for agent CLI
@@ -1671,8 +1659,7 @@ const annotRoot = getLiveAnnotationsDir(process.cwd());
 fs.mkdirSync(annotRoot, { recursive: true });
 state.sessionDir = fs.mkdtempSync(path.join(annotRoot, 'session-'));
 
-const { detectScript, liveScriptParts } = loadBrowserScripts();
-httpServer = http.createServer(createRequestHandler({ detectScript, liveScriptParts }));
+httpServer = http.createServer(createRequestHandler(loadBrowserScripts()));
 
 httpServer.listen(state.port, '127.0.0.1', () => {
   writeLiveServerInfo(process.cwd(), { pid: process.pid, port: state.port, token: state.token });

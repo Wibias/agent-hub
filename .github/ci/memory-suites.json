@@ -310,6 +310,9 @@
     "tests/memory-engine/reindex-memory-semantic.test.mjs": [
       "memory-mcp/actual-memory-write-stdio"
     ],
+    "tests/memory-engine/secret-redaction.test.mjs": [
+      "memory-mcp/real-stdio-mcp"
+    ],
     "tests/memory-engine/semantic-relation-judge.test.mjs": [
       "memory-mcp/real-stdio-mcp"
     ],

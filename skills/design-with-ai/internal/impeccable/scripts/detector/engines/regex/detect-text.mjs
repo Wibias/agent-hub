@@ -2,7 +2,7 @@ import { GENERIC_FONTS, OVERUSED_FONTS, EM_DASH_FLOOR, EM_DASH_CHARS_PER_DASH } 
 import { isNeutralColor } from '../../shared/color.mjs';
 import { extractGoogleFontFamilies } from '../../shared/fonts.mjs';
 import { checkSourceDesignSystem } from '../../design-system.mjs';
-import { scanCssTextForGlow, scanCssTextForGridBackground, scanCssTextForMarquee, scanCssTextForPseudoStripe, collectRoundedCssHosts, scanCssTextForRadialHalo } from '../../rules/checks.mjs';
+import { stripHtmlToText, scanCssTextForGlow, scanCssTextForGridBackground, scanCssTextForMarquee, scanCssTextForPseudoStripe, collectRoundedCssHosts, scanCssTextForRadialHalo } from '../../rules/checks.mjs';
 import { isFullPage } from '../../shared/page.mjs';
 import { applyInlineIgnores } from '../../shared/inline-ignores.mjs';
 import { finding } from '../../findings.mjs';
@@ -21,18 +21,6 @@ const hasBorderRadius = (line) => [...line.matchAll(/\b(?:border-radius|borderRa
   .some(([, , value]) => /(?:^|[\s/])(?:\d*\.)?[1-9]\d*(?:\.\d+)?(?:px|rem|em|%|vh|vw)?(?=$|[\s/])/i
     .test(value.replace(/\s*!\s*important\s*$/i, '').trim()));
 const isSafeElement = (line) => /<(?:blockquote|nav[\s>]|pre[\s>]|code[\s>]|a\s|input[\s>]|span[\s>])/i.test(line);
-
-
-/** Strip HTML to plain text — drops script/style/comments/tags so
- *  content-text analyzers don't false-positive on code or CSS. */
-function stripHtmlToText(html) {
-  return html
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/\s+/g, ' ');
-}
 
 const PAGE_ANALYZER_EXTS = new Set(['.html', '.htm', '.astro', '.vue', '.svelte']);
 
@@ -263,17 +251,17 @@ function stripCssComments(content) {
 }
 
 function blankHtmlComments(text) {
-  return text.replace(/<!--[\s\S]*?-->/g, comment => comment.replace(/[^\n]/g, ' '));
+  return text.replace(/<!--[\s\S]*?--!?>/g, comment => comment.replace(/[^\n]/g, ' '));
 }
 
 function blankCssLineCommentsInStyleBlocks(text) {
-  const re = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
+  const re = /(<style(?=[\s/>])[^>]*>)([\s\S]*?)<\/style(?=[\s/>])[^>]*>/gi;
   let output = '';
   let lastIndex = 0;
   let match;
   while ((match = re.exec(text)) !== null) {
-    const inner = match[1];
-    const openLength = match[0].length - inner.length - '</style>'.length;
+    const inner = match[2];
+    const openLength = match[1].length;
     output += text.slice(lastIndex, match.index);
     output += match[0].slice(0, openLength);
     output += blankCssLineComments(inner);
@@ -284,7 +272,7 @@ function blankCssLineCommentsInStyleBlocks(text) {
 }
 
 function blankHtmlAndCssCommentsOutsideScripts(text) {
-  const re = /<script\b[^>]*>[\s\S]*?<\/script>/gi;
+  const re = /<script(?=[\s/>])[^>]*>[\s\S]*?<\/script(?=[\s/>])[^>]*>/gi;
   let output = '';
   let lastIndex = 0;
   let match;
@@ -885,7 +873,7 @@ function extractStyleBlocks(content, ext) {
   ext = ext.toLowerCase();
   if (ext !== '.astro' && ext !== '.vue' && ext !== '.svelte') return [];
   const blocks = [];
-  const re = /<style[^>]*>([\s\S]*?)<\/style>/gi;
+  const re = /<style(?=[\s/>])[^>]*>([\s\S]*?)<\/style(?=[\s/>])[^>]*>/gi;
   let m;
   while ((m = re.exec(content)) !== null) {
     const before = content.substring(0, m.index);

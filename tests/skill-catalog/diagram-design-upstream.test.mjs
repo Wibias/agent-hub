@@ -34,6 +34,38 @@ test('the vendored PlantUML extractor parses sequence data without rendering or 
     }
   });
 
+test('diagram arrows retain their own grammar and malformed sequence diagnostics',
+  { skip: python ? false : 'Python interpreter unavailable' }, () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'agenthub-arrow-'));
+    try {
+      const run = (language, text) => {
+        const source = path.join(folder, language === 'mermaid' ? 'test.mmd' : 'test.puml');
+        fs.writeFileSync(source, text);
+        return spawnSync(python, [
+          path.join(skillRoot, 'scripts', language + '_extract.py'), source, '--json',
+        ], { cwd: repoRoot, encoding: 'utf8', timeout: 15000 });
+      };
+      const flow = run('mermaid', 'flowchart LR\nnode-key -->|go| B -.-> C --- D\n');
+      assert.equal(flow.status, 0, flow.stderr || flow.stdout);
+      const [diagram] = JSON.parse(flow.stdout).diagrams;
+      assert.equal(diagram.edges.length, 3);
+      assert.equal(diagram.edges[0].label, 'go');
+      assert.equal(diagram.edges[1].style, 'dashed');
+      assert.equal(diagram.edges[2].undirected, true);
+      assert.notEqual(run('mermaid', 'flowchart LR\nA --!> B\n').status, 0);
+      for (const [language, text] of [
+        ['mermaid', 'sequenceDiagram\nA -->>\n'],
+        ['plantuml', '@startuml\nparticipant A\nA <--\n@enduml\n'],
+      ]) {
+        const bad = run(language, text);
+        assert.notEqual(bad.status, 0);
+        assert.match(bad.stderr + bad.stdout, /malformed edge/);
+      }
+    } finally {
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
 test('the AgentHub ownership layer exposes new types without replacing upstream provenance', () => {
   const skill = fs.readFileSync(path.join(skillRoot, 'SKILL.md'), 'utf8');
   const upstream = fs.readFileSync(path.join(skillRoot, 'UPSTREAM.md'), 'utf8');

@@ -114,12 +114,13 @@ function json(res, statusCode, value) {
   res.end(body);
 }
 
-function errorPayload(error) {
-  const message = error instanceof Error ? error.message : String(error);
-  return {
-    error: 'memory_console_error',
-    message,
-  };
+// Only explicit request validation failures have client-visible details.
+class RequestError extends Error {
+  constructor(statusCode, publicMessage) {
+    super(publicMessage);
+    this.statusCode = statusCode;
+    this.publicMessage = publicMessage;
+  }
 }
 
 function queryValue(url, key) {
@@ -133,7 +134,7 @@ function graphQueryOptions(url) {
     includeRaw !== null
     && !['0', '1', 'true', 'false'].includes(includeRaw.toLowerCase())
   ) {
-    throw new Error('includeSimilarity must be 0, 1, true or false');
+    throw new RequestError(400, 'includeSimilarity must be 0, 1, true or false');
   }
   const includeSimilarity = includeRaw === null
     || includeRaw === '1'
@@ -145,7 +146,7 @@ function graphQueryOptions(url) {
   if (!Number.isFinite(semanticThreshold)
     || semanticThreshold < 0.5
     || semanticThreshold > 0.99) {
-    throw new Error('semanticThreshold must be between 0.50 and 0.99');
+    throw new RequestError(400, 'semanticThreshold must be between 0.50 and 0.99');
   }
 
   const maxRaw = queryValue(url, 'maxSemanticNeighbors');
@@ -153,12 +154,12 @@ function graphQueryOptions(url) {
   if (!Number.isInteger(maxSemanticNeighbors)
     || maxSemanticNeighbors < 1
     || maxSemanticNeighbors > 10) {
-    throw new Error('maxSemanticNeighbors must be an integer between 1 and 10');
+    throw new RequestError(400, 'maxSemanticNeighbors must be an integer between 1 and 10');
   }
 
   const scope = queryValue(url, 'scope') ?? 'branch';
   if (!['branch', 'project'].includes(scope)) {
-    throw new Error('scope must be branch or project');
+    throw new RequestError(400, 'scope must be branch or project');
   }
 
   return { includeSimilarity, semanticThreshold, maxSemanticNeighbors, scope };
@@ -205,9 +206,7 @@ async function readJsonBody(req, {
 } = {}) {
   const contentType = String(req.headers['content-type'] ?? '').toLowerCase();
   if (!contentType.startsWith('application/json')) {
-    const error = new Error('Action requests must use application/json.');
-    error.statusCode = 415;
-    throw error;
+    throw new RequestError(415, 'Action requests must use application/json.');
   }
 
   let size = 0;
@@ -215,9 +214,7 @@ async function readJsonBody(req, {
   for await (const chunk of req) {
     size += chunk.length;
     if (size > maxBytes) {
-      const error = new Error('Action request body is too large.');
-      error.statusCode = 413;
-      throw error;
+      throw new RequestError(413, 'Action request body is too large.');
     }
     chunks.push(chunk);
   }
@@ -226,45 +223,33 @@ async function readJsonBody(req, {
   try {
     parsed = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
   } catch {
-    const error = new Error('Action request body must be valid JSON.');
-    error.statusCode = 400;
-    throw error;
+    throw new RequestError(400, 'Action request body must be valid JSON.');
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    const error = new Error('Action request body must be a JSON object.');
-    error.statusCode = 400;
-    throw error;
+    throw new RequestError(400, 'Action request body must be a JSON object.');
   }
   return parsed;
 }
 
 function actionCommand(pathname, payload) {
   if (!nonEmpty(payload.projectId) || !nonEmpty(payload.branch)) {
-    const error = new Error('projectId and branch are required.');
-    error.statusCode = 400;
-    throw error;
+    throw new RequestError(400, 'projectId and branch are required.');
   }
 
   if (pathname === '/api/actions/forget') {
     if (!validClaimRef(payload.claimRef)) {
-      const error = new Error('claimRef must be a stable memory ref.');
-      error.statusCode = 400;
-      throw error;
+      throw new RequestError(400, 'claimRef must be a stable memory ref.');
     }
     return 'memory forget: ' + payload.claimRef.trim().toLowerCase();
   }
 
   if (pathname === '/api/actions/replace') {
     if (!validClaimRef(payload.claimRef) || !nonEmpty(payload.newValue)) {
-      const error = new Error('claimRef and newValue are required.');
-      error.statusCode = 400;
-      throw error;
+      throw new RequestError(400, 'claimRef and newValue are required.');
     }
     const newValue = payload.newValue.trim();
     if (!/^memory:\s*\S/i.test(newValue)) {
-      const error = new Error('Replacement value must begin with "memory:".');
-      error.statusCode = 400;
-      throw error;
+      throw new RequestError(400, 'Replacement value must begin with "memory:".');
     }
     return (
       'memory replace: '
@@ -276,15 +261,11 @@ function actionCommand(pathname, payload) {
 
   if (pathname === '/api/actions/candidate-confirm') {
     if (!validCandidateRef(payload.candidateRef)) {
-      const error = new Error('candidateRef must be a stable candidate ref.');
-      error.statusCode = 400;
-      throw error;
+      throw new RequestError(400, 'candidateRef must be a stable candidate ref.');
     }
     const relation = String(payload.relation ?? '').trim().toLowerCase();
     if (!['same', 'update', 'contradict', 'unrelated'].includes(relation)) {
-      const error = new Error('relation must be same, update, contradict, or unrelated.');
-      error.statusCode = 400;
-      throw error;
+      throw new RequestError(400, 'relation must be same, update, contradict, or unrelated.');
     }
     if (relation === 'unrelated') {
       return (
@@ -294,9 +275,7 @@ function actionCommand(pathname, payload) {
       );
     }
     if (!validClaimRef(payload.targetRef)) {
-      const error = new Error(relation + ' confirmation requires targetRef.');
-      error.statusCode = 400;
-      throw error;
+      throw new RequestError(400, relation + ' confirmation requires targetRef.');
     }
     return (
       'memory candidate confirm: '
@@ -310,9 +289,7 @@ function actionCommand(pathname, payload) {
 
   if (pathname === '/api/actions/candidate-reject') {
     if (!validCandidateRef(payload.candidateRef)) {
-      const error = new Error('candidateRef must be a stable candidate ref.');
-      error.statusCode = 400;
-      throw error;
+      throw new RequestError(400, 'candidateRef must be a stable candidate ref.');
     }
     return (
       'memory candidate reject: '
@@ -320,9 +297,7 @@ function actionCommand(pathname, payload) {
     );
   }
 
-  const error = new Error('unknown Memory Console action');
-  error.statusCode = 404;
-  throw error;
+  throw new RequestError(404, 'unknown Memory Console action');
 }
 
 function apiHeaders(res) {
@@ -344,14 +319,14 @@ async function runtimeHealth({
   codexHome,
 }) {
   const [worker, codex] = await Promise.all([
-    inspectEmbeddingWorker().catch((error) => ({
+    inspectEmbeddingWorker().catch(() => ({
       status: 'degraded',
       ready: false,
-      error: error instanceof Error ? error.message : String(error),
+      error: 'Embedding worker inspection failed.',
     })),
-    inspectCodexIntegration({ codexHome }).catch((error) => ({
+    inspectCodexIntegration({ codexHome }).catch(() => ({
       status: 'degraded',
-      error: error instanceof Error ? error.message : String(error),
+      error: 'Codex integration inspection failed.',
     })),
   ]);
 
@@ -477,9 +452,7 @@ export function createMemoryUiServer({
     const command = actionCommand(pathname, payload);
     const project = engine.getProject(payload.projectId);
     if (!project) {
-      const error = new Error('project is not registered in the memory database.');
-      error.statusCode = 404;
-      throw error;
+      throw new RequestError(404, 'project is not registered in the memory database.');
     }
 
     memoryUiScope(engine, {
@@ -532,9 +505,7 @@ export function createMemoryUiServer({
       output?.decision !== 'block'
       || /not changed|operation failed/i.test(reason)
     ) {
-      const error = new Error(reason || 'Memory action was not applied.');
-      error.statusCode = 409;
-      throw error;
+      throw new RequestError(409, 'Memory action was not applied.');
     }
 
     return {
@@ -774,9 +745,10 @@ export function createMemoryUiServer({
         try {
           graphOptions = graphQueryOptions(url);
         } catch (error) {
+          if (!(error instanceof RequestError)) throw error;
           json(res, 400, {
             error: 'invalid_graph_options',
-            message: error instanceof Error ? error.message : String(error),
+            message: error.publicMessage,
           });
           return;
         }
@@ -852,11 +824,11 @@ export function createMemoryUiServer({
       });
       res.end(fallback);
     } catch (error) {
-      json(
-        res,
-        Number.isInteger(error?.statusCode) ? error.statusCode : 500,
-        errorPayload(error),
-      );
+      const requestError = error instanceof RequestError;
+      json(res, requestError ? error.statusCode : 500, {
+        error: 'memory_console_error',
+        message: requestError ? error.publicMessage : 'Memory Console could not complete the request.',
+      });
     }
   });
 

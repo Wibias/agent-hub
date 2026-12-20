@@ -8703,18 +8703,9 @@
   // Screenshot capture + upload
   //
 
-  let msLoadPromise = null;
+  let modernScreenshot;
   function loadModernScreenshot() {
-    if (window.modernScreenshot) return Promise.resolve(window.modernScreenshot);
-    if (msLoadPromise) return msLoadPromise;
-    msLoadPromise = new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'http://localhost:' + PORT + '/modern-screenshot.js';
-      s.onload = () => resolve(window.modernScreenshot);
-      s.onerror = () => { msLoadPromise = null; reject(new Error('modern-screenshot failed to load')); };
-      uiAppendStyle(s);
-    });
-    return msLoadPromise;
+    return modernScreenshot ??= createLiveScreenshot();
   }
 
   // Collect @font-face rules from every stylesheet on the page. Cross-origin
@@ -8968,7 +8959,7 @@
       el.appendChild(annotNode);
     }
     try {
-      const ms = await loadModernScreenshot();
+      const ms = loadModernScreenshot();
       const fontCssText = await collectFontCssText();
       const opts = {
         scale: Math.min(window.devicePixelRatio || 1, 2),
@@ -12562,11 +12553,17 @@ void main() {
 
   function loadDetectScript() {
     if (detectScriptLoaded) return;
-    detectScriptLoaded = true;
-    const s = document.createElement('script');
-    s.src = 'http://localhost:' + PORT + '/detect.js';
-    s.dataset.impeccableExtension = 'true';
-    document.head.appendChild(s);
+    // The detector reads extension mode synchronously during initialization.
+    const root = document.documentElement.dataset;
+    const prior = root.impeccableExtension;
+    try {
+      root.impeccableExtension = 'true';
+      startLiveDetector();
+      detectScriptLoaded = true;
+    } finally {
+      if (prior === undefined) delete root.impeccableExtension;
+      else root.impeccableExtension = prior;
+    }
   }
 
   function onDetectMessage(e) {

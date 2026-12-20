@@ -199,13 +199,14 @@
   };
 
   const matchesWithoutState = (element, selector) => {
+    // Keep an always-matching simple selector in the same compound. Deletion
+    // could join fragments or turn an ancestor condition into a different rule.
     let stripped = selector
-      .replace(/::?(?:hover|focus-visible|focus-within|focus|active|checked|disabled|visited|link|target|enabled)\b/g, "")
-      .replace(/\[aria-(?:selected|checked|expanded|current|pressed)(?:\s*=\s*["']?[^\]]*["']?)?\]/g, "")
-      .replace(/\[data-state(?:\s*=\s*["']?[^\]]*["']?)?\]/g, "")
-      .replace(/\.(?:is-)?(?:active|selected|current|checked)\b/g, "")
-      .replace(/:(?:first|last|only|nth)-(?:child|of-type)\([^)]*\)/g, "")
-      .replace(/:(?:first|last|only)-(?:child|of-type)\b/g, "")
+      .replace(/::?(?:hover|focus-visible|focus-within|focus|active|checked|disabled|visited|link|target|enabled)(?![\w-])/g, ":where(*)")
+      .replace(/\[(?:aria-(?:selected|checked|expanded|current|pressed)|data-state)(?:\s*=\s*[^\]]*)?\]/g, ":where(*)")
+      .replace(/\.(?:is-)?(?:active|selected|current|checked)(?![\w-])/g, ":where(*)")
+      .replace(/:(?:first|last|only|nth)-(?:child|of-type)\([^)]*\)/g, ":where(*)")
+      .replace(/:(?:first|last|only)-(?:child|of-type)\b/g, ":where(*)")
       .trim();
     if (!stripped) stripped = "*";
     try { return element.matches(stripped); } catch { return false; }
