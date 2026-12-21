@@ -5,45 +5,71 @@ Every registry source whose remote HEAD had moved is reviewed at the HEAD below.
 earlier records. Reference-only sources are read for ideas; they never become
 installed skills or canonical owners.
 
+Each source is checked along three questions: which skills are new, which
+upstream skills that AgentHub adapted have changed, and what changed in skills
+AgentHub does not use. "Candidate" marks material worth adopting that this
+review does not adopt; it needs its own change.
+
 | Source | Previous | Reviewed HEAD | Disposition |
 | --- | --- | --- | --- |
 | addy | `57d90c8b` | `6d9652ef` | No adoption |
-| emil | `f2a50de0` | `82d613b2` | Adopt the interrupt test |
+| emil | `f2a50de0` | `82d613b2` | Adopt the interrupt test; `ui-research` is a candidate |
 | matt | `72188b29` | `6634aff3` | Adopt mock drift and the citation rule |
 | pstack | `a0ddd1a6` | `6e5454d3` | Refresh `render.md`; pin moves |
 | impeccable | `fd00b34e` | `ba1ff6f6` | Engine and skill update stays pending |
 | anthropic-design-handoff | `0f946530` | `cda82fc8` | No scoped change |
-| mengto-design | `83f7342e` | `b94a46da` | No adoption |
+| mengto-design | `83f7342e` | `b94a46da` | No adoption; game and 3D skills are candidates |
 | ui-ux-pro-max | `81926e82` | `379cf5c8` | No adoption |
 | penpot-mcp | `fba0c31a` | `366d8de6` | No adoption |
 | ibelick-ui-skills | `aa3806d9` | `9cbc21ec` | No adoption |
-| make-interfaces-feel-better | `7e2fab59` | `2a1d3aff` | No adoption |
+| make-interfaces-feel-better | `7e2fab59` | `2a1d3aff` | No adoption; `feedback.md` and `interactions.md` are candidates |
 | no-slop-ui | `c5f80190` | `2f72bec3` | No adoption |
 
-## Adapted sources
+## Canonical sources
 
-**addy** (41 commits). Fixes land in skills AgentHub does not vendor:
-`lighthouse_audit` no longer claimed to measure performance, `trust proxy` for
-rate limiting behind a proxy, a refetch after an optimistic toggle settles,
-resolving allowed roots with `realpath`, and a placeholder instead of
-`npx migrate-check`. None of that text exists locally. Hooks, evals and plugin
-manifests stay out of scope.
+**addy** (42 files). No new skills.
 
-**emil** (21 commits). Most changes reword prompts for directory review (a
-softer first reply, fewer "MUST"s) and add links to aiforui.dev.
-`fix-layout-shift` replaces its bundled script with an inline Playwright
-harness, which matches the existing adaptation in
-`skills/playwright/references/running-code.md`. The new `interrupt-ui` skill's
-test procedure is adapted into
-`skills/design-with-ai/references/animations.md` as "Interrupt test". The new
-`ui-research` skill was seen only as a file list and is not adopted.
+- Adapted and changed: `deprecation-and-migration` only replaces
+  `npx migrate-check` with a placeholder; the local skill never had that
+  command.
+- Changed, not adapted: `ci-cd-and-automation` (provision gitignored fixtures in
+  a fresh checkout), `constraint-driven-development` (placeholder owners and
+  dates, `size-limit` preset and `depcruise --init` notes),
+  `frontend-ui-engineering` (refetch after an optimistic update settles). Hooks,
+  evals and plugin manifests stay out of scope.
 
-**matt** (30 commits). Adopted: the "mock drift" anti-pattern from `tdd` into
-`skills/test-quality/SKILL.md`, and "only cite URLs you have opened this
-session" from `teach` into `skills/teach/SKILL.md`. Already covered:
-`grilling` ("every fact looked up") and `handoff` (dated, recheck live state).
-Not adopted: the `code-review` word cap removal, `wayfinder`, `setup-*`, the
-`ea` rename and the removal of `setup-pre-commit`.
+**emil** (31 files).
+
+- New: `interrupt-ui`, adapted as "Interrupt test" in
+  `skills/design-with-ai/references/animations.md`. `ui-research` (open the
+  products and components that solve a UI question, measure their states,
+  keyboard, motion and copy, then recommend one) is a candidate for
+  design-with-ai's reference research; not adopted here.
+- Adapted and changed: `animation-vocabulary`, `choreograph`, `gestures`,
+  `review-animations`, `emil-design-eng`, `break-ui`, `learn-taste`,
+  `find-animation-opportunities`, `improve-animations`, `animation-performance`,
+  `mobile-native`, `animate` and `animate-expo`. Every change is prompt
+  wording: a different reply when run without a request, "ONE thing" and
+  "REQUIRED" softened, an aiforui.dev link, and `improve-animations` no longer
+  fixing subagent counts per effort level. No adapted rule changes. The
+  historical `animation-vocabulary` snapshot in
+  `references/motion-vocabulary-source.md` stays pinned to its recorded commit.
+- `fix-layout-shift` drops `scripts/shifts.cjs` for an inline harness, which
+  matches `skills/playwright/references/running-code.md`.
+
+**matt** (64 files). No new skills; `setup-pre-commit` was removed.
+
+- Adopted: "mock drift" from `tdd` into `skills/test-quality/SKILL.md`, and
+  "only cite URLs you have opened this session" from `teach` into
+  `skills/teach/SKILL.md`.
+- Adapted and changed, already covered: `grilling` ("every fact looked up",
+  covered by the local fact-finding rule), `handoff` (dated, recheck live state,
+  covered by the local template), `setup-ts-deep-modules` (zero modules cruised
+  means an unsupported TypeScript version, covered in
+  `skills/codebase-design/DEEPENING.md`), `improve-codebase-architecture` and
+  `code-review` (wording only).
+- Changed, not adapted: `wayfinder`, `implement`, `implement-spec`,
+  `ask-matt`, `setup-matt-pocock-skills` and the `ea` rename.
 
 **pstack**. `pstack/` is unchanged since `a0ddd1a6`. Between the local pins
 `4d5593ed` and `6e5454d3`, all 53 vendored runtime paths under
@@ -77,24 +103,61 @@ and the decision stays `update-pending`.
 
 ## Reference-only sources
 
-- **anthropic-design-handoff**: 16 commits, none in
-  `design/skills/design-handoff/`.
-- **mengto-design**: new 3D, game, video, Mac and illustration skills and a
-  personal writing-voice profile. None touch the motivated-camera guidance
-  already adapted in design-with-ai.
-- **ui-ux-pro-max**: Python search tooling (Chinese, Portuguese, RTL), stack
-  CSVs and rewording that points the final pass at the quick reference. No new
-  design rule.
-- **penpot-mcp**: one commit in `mcp/packages/`, a pnpm update.
-- **ibelick-ui-skills**: a new `refine-taste` skill and an expanded
-  `extract-taste`, both built on browser session and canvas helpers. Not copied.
-- **make-interfaces-feel-better**: the skill is restructured into a standalone
-  polish pass with `feedback.md`, `interactions.md` and `review.md`, and the
-  repository adds Dependabot auto-merge. Its principles (follow every state,
-  keep the target still, reverse halfway) are already covered by the existing
-  adaptation in design-with-ai.
-- **no-slop-ui**: the skill now starts from the product task and the existing
-  design system, adds review checks (match starting states, exercise the
-  promised action, revisit an earlier decision) and moves its fixed visual
-  rules under "fallbacks for operational interfaces". Recorded as reference
-  material; not adopted in this review.
+**anthropic-design-handoff**: 16 commits, none in `design/skills/design-handoff/`.
+
+**mengto-design** (274 files). The adapted methods (design-first prompting,
+animation profiling, reference capture and originality review) have no upstream
+change; the only changed skill is the personal `write-like-meng-on-x` voice
+profile. 48 skills are new. Most are one-off art pieces (rain on controls,
+liquid glass, ink headings, wax seals, retro consoles). Candidates for
+design-with-ai's interactive-scene and gameplay work, not adopted here:
+
+- `scroll-3d-scene-tour` and `3d-floorplan-intro`: scroll- and intro-driven
+  camera choreography through a three.js scene. No local guidance covers
+  scroll-bound camera tours.
+- `project-depth-mapped-layers`: a camera-projected 2.5D scene from a still and
+  its depth maps. Not covered locally.
+- `pixel-game`, `pixel-game-shaders`, `animated-pixel-backgrounds`: 2D canvas
+  games with hitstop, fixed-step loops and post-processing. Not covered locally.
+- `procedural-dungeons`, `game-bosses`, `design-an-environmental-mystery`:
+  level, encounter and puzzle design. Not covered locally.
+- `game-vfx`, `character-rig`, `video-to-animations`,
+  `simulate-character-cloth`, `aaa-realism-persistence`: overlap with existing
+  design-with-ai effects and rig guidance; compare before adopting.
+
+**ui-ux-pro-max** (120 files). No new skills. The adapted
+`ui-ux-pro-max/SKILL.md` only rewords its search steps (style keywords from
+`styles.csv`, when to run focused searches). The rest is Python search tooling
+(Chinese, Portuguese, RTL) and stack CSVs.
+
+**penpot-mcp**: one commit in `mcp/packages/`, a pnpm update.
+
+**ibelick-ui-skills** (9 files). Adapted `baseline-ui` is unchanged. New
+`refine-taste` iterates a taste canvas against its source version by version;
+`extract-taste` gains canvas annotation. Both depend on browser session and
+canvas helpers; not copied.
+
+**make-interfaces-feel-better** (14 files). The adapted skill is rewritten as a
+symptom-first polish pass: start from the moment that feels wrong, reuse a
+nearby working component, and review per category with a new `review.md`.
+`animations.md`, `surfaces.md`, `typography.md` and `performance.md` are
+shortened. Two new references are candidates for
+`skills/design-with-ai/references/micro-craft.md`, not adopted here:
+
+- `feedback.md`: a pending label that keeps its width so Cancel does not move,
+  copying twice (cancel the old reset, ignore stale results, no success icon
+  when the clipboard is denied), and skeletons that match real content.
+- `interactions.md`: hover reveals guarded by `(hover: hover) and
+  (pointer: fine)` with `:focus-within`, tap-highlight suppression only with a
+  custom pressed state, extended hit areas, decorative layers that let clicks
+  through, and tooltip groups with an open delay and grace period.
+
+Hit-area size and subtle press scale are already covered.
+
+**no-slop-ui** (13 files). The adapted `SKILL.md` now starts from the product
+task and the existing design system, adds review checks (compare the same task
+from the same starting state, exercise the promised action, revisit an earlier
+decision), discourages middle dots and em dashes as separators, and moves its
+fixed visual rules under "fallbacks for operational interfaces". The local
+adaptation keeps only the guardrail workflow and contextual review semantics in
+`slop-signals.json`; not adopted in this review.
