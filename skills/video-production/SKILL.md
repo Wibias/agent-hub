@@ -82,6 +82,9 @@ not move the UI animation into the film workflow.
    For a selected Unreal project, use [Sequencer and Movie Render Queue](references/unreal-shot.md).
    For Godot Movie Maker, an optional Unity Recorder take or a Spark camera
    pass, use [Local engine and scan shots](references/engine-shots.md).
+   For linked shots or selective rerenders see [shot management](references/shot-management.md).
+   For physical releases, C++ previews or recorded fingers, body, speech and
+   expression, choose the corresponding source in renderer selection.
    Load only the relevant route.
 
 A loose idea, renderer comparison, or planning-only request may stop after the
@@ -182,4 +185,19 @@ the final render when a final render was requested and the renderer is available
 - tests/evals/cases.jsonl -- when to read: as canonical acceptance criteria during Skill Ratchet qualification
 - tests/evals/regression-cases.jsonl -- when to read: retained failures after a real regression is fixed
 - tests/evals/regression-lock.json -- when to read: validating immutable retained regression cases
+- references/physics-shots.md -- when to read: a filmed drop or collision must match across cuts
+- references/shot-management.md -- when to read: linked shots, continuity or local rerenders
+- scripts/shot-timeline.py -- when to read: planning a cache or writing a straight-cut OTIO timeline
+- references/cpp-motion-guide.md -- when to read: explicit Windows native C++ camera or cut study
+- scripts/cpp-motion-guide.py -- when to read: rendering a checked native lens and cut variant
+- references/forced-alignment.md -- when to read: German word and phone boundaries from speech
+- scripts/forced-alignment.py -- when to read: aligning a checked transcript to a PCM line
+- references/face-capture.md -- when to read: captured facial expressions or blinks beside mouth animation
+- references/face-win64.lock -- when to read: provisioning pinned Windows face capture wheels
+- scripts/face-capture.py -- when to read: measuring face coefficients and applying reviewed shape keys
+- references/hand-capture.md -- when to read: single-hand finger motion from a clear view
+- scripts/hand-capture.py -- when to read: measuring 21 landmarks or making a finger proxy
+- references/multiview-capture.md -- when to read: a calibrated pair for full-body timing
+- scripts/multiview-capture.py -- when to read: triangulating or replaying visible body landmarks
+- tests/test_director.py -- when to read: checking take integrity and cache invalidation
 <!-- /eval:references -->
