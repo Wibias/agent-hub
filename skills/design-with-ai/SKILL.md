@@ -107,7 +107,7 @@ whether the user names a tool. For a useful bounded canvas, design-source,
 authored scene, frame review or targeted browser diagnosis, use the matching
 [optional tool route](references/optional-design-tools.md). This includes local
 HTML to editable design studies, Storybook MCP, component regression, design tokens, Rive React, text fitting,
-motion checks, rigged actors, procedural gait and grips, seeded buildings, navigation, playable NPC interactions, game feel and boss encounters, seeded dungeons, environmental puzzles, particle weather, WebGL finishing,
+motion checks, rigged actors, procedural gait and grips, seeded buildings, navigation, playable NPC interactions, game feel and boss encounters, combat VFX and elemental reactions, seeded dungeons, environmental puzzles, particle weather, WebGL finishing,
 optional static tiling, Unreal gameplay checks, optional automatic skinning,
 procedural PBR with Material Maker and Codex Material Maker, Blender to Three.js, scroll-driven scene tours, 2.5D projection from a still,
 static and animated GLB delivery, optional 3D Tiles, VRM gestures, interactive IK, physics, automatic framing, terrain, lightmaps, photo reconstruction, camera clearance,
@@ -280,6 +280,7 @@ other conditional resources.
 - tests/verify-gameplay-world.mjs -- when to read: check controller, routing, ownership and replay
 - tests/inspect-gameplay.mjs -- when to read: inspect named Three.js objects in a private Playwright scene
 - references/game-feel.md -- when to read: hit feel, readable attacks, encounter replay or a boss fight
+- references/combat-vfx.md -- when to read: spell or strike effects that miss, double-hit, react on the wrong targets or stall the frame
 - references/particle-effects.md -- when to read: fixed-step rain or repeatable particle cues
 - references/scene-postprocessing.md -- when to read: interactive WebGL bloom, HDR and output color
 - scripts/scene-effects.mjs -- when to read: simulate seeded rain or compose a single WebGL output
