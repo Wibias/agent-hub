@@ -109,7 +109,7 @@ authored scene, frame review or targeted browser diagnosis, use the matching
 HTML to editable design studies, text fitting, interactive Rive graphics,
 motion checks, rigged actors, optional automatic skinning,
 procedural PBR with Material Maker and Codex Material Maker, Blender to Three.js,
-static GLB optimization, interactive IK, terrain, lightmaps, photo reconstruction, camera clearance,
+static GLB optimization, interactive IK, physics, automatic framing, terrain, lightmaps, photo reconstruction, camera clearance,
 captured Gaussian splats, pixel art, Tiled levels, Godot scenes
 and optional Unity projects. Keep linear shots
 and MP4s in `video-production`.
@@ -241,4 +241,9 @@ other conditional resources.
 - tests/evals/regression-lock.json -- when to read: regression integrity
 - references/impeccable-routes.md -- when to read: explicit-only command compatibility within canonical DWA
 - references/utility-surfaces.md -- when to read: compact browser-extension popups and embedded utility controls
+- references/physics-simulation.md -- when to read: interactive release, joints, collisions or repeatable rigid-body steps
+- scripts/physics-simulation.mjs -- when to read: driving Rapier holds, releases and recorded world poses
+- references/camera-composition.md -- when to read: automatic framing for a Three.js product view
+- scripts/camera-planner.mjs -- when to read: planning view candidates or seeking a camera pose
+- tests/physics-camera.test.mjs -- when to read: checking fixed steps and camera replay with local packages
 <!-- /eval:references -->

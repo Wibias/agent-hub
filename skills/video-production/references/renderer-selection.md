@@ -53,6 +53,13 @@ Choose a specialist source only for its actual job.
 
 | Need | Source and delivery check |
 | --- | --- |
+| A release, fall or impact across camera cuts | [Replay one simulation](physics-shots.md) on the actor clock. |
+| Camera coverage and selective rerenders | [Shot management](shot-management.md) for linked cuts and input fingerprints. |
+| A native Windows C++ lens or cut study | [C++ Motion Guide](cpp-motion-guide.md) for a silent local preview. |
+| A synchronized calibrated camera pair | [Multi-view proxy](multiview-capture.md) for timing with visible joints. |
+| Visible fingers on a single hand | [Hand capture](hand-capture.md) for a separate gesture proxy. |
+| A recorded expression or blink | [Face capture](face-capture.md) for selected, unused shape keys. |
+| A checked German transcript and isolated voice | [Forced alignment](forced-alignment.md) for audio-derived phone timing. |
 | A character delivers dialogue | [Facial animation](facial-animation.md) for a timed mouth track. Verify the rig, mouth closure, pauses and final audio. |
 | A flythrough of a procedural landscape | [Environment shots](environment-shots.md) for the scene handoff, clearance and temporal checks. |
 | A frontal gesture from a fixed camera with planted feet | [OpenCV pose capture](motion-capture.md) for timing on a Blender proxy. Review visibility and contact before retargeting. |

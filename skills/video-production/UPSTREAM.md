@@ -215,3 +215,44 @@ The local profile is not a network sandbox.
   voice/eSpeak NG/espeak-ng.exe, libespeak-ng.dll and espeak-ng-data together.
   Keep it a separate CLI. Review terms before redistributing binaries or
   language data. Voice and performance rights remain separate.
+
+## Optional local director tools
+
+The paths below are relative to `$HOME/AppData/Local/AgentHub/design-tools/director`
+on this Windows host. Pin trusted binaries and wrappers, retain notices, keep
+models and cleared media outside the skill. Package provisioning uses network
+access. Only load trusted local project code and media. Avoid sending recordings
+or telemetry. Native executables and bundled libraries have user-level access.
+
+- [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO),
+  Apache-2.0. Private stage/env with CPython 3.13 x64 and 0.18.1.
+  Use [shot management](references/shot-management.md) for installation.
+- [C++ Motion Guide](https://github.com/cth9191/cpp-motion-guide/tree/59217c675c8528a8ebcd5c2c71b4d9f5f5cad00d),
+  MIT. Save the [pinned source](https://codeload.github.com/cth9191/cpp-motion-guide/zip/59217c675c8528a8ebcd5c2c71b4d9f5f5cad00d)
+  as cpp/source.zip. The adapter verifies its digest before extracting.
+  Review upstream before repinning. Use original assets for production.
+- [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models)
+  under hands. Take mp_palmdet.py and palm_detection_mediapipe_2023feb.onnx from
+  [palm detection](https://huggingface.co/opencv/palm_detection_mediapipe),
+  mp_handpose.py and handpose_estimation_mediapipe_2023feb.onnx from
+  [hand pose](https://huggingface.co/opencv/handpose_estimation_mediapipe).
+  Keep both directory licenses (Apache-2.0 including weights). Preserve exact
+  bytes. Use body/env (CPython 3.14 x64, opencv-python-headless
+  4.13.0.92, NumPy 2.5.3) for hand and stereo work. The separate body folder
+  holds the four pinned [pose files](references/motion-capture.md).
+- [MediaPipe](https://github.com/google-ai-edge/mediapipe) Apache-2.0, local
+  Windows CPython 3.14 x64 venv face/env. From the skill directory use its
+  interpreter with `-m pip install --only-binary=:all: --require-hashes -r references/face-win64.lock`.
+  Save [float16/1](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task)
+  under face as face_landmarker.task. [Model clarification](https://github.com/google-ai-edge/mediapipe-samples/issues/407)
+  identifies the underlying models as Apache-2.0. Do not redistribute the
+  archive without checking bundled metadata. Observe the upstream metrics notice.
+- [Montreal Forced Aligner](https://github.com/MontrealCorpusTools/Montreal-Forced-Aligner)
+  MIT. From align create a private prefix using
+  `micromamba create --no-rc --override-channels -c conda-forge -p ./cpu python=3.12 montreal-forced-aligner=3.4.5 kaldi=5.5.1172=cpu_hc375f06_6`.
+  In align retain the unmodified German MFA 3.0.0
+  [acoustic german_mfa.zip](https://github.com/MontrealCorpusTools/mfa-models/releases/tag/acoustic-german_mfa-v3.0.0)
+  and [dictionary german_mfa.dict](https://github.com/MontrealCorpusTools/mfa-models/releases/tag/dictionary-german_mfa-v3.0.0).
+  Credit Montreal Corpus Tools and the listed authors for both, link their
+  [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/) and
+  indicate changes, including vocabulary subsets. Training corpora are separate.

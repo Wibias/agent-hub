@@ -27,3 +27,6 @@ and release. Where reach fails, reposition the character or release the
 constraint. Do not attach the prop on a failed solve. Inspect the deformed
 skin and finger clearance. For feet, raycast the evaluated surface, hold
 the anchor during stance, release at toe-off and check for sliding.
+
+For a grip that turns into a throw or drop, hand the measured anchor to
+[interactive physics](physics-simulation.md). Check the transfer at full speed.

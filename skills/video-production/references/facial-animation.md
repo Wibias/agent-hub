@@ -3,7 +3,9 @@
 Use for a local, editable speech study. Start with a cleared PCM WAV, checked
 transcript and timed words or phrases. Keep performances and private recordings
 local. Obtain voice and rig rights for the intended use. The helper is an
-approximation within supplied intervals. For precise acting, align or edit
+approximation within supplied intervals. For a checked German line choose [forced alignment](forced-alignment.md).
+For eye and brow performance add [face capture](face-capture.md) after lip sync.
+For precise acting, align or edit
 individual sounds against the recording. A loudness envelope alone cannot
 identify a lip closure.
 

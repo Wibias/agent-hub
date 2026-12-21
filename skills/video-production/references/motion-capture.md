@@ -7,6 +7,10 @@ motion, occlusions, finger acting and transfer to an existing skinned rig
 need separate work. See [Blender movement and contact](blender-character-motion.md)
 for character qualification and contact checks.
 
+For a synchronized camera pair use [stereo timing](multiview-capture.md).
+For visible fingers use [one-hand capture](hand-capture.md). Neither relaxes
+the single-view restrictions below.
+
 ## Prepare a local take
 
 Use original clothed synthetic motion or cleared footage with permission

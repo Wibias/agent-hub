@@ -386,3 +386,15 @@ outside the skill. The following pins describe the Windows test baseline.
   `npm install --prefix terrain --ignore-scripts --no-audit --no-fund procedural-terrains@2.1.0 three@0.185.1`
   and preserve the generated lock. Transfer exported data only to the r187 host.
   None of these routes requires model weights. Check assets independently.
+
+## Optional interactive simulation and framing
+
+Windows x64 study with Node 24, Vite 8, React 19 and Three.js r187. Stage the
+helpers in a trusted project with its own locked dependencies. The private
+Windows tools directory also contains these packages. For an empty study use
+`npm install --ignore-scripts --no-audit --no-fund --save-exact @dimforge/rapier3d-deterministic-compat@0.21.0 camera-controls@3.1.2 three@0.187.0`.
+[Rapier](https://github.com/dimforge/rapier/tree/master/bindings/typescript)
+is Apache-2.0. [Camera controls](https://github.com/yomotsu/camera-controls)
+and Three.js are MIT. No model or asset rights are included. Keep scripts,
+WASM and input data local. The optional physics-camera test needs these same
+dependencies next to the staged skill. A skipped test does not qualify a host.
