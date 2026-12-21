@@ -34,6 +34,8 @@ mismatch with the approved design direction.
 If only still-frame evidence is available, say so. Do not claim audio timing or
 continuous-motion quality from stills.
 
+For flashes, holds or unexpected dark frames use the [cut-aware temporal screen](cinematic-effects.md#check-the-encoded-take) and inspect the flagged spans in context.
+
 ### 3. Audio and timing review
 
 When the film contains audio, verify that intended tracks are present and that

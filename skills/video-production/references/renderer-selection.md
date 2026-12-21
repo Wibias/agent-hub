@@ -63,6 +63,8 @@ Choose a specialist source only for its actual job.
 | A recorded expression or blink | [Face capture](face-capture.md) for selected, unused shape keys. |
 | A checked German transcript and isolated voice | [Forced alignment](forced-alignment.md) for audio-derived phone timing. |
 | A character delivers dialogue | [Facial animation](facial-animation.md) for a timed mouth track. Verify the rig, mouth closure, pauses and final audio. |
+| Weather, cloth or suspicious frame changes in an authored shot | Keep the renderer and use [cinematic effects](cinematic-effects.md). For RGB interchange use [color management](color-management.md). |
+| A slipping baked humanoid or known hand or foot targets | Use [motion cleanup](motion-cleanup.md) for a UAL clip or [contact refinement](contact-refinement.md) for timed markers. |
 | A flythrough of a procedural landscape | [Environment shots](environment-shots.md) for the scene handoff, clearance and temporal checks. |
 | A frontal gesture from a fixed camera with planted feet | [OpenCV pose capture](motion-capture.md) for timing on a Blender proxy. Review visibility and contact before retargeting. |
 | A procedural Three.js action or two actors passing a prop for a fixed take | [Bake character performance](character-performance.md), replay at exact output times and inspect the encoded contact frames. |
