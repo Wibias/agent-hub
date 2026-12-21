@@ -1,5 +1,7 @@
 # Local single-camera pose capture
 
+For two fixed views start with [stereo preparation](stereo-prep.md) in a separate environment. Return to this pose environment for inference.
+
 Use this for a short frontal performance with both feet planted, such as a
 presenter shifting weight and raising an arm. The output is an editable
 Blender proxy for reviewing timing. A walking take, turns, depth, camera

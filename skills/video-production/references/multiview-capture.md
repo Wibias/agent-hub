@@ -1,5 +1,7 @@
 # Calibrated two-view timing proxy
 
+For a new rig or clock drift, [prepare the pair](stereo-prep.md) first. Use cam_0 and cam_1 in capture order. The Caliscope example exports metres, so use --scale 1 for that file.
+
 For a short weight shift, step or turn where both views see the whole performer.
 Use the pinned [pose models and isolated Python environment](motion-capture.md)
 plus [multiview-capture.py](../scripts/multiview-capture.py). No additional

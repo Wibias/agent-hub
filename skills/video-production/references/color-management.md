@@ -1,5 +1,7 @@
 # Explicit shot color conversion
 
+Keep [cached Blender passes](composite-passes.md) scene-linear through the grade. The study PNGs already carry a clipped BT.709 preview transfer.
+
 Record renderer, working primaries, transfer, exposure, alpha convention and any
 display transform already applied. For suitable unpremultiplied RGB import
 [shot-color.py](../scripts/shot-color.py) or use its CLI on floating H × W × 3

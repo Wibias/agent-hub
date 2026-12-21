@@ -56,6 +56,7 @@ Choose a specialist source only for its actual job.
 | A release, fall or impact across camera cuts | [Replay one simulation](physics-shots.md) on the actor clock. |
 | Camera coverage and selective rerenders | [Shot management](shot-management.md) for linked cuts and input fingerprints. |
 | A native Windows C++ lens or cut study | [C++ Motion Guide](cpp-motion-guide.md) for a silent local preview. |
+| A pair with unknown timing or camera geometry | [Prepare stereo footage](stereo-prep.md) before two-view capture. |
 | A synchronized calibrated camera pair | [Multi-view proxy](multiview-capture.md) for timing with visible joints. |
 | Mixed-rate face, voice and body tracks | [Performance capture](performance-capture.md) to align each reviewed source with the shot clock. |
 | Both hands and arms visible on a Mixamo-rigged performer | [Short finger studies](rtm-mocap.md) for a checked interval and skin review. |
@@ -63,6 +64,7 @@ Choose a specialist source only for its actual job.
 | A recorded expression or blink | [Face capture](face-capture.md) for selected, unused shape keys. |
 | A checked German transcript and isolated voice | [Forced alignment](forced-alignment.md) for audio-derived phone timing. |
 | A character delivers dialogue | [Facial animation](facial-animation.md) for a timed mouth track. Verify the rig, mouth closure, pauses and final audio. |
+| A costume grade, light-group change or depth haze on a locked Blender take | [Recompose cached passes](composite-passes.md) and check mask boundaries. |
 | Weather, cloth or suspicious frame changes in an authored shot | Keep the renderer and use [cinematic effects](cinematic-effects.md). For RGB interchange use [color management](color-management.md). |
 | A slipping baked humanoid or known hand or foot targets | Use [motion cleanup](motion-cleanup.md) for a UAL clip or [contact refinement](contact-refinement.md) for timed markers. |
 | A flythrough of a procedural landscape | [Environment shots](environment-shots.md) for the scene handoff, clearance and temporal checks. |

@@ -5,6 +5,7 @@ Use this route for an interactive skinned actor. For a fixed performance, hand t
 ## Choose a base
 
 - For an authored idle, jump, lift or walk, start with the reviewed [KinemIQ v1.0 GLB pack](https://github.com/Kinemiq/free-game-animations/releases/tag/v1.0). Load the mannequin once per independent skeleton. Use GLTFLoader, bind the chosen animation with AnimationMixer, set the loop policy, and check root travel and floor contact. The 35 clips share this mannequin's 66 bones. Retarget other skeletons and verify their bind pose separately.
+- For a bank of forward clips or a wave over a run, use [animation blending](animation-blending.md).
 - For changing speed, direction or ground, start with a fresh mannequin. The supplied GLB opens in an idle pose. [kinematicWalker](../scripts/character-locomotion.mjs) validates the named chains, calls pose() on the skins to restore bind and checks controller warnings. Use metres, positive uniform scale, a Y-up world and explicit raycastable ground meshes. Update moving ground matrices first. Pass the same seed on reset.
 
 ~~~js

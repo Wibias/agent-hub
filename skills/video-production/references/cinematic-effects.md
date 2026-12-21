@@ -1,5 +1,7 @@
 # Weather and simulation shots
 
+For a fixed Blender take with depth, object masks or light groups use [composite passes](composite-passes.md).
+
 For a fixed shot through a live set use [particle timing](../../design-with-ai/references/particle-effects.md)
 and [WebGL finishing](../../design-with-ai/references/scene-postprocessing.md).
 Record seed, asset versions, fixed tick, pre-roll and shot start. Sample every

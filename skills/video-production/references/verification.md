@@ -16,6 +16,8 @@ other project-native gates.
 A green source check proves the project is mechanically valid. It does not prove
 the film looks or sounds correct.
 
+For [composite variants](composite-passes.md), verify channel coverage and mask isolation before encoding. Inspect the encoded edges separately for compression bleed.
+
 ### 2. Representative visual review
 
 Inspect representative preview playback or frames covering at least:

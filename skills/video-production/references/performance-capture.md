@@ -1,5 +1,7 @@
 # Put expression, dialogue and movement on one clock
 
+For two independent clocks, [synchronize and calibrate](stereo-prep.md) first. Preserve both source starts and the drift map when placing later performance cues.
+
 For a combined local performance, keep the scene fps, take ID, original
 presentation timestamps, edit in-point, source offsets and audio sample rate.
 Check rights, synchronization and drift with common events at both ends.
