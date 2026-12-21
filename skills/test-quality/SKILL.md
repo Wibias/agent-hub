@@ -110,6 +110,9 @@ Reject a proposed test boundary when the test mainly preserves:
 - internal call shape or call counts that are not themselves observable behaviour;
 - copied implementation logic inside the expected value;
 - mock choreography that can pass while the real contract is broken;
+- mock drift: a boundary mock that returns, raises or writes something the real
+  dependency never would. Take the mock's behaviour from an independent source
+  such as a recorded response, the dependency's docs or types, or a contract test;
 - source text, import shape, export lists, or manifests with no independent contract.
 
 A lower-level unit test is valuable when that lower-level unit itself owns a

@@ -20,18 +20,18 @@ test('upstream update check tracks the five canonical sources and decisions', ()
 
   const registry = JSON.parse(read('upstream-sources.json'));
   assert.equal(registry.schemaVersion, 2);
-  assert.equal(registry.reviewedAt, '2026-12-05');
+  assert.equal(registry.reviewedAt, '2026-12-21');
   assert.deepEqual(
     registry.sources.map((source) => source.id),
     ['addy', 'emil', 'matt', 'pstack', 'impeccable'],
   );
 
   const expected = new Map([
-    ['addy', ['addyosmani/agent-skills', '57d90c8b288b6d87787e6451f24af6e095ef4488', 'current']],
-    ['emil', ['emilkowalski/skills', 'f2a50de0df80919bea4a498af1c7d2b38bce5ebf', 'current']],
-    ['matt', ['mattpocock/skills', '72188b29f453b07d5759c56e303e1542cb1cea92', 'current']],
+    ['addy', ['addyosmani/agent-skills', '6d9652ef3c1d10676d2bd61284e66c86cd3c6b41', 'current']],
+    ['emil', ['emilkowalski/skills', '82d613b20ae1ef6e8c1951232d8f8edabf784f95', 'current']],
+    ['matt', ['mattpocock/skills', '6634aff3416b6cd9cc6ac825ab68349096ff35eb', 'current']],
     ['pstack', ['cursor/plugins', '6e5454d3122958dd6a90e7299668a37cf2440ec3', 'update-pending']],
-    ['impeccable', ['pbakaus/impeccable', 'fd00b34ef636a3b69b82e500b18370664dc9274e', 'update-pending']],
+    ['impeccable', ['pbakaus/impeccable', 'ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f', 'update-pending']],
   ]);
 
   for (const source of registry.sources) {
@@ -43,14 +43,9 @@ test('upstream update check tracks the five canonical sources and decisions', ()
     assert.ok(source.scope.length > 0);
   }
 
-  const laterReviews = new Map([
-    ['pstack', ['2026-12-21', 'docs/upstream-reviews/2026-12-21-pstack-render.md']],
-  ]);
   for (const source of registry.sources) {
-    const [reviewedAt, reviewEvidence] = laterReviews.get(source.id)
-      ?? [registry.reviewedAt, 'docs/upstream-reviews/2026-12-05-pr493-drift.md'];
-    assert.equal(source.reviewedAt, reviewedAt, source.id);
-    assert.equal(source.reviewEvidence, reviewEvidence, source.id);
+    assert.equal(source.reviewedAt, registry.reviewedAt, source.id);
+    assert.equal(source.reviewEvidence, 'docs/upstream-reviews/2026-12-21-all-sources.md', source.id);
     assert.ok(existsSync(resolve(source.reviewEvidence)), source.reviewEvidence);
   }
 
@@ -60,7 +55,7 @@ test('upstream update check tracks the five canonical sources and decisions', ()
 
   const impeccable = registry.sources.find((source) => source.id === 'impeccable');
   assert.equal(impeccable.scope, 'whole repository');
-  assert.equal(impeccable.reviewedEngineTag, 'engine-v0.1.36@a7b3e560ab47fe91617efe13823997d2c7617abf');
+  assert.equal(impeccable.reviewedEngineTag, 'engine-v0.1.54@08fbb290572705f31dd1f7f78eeeffedc21b619a');
   assert.equal(impeccable.localPin, 'acb4cfe14470b1fdf51e855431af618d936b7db8');
   assert.equal(impeccable.integrationOwner, 'design-with-ai');
   assert.equal(impeccable.activeEngineVersion, '0.1.36');
@@ -98,15 +93,15 @@ test('offline upstream check keeps native Rust Live pending with engine 0.1.36 c
   assert.equal(lines.filter(line => line.startsWith('REFERENCE_RECORDED ')).length, 9);
   assert.match(result.stdout, /RECORDED addy .*decision=current/);
   assert.match(result.stdout, /RECORDED emil .*decision=current/);
-  assert.match(result.stdout, /RECORDED matt 72188b29f453b07d5759c56e303e1542cb1cea92 decision=current/);
+  assert.match(result.stdout, /RECORDED matt 6634aff3416b6cd9cc6ac825ab68349096ff35eb decision=current/);
   assert.match(result.stdout, /PENDING pstack reviewed=6e5454d3122958dd6a90e7299668a37cf2440ec3 local=6e5454d3122958dd6a90e7299668a37cf2440ec3/);
   assert.match(
     result.stdout,
-    /PENDING impeccable reviewed=fd00b34ef636a3b69b82e500b18370664dc9274e local=acb4cfe14470b1fdf51e855431af618d936b7db8/,
+    /PENDING impeccable reviewed=ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f local=acb4cfe14470b1fdf51e855431af618d936b7db8/,
   );
   assert.doesNotMatch(result.stdout, /RECORDED impeccable/);
-  assert.match(result.stdout, /REFERENCE_RECORDED penpot-mcp fba0c31a1e0728e0d117fb6a09a4f229386b871d decision=current scope=mcp\/packages\//);
-  assert.match(result.stdout, /REFERENCE_RECORDED ui-ux-pro-max 81926e821c58e2fd2072db285ff21ae68c19d01f decision=current/);
+  assert.match(result.stdout, /REFERENCE_RECORDED penpot-mcp 366d8de68a3d90dc2e0eaa732cdecf43a6224156 decision=current scope=mcp\/packages\//);
+  assert.match(result.stdout, /REFERENCE_RECORDED ui-ux-pro-max 379cf5c88b5e7978040eb244b8e1ad684e4e63f6 decision=current/);
 
 });
 
@@ -155,23 +150,23 @@ test('secondary DWA source monitor records nine exact GitHub snapshots without o
   assert.equal(registry.sources.length, 5, 'canonical five-source registry remains unchanged');
   assert.equal(refs.length, 9);
   const expected = new Map([
-    ['anthropic-design-handoff', ['anthropics/knowledge-work-plugins', '0f9465302d18cc503f46846404d270678dc2e971']],
-    ['mengto-design', ['MengTo/skills', '83f7342ebc9e15d46e46971500019f7943f6f9f5']],
-    ['ui-ux-pro-max', ['nextlevelbuilder/ui-ux-pro-max-skill', '81926e821c58e2fd2072db285ff21ae68c19d01f']],
-    ['penpot-mcp', ['penpot/penpot', 'fba0c31a1e0728e0d117fb6a09a4f229386b871d']],
-    ['ibelick-ui-skills', ['ibelick/skills', 'aa3806d9817883d1c9d7a0a31d14d22d2da06571']],
-    ['make-interfaces-feel-better', ['jakubkrehel/make-interfaces-feel-better', '7e2fab591128e6d41fa03e04f4a4926136c0b3cf']],
+    ['anthropic-design-handoff', ['anthropics/knowledge-work-plugins', 'cda82fc853026cda5cfac488ea6d931cf5c89859']],
+    ['mengto-design', ['MengTo/skills', 'b94a46da91b50358f961db38ad27c37ac10beb69']],
+    ['ui-ux-pro-max', ['nextlevelbuilder/ui-ux-pro-max-skill', '379cf5c88b5e7978040eb244b8e1ad684e4e63f6']],
+    ['penpot-mcp', ['penpot/penpot', '366d8de68a3d90dc2e0eaa732cdecf43a6224156']],
+    ['ibelick-ui-skills', ['ibelick/skills', '9cbc21ecaadc099e4ba6478b051b615cbe9d066a']],
+    ['make-interfaces-feel-better', ['jakubkrehel/make-interfaces-feel-better', '2a1d3affe5ba207b68e084feef52b3254e9f7485']],
     ['vibecoded-design-tells', ['JCarterJohnson/vibecoded-design-tells', 'f7c4aefc2c797a66e55b49354a93917ab60d33ac']],
     ['signs-of-ai-design', ['febbhav/signs-of-ai-design', '854b46f18dee5cc174d45cec8cd4f3142fe46984']],
-    ['no-slop-ui', ['LeoStehlik/no-slop-ui', 'c5f80190f0a6cbd906b81d54e79e2756931077fb']],
+    ['no-slop-ui', ['LeoStehlik/no-slop-ui', '2f72bec34ecff4cdafceffb3a7e1f2c0295313d7']],
   ]);
   const allIds = new Set(registry.sources.map(source => source.id));
-  const prior = new Map([['anthropic-design-handoff', '2026-11-30'], ['vibecoded-design-tells', '2026-11-27'], ['signs-of-ai-design', '2026-11-27'], ['no-slop-ui', '2026-11-27']]);
+  const prior = new Map([['vibecoded-design-tells', '2026-11-27'], ['signs-of-ai-design', '2026-11-27']]);
   for (const ref of refs) {
     assert.deepEqual([ref.repository, ref.reviewedCommit], expected.get(ref.id), ref.id);
     assert.equal(ref.decision, 'current');
     assert.equal(ref.reviewedAt, prior.get(ref.id) ?? registry.reviewedAt);
-    if (!prior.has(ref.id)) assert.equal(ref.reviewEvidence, 'docs/upstream-reviews/2026-12-05-pr493-drift.md');
+    if (!prior.has(ref.id)) assert.equal(ref.reviewEvidence, 'docs/upstream-reviews/2026-12-21-all-sources.md');
     assert.match(ref.reviewedCommit, /^[0-9a-f]{40}$/);
     assert.ok(ref.scope.length > 0);
     assert.equal(Object.hasOwn(ref, 'localPin'), false, ref.id + ' must not claim an implementation pin');

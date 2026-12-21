@@ -140,7 +140,7 @@ hover-capable fine pointers.
 
 For touched motion, check:
 
-- interrupt/reverse during the transition;
+- interrupt/reverse during the transition: see "Interrupt test" below;
 - initial page load and hydration;
 - keyboard-triggered paths;
 - reduced-motion preference;
@@ -149,5 +149,23 @@ For touched motion, check:
 - no clipping/layout jump;
 - no new runtime-performance claim without `motion-optimize` evidence.
 
+### Interrupt test
+
+Click through demo data on a local or test environment only. In a browser you
+control, interrupt at about 30% and 70% of the duration and sample the element's
+computed `transform` and `opacity` each frame. A jump is a value that changes far
+more in the frame after the input than in the frames around it.
+
+- Close it while it opens, and open it while it closes.
+- Toggle it five times within a second: it ends in the state of the last input.
+- Switch to a third tab before the second has settled.
+- Press Escape halfway: it closes and focus returns to the trigger.
+- Click the page behind it while it closes: the click goes through.
+- Grab a moving drawer and release it: it follows the pointer and keeps its speed.
+
+Fix the cause, not the symptom: never disable the trigger, ignore or queue the
+input, or delay the state change until the animation ends.
+
 Source lineage: jakubkrehel/make-interfaces-feel-better (MIT), reconciled with
-the unified `design-with-ai` motion standards.
+the unified `design-with-ai` motion standards. The interrupt test is adapted from
+emilkowalski/skills `interrupt-ui` at `82d613b20ae1ef6e8c1951232d8f8edabf784f95`.
