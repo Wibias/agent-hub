@@ -39,12 +39,14 @@ controls as closely as the one that changes.
 - **Hover never sticks on touch.** Keep the resting state usable without hover
   and limit hover styling to hovering, fine pointers. Secondary row actions are
   visible by default. On a fine pointer they may appear on hover or when anything
-  in the row has focus, with their space reserved so the title never moves. Keep
-  essential actions visible on hybrid devices.
+  in the row has focus, with their space reserved so the title never moves. Hide
+  only optional actions: essential actions stay outside the hidden group and
+  always visible. A touchscreen laptop can report a fine primary pointer, so also
+  skip the hiding when any coarse pointer is present.
 
   ```css
-  @media (hover: hover) and (pointer: fine) {
-    .row:not(:hover):not(:focus-within) .actions {
+  @media (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+    .row:not(:hover):not(:focus-within) .optional-actions {
       opacity: 0;
       pointer-events: none;
     }
