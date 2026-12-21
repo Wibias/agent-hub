@@ -1,5 +1,7 @@
 # A playable house entrance
 
+For a ledge above the mover’s step limit use [character traversal](character-traversal.md). Transform static boxes into the launch frame first. Keep routine collisions authoritative outside the accepted action. Recheck occupancy before playback and resume at the verified support.
+
 For a skinned visual follower, map accepted travel to [gait and gesture](animation-blending.md). Keep the collision body authoritative and resolve grip after posing.
 
 Use this fixed-step example when a player, NPC decisions, navigation and collisions must agree on one door and one parcel. Start with the matching Garden 1818 GLB and layout from [procedural architecture](procedural-architecture.md). Keep [house navigation](navigation-and-crowds.md) next to the adapter. The example uses its axes, proxy shapes and entrance anchors.

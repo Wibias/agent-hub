@@ -1,5 +1,7 @@
 # Refine a known foot or hand contact
 
+For a stereo take [review markers](motion-quality.md) first. Use only accepted observations from one uninterrupted segment. Leave proposed gap fills out of the fit.
+
 Use this offline CPU pass on two-link world-space markers before rigging.
 First map tracks to the [shared shot clock](performance-capture.md). Keep
 source IDs, offsets, expression, finger curves and audio with the edit.

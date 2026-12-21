@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+import statistics
 from pathlib import Path
 import subprocess
 import sys
@@ -70,9 +71,18 @@ def review(rows, cuts, hold, jump, dark, still):
     return sorted(marks, key=lambda mark: mark["first"])
 
 
+def motion_summary(rows, cuts):
+    changes = [r["YDIF"] for i, r in enumerate(rows) if i and i not in cuts]
+    if not changes:
+        raise ValueError("No adjacent frames inside shots")
+    return {"pairs": len(changes), "mean_abs_luma_change": statistics.fmean(changes),
+            "median_abs_luma_change": statistics.median(changes), "peak_abs_luma_change": max(changes)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("movie", type=Path)
+    parser.add_argument("--compare", type=Path, help="Same-size, same-clock alternative encode")
     parser.add_argument("--cut", type=int, action="append", default=[])
     parser.add_argument("--hold", type=float, default=0.5, help="minimum elapsed seconds")
     parser.add_argument("--jump", type=float, default=28, help="large adjacent luma difference")
@@ -84,11 +94,26 @@ def main():
         parser.error("Invalid time or luma thresholds")
     try:
         rows = measure(args.movie)
-        flags = review(rows, set(args.cut), args.hold, args.jump, args.dark, args.still)
+        cuts = set(args.cut)
+        flags = review(rows, cuts, args.hold, args.jump, args.dark, args.still)
+        report = {"frames": len(rows), "review": flags}
+        if args.compare:
+            other = measure(args.compare)
+            if [r["time"] for r in other] != [r["time"] for r in rows]:
+                raise ValueError("Frame times differ")
+            def size(path):
+                return subprocess.check_output(["ffprobe", "-v", "error", "-protocol_whitelist",
+                    "file", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                    "-of", "csv=p=0", str(path.resolve(strict=True))])
+            if size(args.compare) != size(args.movie):
+                raise ValueError("Frame sizes differ")
+            report["source"] = motion_summary(rows, cuts)
+            report["candidate"] = motion_summary(other, cuts)
+            report["candidate_review"] = review(other, cuts, args.hold, args.jump, args.dark, args.still)
     except (OSError, ValueError, IndexError, subprocess.CalledProcessError) as error:
         parser.error(str(error))
-    print(json.dumps({"frames": len(rows), "review": flags}))
-    return int(bool(flags))
+    print(json.dumps(report))
+    return int(bool(flags or report.get("candidate_review")))
 
 
 if __name__ == "__main__":

@@ -167,6 +167,17 @@ the final render when a final render was requested and the renderer is available
 ## References
 
 <!-- eval:references -->
+- references/blendqueue.md -- when to read: Test a paused Blender CPU preview with a local BlendQueue worker on Windows.
+- scripts/blendqueue.py -- when to read: inspect a private scene and check a single local queue restart
+- references/motion-quality.md -- when to read: Before fitting my motion capture, identify likely swapped limbs and short tracking gaps.
+- scripts/motion-quality.py -- when to read: inspect timed stereo markers before contact fitting
+- references/motion-quality-win64.lock -- when to read: pin the private Windows marker analysis environment
+- references/multicamera-calibration.md -- when to read: Calibrate three fixed cameras and check a recorded marker take in an unused view.
+- scripts/camera-validation.py -- when to read: fit multiple cameras on shared board poses or measure independent projections
+- references/gpu-rendering.md -- when to read: Resume an interrupted UHD Cycles shot on my NVIDIA card and compare filtered previews.
+- scripts/render-resume.py -- when to read: resume verified self-contained Cycles frames with matching inputs
+- scripts/render-device.py -- when to read: check NVIDIA headroom and choose a Cycles backend
+- scripts/take-preview.py -- when to read: compare an uncut SDR preview against an adaptive temporal filter
 - references/motion-capture.md -- when to read: a frontal planted performance to an editable timing proxy
 - scripts/pose-capture.py -- when to read: local OpenCV landmark tracking and Blender proxy playback
 - tests/test_pose_capture.py -- when to read: pose capture regression checks

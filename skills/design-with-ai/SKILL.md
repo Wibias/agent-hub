@@ -153,6 +153,10 @@ other conditional resources.
 - `references/verification-contract.md`: product evidence and completion.
 
 <!-- eval:references -->
+- references/godot-traversal.md -- when to read: Check the optional ItsAshn GDScript motion database in a Windows Godot release export.
+- scripts/godot-traversal.gd -- when to read: prepare an isolated GDScript motion library for a Godot test
+- references/character-traversal.md -- when to read: Can my Three.js player jump up a low step or climb a fixed ledge without hitting the ceiling?
+- scripts/character-traversal.mjs -- when to read: plan a measured jump or climb and replay or cancel its accepted samples
 - references/reality-capture.md -- when to read: unposed overlapping photographs for a static 3D view
 - scripts/camera-reconstruction.py -- when to read: CPU pose recovery and undistortion before Brush
 - references/spatial-quality.md -- when to read: camera clearance, proxy surfaces or animated contact

@@ -18,6 +18,8 @@ and a flat floor. Choose one writer for the base pose and one for world travel.
 
 ## Run one controller
 
+For a fixed step or climb [plan the traversal](character-traversal.md) before leaving the last supported stance. Suspend the gait mixer while the accepted take owns the pose.
+
 In a trusted isolated ES module project put [animation-controller.mjs](../scripts/animation-controller.mjs)
 under scripts and [the fixture](../tests/verify-animation-controller.mjs)
 under tests. Both packages are MIT. Pin executable JS and WASM and review the

@@ -1,5 +1,7 @@
 # Calibrated two-view timing proxy
 
+For three or more cameras use [multi-camera calibration](multicamera-calibration.md). Reserve an independent view when checking a two-view track. Check the [marker report](motion-quality.md) before contact fitting.
+
 For a new rig or clock drift, [prepare the pair](stereo-prep.md) first. Use cam_0 and cam_1 in capture order. The Caliscope example exports metres, so use --scale 1 for that file.
 
 For a short weight shift, step or turn where both views see the whole performer.
