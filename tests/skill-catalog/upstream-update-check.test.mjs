@@ -30,8 +30,8 @@ test('upstream update check tracks the five canonical sources and decisions', ()
     ['addy', ['addyosmani/agent-skills', '6d9652ef3c1d10676d2bd61284e66c86cd3c6b41', 'current']],
     ['emil', ['emilkowalski/skills', '82d613b20ae1ef6e8c1951232d8f8edabf784f95', 'current']],
     ['matt', ['mattpocock/skills', '6634aff3416b6cd9cc6ac825ab68349096ff35eb', 'current']],
-    ['pstack', ['cursor/plugins', '6e5454d3122958dd6a90e7299668a37cf2440ec3', 'update-pending']],
-    ['impeccable', ['pbakaus/impeccable', 'ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f', 'update-pending']],
+    ['pstack', ['cursor/plugins', '6e5454d3122958dd6a90e7299668a37cf2440ec3', 'deferred']],
+    ['impeccable', ['pbakaus/impeccable', 'ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f', 'deferred']],
   ]);
 
   for (const source of registry.sources) {
@@ -52,6 +52,8 @@ test('upstream update check tracks the five canonical sources and decisions', ()
   const pstack = registry.sources.find((source) => source.id === 'pstack');
   assert.equal(pstack.scope, 'pstack/');
   assert.equal(pstack.localPin, '6e5454d3122958dd6a90e7299668a37cf2440ec3');
+  assert.equal(pstack.blockedBy, 'runtime qualification');
+  assert.match(pstack.deferReason, /runtime qualification/);
 
   const impeccable = registry.sources.find((source) => source.id === 'impeccable');
   assert.equal(impeccable.scope, 'whole repository');
@@ -59,6 +61,8 @@ test('upstream update check tracks the five canonical sources and decisions', ()
   assert.equal(impeccable.localPin, 'acb4cfe14470b1fdf51e855431af618d936b7db8');
   assert.equal(impeccable.integrationOwner, 'design-with-ai');
   assert.equal(impeccable.activeEngineVersion, '0.1.36');
+  assert.equal(impeccable.blockedBy, 'engine 0.1.54 runtime qualification');
+  assert.match(impeccable.deferReason, /not qualified/);
   assert.equal(Object.hasOwn(impeccable, 'pendingIssue'), false);
   assert.notEqual(impeccable.decision, 'not-applicable');
   const policy = read('skills/design-with-ai/UPSTREAM.md');
@@ -81,7 +85,7 @@ test('upstream update check tracks the five canonical sources and decisions', ()
   assert.match(checker, /validateUpstreamIntegration/);
 });
 
-test('offline upstream check keeps native Rust Live pending with engine 0.1.36 candidate', () => {
+test('offline upstream check records deferred pstack and impeccable with their summaries', () => {
   const result = spawnSync(process.execPath, ['scripts/check-upstream-sources.mjs', '--offline'], {
     cwd: resolve('.'),
     encoding: 'utf8',
@@ -94,11 +98,12 @@ test('offline upstream check keeps native Rust Live pending with engine 0.1.36 c
   assert.match(result.stdout, /RECORDED addy .*decision=current/);
   assert.match(result.stdout, /RECORDED emil .*decision=current/);
   assert.match(result.stdout, /RECORDED matt 6634aff3416b6cd9cc6ac825ab68349096ff35eb decision=current/);
-  assert.match(result.stdout, /PENDING pstack reviewed=6e5454d3122958dd6a90e7299668a37cf2440ec3 local=6e5454d3122958dd6a90e7299668a37cf2440ec3/);
+  assert.match(result.stdout, /DEFERRED pstack reviewed=6e5454d3122958dd6a90e7299668a37cf2440ec3 local=6e5454d3122958dd6a90e7299668a37cf2440ec3 scope=pstack\/ summary=pstack\/ matches the reviewed commit; runtime qualification is still outstanding/);
   assert.match(
     result.stdout,
-    /PENDING impeccable reviewed=ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f local=acb4cfe14470b1fdf51e855431af618d936b7db8/,
+    /DEFERRED impeccable reviewed=ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f local=acb4cfe14470b1fdf51e855431af618d936b7db8 .* summary=engine-v0\.1\.54 is reviewed but not qualified; the active engine stays 0\.1\.36/,
   );
+  assert.doesNotMatch(result.stdout, /PENDING /);
   assert.doesNotMatch(result.stdout, /RECORDED impeccable/);
   assert.match(result.stdout, /REFERENCE_RECORDED penpot-mcp 366d8de68a3d90dc2e0eaa732cdecf43a6224156 decision=current scope=mcp\/packages\//);
   assert.match(result.stdout, /REFERENCE_RECORDED ui-ux-pro-max 379cf5c88b5e7978040eb244b8e1ad684e4e63f6 decision=current/);

@@ -80,7 +80,7 @@ test('engine tag-only drift is detected by the real monitor using Git refs', () 
     assert.equal(readLatestEngineTag(remote), tag, 'numeric ordering and annotated tag identity');
     const registry = { schemaVersion: 2, sources: [{ id: 'impeccable', repository: 'pbakaus/impeccable',
       scope: 'whole repository', decision: 'update-pending', integrationOwner: 'design-with-ai',
-      reviewedCommit: head, localPin: head, reviewedEngineTag: tag }] };
+      reviewedCommit: head, localPin: head, reviewedEngineTag: tag, runtimeQualification: true }] };
     cpSync(new URL('../../scripts/check-upstream-sources.mjs', import.meta.url), join(runner, 'scripts', 'check-upstream-sources.mjs'));
     mkdirSync(join(runner, 'scripts', 'lib'));
     for (const name of ['upstream-scope-diff.mjs', 'upstream-status.mjs', 'upstream-online-result.mjs']) {

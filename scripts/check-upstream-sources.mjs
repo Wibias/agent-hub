@@ -9,9 +9,22 @@ import { classifyUpstreamStatus, needsUpstreamAction, validateUpstreamIntegratio
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '..');
-const registryPath = resolve(repoRoot, 'upstream-sources.json');
 const offline = process.argv.includes('--offline');
-const decisions = new Set(['current', 'not-applicable', 'separate-pr', 'update-pending']);
+const decisions = new Set(['current', 'not-applicable', 'separate-pr', 'update-pending', 'deferred']);
+
+function flagValues(flag) {
+  const values = [];
+  for (let index = 0; index < process.argv.length; index += 1) {
+    if (process.argv[index] === flag) values.push(process.argv[index + 1] ?? '');
+  }
+  return values;
+}
+
+const registryValues = flagValues('--registry');
+if (registryValues.length > 1) fail('--registry was passed more than once');
+const registryPath = registryValues.length === 1
+  ? resolve(registryValues[0])
+  : resolve(repoRoot, 'upstream-sources.json');
 
 function fail(message, code = 2) {
   console.error(`ERROR ${message}`);
@@ -45,6 +58,22 @@ function validate(registry) {
     }
     if (source.decision === 'update-pending' && !source.localPin) {
       fail(`${source.id}: update-pending requires localPin`);
+    }
+    if (source.decision === 'update-pending' &&
+        source.reviewedCommit === source.localPin &&
+        source.runtimeQualification !== true) {
+      fail(`${source.id}: update-pending cannot keep reviewedCommit equal to localPin without runtimeQualification`, 1);
+    }
+    if (source.runtimeQualification != null && source.runtimeQualification !== true) {
+      fail(`${source.id}: runtimeQualification must be true when set`);
+    }
+    if (source.decision === 'deferred') {
+      if (!source.localPin) fail(`${source.id}: deferred requires localPin`);
+      for (const field of ['deferReason', 'blockedBy']) {
+        if (typeof source[field] !== 'string' || source[field].trim() === '') {
+          fail(`${source.id}: deferred requires ${field}`);
+        }
+      }
     }
     try {
       validateUpstreamIntegration(source);
@@ -105,8 +134,28 @@ function adoptionStatus(source) {
   if (source.decision === 'update-pending') {
     return `PENDING ${source.id} reviewed=${source.reviewedCommit} local=${source.localPin} scope=${source.scope}${engine}`;
   }
+  if (source.decision === 'deferred') {
+    return `DEFERRED ${source.id} reviewed=${source.reviewedCommit} local=${source.localPin} scope=${source.scope}${engine} summary=${source.deferReason}`;
+  }
   return `RECORDED ${source.id} ${source.reviewedCommit} decision=${source.decision} scope=${source.scope}${engine}`;
 }
+
+function assignmentMap(flag, pattern) {
+  const map = new Map();
+  for (const value of flagValues(flag)) {
+    const split = value.indexOf('=');
+    const id = split === -1 ? '' : value.slice(0, split);
+    const rest = split === -1 ? '' : value.slice(split + 1);
+    if (!id || !pattern.test(rest) || map.has(id)) fail(`invalid ${flag} ${value}`);
+    map.set(id, rest);
+  }
+  return map;
+}
+
+const assumedHeads = assignmentMap('--assume-head', /^[0-9a-f]{40}$/);
+const assumedEngines = assignmentMap('--assume-engine', /^engine-v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)@[0-9a-f]{40}$/);
+const assumedScopes = assignmentMap('--assume-scope', /^(?:changed|unchanged)$/);
+const assumed = assumedHeads.size + assumedEngines.size + assumedScopes.size > 0;
 
 if (offline) {
   for (const source of registry.sources) console.log(adoptionStatus(source));
@@ -123,42 +172,63 @@ const watched = [
 ];
 for (const { source, referenceOnly } of watched) {
   const remote = `https://github.com/${source.repository}.git`;
-  const result = spawnSync('git', ['ls-remote', remote, 'HEAD'], {
-    encoding: 'utf8',
-    timeout: 120_000,
-    maxBuffer: 1_048_576,
-    windowsHide: true,
-  });
-
-  if (result.error) fail(`${source.id}: git ls-remote failed: ${result.error.message}`);
-  if (result.status !== 0) {
-    fail(`${source.id}: git ls-remote exited ${result.status}: ${result.stderr.trim()}`);
-  }
-
-  const head = result.stdout.trim().split(/\s+/)[0];
-  if (!/^[0-9a-f]{40}$/.test(head)) fail(`${source.id}: could not parse remote HEAD`);
-
+  let head;
   let engineTag;
-  if (source.reviewedEngineTag) {
-    try {
-      engineTag = readLatestEngineTag(remote);
-    } catch (error) {
-      fail(`${source.id}: engine tag check failed: ${error.message}`);
+  if (assumed) {
+    head = assumedHeads.get(source.id);
+    if (!/^[0-9a-f]{40}$/.test(head ?? '')) {
+      fail(`${source.id}: --assume-head is required when monitor evidence is assumed`);
+    }
+    if (source.reviewedEngineTag) {
+      engineTag = assumedEngines.get(source.id);
+      if (!engineTag) fail(`${source.id}: --assume-engine is required when monitor evidence is assumed`);
+    }
+  } else {
+    const result = spawnSync('git', ['ls-remote', remote, 'HEAD'], {
+      encoding: 'utf8',
+      timeout: 120_000,
+      maxBuffer: 1_048_576,
+      windowsHide: true,
+    });
+
+    if (result.error) fail(`${source.id}: git ls-remote failed: ${result.error.message}`);
+    if (result.status !== 0) {
+      fail(`${source.id}: git ls-remote exited ${result.status}: ${result.stderr.trim()}`);
+    }
+
+    head = result.stdout.trim().split(/\s+/)[0];
+    if (!/^[0-9a-f]{40}$/.test(head)) fail(`${source.id}: could not parse remote HEAD`);
+
+    if (source.reviewedEngineTag) {
+      try {
+        engineTag = readLatestEngineTag(remote);
+      } catch (error) {
+        fail(`${source.id}: engine tag check failed: ${error.message}`);
+      }
     }
   }
-  const advanced = head !== source.reviewedCommit || engineTag !== source.reviewedEngineTag;
+  const headAdvanced = head !== source.reviewedCommit;
+  const advanced = headAdvanced || engineTag !== source.reviewedEngineTag;
   const scopedDirectory = directoryScopeFor(source);
   let scopedChanges = null;
-  if (advanced && scopedDirectory) {
-    try {
-      scopedChanges = hasScopedChanges({
-        remote,
-        reviewedCommit: source.reviewedCommit,
-        head,
-        scope: scopedDirectory,
-      });
-    } catch (error) {
-      fail(`${source.id}: scoped update check failed: ${error.message}`);
+  if (headAdvanced && scopedDirectory) {
+    if (assumed) {
+      const scope = assumedScopes.get(source.id);
+      if (scope !== 'changed' && scope !== 'unchanged') {
+        fail(`${source.id}: --assume-scope changed|unchanged is required when the assumed head advances`);
+      }
+      scopedChanges = scope === 'changed';
+    } else {
+      try {
+        scopedChanges = hasScopedChanges({
+          remote,
+          reviewedCommit: source.reviewedCommit,
+          head,
+          scope: scopedDirectory,
+        });
+      } catch (error) {
+        fail(`${source.id}: scoped update check failed: ${error.message}`);
+      }
     }
   }
 
@@ -166,6 +236,7 @@ for (const { source, referenceOnly } of watched) {
     advanced,
     scopedChanges,
     decision: source.decision,
+    headAdvanced,
   });
   const evidence = scopedChanges === null ? (advanced ? 'unscoped' : 'same-head') :
     scopedChanges ? 'scope-changed' : 'scope-unchanged';
@@ -177,7 +248,8 @@ for (const { source, referenceOnly } of watched) {
   // is not machine-comparable. Neither status claims adoption is necessary.
   const label = referenceOnly ? `REFERENCE_${status}` : status;
   const engine = engineTag ? ` engineTag=${engineTag}` : '';
-  console.log(`${label} ${details}${local}${engine}`);
+  const summary = status === 'DEFERRED' ? ` summary=${source.deferReason}` : '';
+  console.log(`${label} ${details}${local}${engine}${summary}`);
   if (needsUpstreamAction(status)) findings += 1;
 }
 

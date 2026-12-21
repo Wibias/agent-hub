@@ -65,6 +65,24 @@ test('Impeccable branch and detached engine-tag drift cannot be masked by a pend
 });
 
 
+test('a deferred summary at the same head is not drift, and a moved head still is', () => {
+  const reason = 'runtime qualification is still outstanding';
+  const deferred = {
+    id: 'pstack', repository: 'cursor/plugins', reviewedCommit: a, localPin: a,
+    scope: 'pstack/', decision: 'deferred', deferReason: reason, blockedBy: 'runtime qualification',
+  };
+  const reg = { sources: [deferred] };
+  const row = (status, head, evidence) =>
+    `${status} pstack cursor/plugins reviewed=${a} head=${head} scope=pstack/ evidence=${evidence} adoption=deferred local=${a}` +
+    (status === 'DEFERRED' ? ` summary=${reason}` : '');
+  assert.deepEqual(verifyOnlineResult(reg, row('DEFERRED', a, 'same-head'), 0), { sources: 1, pending: 0 });
+  const outside = row('REMOTE_ADVANCED', c, 'scope-unchanged');
+  assert.deepEqual(verifyOnlineResult(reg, outside, 0), { sources: 1, pending: 0 });
+  const inside = row('SCOPE_CHANGED', c, 'scope-changed');
+  assert.throws(() => verifyOnlineResult(reg, inside, 1), /unexpected relevant upstream drift/);
+  assert.throws(() => inspectOnlineResult(reg, row('DEFERRED', c, 'scope-changed'), 0), /classification mismatch/);
+});
+
 test('only the initial exact Impeccable monitoring expansion retains monitor mode', () => {
   const previous = {
     schemaVersion: 2,

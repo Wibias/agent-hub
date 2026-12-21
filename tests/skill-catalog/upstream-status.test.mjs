@@ -25,8 +25,20 @@ test('historical not-applicable decision does not conceal newly changed scope', 
   assert.equal(classify(true, true, 'not-applicable'), 'SCOPE_CHANGED');
 });
 
+test('a deferred adoption is a summary until the reviewed head moves', () => {
+  const deferred = (advanced, scopedChanges, headAdvanced) => classifyUpstreamStatus({
+    advanced, scopedChanges, decision: 'deferred', headAdvanced,
+  });
+  assert.equal(deferred(false, null, false), 'DEFERRED');
+  assert.equal(deferred(true, null, false), 'DEFERRED');
+  assert.equal(deferred(true, false, true), 'REMOTE_ADVANCED');
+  assert.equal(deferred(true, true, true), 'SCOPE_CHANGED');
+  assert.equal(deferred(true, null, true), 'REVIEW');
+  assert.equal(needsUpstreamAction('DEFERRED'), false);
+});
+
 test('only evidence requiring review or pending adoption causes a non-zero check', () => {
-  for (const status of ['CURRENT', 'REMOTE_ADVANCED']) {
+  for (const status of ['CURRENT', 'REMOTE_ADVANCED', 'DEFERRED']) {
     assert.equal(needsUpstreamAction(status), false, status);
   }
   for (const status of ['PENDING', 'REVIEW', 'SCOPE_CHANGED']) {

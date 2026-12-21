@@ -78,8 +78,10 @@ blobs. Only `references/render.md` changed; it is copied byte for byte (blob
 `e7174ac7`). Besides rewording, it places the theme `<style>` block first inside
 the root `<svg>` element so the SVG stays valid XML. `no-prose`, the
 `statechart/SKILL.md` and `poteto-mode/playbooks/eval.md` changes, and the
-poteto-help and guide edits are not adopted. The decision stays
-`update-pending` until runtime qualification.
+poteto-help and guide edits are not adopted. The decision is `deferred`
+until runtime qualification. The monitor prints that summary and fails only
+when remote HEAD moves past the reviewed commit and the change is inside
+`pstack/` or cannot be scoped.
 
 **impeccable** (1291 commits, whole repository). By path, most of the change is
 in `tests/`, `crates/`, `extension/`, the plugin bundles and per-agent skill
@@ -99,7 +101,9 @@ release. In `skill/`:
 The latest engine tag `engine-v0.1.54` (`08fbb290`) is recorded as reviewed, not
 qualified. The active engine stays 0.1.36, the 0.1.51 candidate in
 `skills/design-with-ai/internal/impeccable/UPSTREAM.md` stays `BLOCKED_PENDING`,
-and the decision stays `update-pending`.
+and the decision is `deferred` until that engine is qualified. A newer remote
+commit still fails the monitor. An engine-tag change at the same commit stays
+in the deferred summary.
 
 ## Reference-only sources
 

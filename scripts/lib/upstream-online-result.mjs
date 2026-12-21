@@ -42,19 +42,22 @@ export function inspectOnlineResult(registry, stdout, exitCode) {
   let pending = 0;
   const drift = [];
   for (const [i, { source, reference }] of watched.entries()) {
-    const match = lines[i].match(/^(\S+) (\S+) (\S+) reviewed=([0-9a-f]{40}) head=([0-9a-f]{40}) scope=(.*?) evidence=(\S+) adoption=(\S+)(?: owner=(\S+))?(?: local=([0-9a-f]{40}))?(?: engineTag=(\S+))?$/);
+    const match = lines[i].match(/^(\S+) (\S+) (\S+) reviewed=([0-9a-f]{40}) head=([0-9a-f]{40}) scope=(.*?) evidence=(\S+) adoption=(\S+)(?: owner=(\S+))?(?: local=([0-9a-f]{40}))?(?: engineTag=(\S+))?(?: summary=(.*))?$/);
     assert.ok(match, 'malformed monitor row: ' + source.id);
     const [, label, id, repository, reviewed, head, scope, evidence, decision, owner, local, engineTag] = match;
     assert.deepEqual([id, repository, reviewed, scope, decision, owner, local],
       [source.id, source.repository, source.reviewedCommit, source.scope, source.decision, source.integrationOwner, source.localPin], 'registry mismatch: ' + source.id);
     validateUpstreamIntegration(source);
     assert.ok(source.reviewedEngineTag === undefined ? engineTag === undefined : isEngineTag(engineTag), 'missing, invalid or unexpected engine tag: ' + id);
-    const advanced = head !== reviewed || engineTag !== source.reviewedEngineTag;
+    const headAdvanced = head !== reviewed;
+    const advanced = headAdvanced || engineTag !== source.reviewedEngineTag;
     const directory = directoryScopeFor(source);
     const validEvidence = !advanced ? ['same-head'] : directory ? ['scope-changed', 'scope-unchanged'] : ['unscoped'];
     assert.ok(validEvidence.includes(evidence), 'contradictory monitor evidence: ' + id);
     const scopedChanges = evidence === 'scope-changed' ? true : evidence === 'scope-unchanged' ? false : null;
-    const status = classifyUpstreamStatus({ advanced, scopedChanges, decision });
+    const status = classifyUpstreamStatus({
+      advanced, scopedChanges, decision, headAdvanced,
+    });
     assert.equal(label, (reference ? 'REFERENCE_' : '') + status, 'monitor classification mismatch: ' + id);
     if (status === 'REVIEW' || status === 'SCOPE_CHANGED') drift.push({ id, status, reviewed, head, ...(engineTag ? { reviewedEngineTag: source.reviewedEngineTag, engineTag } : {}) });
     if (status === 'PENDING') {
