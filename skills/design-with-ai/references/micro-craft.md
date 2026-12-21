@@ -31,6 +31,8 @@ or perform; adding a texture to an unchanged form is not enough on its own.
 - `typography.md`: type direction, wrapping, smoothing, dynamic numerals
 - `surfaces.md`: radius, optical alignment, shadows, outlines, hit areas
 - `animations.md`: interruptibility, enter/exit, icon morph, press feedback
+- `feedback-interactions.md`: pending/success/failure feedback, sticky hover,
+  tap highlight, hit-area extension, click-through decoration, tooltip groups
 - `performance.md`: transition properties and `will-change`
 - `spacing-critique.md`: relationship/density problems
 
