@@ -30,7 +30,7 @@ test('upstream update check tracks the five canonical sources and decisions', ()
     ['addy', ['addyosmani/agent-skills', '57d90c8b288b6d87787e6451f24af6e095ef4488', 'current']],
     ['emil', ['emilkowalski/skills', 'f2a50de0df80919bea4a498af1c7d2b38bce5ebf', 'current']],
     ['matt', ['mattpocock/skills', '72188b29f453b07d5759c56e303e1542cb1cea92', 'current']],
-    ['pstack', ['cursor/plugins', 'a0ddd1a6e4d568ff68fd6a7c3612192808f19c8e', 'update-pending']],
+    ['pstack', ['cursor/plugins', '6e5454d3122958dd6a90e7299668a37cf2440ec3', 'update-pending']],
     ['impeccable', ['pbakaus/impeccable', 'fd00b34ef636a3b69b82e500b18370664dc9274e', 'update-pending']],
   ]);
 
@@ -43,14 +43,20 @@ test('upstream update check tracks the five canonical sources and decisions', ()
     assert.ok(source.scope.length > 0);
   }
 
+  const laterReviews = new Map([
+    ['pstack', ['2026-12-21', 'docs/upstream-reviews/2026-12-21-pstack-render.md']],
+  ]);
   for (const source of registry.sources) {
-    assert.equal(source.reviewedAt, registry.reviewedAt);
-    assert.equal(source.reviewEvidence, 'docs/upstream-reviews/2026-12-05-pr493-drift.md');
+    const [reviewedAt, reviewEvidence] = laterReviews.get(source.id)
+      ?? [registry.reviewedAt, 'docs/upstream-reviews/2026-12-05-pr493-drift.md'];
+    assert.equal(source.reviewedAt, reviewedAt, source.id);
+    assert.equal(source.reviewEvidence, reviewEvidence, source.id);
+    assert.ok(existsSync(resolve(source.reviewEvidence)), source.reviewEvidence);
   }
 
   const pstack = registry.sources.find((source) => source.id === 'pstack');
   assert.equal(pstack.scope, 'pstack/');
-  assert.equal(pstack.localPin, '4d5593ed7f5d978ab643800443aad3d8c131d289');
+  assert.equal(pstack.localPin, '6e5454d3122958dd6a90e7299668a37cf2440ec3');
 
   const impeccable = registry.sources.find((source) => source.id === 'impeccable');
   assert.equal(impeccable.scope, 'whole repository');
@@ -93,7 +99,7 @@ test('offline upstream check keeps native Rust Live pending with engine 0.1.36 c
   assert.match(result.stdout, /RECORDED addy .*decision=current/);
   assert.match(result.stdout, /RECORDED emil .*decision=current/);
   assert.match(result.stdout, /RECORDED matt 72188b29f453b07d5759c56e303e1542cb1cea92 decision=current/);
-  assert.match(result.stdout, /PENDING pstack reviewed=a0ddd1a6e4d568ff68fd6a7c3612192808f19c8e local=4d5593ed7f5d978ab643800443aad3d8c131d289/);
+  assert.match(result.stdout, /PENDING pstack reviewed=6e5454d3122958dd6a90e7299668a37cf2440ec3 local=6e5454d3122958dd6a90e7299668a37cf2440ec3/);
   assert.match(
     result.stdout,
     /PENDING impeccable reviewed=fd00b34ef636a3b69b82e500b18370664dc9274e local=acb4cfe14470b1fdf51e855431af618d936b7db8/,

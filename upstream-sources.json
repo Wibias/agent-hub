@@ -32,12 +32,12 @@
     {
       "id": "pstack",
       "repository": "cursor/plugins",
-      "reviewedCommit": "a0ddd1a6e4d568ff68fd6a7c3612192808f19c8e",
+      "reviewedCommit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
       "scope": "pstack/",
       "decision": "update-pending",
-      "localPin": "4d5593ed7f5d978ab643800443aad3d8c131d289",
-      "reviewedAt": "2026-12-05",
-      "reviewEvidence": "docs/upstream-reviews/2026-12-05-pr493-drift.md"
+      "localPin": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-pstack-render.md"
     },
     {
       "id": "impeccable",
