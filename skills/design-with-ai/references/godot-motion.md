@@ -22,6 +22,8 @@ video-production. The checks below use original synthetic geometry and clips.
 
 ## Optional trajectory matching
 
+For a separate GDScript bake and Windows export study see [ItsAshn](godot-traversal.md). Never install both implementations into the same add-on directory.
+
 Use [Godot Motion Matching](https://github.com/GuilhermeGSousa/godot-motion-matching/tree/96805e30d89df4e4556fc296508b93d486b43671)
 (MIT) only with reviewed native code and trusted, compatible pose data.
 The [CI run](https://github.com/GuilhermeGSousa/godot-motion-matching/actions/runs/42818873816)

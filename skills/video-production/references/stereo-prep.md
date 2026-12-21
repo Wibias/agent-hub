@@ -1,5 +1,7 @@
 # Prepare a fixed camera pair
 
+For a synchronized board session with three or more cameras, use [multi-camera calibration](multicamera-calibration.md).
+
 Before [two-view capture](multiview-capture.md), keep cleared recordings local.
 Lock focus, zoom, resolution and camera order for the board and performance.
 Use two unrotated pinhole views with equal integer fps, zero-based continuous

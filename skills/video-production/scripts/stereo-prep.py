@@ -26,7 +26,8 @@ def local(path):
 
 
 def read(*cmd):
-    return subprocess.run(cmd, check=True, stdout=subprocess.PIPE).stdout
+    return subprocess.run(cmd, check=True, stdout=subprocess.PIPE,
+                          creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
 
 
 def probe(path, audio=False):
@@ -98,10 +99,18 @@ def calibrate(args, dest):
     df = df[df.groupby(["sync_index", "keypoint_id"]).cam_id.transform("nunique") == 2]
     indices = sorted(df.sync_index.unique())
     held = df.sync_index.isin(indices[::5])
-    fit = api.ImagePoints(df[~held].copy())
+    config, report = fit_rig(board, info, df[~held].copy(), dest)
+    report.update(validate(config, df[held]))
+    require(report["baseline_m"] > .01, "Degenerate baseline")
+    return dict(report, square_cm=args.square_cm, units="metres", step=args.step)
+
+
+def fit_rig(board, info, training, dest):
+    from caliscope import api
+    fit = api.ImagePoints(training)
     cameras = {}
     report = {}
-    for i in videos:
+    for i in range(len(info)):
         result = api.calibrate_intrinsics(fit, api.CameraData(i, info[i][2]))
         m = result.report
         require(m.frames_used >= 12 and m.orientation_sufficient and m.rmse < 1
@@ -113,9 +122,7 @@ def calibrate(args, dest):
     path = dest / "calibration.toml"
     volume.camera_array.to_aniposelib_toml(path)
     config = tomllib.loads(path.read_text("utf8"))
-    report.update(validate(config, df[held]))
-    require(report["baseline_m"] > .01, "Degenerate baseline")
-    return dict(report, square_cm=args.square_cm, units="metres", step=args.step)
+    return config, report
 
 
 RATE = 4000
@@ -254,7 +261,10 @@ def main():
     clips.add_argument("out", type=Path)
     clips.add_argument("--align", type=Path, required=True)
     clips.set_defaults(action=sync)
-    args = parser.parse_args()
+    publish(parser.parse_args())
+
+
+def publish(args):
     cv2.setNumThreads(3)
     out = local(args.out)
     require(not out.exists(), "Use a fresh destination")
@@ -266,6 +276,7 @@ def main():
         (folder / "report.json").write_text(data, "utf8")
         folder.rename(out)
         print(data)
+        return report
 
 
 if __name__ == "__main__":

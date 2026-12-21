@@ -56,6 +56,10 @@ Choose a specialist source only for its actual job.
 | A release, fall or impact across camera cuts | [Replay one simulation](physics-shots.md) on the actor clock. |
 | Camera coverage and selective rerenders | [Shot management](shot-management.md) for linked cuts and input fingerprints. |
 | A native Windows C++ lens or cut study | [C++ Motion Guide](cpp-motion-guide.md) for a silent local preview. |
+| Resume an interrupted UHD Cycles shot on my NVIDIA card and compare filtered previews. | [Resume a verified Cycles pass sequence](gpu-rendering.md) |
+| Calibrate three fixed cameras and check a recorded marker take in an unused view. | [Calibrate fixed cameras and check an unused view](multicamera-calibration.md) |
+| Before fitting my motion capture, identify likely swapped limbs and short tracking gaps. | [Review 3D markers before fitting contacts](motion-quality.md) |
+| Test a paused Blender CPU preview with a local BlendQueue worker on Windows. | [Interrupt a local Blender preview](blendqueue.md) |
 | A pair with unknown timing or camera geometry | [Prepare stereo footage](stereo-prep.md) before two-view capture. |
 | A synchronized calibrated camera pair | [Multi-view proxy](multiview-capture.md) for timing with visible joints. |
 | Mixed-rate face, voice and body tracks | [Performance capture](performance-capture.md) to align each reviewed source with the shot clock. |

@@ -6,6 +6,8 @@ direction or occlusion needs a new 3D take.
 
 ## Prepare one trusted scene
 
+For device selection or a paused sequence use the [verified pass cache](gpu-rendering.md). For an isolated Windows CPU queue rehearsal use [BlendQueue](blendqueue.md).
+
 Use a reviewed local Cycles file with a camera, one enabled view layer, an
 opaque background, scene-linear Rec.709 and two assigned, contributing
 [light groups](https://docs.blender.org/manual/en/latest/render/layers/passes.html).
@@ -14,7 +16,7 @@ Keep it and some background visible on every frame. Use full frames, square
 pixels, stable names and a fixed resolution. Check linked files and disk
 space first. Offline mode and disabled auto-execution are not a sandbox.
 
-The render helper selects CPU Cycles. The Windows x64 check used signed Blender 5.3.1, CPython 3.13 with
+The render helper selects CPU Cycles. This is the default when no device is specified. The Windows x64 check used signed Blender 5.3.1, CPython 3.13 with
 [OpenEXR](https://pypi.org/project/OpenEXR/3.5.5/) 3.5.5,
 [OpenImageIO](https://pypi.org/project/OpenImageIO/3.2.3.0/) 3.2.3.0 and
 NumPy 2.5.5 in an isolated environment, plus local FFmpeg with libx264.
