@@ -54,6 +54,8 @@ jobs:
         run: node --test tests/public-release/verify-public-release.test.mjs tests/ci/spawn-wrapper.test.mjs tests/ci/git-real.test.mjs
       - name: Test workflow cleanup preview isolation
         run: node --test tests/ci/cleanup-agenthub-workflows.test.mjs
+      - name: Ratchet shared helpers and direct child_process imports
+        run: node --test tests/ci/helper-spawn-ratchet.test.mjs
       - name: Test memory ratchet specification
         run: node --test tests/memory-ratchet/spec.test.mjs
       - name: Test memory ratchet fixture, runner, adapter contract, receipts, core track, and candidate adapters
