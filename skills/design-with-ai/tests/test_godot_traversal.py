@@ -1,4 +1,3 @@
-"""Run the pinned Windows trial in a new local directory."""
 import argparse
 import hashlib
 import json

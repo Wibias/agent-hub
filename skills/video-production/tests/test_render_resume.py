@@ -1,4 +1,3 @@
-"""Offline contract checks for signed-off cache inputs and preview handoff."""
 from pathlib import Path
 import runpy
 import subprocess

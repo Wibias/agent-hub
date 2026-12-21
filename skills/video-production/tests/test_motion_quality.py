@@ -1,4 +1,3 @@
-"""Offline contracts for the stereo marker review CLI."""
 import copy
 from importlib.util import find_spec
 import json
