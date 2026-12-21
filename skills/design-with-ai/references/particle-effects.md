@@ -22,7 +22,6 @@ node --test tests/verify-scene-effects.mjs
 import { rainField } from './scripts/scene-effects.mjs';
 const rain = rainField(scene, {seed: 701, rate: 24, width: 6, height: 6, depth: 25});
 rain.advance(85); // pre-roll before frame zero
-// Advance only the difference from the previous clock tick.
 let previous = 0;
 function sample(frame, fps) {
   const tick = Math.floor(frame * 60 / fps);
