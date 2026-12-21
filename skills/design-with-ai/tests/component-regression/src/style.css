@@ -1,0 +1,53 @@
+@import 'tailwindcss' source('./');
+
+@theme inline {
+  --color-action: var(--action-color);
+  --text-action-size: var(--action-font);
+  --spacing-action: var(--action-gap);
+}
+
+.fixture {
+  --action-color: #204060;
+  --action-font: 16px;
+  --action-gap: 12px;
+  --action-ink: #fff;
+  --surface: #f0f4f8;
+  --ink: #152840;
+  --ring: #235a9f;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+}
+
+.fixture[data-theme='dark'] {
+  --action-color: #a8ccf2;
+  --action-ink: #152840;
+  --surface: #152840;
+  --ink: #fff;
+  --ring: #d7ecff;
+}
+
+[data-defect='theme'] {
+  --action-color: #fff !important;
+}
+
+[data-defect='type'] {
+  --action-font: 14px;
+}
+
+[data-defect='spacing'] {
+  --action-gap: 8px;
+}
+
+.action {
+  color: var(--action-ink);
+}
+
+.action:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+[data-defect='focus'] .action:focus-visible {
+  outline: none;
+}

@@ -447,3 +447,5 @@ toward the board might clarify the relationship, or an instant cut might
 be better on repeated use. Either can win with evidence; ignoring the
 existing board, presenting a fabricated anchor, or claiming the quality
 from a successful geometry check cannot establish acceptance.
+
+For repeatable building layouts, pair [seeded architecture](procedural-architecture.md) with [walkable entrance and crowd checks](navigation-and-crowds.md). Inspect the camera path and eye-height views separately from the navigation result.

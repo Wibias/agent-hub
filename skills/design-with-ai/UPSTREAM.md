@@ -439,3 +439,13 @@ For humanoid work use a separate VRM project with Three 0.187.0,
 is MIT or GPL-3.0-or-later. Extension ZIP SHA-256
 `699a678d912eda2409a1d92739df71ea5388d7e72c44eec7ac6a704e347121ee`.
 No model weights are required. The Windows gesture used original segmented rigs.
+
+## Optional regression, character and world tools
+
+These routes use external packages in isolated projects. No learned weights or example assets are bundled.
+
+- [Open Design Tokens](https://github.com/bezel-labs/open-design-tokens/tree/main/packages/open-design-tokens) 0.7.0 (MIT), [Storybook](https://github.com/storybookjs/storybook) 11.0.7 with addon-vitest and addon-a11y (MIT), [axe-core](https://github.com/dequelabs/axe-core) 4.14.1 (MPL-2.0), [Vitest](https://github.com/vitest-dev/vitest) 4.1.12 (MIT), Playwright 1.66.1 (Apache-2.0), pixelmatch 8.0.0 (ISC), pngjs 7.0.0 (MIT). See tests/component-regression/package-lock.json for the synthetic React 19 fixture.
+- [Three Procedural Locomotion](https://github.com/PabloMesquida/three-procedural-locomotion/tree/3441e5992828c29202f50d1a1250cf4830b1df32) 0.11.1 (MIT), commit ZIP SHA-256 `20aaf6ce79e78f7c653058fcea75c33f20fecfef3b44790097366b3b28c310ab`. [Hackbuild IK](https://www.npmjs.com/package/@hackbuild/ik/v/0.1.4) 0.1.4 (MIT, bundled WASM), Three.js 0.187.0 (MIT). Use only the IK package for this route.
+- [KinemIQ v1.0 GLB pack](https://github.com/Kinemiq/free-game-animations/releases/tag/v1.0) from Quaternius, 35 motions and mannequin mesh under CC0 1.0 per archive README. KinemIQ_Free_Animations_CC0_GLB.zip SHA-256 `64ca5ab4a92c9da079c5e88ca509391b0a58a24ccf2a1307b16e2f0fc6b23ffc`. Review other packs separately.
+- [Lived-in Houses](https://github.com/bandurchencko/lived-in-houses/tree/4405ff040247d1e7469b783d756f52aceb501fca) (MIT), [navcat](https://www.npmjs.com/package/navcat/v/0.4.1) 0.4.1 (MIT). The probe uses palette materials and generated models. Check licenses for any added textures or authored assets.
+- Optional [Obj2Tiles 1.13.0](https://github.com/OpenDroneMap/Obj2Tiles/releases/tag/v1.13.0) (AGPL-3.0) runs as a separate CLI. The terrain fixture generates its own texture and mesh. Optional [Unreal Engine](https://www.unrealengine.com/en-US/eula/unreal) 5.9.0 uses Epic's license and a pre-authorized local toolchain. The gameplay fixture uses original test code and engine primitives.

@@ -65,6 +65,7 @@ Choose a specialist source only for its actual job.
 | A character delivers dialogue | [Facial animation](facial-animation.md) for a timed mouth track. Verify the rig, mouth closure, pauses and final audio. |
 | A flythrough of a procedural landscape | [Environment shots](environment-shots.md) for the scene handoff, clearance and temporal checks. |
 | A frontal gesture from a fixed camera with planted feet | [OpenCV pose capture](motion-capture.md) for timing on a Blender proxy. Review visibility and contact before retargeting. |
+| A procedural Three.js action or two actors passing a prop for a fixed take | [Bake character performance](character-performance.md), replay at exact output times and inspect the encoded contact frames. |
 | A skinned actor walking, stopping or handling a prop | [Blender](blender-character-motion.md) for evaluated feet and grip, then review the rendered action. |
 | An ordered block build or an existing BlockReel story | [BlockReel](blockreel.md) for a local storyboard and generated placement audio. Check the actual WebGL backend. |
 | A Godot scene, explicit Unity Recorder take or captured Three.js environment | [Engine and scan shots](engine-shots.md) for Movie Maker, optional Unity or Spark. Verify the take in its receiving edit. |

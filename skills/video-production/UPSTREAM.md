@@ -274,3 +274,10 @@ SHA-256 `e2dab61191e2dcd0a15f943d8e3ed1dce13c82dfa597b9dd39f562975a50c3f8`.
 No sample assets ship with the skill. The real motion study extracted and
 retargeted Cam3 frames 128–134 of [FreeMoCap Test Data by Jonathan Matthis](https://doi.org/10.6084/m9.figshare.24188454.v1)
 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+
+## Three.js procedural character performance
+
+The recorder uses [Three.js](https://github.com/mrdoob/three.js) 0.187.0 (MIT).
+The optional two-actor test reuses the [design-with-ai runtime pins and archive checksums](../design-with-ai/UPSTREAM.md#optional-regression-character-and-world-tools).
+Three Procedural Locomotion and Hackbuild IK are MIT. The separate KinemIQ v1.0 GLB archive contains the Quaternius mesh and motions under CC0 1.0.
+No weights, animation files or executables ship with this route. Review the license of the chosen FFmpeg build, including libx264, before redistribution.

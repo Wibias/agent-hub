@@ -106,8 +106,9 @@ Choose tools by the question and its authorized source or destination, not by
 whether the user names a tool. For a useful bounded canvas, design-source,
 authored scene, frame review or targeted browser diagnosis, use the matching
 [optional tool route](references/optional-design-tools.md). This includes local
-HTML to editable design studies, Storybook MCP, design tokens, Rive React, text fitting,
-motion checks, rigged actors, optional automatic skinning,
+HTML to editable design studies, Storybook MCP, component regression, design tokens, Rive React, text fitting,
+motion checks, rigged actors, procedural gait and grips, seeded buildings, navigation,
+optional static tiling, Unreal gameplay checks, optional automatic skinning,
 procedural PBR with Material Maker and Codex Material Maker, Blender to Three.js,
 static and animated GLB delivery, optional 3D Tiles, VRM gestures, interactive IK, physics, automatic framing, terrain, lightmaps, photo reconstruction, camera clearance,
 captured Gaussian splats, pixel art, Tiled levels, Godot scenes
@@ -255,4 +256,18 @@ other conditional resources.
 - scripts/compare-take.mjs -- when to read: checking joint and morph differences over a loaded clip
 - scripts/optimize-animated-glb.mjs -- when to read: packing an embedded animated GLB copy
 - tests/bridges.test.mjs -- when to read: checking token drift and animated variant rejection
+- references/component-regression.md -- when to read: test real stories for token, state, keyboard and visual drift
+- scripts/component-token-lint.mjs -- when to read: lint explicit project-local DTCG inputs with a JSON config
+- scripts/compare-component-pngs.mjs -- when to read: compare approved and candidate component captures
+- references/procedural-locomotion.md -- when to read: a skinned actor changes gait or must pick up and transfer a prop
+- scripts/character-locomotion.mjs -- when to read: bind and seed a KinemIQ walker on explicit ground
+- scripts/contact-lock.mjs -- when to read: apply arm IK with a pole, wrist orientation and finger curl
+- references/procedural-architecture.md -- when to read: generate seeded houses with aligned interior layouts
+- scripts/export-lived-house.py -- when to read: export a checked house and matching layout
+- references/navigation-and-crowds.md -- when to read: plan door traversal or crowd movement
+- scripts/house-navigation.mjs -- when to read: build navcat collision proxies and query an entrance
+- references/static-tiles.md -- when to read: optionally tile a static textured OBJ for streaming
+- scripts/check-static-tiles.mjs -- when to read: audit explicit local tile manifests and GLB references
+- references/unreal-gameplay.md -- when to read: optionally test Unreal pawn movement, blocking and reset
+- scripts/unreal-gameplay.ps1 -- when to read: run the paired Win64 native collision fixture
 <!-- /eval:references -->
