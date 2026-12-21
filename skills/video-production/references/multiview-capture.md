@@ -37,3 +37,5 @@ on 720x1280 input. A third, unused view differed by about 52 px median.
 Treat this as a timing study only. No metric accuracy or reliable occluded
 turns inferred. For contact-critical work correct the rig and check against
 an independent view. Render approved motion via [the film route](renderer-selection.md).
+
+After independent camera checks, use [contact refinement](contact-refinement.md) only for visible markers with reviewed world-space goals. Keep the independent view out of the fit.

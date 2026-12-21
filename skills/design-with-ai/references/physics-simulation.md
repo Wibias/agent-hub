@@ -56,3 +56,5 @@ load. A single joint test does not qualify a full ragdoll.
 Repeat identical timestamped inputs on fresh worlds. Compare every recorded
 pose, release velocity, collision outcome and the rest state. For film hand
 the reviewed take to video-production, preserving tick zero and the frame rate.
+
+For a fixed-step controller sharing a blocked entrance with NPCs use [gameplay orchestration](gameplay-orchestration.md).

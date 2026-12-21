@@ -107,7 +107,7 @@ whether the user names a tool. For a useful bounded canvas, design-source,
 authored scene, frame review or targeted browser diagnosis, use the matching
 [optional tool route](references/optional-design-tools.md). This includes local
 HTML to editable design studies, Storybook MCP, component regression, design tokens, Rive React, text fitting,
-motion checks, rigged actors, procedural gait and grips, seeded buildings, navigation,
+motion checks, rigged actors, procedural gait and grips, seeded buildings, navigation, playable NPC interactions, particle weather, WebGL finishing,
 optional static tiling, Unreal gameplay checks, optional automatic skinning,
 procedural PBR with Material Maker and Codex Material Maker, Blender to Three.js,
 static and animated GLB delivery, optional 3D Tiles, VRM gestures, interactive IK, physics, automatic framing, terrain, lightmaps, photo reconstruction, camera clearance,
@@ -270,4 +270,13 @@ other conditional resources.
 - scripts/check-static-tiles.mjs -- when to read: audit explicit local tile manifests and GLB references
 - references/unreal-gameplay.md -- when to read: optionally test Unreal pawn movement, blocking and reset
 - scripts/unreal-gameplay.ps1 -- when to read: run the paired Win64 native collision fixture
+- references/gameplay-orchestration.md -- when to read: play through a gated entrance, NPC decisions or a parcel exchange
+- scripts/gameplay-world.mjs -- when to read: synchronize XState, Mistreevous, navcat and Rapier at 30 Hz
+- tests/verify-gameplay-world.mjs -- when to read: check controller, routing, ownership and replay
+- tests/inspect-gameplay.mjs -- when to read: inspect named Three.js objects in a private Playwright scene
+- references/particle-effects.md -- when to read: fixed-step rain or repeatable particle cues
+- references/scene-postprocessing.md -- when to read: interactive WebGL bloom, HDR and output color
+- scripts/scene-effects.mjs -- when to read: simulate seeded rain or compose a single WebGL output
+- tests/verify-scene-effects.mjs -- when to read: verify fixed particle ticks and cleanup
+- tests/verify-webgl-effects.mjs -- when to read: check HDR buffers, bloom and disposal in Chrome
 <!-- /eval:references -->

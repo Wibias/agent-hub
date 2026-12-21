@@ -33,3 +33,5 @@ From the skill root, run `node --test tests/verify-house-world.mjs` with the six
 The proxies omit roofs, most beams, door leaves and decorative geometry. The closed-door test uses a rebuilt solo mesh with a solid opening blocker. Production door animation must synchronize visible leaf state, physics and routing. A path test does not certify collider contact, render-mesh clearance, multiplayer or crowd performance under load.
 
 The navmesh and crowd APIs are documented by [navcat](https://navcat.dev/docs/). The Three.js adapter uses world-space triangle extraction through [navcat/three](https://navcat.dev/docs/modules/navcat_three.html).
+
+For a playable controller, a removable load and a single parcel owner see [gameplay orchestration](gameplay-orchestration.md).

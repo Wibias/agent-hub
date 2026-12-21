@@ -87,6 +87,10 @@ not move the UI animation into the film workflow.
    For physical releases, C++ previews or recorded fingers, body, speech and
    expression, choose the corresponding source in renderer selection.
    For combined timing, use [performance capture](references/performance-capture.md).
+   For GLB motion defects use [motion cleanup](references/motion-cleanup.md).
+   For recorded hands or feet with known goals use [contact refinement](references/contact-refinement.md).
+   For weather, cloth or temporal defects use [cinematic effects](references/cinematic-effects.md).
+   For RGB interchange use [color management](references/color-management.md).
    Load only the relevant route.
 
 A loose idea, renderer comparison, or planning-only request may stop after the
@@ -210,4 +214,17 @@ the final render when a final render was requested and the renderer is available
 - tests/test_clock.py -- when to read: checking subframes, gaps and timing rejection
 - references/character-performance.md -- when to read: bake a procedural performance and check grip continuity through a transfer
 - scripts/bake-character-performance.mjs -- when to read: record fixed-rate local transforms as a seekable Three.js clip
+- references/cinematic-effects.md -- when to read: render deterministic weather, simulate cloth or screen a cut for temporal defects
+- references/color-management.md -- when to read: transfer RGB between linear and display spaces
+- references/motion-cleanup.md -- when to read: inspect a baked humanoid clip or correct a planted mannequin idle
+- references/contact-refinement.md -- when to read: fit observed arm or leg markers to reviewed targets
+- scripts/character-motion-audit.py -- when to read: audit a UAL GLB and optionally evaluate a constrained repair
+- scripts/contact-refinement.py -- when to read: fit timed two-link contacts while preserving gaps
+- scripts/shot-color.py -- when to read: convert RGB working buffers through a local OCIO config
+- scripts/temporal-quality.py -- when to read: flag decoded luma changes, holds and dark intervals
+- scripts/cloth-study.py -- when to read: test a pinned cloth sheet in Blender
+- tests/test_temporal_quality.py -- when to read: verify encoded defect detection and cut handling
+- tests/test_shot_color.py -- when to read: check gray and round-trip color transforms
+- tests/test_contact_refinement.py -- when to read: test contact windows and missing data
+- tests/test_character_motion_audit.py -- when to read: test GLB gates and candidate rejection
 <!-- /eval:references -->

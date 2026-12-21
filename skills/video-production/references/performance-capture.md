@@ -51,3 +51,5 @@ samples and deformed geometry at extremes, render the actual camera, then
 [encode locally](blender-character-motion.md#deliver-frames) with the
 continuous approved audio and review decoded frames, pauses and both ends.
 A synthetic grip verifies only that authored rig and motion.
+
+For reviewed marker intervals on the shared shot clock see [contact refinement](contact-refinement.md). Split at cuts and preserve missing samples.

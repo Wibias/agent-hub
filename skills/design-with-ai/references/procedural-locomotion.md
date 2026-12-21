@@ -44,3 +44,5 @@ Extract the pinned CC0 GLB archive as kin first. Keep its README. The probe samp
 ## Provisioned Windows runtime
 
 When available, use the reviewed project under `$HOME/AppData/Local/AgentHub/design-tools/field/actor`. It holds kin, dependencies and the two sibling fixture directories. From its root run `node design-with-ai/tests/verify-kinemiq.mjs kin`. Compare the staged scripts and tests with the active skills before reuse. Stage updated copies in a private project when they differ.
+
+When [gameplay](gameplay-orchestration.md) drives the root, remove clip travel and blend gait from the measured controller speed.
