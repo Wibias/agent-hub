@@ -1,5 +1,7 @@
 """Check saved EXR contracts and selective grading without launching Blender."""
 import importlib.util
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -31,6 +33,8 @@ class PassTests(unittest.TestCase):
         for name in ("Combined", "Combined_Key", "Combined_Sign"):
             for c in "RGB":
                 channels[f"Shot.{name}.{c}"] = np.ones((2, 2), np.float32)
+        channels["Shot.Combined.G"][0, 0] = 0
+        channels["Shot.Combined.B"][0, 0] = 0
         channels["Shot.Combined.A"] = np.ones((2, 2), np.float32)
         for i in range(3):
             for c in "rgba":
@@ -42,6 +46,28 @@ class PassTests(unittest.TestCase):
         if missing:
             del channels["Shot." + missing]
         OpenEXR.File(header, channels).write(str(self.file))
+
+    def test_bad_second_frame_allows_retry(self):
+        folder = self.file.parent
+        target = folder / "result"
+        for number in (1, 2):
+            self.file = folder / f"{number:06}.exr"
+            self.fixture("Depth.Z" if number == 2 else None)
+            mask = np.array([[65535, 16384], [0, 0]], np.uint16)
+            self.assertTrue(comp.oiio.ImageBuf(mask[:, :, None]).write(str(self.file.with_suffix(".png"))))
+        cmd = [sys.executable, "-IB", SCRIPT, folder, folder, target, "1", "2",
+               "--layer", "Shot", "--object", "Hat", "--groups", "Key", "Sign", "--depth", "2", "8"]
+        bad = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("Missing channel Shot.Depth.Z", bad.stderr)
+        self.assertFalse(target.exists())
+        self.fixture()
+        subprocess.run(cmd, check=True)
+        self.assertEqual(len(list(target.glob("*.png"))), 6)
+        log = (target / "audit.jsonl").read_bytes()
+        self.assertEqual(len(log.splitlines()), 2)
+        self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0)
+        self.assertEqual((target / "audit.jsonl").read_bytes(), log)
 
     def test_fractional_coverage_and_depth(self):
         self.fixture()

@@ -1,6 +1,5 @@
 extends RefCounted
 ## Attach to a fresh, inactive AnimationTree and a sibling AnimationPlayer.
-## Advance the returned graph manually on physics ticks.
 
 static func configure(tree: AnimationTree, player: AnimationPlayer,
 		first: StringName, second: StringName, seconds: float) -> AnimationNodeStateMachinePlayback:

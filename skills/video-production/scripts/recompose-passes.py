@@ -1,6 +1,7 @@
 """Audit one opaque Blender take and make reference, selective and relit RGB frames."""
 import argparse
 import json
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -146,9 +147,19 @@ def main():
     if not (0 <= near < far < float("inf") and 1 <= args.start <= args.end
             and len(set(args.groups)) == 2):
         parser.error("Use ordered frames, increasing depth, and two distinct groups")
-    args.out.mkdir()
+    if args.out.exists():
+        parser.error("Use a fresh output directory")
+    with tempfile.TemporaryDirectory(dir=args.out.parent) as tmp:
+        frames = Path(tmp) / "frames"
+        frames.mkdir()
+        recompose(args, frames)
+        frames.rename(args.out)
+
+
+def recompose(args, frames):
+    near, far = args.depth
     size = None
-    with (args.out / "audit.jsonl").open("x", encoding="utf-8") as log:
+    with (frames / "audit.jsonl").open("x", encoding="utf-8") as log:
         for number in range(args.start, args.end + 1):
             stem = f"{number:06}"
             base, z, lights, coverage = load_passes(
@@ -163,7 +174,7 @@ def main():
             if not np.isfinite(lit).all() or np.array_equal(lit, base):
                 raise ValueError("Invalid or unchanged relight")
             for label, frame in (("base", base), ("actor", changed), ("dusk", lit)):
-                write_rgb(args.out / f"{label}-{stem}.png", frame)
+                write_rgb(frames / f"{label}-{stem}.png", frame)
             record = dict(frame=number, width=size[1], height=size[0],
                           depth=[float(z.min()), float(z.max())], mask_error=error,
                           light_max=[float(a.max()) for a in lights],

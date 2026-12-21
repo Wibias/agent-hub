@@ -33,7 +33,10 @@ if ($LASTEXITCODE) { throw "Matte exited $LASTEXITCODE" }
 if ($LASTEXITCODE) { throw "Recomposition exited $LASTEXITCODE" }
 ~~~
 
-Use fresh output directories. Only the first command renders geometry. It
+Use fresh output directories. The Python step publishes the folder after
+every frame and audit row succeeds. On failure correct the input and rerun
+that step with the same unused destination. Keep the cached EXRs and masks.
+Only the first command renders geometry. It
 bypasses the sequencer and scene compositor in memory and writes float32
 multilayer EXRs. The second runs a Cryptomatte node with an image input in an
 empty scene. Match its canvas to the EXRs. Blender 5.3.1 warns that the
