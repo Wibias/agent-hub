@@ -256,3 +256,21 @@ or telemetry. Native executables and bundled libraries have user-level access.
   Credit Montreal Corpus Tools and the listed authors for both, link their
   [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/) and
   indicate changes, including vocabulary subsets. Training corpora are separate.
+
+## Short finger studies
+
+Use a private Windows root such as AgentHub/design-tools/bridges/rtm under
+local app data. Keep [RTM-Mocap by Marvin Herbold](https://github.com/mherbold/rtm-mocap/tree/efed828f8fa89d363fce4194ba638037946cd101)
+(AGPL-3.0, including its notices) in source at that exact revision. Treat
+the external solver and tracking adapters as a local study. Review copyleft
+obligations before distribution or network use. No upstream code is vendored.
+
+Use an isolated Python 3.12 env directory with mediapipe 1.2.3, NumPy 2.5.5
+and opencv-contrib-python 5.1.0.95. Do not upgrade the OpenCV 4 pose environment.
+Preserve the resolved dependency set. [MediaPipe](https://github.com/google-ai-edge/mediapipe)
+and the [Holistic task](https://huggingface.co/litert-community/MediaPipe-HolisticLandmarker)
+declare Apache-2.0 separately. Stage the float16 task as holistic.task with
+SHA-256 `e2dab61191e2dcd0a15f943d8e3ed1dce13c82dfa597b9dd39f562975a50c3f8`.
+No sample assets ship with the skill. The real motion study extracted and
+retargeted Cam3 frames 128–134 of [FreeMoCap Test Data by Jonathan Matthis](https://doi.org/10.6084/m9.figshare.24188454.v1)
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).

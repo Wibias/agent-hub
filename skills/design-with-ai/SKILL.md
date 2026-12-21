@@ -106,10 +106,10 @@ Choose tools by the question and its authorized source or destination, not by
 whether the user names a tool. For a useful bounded canvas, design-source,
 authored scene, frame review or targeted browser diagnosis, use the matching
 [optional tool route](references/optional-design-tools.md). This includes local
-HTML to editable design studies, text fitting, interactive Rive graphics,
+HTML to editable design studies, Storybook MCP, design tokens, Rive React, text fitting,
 motion checks, rigged actors, optional automatic skinning,
 procedural PBR with Material Maker and Codex Material Maker, Blender to Three.js,
-static GLB optimization, interactive IK, physics, automatic framing, terrain, lightmaps, photo reconstruction, camera clearance,
+static and animated GLB delivery, optional 3D Tiles, VRM gestures, interactive IK, physics, automatic framing, terrain, lightmaps, photo reconstruction, camera clearance,
 captured Gaussian splats, pixel art, Tiled levels, Godot scenes
 and optional Unity projects. Keep linear shots
 and MP4s in `video-production`.
@@ -246,4 +246,13 @@ other conditional resources.
 - references/camera-composition.md -- when to read: automatic framing for a Three.js product view
 - scripts/camera-planner.mjs -- when to read: planning view candidates or seeking a camera pose
 - tests/physics-camera.test.mjs -- when to read: checking fixed steps and camera replay with local packages
+- references/component-catalog.md -- when to read: looking up project components through local Storybook MCP
+- references/design-token-sync.md -- when to read: mapping approved design variables to CSS and Tailwind
+- references/animated-delivery.md -- when to read: compressed animated GLBs or optional tiled worlds
+- references/vrm-bridge.md -- when to read: a reusable VRM humanoid or VRMA across proportions
+- scripts/component-query.mjs -- when to read: querying a verified local component catalog
+- scripts/token-css.mjs -- when to read: building or checking approved CSS variables
+- scripts/compare-take.mjs -- when to read: checking joint and morph differences over a loaded clip
+- scripts/optimize-animated-glb.mjs -- when to read: packing an embedded animated GLB copy
+- tests/bridges.test.mjs -- when to read: checking token drift and animated variant rejection
 <!-- /eval:references -->

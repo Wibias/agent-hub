@@ -398,3 +398,44 @@ is Apache-2.0. [Camera controls](https://github.com/yomotsu/camera-controls)
 and Three.js are MIT. No model or asset rights are included. Keep scripts,
 WASM and input data local. The optional physics-camera test needs these same
 dependencies next to the staged skill. A skipped test does not qualify a host.
+
+## Local component studies
+
+Windows x64, Node 24, React 19.3.1, Vite 8.4.4, Tailwind 4.3.5 and Motion
+15.0.3. Reuse an approved project or stage packages in a private study.
+The tested Windows tools root under local app data has separate
+AgentHub/design-tools/bridges/{ui,core,vrm} folders. Keep lockfiles and
+notices there. Review changes before installing. No shared server is required.
+
+- [Storybook](https://github.com/storybookjs/storybook/tree/next/code/addons/mcp)
+  11.0.7 (MIT), with matching react-vite, addon-docs and addon-mcp packages.
+  See [MCP setup](https://storybook.js.org/docs/ai/reference/mcp-server)
+  and [telemetry](https://storybook.js.org/docs/configure/telemetry).
+- [Style Dictionary](https://github.com/style-dictionary/style-dictionary)
+  5.8.1 (Apache-2.0) in core. CSS variables feed a reviewed Tailwind inline theme.
+- [Rive React](https://github.com/rive-app/rive-react) (MIT), react-webgl2
+  4.45.0 with webgl2 2.61.0. Preserve separate asset and signing terms.
+  The Windows runtime exercise used the MIT repository's [nested input fixture](https://github.com/rive-app/rive-wasm/blob/64e7c6742b86bc60d1a500bd41a57bb566c8ff71/js/examples/_frameworks/nested_inputs/assets/runtime_nested_inputs.riv)
+  with its notice, served locally.
+
+## Animated delivery
+
+In the private core project, stage optional helpers alongside local packages.
+The Windows study used the following pins with the existing Windows gltfpack 1.3.
+
+```powershell
+npm install --ignore-scripts --no-audit --no-fund --save-exact three@0.187.0 @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 @gltf-transform/functions@4.5.1 meshoptimizer@1.3.0
+```
+
+[glTF Transform](https://github.com/donmccurdy/glTF-Transform),
+[meshoptimizer](https://github.com/zeux/meshoptimizer/tree/v1.3/gltf) and
+Three.js are MIT. Optional [3D Tiles Renderer](https://github.com/NASA-AMMOS/3DTilesRendererJS)
+0.5.5 is Apache-2.0. Use only approved tiles and local decoders.
+
+For humanoid work use a separate VRM project with Three 0.187.0,
+@pixiv/three-vrm and @pixiv/three-vrm-animation 3.6.1
+([MIT](https://github.com/pixiv/three-vrm)). The tested
+[VRM Blender extension 4.10.6](https://github.com/saturday06/VRM-Addon-for-Blender/releases/tag/v4.10.6)
+is MIT or GPL-3.0-or-later. Extension ZIP SHA-256
+`699a678d912eda2409a1d92739df71ea5388d7e72c44eec7ac6a704e347121ee`.
+No model weights are required. The Windows gesture used original segmented rigs.

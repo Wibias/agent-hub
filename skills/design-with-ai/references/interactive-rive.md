@@ -62,3 +62,29 @@ this route. Check current [terms](https://rive.app/docs/legal/terms-of-service)
 and [signing and allowances](https://rive.app/docs/cli/monthly-allowance)
 before any separately authorized delivery. If no eligible artifact exists,
 hand off the editable project and captures and name what remains blocked.
+
+## React host
+
+Use an already cleared compiled file. The Windows test used the [local
+component study](component-catalog.md), React 19 and @rive-app/react-webgl2
+4.45.0. Configure this only in an isolated host or through the project's
+existing app-wide loader policy, before creating any Rive instances.
+
+```js
+import { RuntimeLoader } from '@rive-app/react-webgl2'
+import wasm from '@rive-app/webgl2/rive.wasm?url'
+RuntimeLoader.setWasmUrl(wasm)
+RuntimeLoader.setWasmFallbackUrl(null)
+RuntimeLoader.setScriptFetch(false)
+RuntimeLoader.setCloud(null)
+```
+
+Match the WASM to the locked runtime. Use a same-origin file, disable
+enableRiveAssetCDN and automaticallyHandleEvents in useRive, and inspect
+all requests. Keep links and actions in React. Drive the matching view model,
+or use useStateMachineInput for a confirmed legacy input. Verify the default
+frame before binding and the actual pixels after a change and reset.
+Render a usable status and native controls outside decorative canvas content.
+Use Motion's useReducedMotion to choose a static equivalent before mounting.
+Test missing assets and keyboard operation with the same controls. This
+runtime test does not sign a file or verify assistive technology output.
