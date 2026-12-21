@@ -83,7 +83,6 @@ def compare_matte(path, coverage):
 
 
 def selective(base, mask):
-    # Shift red fabric toward blue on the chosen actor, weighted at silhouettes.
     changed = base.copy()
     inside = mask > 0
     original = base[inside]

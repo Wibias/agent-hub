@@ -44,7 +44,6 @@ def checked(data, expected):
 
 
 def install(project, archive, descriptor):
-    # Read a single member. Neither the archive nor a caller controls output paths.
     with zipfile.ZipFile(io.BytesIO(checked(archive.read_bytes(), ARCHIVE_HASH))) as z:
         binary = checked(z.read("windows/" + DLL), DLL_HASH)
     config = checked(descriptor.read_bytes().replace(b"\r\n", b"\n"), DESCRIPTOR_HASH)

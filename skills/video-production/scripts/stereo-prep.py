@@ -201,7 +201,6 @@ def align_clock(exe, paths, dest):
 
 
 def render(src, dst, start, speed, fps, count):
-    # Round source timestamps onto the reference frame grid, retaining nearest frames.
     vf = (f"settb=AVTB,setpts=(PTS-{start:.10f}/TB)/{speed:.12f},"
           f"fps={fps}:start_time=0:round=near,trim=end_frame={count}")
     af = (f"aresample=96000,atrim=start_sample={round(start*96000)},asetpts=N/SR/TB,"
