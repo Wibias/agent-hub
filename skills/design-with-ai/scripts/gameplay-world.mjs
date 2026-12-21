@@ -33,7 +33,6 @@ function makePlanner() {
   };
 }
 
-// A single, one-way entrance. Physics and planners project the machine's fixed ticks.
 export async function createGameplayWorld(layout, { obstructed = true } = {}) {
   if (typeof obstructed !== 'boolean') throw new TypeError('Expected boolean obstructed');
   await (ready ??= RAPIER.init());
