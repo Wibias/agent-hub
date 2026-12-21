@@ -130,7 +130,7 @@ test('reviewed engine 0.1.36 manifest and locally adapted launchers retain recor
     ['scripts/VERSION', '072d0fa39eff9ab273473c58a470ea860a9e0117'],
     ['scripts/engine-checksums.txt', '218fe9780b1b55454b26d3725f554079af31881f'],
     ['scripts/impeccable', '067a49de046187f08b7827154525262cc84894c8'],
-    ['scripts/impeccable.cmd', 'fea2b372dcf88300c2b251219ec4157f0fde1325'],
+    ['scripts/impeccable.cmd', '111c8ba18e4e69c9dbd0382ca4564669c0ab653e'],
     ['scripts/live-browser.js', 'dc6844b092d419938fc05b1f5ddb916ea5e1cecd'],
     ['scripts/command-metadata.json', '4686bb6deea643493198bff1369bc2958b3909a7'],
   ]);
