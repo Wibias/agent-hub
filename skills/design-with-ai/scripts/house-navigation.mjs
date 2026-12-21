@@ -52,7 +52,6 @@ export function approach(layout) {
   };
 }
 
-/** Convert the reflected detail stream (u,v,w) to GLB world axes (x,y,z) = (u,w,v). */
 export function collisionProxies(layout, { closeFront = false } = {}) {
   const { details, passport, plan } = layout;
   const [width, depth] = passport.sled;

@@ -18,6 +18,8 @@ const closed = route(
 );
 ```
 
+The boxes returned by `collisionProxies` keep their generator bounds in `[u0, u1, v0, v1, w0, w1]` order, including the door blocker. During mesh construction, `boxMesh` maps these bounds to GLB world axes `(x, y, z) = (u, w, v)`. Cylinder centers already use world axes. Use `buildHouseNavMesh` on the returned proxies directly to avoid swapping axes twice.
+
 The study uses a 0.18 m radius, 1.65 m clearance height, 0.30 m maximum climb, 38° slope threshold, and a 0.075 m horizontal by 0.025 m vertical voxel grid. The climb suits these generated porch steps. Recheck intended steps, window sills, low overheads, and door widths when changing these values. Inspect an overlay near choke points before treating the proxies as production collision.
 
 ## Verify the route and occupancy
