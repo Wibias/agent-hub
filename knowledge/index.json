@@ -903,7 +903,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "911fa6274e70b08f190df8e755e11963c741d79ae5e7e3f3852a50c87c51d1bb"
+      "contentHash": "3a8a95eb119bba51a351cbb4428b237cc4e0be569396d329e03e3d6511bbdb99"
     },
     {
       "id": "agents/test-quality",
@@ -929,7 +929,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "4042fe8db921a7e36aae2f3eae319e049176e506bc3530c5b2d34dd3d16948f2"
+      "contentHash": "003ec814de2444572d9ca11e809a1bda42024b151d6b34757d87732575e2996b"
     },
     {
       "id": "agents/understand",

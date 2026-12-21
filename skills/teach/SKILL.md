@@ -38,7 +38,8 @@ For material claims, make the evidence state clear:
   explicitly.
 - **Unknown:** the available evidence does not establish the answer.
 
-Never turn a plausible interpretation into historical intent.
+Never turn a plausible interpretation into historical intent. Cite only sources,
+URLs included, that you opened in this session.
 
 ## Workflow
 

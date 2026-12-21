@@ -4,13 +4,23 @@ Agent Hub vendors the statechart compiler runtime from `cursor/plugins` pstack.
 
 ## Current pin
 
-- Upstream runtime snapshot: `4d5593ed7f5d978ab643800443aad3d8c131d289` (local candidate; runtime qualification pending)
-- Previous pinned runtime: `aaeb0ea3a0584995aa8f55ce44c6c5259414b896`; earlier `93b916d4a1e806507e22f4716b352fa91f2b227e` (before that: `c742dd61706fbacc1b95f1a20b7b988cf096ce6c`)
+- Upstream runtime snapshot: `6e5454d3122958dd6a90e7299668a37cf2440ec3` (local candidate; runtime qualification pending)
+- Previous pinned runtime: `4d5593ed7f5d978ab643800443aad3d8c131d289`; earlier `aaeb0ea3a0584995aa8f55ce44c6c5259414b896`, `93b916d4a1e806507e22f4716b352fa91f2b227e` (before that: `c742dd61706fbacc1b95f1a20b7b988cf096ce6c`)
 - Compiler port: `34b1b7c96f09f81a21a6c78f65b7833f7dcb5b24` (`#977`)
 - Qualified-action trace fix: `740d2c0786246cafac41906198f656b135194d3b` (`#982`)
 - Source runtime: `pstack/skills/statechart/scripts/`
 - Source render reference: `pstack/skills/statechart/references/render.md`
-- Refreshed: `2026-11-30`
+- Refreshed: `2026-12-21`
+
+## December 21 render reference refresh
+
+Between `4d5593ed7f5d978ab643800443aad3d8c131d289` and
+`6e5454d3122958dd6a90e7299668a37cf2440ec3`, all 53 runtime paths under
+`pstack/skills/statechart/scripts/` (excluding `scripts/test/`) keep their Git
+blobs. Only `references/render.md` changed. It is copied byte for byte (blob
+`e7174ac7f68659caa1a0934010e4185d2f8af257`). Besides rewording, it now places
+the theme `<style>` block first inside the root `<svg>` element so the SVG
+stays valid XML. Runtime qualification is unchanged and still pending.
 
 ## November 30 Lean 4 candidate
 

@@ -1,112 +1,112 @@
 {
   "schemaVersion": 2,
-  "reviewedAt": "2026-12-05",
+  "reviewedAt": "2026-12-21",
   "sources": [
     {
       "id": "addy",
       "repository": "addyosmani/agent-skills",
-      "reviewedCommit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "reviewedCommit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
       "scope": "adapted skills",
       "decision": "current",
-      "reviewedAt": "2026-12-05",
-      "reviewEvidence": "docs/upstream-reviews/2026-12-05-pr493-drift.md"
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-all-sources.md"
     },
     {
       "id": "emil",
       "repository": "emilkowalski/skills",
-      "reviewedCommit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "reviewedCommit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "scope": "design-with-ai motion sources",
       "decision": "current",
-      "reviewedAt": "2026-12-05",
-      "reviewEvidence": "docs/upstream-reviews/2026-12-05-pr493-drift.md"
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-all-sources.md"
     },
     {
       "id": "matt",
       "repository": "mattpocock/skills",
-      "reviewedCommit": "72188b29f453b07d5759c56e303e1542cb1cea92",
+      "reviewedCommit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "scope": "adapted guidance only",
       "decision": "current",
-      "reviewedAt": "2026-12-05",
-      "reviewEvidence": "docs/upstream-reviews/2026-12-05-pr493-drift.md"
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-all-sources.md"
     },
     {
       "id": "pstack",
       "repository": "cursor/plugins",
-      "reviewedCommit": "a0ddd1a6e4d568ff68fd6a7c3612192808f19c8e",
+      "reviewedCommit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
       "scope": "pstack/",
       "decision": "update-pending",
-      "localPin": "4d5593ed7f5d978ab643800443aad3d8c131d289",
-      "reviewedAt": "2026-12-05",
-      "reviewEvidence": "docs/upstream-reviews/2026-12-05-pr493-drift.md"
+      "localPin": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-all-sources.md"
     },
     {
       "id": "impeccable",
       "repository": "pbakaus/impeccable",
-      "reviewedCommit": "fd00b34ef636a3b69b82e500b18370664dc9274e",
+      "reviewedCommit": "ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f",
       "scope": "whole repository",
       "decision": "update-pending",
       "localPin": "acb4cfe14470b1fdf51e855431af618d936b7db8",
       "integrationOwner": "design-with-ai",
-      "reviewedAt": "2026-12-05",
-      "reviewEvidence": "docs/upstream-reviews/2026-12-05-pr493-drift.md",
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-all-sources.md",
       "activeEngineVersion": "0.1.36",
-      "reviewedEngineTag": "engine-v0.1.36@a7b3e560ab47fe91617efe13823997d2c7617abf"
+      "reviewedEngineTag": "engine-v0.1.54@08fbb290572705f31dd1f7f78eeeffedc21b619a"
     }
   ],
   "referenceSources": [
     {
       "id": "anthropic-design-handoff",
       "repository": "anthropics/knowledge-work-plugins",
-      "reviewedCommit": "0f9465302d18cc503f46846404d270678dc2e971",
+      "reviewedCommit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
       "scope": "design/skills/design-handoff/",
       "decision": "current",
-      "reviewedAt": "2026-11-30",
-      "reviewEvidence": "docs/upstream-reviews/2026-11-30-followup-drift.md"
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-all-sources.md"
     },
     {
       "id": "mengto-design",
       "repository": "MengTo/skills",
-      "reviewedCommit": "83f7342ebc9e15d46e46971500019f7943f6f9f5",
+      "reviewedCommit": "b94a46da91b50358f961db38ad27c37ac10beb69",
       "scope": "agent-skills/",
       "decision": "current",
-      "reviewedAt": "2026-12-05",
-      "reviewEvidence": "docs/upstream-reviews/2026-12-05-pr493-drift.md"
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-all-sources.md"
     },
     {
       "id": "ui-ux-pro-max",
       "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "reviewedCommit": "81926e821c58e2fd2072db285ff21ae68c19d01f",
+      "reviewedCommit": "379cf5c88b5e7978040eb244b8e1ad684e4e63f6",
       "scope": ".claude/skills/ui-ux-pro-max/",
       "decision": "current",
-      "reviewedAt": "2026-12-05",
-      "reviewEvidence": "docs/upstream-reviews/2026-12-05-pr493-drift.md"
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-all-sources.md"
     },
     {
       "id": "penpot-mcp",
       "repository": "penpot/penpot",
-      "reviewedCommit": "fba0c31a1e0728e0d117fb6a09a4f229386b871d",
+      "reviewedCommit": "366d8de68a3d90dc2e0eaa732cdecf43a6224156",
       "scope": "mcp/packages/",
       "decision": "current",
-      "reviewedAt": "2026-12-05",
-      "reviewEvidence": "docs/upstream-reviews/2026-12-05-pr493-drift.md"
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-all-sources.md"
     },
     {
       "id": "ibelick-ui-skills",
       "repository": "ibelick/skills",
-      "reviewedCommit": "aa3806d9817883d1c9d7a0a31d14d22d2da06571",
+      "reviewedCommit": "9cbc21ecaadc099e4ba6478b051b615cbe9d066a",
       "scope": "skills/",
       "decision": "current",
-      "reviewedAt": "2026-12-05",
-      "reviewEvidence": "docs/upstream-reviews/2026-12-05-pr493-drift.md"
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-all-sources.md"
     },
     {
       "id": "make-interfaces-feel-better",
       "repository": "jakubkrehel/make-interfaces-feel-better",
-      "reviewedCommit": "7e2fab591128e6d41fa03e04f4a4926136c0b3cf",
+      "reviewedCommit": "2a1d3affe5ba207b68e084feef52b3254e9f7485",
       "scope": "UI craft guidance",
       "decision": "current",
-      "reviewedAt": "2026-12-05",
-      "reviewEvidence": "docs/upstream-reviews/2026-12-05-pr493-drift.md"
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-all-sources.md"
     },
     {
       "id": "vibecoded-design-tells",
@@ -127,10 +127,11 @@
     {
       "id": "no-slop-ui",
       "repository": "LeoStehlik/no-slop-ui",
-      "reviewedCommit": "c5f80190f0a6cbd906b81d54e79e2756931077fb",
+      "reviewedCommit": "2f72bec34ecff4cdafceffb3a7e1f2c0295313d7",
       "scope": "UI anti-slop practitioner guidance",
       "decision": "current",
-      "reviewedAt": "2026-11-27"
+      "reviewedAt": "2026-12-21",
+      "reviewEvidence": "docs/upstream-reviews/2026-12-21-all-sources.md"
     }
   ]
 }
