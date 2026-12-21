@@ -107,9 +107,9 @@ whether the user names a tool. For a useful bounded canvas, design-source,
 authored scene, frame review or targeted browser diagnosis, use the matching
 [optional tool route](references/optional-design-tools.md). This includes local
 HTML to editable design studies, Storybook MCP, component regression, design tokens, Rive React, text fitting,
-motion checks, rigged actors, procedural gait and grips, seeded buildings, navigation, playable NPC interactions, game feel and boss encounters, particle weather, WebGL finishing,
+motion checks, rigged actors, procedural gait and grips, seeded buildings, navigation, playable NPC interactions, game feel and boss encounters, seeded dungeons, environmental puzzles, particle weather, WebGL finishing,
 optional static tiling, Unreal gameplay checks, optional automatic skinning,
-procedural PBR with Material Maker and Codex Material Maker, Blender to Three.js,
+procedural PBR with Material Maker and Codex Material Maker, Blender to Three.js, scroll-driven scene tours, 2.5D projection from a still,
 static and animated GLB delivery, optional 3D Tiles, VRM gestures, interactive IK, physics, automatic framing, terrain, lightmaps, photo reconstruction, camera clearance,
 captured Gaussian splats, pixel art and its post-processing, Tiled levels, Godot scenes
 and optional Unity projects. Keep linear shots
@@ -179,6 +179,8 @@ other conditional resources.
 - references/character-interaction.md -- when to read: interactive reach, grip or foot IK on a skinned character
 - scripts/character-ik.mjs -- when to read: checking target reach and CCD bone links
 - references/procedural-worlds.md -- when to read: procedural landscapes, foliage distribution or progressive lighting
+- references/procedural-dungeons.md -- when to read: seeded room-and-corridor floors, blocked paths, loops or clearance checks
+- references/environmental-mysteries.md -- when to read: an exploration puzzle with physical clues, gates and a final input
 - scripts/terrain-generator.mjs -- when to read: exporting a finite landscape in the isolated terrain runtime
 - scripts/world-scatter.mjs -- when to read: seeded terrain noise or masked instancing on a static surface
 - scripts/lightmap-study.mjs -- when to read: testing accumulated lighting on disposable meshes
@@ -246,6 +248,8 @@ other conditional resources.
 - references/physics-simulation.md -- when to read: interactive release, joints, collisions or repeatable rigid-body steps
 - scripts/physics-simulation.mjs -- when to read: driving Rapier holds, releases and recorded world poses
 - references/camera-composition.md -- when to read: automatic framing for a Three.js product view
+- references/scroll-scene-tours.md -- when to read: scroll-driven camera chapters, mood blending or a free-orbit handoff in Three.js
+- references/depth-mapped-layers.md -- when to read: a camera-projected 2.5D scene from a still with depth, normal and mask passes
 - scripts/camera-planner.mjs -- when to read: planning view candidates or seeking a camera pose
 - tests/physics-camera.test.mjs -- when to read: checking fixed steps and camera replay with local packages
 - references/component-catalog.md -- when to read: looking up project components through local Storybook MCP
