@@ -194,3 +194,24 @@ by path and hash their concatenation with SHA-256. For the integration
 test set `ENGINEWIRE_TEST_PLUGIN` to an unmodified pinned plugin directory
 and run `node --test tests/unreal-shot.test.mjs` from this skill directory.
 The drift test edits a temporary copy only.
+
+## Local dialogue study
+
+Private Windows base `$HOME/AppData/Local/AgentHub/design-tools/world-3d`.
+Provision only on request in new directories. No default uploads, server,
+model weights or paid APIs are required for this workflow. Treat imported
+Python packages, executable files and Blender projects as trusted code only.
+The local profile is not a network sandbox.
+
+- [OpenFaceFX 0.24.0](https://pypi.org/project/openfacefx/0.24.0/) under
+  [MIT](https://github.com/OpenFaceFX/OpenFaceFX/blob/main/LICENSE).
+  Tested with Python 3.14 x64 and NumPy 2.5.5. From the private base use
+  `python -m pip install --only-binary=:all: --target face openfacefx==0.24.0 numpy==2.5.5`.
+  Preserve the wheel notices. Keep third-party sample faces outside production.
+- [eSpeak NG 1.52.0](https://github.com/espeak-ng/espeak-ng/releases/tag/1.52.0),
+  [GPL-3.0-or-later](https://github.com/espeak-ng/espeak-ng/blob/master/README.md#license-information).
+  The reviewed MSI has SHA-256 `7f673c709ea5dd579d3b5ebb98688cc575328a6ab7438d2bc405b88cedaeafb9`.
+  Use an administrative extraction into an empty voice directory, preserving
+  voice/eSpeak NG/espeak-ng.exe, libespeak-ng.dll and espeak-ng-data together.
+  Keep it a separate CLI. Review terms before redistributing binaries or
+  language data. Voice and performance rights remain separate.

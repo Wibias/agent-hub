@@ -108,7 +108,8 @@ authored scene, frame review or targeted browser diagnosis, use the matching
 [optional tool route](references/optional-design-tools.md). This includes local
 HTML to editable design studies, text fitting, interactive Rive graphics,
 motion checks, rigged actors, optional automatic skinning,
-procedural PBR with Material Maker and Codex Material Maker, Blender to Three.js, photo reconstruction, camera clearance,
+procedural PBR with Material Maker and Codex Material Maker, Blender to Three.js,
+static GLB optimization, interactive IK, terrain, lightmaps, photo reconstruction, camera clearance,
 captured Gaussian splats, pixel art, Tiled levels, Godot scenes
 and optional Unity projects. Keep linear shots
 and MP4s in `video-production`.
@@ -159,6 +160,7 @@ other conditional resources.
 - references/pixel-art.md -- when to read: a directional sprite sheet, shared palette or tile art
 - references/tilesets-and-levels.md -- when to read: Tiled maps and Godot runtime collision
 - scripts/sprite-assets.mjs -- when to read: validate indexed sprites and orthogonal map data
+- tests/web-levels.test.mjs -- when to read: checking static GLB exclusions before packing
 - tests/sprite-assets.test.mjs -- when to read: regression testing the sprite and map validator
 - references/godot.md -- when to read: interactive Godot scenes, editor connection and play checks
 - references/unity.md -- when to read: an existing or explicitly chosen Unity interactive project
@@ -169,6 +171,15 @@ other conditional resources.
 - scripts/native_mha.py -- when to read: preparing the reviewed UniRig SDPA adapter
 - references/character-creation.md -- when to read: reusable MPFB actors with weighted rigs
 - scripts/character-assets.py -- when to read: probe the local bridge or explicitly create a test pair
+- references/web-3d-optimization.md -- when to read: a static GLB needs KTX2, meshopt or multiple detail levels
+- scripts/optimize-web-3d.mjs -- when to read: generating guarded static GLB variants with native gltfpack
+- scripts/verify-web-3d.mjs -- when to read: loading KTX2 and meshopt levels in a real WebGL renderer
+- references/character-interaction.md -- when to read: interactive reach, grip or foot IK on a skinned character
+- scripts/character-ik.mjs -- when to read: checking target reach and CCD bone links
+- references/procedural-worlds.md -- when to read: procedural landscapes, foliage distribution or progressive lighting
+- scripts/terrain-generator.mjs -- when to read: exporting a finite landscape in the isolated terrain runtime
+- scripts/world-scatter.mjs -- when to read: seeded terrain noise or masked instancing on a static surface
+- scripts/lightmap-study.mjs -- when to read: testing accumulated lighting on disposable meshes
 - references/material-maker.md -- when to read: authoring editable PBR maps or diagnosing Windows Material Maker exports
 - scripts/material-export.py -- when to read: preparing the private Windows renderer or exporting a reviewed .ptex graph
 - scripts/material-validation.py -- when to read: checking decoded texture size, normal and packed ORM channels

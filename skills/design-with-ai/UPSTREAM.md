@@ -366,3 +366,23 @@ updating. The wrapper's local settings are not a system-wide telemetry block.
   Independent review questions on attention, event intensity and repeated
   exposure inform [motion build](references/motion-build.md). No imported
   scripts, numerical thresholds, hosted Creator MCP or generated assets.
+
+## Static delivery and procedural scenes
+
+Windows private tools live in `$HOME/AppData/Local/AgentHub/design-tools/world-3d`.
+Provision only on explicit request. Keep native binaries and npm packages
+outside the skill. The following pins describe the Windows test baseline.
+
+- [gltfpack v1.3](https://github.com/zeux/meshoptimizer/releases/tag/v1.3)
+  Windows archive SHA-256 `f6e9c09d66af23da3da71b86f0652d2413e81c734e0aecd1cd3d0e6e6e8645c0`.
+  Extract to pack. [MIT](https://github.com/zeux/meshoptimizer/blob/v1.3/LICENSE.md).
+  Preserve separate [Basis Universal](https://github.com/zeux/basis_universal/blob/master/LICENSE)
+  and [libwebp](https://github.com/webmproject/libwebp/blob/main/COPYING) notices.
+- [Three.js r187](https://github.com/mrdoob/three.js/tree/r187), MIT, provides the
+  browser helpers including CCDIKSolver, MeshSurfaceSampler and ProgressiveLightMap.
+  Match loader, transcoders and host version.
+- [Procedural Terrains](https://github.com/ZyFou/ProceduralTerrains), MIT, in
+  a dedicated directory under the private tools root. From that root use
+  `npm install --prefix terrain --ignore-scripts --no-audit --no-fund procedural-terrains@2.1.0 three@0.185.1`
+  and preserve the generated lock. Transfer exported data only to the r187 host.
+  None of these routes requires model weights. Check assets independently.

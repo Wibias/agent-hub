@@ -89,3 +89,6 @@ For new rigged actors use [character creation](character-creation.md). Check joi
 For editable procedural maps, follow [Material Maker](material-maker.md) before
 wiring Principled BSDF. Preserve the source graph and verify packed channels
 again after GLB export.
+
+For static GLB assets under memory or geometry pressure compare
+[compressed levels](web-3d-optimization.md) with the verified WebP copy.
