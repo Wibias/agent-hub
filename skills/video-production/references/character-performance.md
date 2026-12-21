@@ -1,5 +1,7 @@
 # Bake and replay a Three.js performance
 
+For a [blend tree or motion search](../../design-with-ai/references/animation-blending.md), bake at 60 Hz. Restore layers, tick the base, apply accepted travel, then wave, solve grips and update the prop. Include the travel group, every driven bone and the prop. Stop the live writers before replay. For 30 fps sample the same saved clip at frame / 30 for both cameras. Check the turn, contact and final hold from each view.
+
 For a linear shot from an interactive rig, agree on the action beats, scene units, frame rate, rest pose, cue timing and ownership of the prop. Reuse an approved rig and any [walk and grip controls](../../design-with-ai/references/procedural-locomotion.md) in a local Three.js scene. For footage-driven movement use the matching capture route. For alternate body proportions [retarget](animation-retargeting.md) and check contacts again.
 
 ## Make the take seekable

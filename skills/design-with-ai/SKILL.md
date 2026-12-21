@@ -165,6 +165,9 @@ other conditional resources.
 - tests/web-levels.test.mjs -- when to read: checking static GLB exclusions before packing
 - tests/sprite-assets.test.mjs -- when to read: regression testing the sprite and map validator
 - references/godot.md -- when to read: interactive Godot scenes, editor connection and play checks
+- references/godot-motion.md -- when to read: crossfade Godot poses, release physical bones or test optional motion matching
+- scripts/godot-motion.gd -- when to read: hand an AnimationTree pose to physical bones and reset
+- scripts/godot-motion-matching.gd -- when to read: query a trusted Godot animation database with the optional native extension
 - references/unity.md -- when to read: an existing or explicitly chosen Unity interactive project
 - references/interactive-rive.md -- when to read: building or checking a data-driven Rive component or a local interactive graphic with its own state machine
 - references/unirig.md -- when to read: explicit automatic skinning for an existing unrigged mesh on a prepared Windows runtime
@@ -265,6 +268,8 @@ other conditional resources.
 - scripts/component-token-lint.mjs -- when to read: lint explicit project-local DTCG inputs with a JSON config
 - scripts/compare-component-pngs.mjs -- when to read: compare approved and candidate component captures
 - references/procedural-locomotion.md -- when to read: a skinned actor changes gait or must pick up and transfer a prop
+- references/animation-blending.md -- when to read: blend forward gaits, wave while running or search a motion database in Three.js
+- scripts/animation-controller.mjs -- when to read: drive the KinemIQ mannequin from a blend tree or motion matcher
 - scripts/character-locomotion.mjs -- when to read: bind and seed a KinemIQ walker on explicit ground
 - scripts/contact-lock.mjs -- when to read: apply arm IK with a pole, wrist orientation and finger curl
 - references/procedural-architecture.md -- when to read: generate seeded houses with aligned interior layouts

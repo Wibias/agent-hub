@@ -1,5 +1,7 @@
 # Interactive Godot scenes
 
+For AnimationTree transitions, a fall or optional motion matching, see [Godot motion](godot-motion.md).
+
 Use an existing Godot project or an explicitly selected new game surface.
 Keep React UI in its host. For a finished film use video-production.
 [Godot](https://godotengine.org/download/windows/) and

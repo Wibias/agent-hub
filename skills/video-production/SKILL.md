@@ -86,9 +86,11 @@ not move the UI animation into the film workflow.
    For linked shots or selective rerenders see [shot management](references/shot-management.md).
    For physical releases, C++ previews or recorded fingers, body, speech and
    expression, choose the corresponding source in renderer selection.
+   For drift or uncalibrated pairs use [stereo preparation](references/stereo-prep.md).
    For combined timing, use [performance capture](references/performance-capture.md).
    For GLB motion defects use [motion cleanup](references/motion-cleanup.md).
    For recorded hands or feet with known goals use [contact refinement](references/contact-refinement.md).
+   For cached EXR relighting or a costume grade use [composite passes](references/composite-passes.md).
    For weather, cloth or temporal defects use [cinematic effects](references/cinematic-effects.md).
    For RGB interchange use [color management](references/color-management.md).
    Load only the relevant route.
@@ -204,6 +206,8 @@ the final render when a final render was requested and the renderer is available
 - references/hand-capture.md -- when to read: single-hand finger motion from a clear view
 - scripts/hand-capture.py -- when to read: measuring 21 landmarks or making a finger proxy
 - references/multiview-capture.md -- when to read: a calibrated pair for full-body timing
+- references/stereo-prep.md -- when to read: align two fixed recordings or calibrate cameras before triangulation
+- scripts/stereo-prep.py -- when to read: check audio drift, retime a pair or fit a ChArUco rig
 - scripts/multiview-capture.py -- when to read: triangulating or replaying visible body landmarks
 - tests/test_director.py -- when to read: checking take integrity and cache invalidation
 - references/performance-capture.md -- when to read: coordinating motion and voice across sample rates
@@ -215,6 +219,10 @@ the final render when a final render was requested and the renderer is available
 - references/character-performance.md -- when to read: bake a procedural performance and check grip continuity through a transfer
 - scripts/bake-character-performance.mjs -- when to read: record fixed-rate local transforms as a seekable Three.js clip
 - references/cinematic-effects.md -- when to read: render deterministic weather, simulate cloth or screen a cut for temporal defects
+- references/composite-passes.md -- when to read: change one costume or rebalance light groups from cached Blender frames
+- scripts/render-passes.py -- when to read: cache Cycles light groups, object IDs and depth
+- scripts/compose-matte.py -- when to read: extract a Cryptomatte mask from cached EXRs
+- scripts/recompose-passes.py -- when to read: audit the passes and write selective and relit previews
 - references/color-management.md -- when to read: transfer RGB between linear and display spaces
 - references/motion-cleanup.md -- when to read: inspect a baked humanoid clip or correct a planted mannequin idle
 - references/contact-refinement.md -- when to read: fit observed arm or leg markers to reviewed targets
