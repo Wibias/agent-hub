@@ -659,6 +659,17 @@ Chk "Legacy tests/eval-cases.md removed (replaced by JSONL)" `
     "tests/eval-cases.md still present. It has been replaced by tests/evals/cases.jsonl and tests/evals/regression-cases.jsonl. Delete it."
 
 # -------------------------------------------------------------------------
+# 10. Every references/ file is reachable from SKILL.md, and review notes stay out
+# -------------------------------------------------------------------------
+$reachability = Join-Path $PSScriptRoot "..\..\skill-ratchet\scripts\reference-reachability.mjs"
+$reach = @(& node $reachability --skill-root $SkillRoot 2>&1)
+if ($LASTEXITCODE -eq 0) {
+    $pass.Add("  PASS  references are reachable from SKILL.md and are not dated review notes")
+} else {
+    $errors.Add("  FAIL  references are reachable from SKILL.md and are not dated review notes`n        -> $($reach -join "`n")")
+}
+
+# -------------------------------------------------------------------------
 # Report
 # -------------------------------------------------------------------------
 Write-Host ""

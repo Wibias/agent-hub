@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { readdir, readFile, readlink, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { checkSkill } from './reference-reachability.mjs';
 import {
   isInside, normalizeSlash, parseFrontmatter, parseJsonLines, sha256,
 } from './shared.mjs';
@@ -319,6 +320,8 @@ export async function validateSkill(options) {
     }
     if (!errors.length) verifyReviewedRevision(skillRoot, strong.revision, skillFiles, errors);
   }
+
+  errors.push(...checkSkill(skillRoot));
 
   return {
     ok: errors.length === 0,
