@@ -8,17 +8,29 @@ The [early working study](scene-composition.md#before-the-direction-settles)
 can inform this decision from scratch or State Studio. It is not the
 formal packet, a recorded selection or production authority.
 
-Load after `references/core-design-workflow.md` for non-motion work, or after
-`premise-challenge.md` and applicable spatial inspection for motion work, for:
-- every modifying MEDIUM/HIGH risk structural choice, including quick work and
-  direct implementation; use the v2 structural packet below;
-- `redesign-existing deep` with an unresolved structural direction (its existing human-approval implementation lock remains mandatory);
-- `build-product-surface deep` when a new structural direction is selected before implementation;
-- an explicit selection among proposed structural directions;
-- a representative design slice passed across an agent/session boundary; or
-- `design-spec handoff` based on an approved deep design.
+For a `design-spec handoff` based on an approved deep design, load this
+reference directly from [design-first prompting](design-first-prompting.md)
+alongside [developer handoff](developer-handoff.md), even when the accepted
+version and owner decision are known. Carry those references into the
+[handoff](#critique-refinement-and-handoff). For handoff alone, skip
+`core-design-workflow.md` and preserve the existing direction and approval. Mark missing
+decision evidence explicitly. Never grant approval through a handoff.
 
-Do **not** load for a read-only `audit-surface`, a LOW-risk isolated repair, or a bounded spec that already has adequate accepted source identity. An improvement, quick pass or fixed-direction restyle does not bypass this reference if its structural risk is MEDIUM/HIGH. A handoff does not reopen the design process. The target project's existing design authority and locked contracts always win.
+For the following design decisions, load this reference after
+`references/core-design-workflow.md` for non-motion work, or after
+`premise-challenge.md` and applicable spatial inspection for motion work:
+- every modifying MEDIUM/HIGH risk structural choice, including quick work and
+  direct implementation (use the v2 structural packet below)
+- `redesign-existing deep` with an unresolved structural direction (its existing human-approval implementation lock remains mandatory)
+- `build-product-surface deep` when a new structural direction is selected before implementation
+- an explicit selection among proposed structural directions
+- a representative design slice passed across an agent/session boundary.
+
+Skip this reference for a read-only `audit-surface`, a LOW-risk isolated
+repair or an ordinary bounded spec with adequate accepted source identity
+outside the approved deep handoff route. Improvements, quick passes and
+fixed-direction restyles still require it for MEDIUM/HIGH structural risk.
+The project's existing design authority and locked contracts always win.
 
 A user's authorization to do design work does not by itself approve a particular direction. In workflows with a mandatory human lock (notably `redesign-existing deep`), proceed to implementation only after an explicit human selection of the displayed direction. Elsewhere, explicit design-decision delegation may be recorded as `AGENT_SELECTED_UNDER_DELEGATION`, with the delegation source and scope; **never** call it `HUMAN_SELECTED` or `HUMAN_APPROVED`. Delegation does not bypass a route's mandatory human-approval gate.
 
