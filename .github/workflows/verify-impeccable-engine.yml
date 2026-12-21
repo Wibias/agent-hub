@@ -68,6 +68,13 @@ jobs:
           foreach ($shadow in @('where.cmd', 'impeccable.cmd', 'certutil.cmd')) {
             Set-Content -LiteralPath (Join-Path $project $shadow) -Encoding ascii -Value @('@echo off', 'echo shadow hit >> unexpected.txt', 'exit /b 92')
           }
+          # A certutil ahead of System32 on PATH (MSYS2 ships NSS's) must not be
+          # used for hashing; upstream pbakaus/impeccable#2236.
+          $pathShadow = Join-Path $env:RUNNER_TEMP 'impeccable-path-shadow'
+          New-Item -ItemType Directory -Path $pathShadow | Out-Null
+          Set-Content -LiteralPath (Join-Path $pathShadow 'certutil.cmd') -Encoding ascii -Value @('@echo off', 'echo shadow hit >> unexpected.txt', 'exit /b 0')
+          $originalPath = $env:PATH
+          $env:PATH = "$pathShadow;$originalPath"
           $originalGuard = $env:NoDefaultCurrentDirectoryInExePath
           $env:NoDefaultCurrentDirectoryInExePath = $null
           Push-Location $project
@@ -76,6 +83,7 @@ jobs:
             $engineExit = $LASTEXITCODE
           } finally {
             Pop-Location
+            $env:PATH = $originalPath
             $env:NoDefaultCurrentDirectoryInExePath = $originalGuard
           }
           if ($engineExit -ne 0 -or $out -ne "impeccable-engine $version" -or (Test-Path -LiteralPath (Join-Path $project 'unexpected.txt'))) {

@@ -1,3 +1,23 @@
+## Selective upstream adoption (2026-12-21)
+
+Two `skill/` changes from upstream `main` at
+`ba1ff6f68a9f5ac8b0ef3275214765a0ec41a83f` are adopted on their own:
+
+- Windows launcher: upstream commit `4290013a3cadc2a1b865b2405cd7fa987e7d4c49`
+  (pbakaus/impeccable#2236) calls `%SystemRoot%\System32\certutil.exe` by its
+  full path, because an MSYS2 NSS `certutil` earlier on PATH hashes nothing.
+  The local CMD blob `fea2b372dcf88300c2b251219ec4157f0fde1325` becomes
+  `111c8ba18e4e69c9dbd0382ca4564669c0ab653e`. The Windows workflow now puts a
+  fake `certutil.cmd` first on PATH during the pinned probe.
+- `reference/harden.md`: the Turkish and Azerbaijani casing paragraph from
+  upstream commit `5e9cf9db` (PR #2264).
+
+The engine pin stays at 0.1.36 and the registry's `reviewedCommit` is
+unchanged: this is not a review of the whole repository. Not adopted: the
+`design-sidecar stamp` step in `reference/document.md` (needs a newer engine),
+the Pi and DSH plugin bundles and their `reference/hooks.md` lines, the
+`live-browser.js` wording changes, and Loop, Pro, login and upload work.
+
 ## Local JavaScript security changes (2026-12-20)
 
 The Live server includes the installed detector and screenshot library in the
