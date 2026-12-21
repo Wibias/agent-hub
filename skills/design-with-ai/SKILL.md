@@ -107,11 +107,11 @@ whether the user names a tool. For a useful bounded canvas, design-source,
 authored scene, frame review or targeted browser diagnosis, use the matching
 [optional tool route](references/optional-design-tools.md). This includes local
 HTML to editable design studies, Storybook MCP, component regression, design tokens, Rive React, text fitting,
-motion checks, rigged actors, procedural gait and grips, seeded buildings, navigation, playable NPC interactions, particle weather, WebGL finishing,
+motion checks, rigged actors, procedural gait and grips, seeded buildings, navigation, playable NPC interactions, game feel and boss encounters, particle weather, WebGL finishing,
 optional static tiling, Unreal gameplay checks, optional automatic skinning,
 procedural PBR with Material Maker and Codex Material Maker, Blender to Three.js,
 static and animated GLB delivery, optional 3D Tiles, VRM gestures, interactive IK, physics, automatic framing, terrain, lightmaps, photo reconstruction, camera clearance,
-captured Gaussian splats, pixel art, Tiled levels, Godot scenes
+captured Gaussian splats, pixel art and its post-processing, Tiled levels, Godot scenes
 and optional Unity projects. Keep linear shots
 and MP4s in `video-production`.
 Otherwise work in the project's existing medium without probing those tools.
@@ -160,6 +160,7 @@ other conditional resources.
 - references/gaussian-splats.md -- when to read: a captured environment, posed Brush training set or Spark and SplatTransform handoff
 - references/pixel-art.md -- when to read: a directional sprite sheet, shared palette or tile art
 - references/tilesets-and-levels.md -- when to read: Tiled maps and Godot runtime collision
+- references/pixel-postprocessing.md -- when to read: lights, ripples, aberration, bloom or fog over a pixel-art canvas
 - scripts/sprite-assets.mjs -- when to read: validate indexed sprites and orthogonal map data
 - tests/web-levels.test.mjs -- when to read: checking static GLB exclusions before packing
 - tests/sprite-assets.test.mjs -- when to read: regression testing the sprite and map validator
@@ -274,6 +275,7 @@ other conditional resources.
 - scripts/gameplay-world.mjs -- when to read: synchronize XState, Mistreevous, navcat and Rapier at 30 Hz
 - tests/verify-gameplay-world.mjs -- when to read: check controller, routing, ownership and replay
 - tests/inspect-gameplay.mjs -- when to read: inspect named Three.js objects in a private Playwright scene
+- references/game-feel.md -- when to read: hit feel, readable attacks, encounter replay or a boss fight
 - references/particle-effects.md -- when to read: fixed-step rain or repeatable particle cues
 - references/scene-postprocessing.md -- when to read: interactive WebGL bloom, HDR and output color
 - scripts/scene-effects.mjs -- when to read: simulate seeded rain or compose a single WebGL output
