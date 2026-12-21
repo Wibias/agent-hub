@@ -1,0 +1,7 @@
+{
+  "FileVersion": 3,
+  "DisableEnginePluginsByDefault": true,
+  "Modules": [
+    { "Name": "FieldGameplay", "Type": "Runtime", "LoadingPhase": "Default" }
+  ]
+}

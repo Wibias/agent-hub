@@ -50,3 +50,5 @@ ratio and viewport before screenshot comparison. Capture the reviewed reference
 and a repeated control first. Inspect actual differences, not just a score.
 Use a deliberately hidden focus style on a disposable story to check sensitivity.
 Never update approved snapshots merely to clear the comparison.
+
+For style and interaction tests after selecting a story, use [component regression](component-regression.md) in a separate reviewed project runner. Keep catalog requests read-only.

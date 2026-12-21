@@ -40,3 +40,5 @@ Verify computed color, layout and focus after cascade, theme changes and
 responsive overrides. Compare at the exact design viewport and a real narrow
 viewport. A byte match cannot catch a later CSS override. Use the same
 approved tokens for film graphics when applicable.
+
+For a missing alias or a value overridden in the consuming element, continue with [token lint and rendered regression checks](component-regression.md).

@@ -1,0 +1,24 @@
+{
+  "dependencies": {
+    "@storybook/addon-a11y": "11.0.7",
+    "@storybook/addon-vitest": "11.0.7",
+    "@storybook/react-vite": "11.0.7",
+    "@tailwindcss/vite": "4.3.5",
+    "@vitest/browser": "4.1.12",
+    "@vitest/browser-playwright": "4.1.12",
+    "motion": "15.0.3",
+    "open-design-tokens": "0.7.0",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "storybook": "11.0.7",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.4",
+    "vitest": "4.1.12"
+  },
+  "name": "component-regression-lab",
+  "type": "module",
+  "private": true
+}

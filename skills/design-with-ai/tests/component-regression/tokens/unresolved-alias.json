@@ -1,0 +1,5 @@
+{
+  "action": {
+    "light": { "$type": "color", "$value": "{palette.missing}" }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "palette": {
+    "$type": "color",
+    "light": { "$value": { "colorSpace": "srgb", "components": [0.12549, 0.25098, 0.37647], "hex": "#204060" } },
+    "dark": { "$value": { "colorSpace": "srgb", "components": [0.65882, 0.8, 0.94902], "hex": "#a8ccf2" } }
+  },
+  "action": {
+    "light": { "$type": "color", "$value": "{palette.light}" },
+    "dark": { "$type": "color", "$value": "{palette.dark}" },
+    "font": { "$type": "dimension", "$value": { "value": 16, "unit": "px" } },
+    "gap": { "$type": "dimension", "$value": { "value": 12, "unit": "px" } }
+  }
+}

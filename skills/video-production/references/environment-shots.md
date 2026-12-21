@@ -14,3 +14,7 @@ ground contact, LOD transitions and foliage shimmer. Freeze or precompute
 progressive lighting before frame one. Review opening, closest pass and ending.
 Use [code-driven shots](voxel-shots.md) for the local rendering and MP4 checks.
 Keep the selected film renderer for the receiving edit.
+
+## Through a generated or streamed set
+
+For a prepared [house and matching layout](../../design-with-ai/references/procedural-architecture.md), lock seed, units, origin and lighting. Check lens and camera clearance through the actual doorway and around furniture. For a [tiled static environment](../../design-with-ai/references/static-tiles.md), preflight the complete camera path in both directions. Wait for requested detail and texture uploads at each output time, fail on holes or load errors and budget the cache. Keep [actors and contact cues](character-performance.md) outside disposable tile nodes. Inspect both sides of detail changes and cuts in the final edit.

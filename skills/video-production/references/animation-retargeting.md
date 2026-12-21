@@ -79,3 +79,5 @@ connected neighbours with inverse-distance weighting. Keep the four largest
 influences per vertex for this export and normalize. Check seams, finger and
 face detail before accepting smoothing. Re-export and repeat the same tests
 on both skins without widening bounds. Keep the source rig and failed report.
+
+To record an approved procedural gait and prop interaction for a seekable Three.js shot, follow [character performance](character-performance.md).

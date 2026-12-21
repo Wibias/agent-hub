@@ -74,6 +74,7 @@ not move the UI animation into the film workflow.
    cinematic-3d-video render, use [Code-driven 3D shots](references/voxel-shots.md).
    A source shot can feed an existing composition without changing its renderer.
 7. For measured character work, use [Blender movement and contact](references/blender-character-motion.md).
+   For a fixed Three.js take with grip transfers, use [character performance](references/character-performance.md).
    For a shared gait across actors, use [animation retargeting](references/animation-retargeting.md).
    For timed speech and mouth shapes, use [facial animation](references/facial-animation.md).
    For a camera pass through procedural terrain, use [environment shots](references/environment-shots.md).
@@ -207,4 +208,6 @@ the final render when a final render was requested and the renderer is available
 - scripts/rtm_bake.py -- when to read: baking a checked arm and finger interval in Blender
 - scripts/rtm_video.py -- when to read: extracting local time-indexed body and hand tracks
 - tests/test_clock.py -- when to read: checking subframes, gaps and timing rejection
+- references/character-performance.md -- when to read: bake a procedural performance and check grip continuity through a transfer
+- scripts/bake-character-performance.mjs -- when to read: record fixed-rate local transforms as a seekable Three.js clip
 <!-- /eval:references -->

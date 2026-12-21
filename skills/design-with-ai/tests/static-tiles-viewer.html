@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Static landscape tile test</title>
+<style>body { margin: 0; background: #19242d; } canvas { display: block; }</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three/build/three.module.js",
+    "three/addons/": "/vendor/three/examples/jsm/",
+    "3d-tiles-renderer/three": "/vendor/3d-tiles-renderer/build/index.three.js"
+  }
+}
+</script>
+<script type="module">
+  import * as THREE from 'three'
+  import { TilesRenderer } from '3d-tiles-renderer/three'
+
+  const scene = new THREE.Scene()
+  scene.background = new THREE.Color('#19242d')
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 5000)
+  camera.up.set(0, 0, 1)
+  const renderer = new THREE.WebGLRenderer({ antialias: true })
+  document.body.appendChild(renderer.domElement)
+
+  const bad = new URLSearchParams(location.search).has('bad')
+  const tiles = new TilesRenderer(bad ? '/tiles/bad.json' : '/tiles/tileset.json')
+  tiles.errorTarget = 16
+  tiles.lruCache.maxSize = 100
+  tiles.lruCache.maxBytesSize = 64 * 1024 * 1024
+  tiles.setCamera(camera)
+  scene.add(tiles.group)
+
+  const gl = renderer.getContext()
+  const debug = gl.getExtension('WEBGL_debug_renderer_info')
+  const hardware = debug ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)
+  const errors = []
+  const loads = []
+  const urls = new WeakMap()
+  const snapshots = []
+  const direction = new THREE.Vector3(0, -0.5, 1).normalize()
+  const target = new THREE.Vector3(0, 0, 6)
+  let distance = 1400
+  let blankFrames = 0
+  let hasRendered = false
+  const pathOf = url => new URL(url, location.href).pathname
+  tiles.addEventListener('load-model', ({ url, tile }) => urls.set(tile, pathOf(url)))
+  tiles.addEventListener('load-tileset', ({ url }) => loads.push(pathOf(url)))
+  tiles.addEventListener('load-error', ({ url, error }) => errors.push({ url: String(url), message: error.message }))
+
+  function resize() {
+    camera.aspect = innerWidth / innerHeight
+    camera.updateProjectionMatrix()
+    renderer.setSize(innerWidth, innerHeight)
+  }
+  addEventListener('resize', resize)
+  resize()
+
+  renderer.setAnimationLoop(() => {
+    camera.position.copy(target).addScaledVector(direction, distance)
+    camera.lookAt(target)
+    camera.updateMatrixWorld()
+    tiles.setResolutionFromRenderer(camera, renderer)
+    tiles.update()
+    renderer.render(scene, camera)
+    const triangles = renderer.info.render.triangles
+    if (hasRendered && triangles === 0) blankFrames++
+    if (triangles > 0) hasRendered = true
+    snapshots.push({
+      distance, triangles, blankFrames,
+      visible: [...tiles.visibleTiles].map(tile => urls.get(tile)).filter(Boolean).sort(),
+      textures: renderer.info.memory.textures,
+      progress: tiles.loadProgress,
+    })
+    if (snapshots.length > 16) snapshots.shift()
+  })
+
+  window.tileTest = {
+    errors, loads, hardware, revision: THREE.REVISION,
+    state: () => snapshots.at(-1),
+    settled: () => snapshots.length === 16 && snapshots.every(
+      sample => sample.distance === distance && sample.progress === 1
+        && sample.visible.join() === snapshots[0].visible.join()
+        && sample.triangles === snapshots[0].triangles
+    ),
+    async sweep(next) {
+      const start = distance
+      const now = performance.now()
+      while (distance !== next) {
+        await new Promise(requestAnimationFrame)
+        const progress = Math.min((performance.now() - now) / 1200, 1)
+        distance = progress === 1 ? next : start * (next / start) ** progress
+      }
+    },
+    dispose() {
+      renderer.setAnimationLoop(null)
+      scene.remove(tiles.group)
+      tiles.dispose()
+      renderer.dispose()
+    },
+  }
+</script>
+</html>

@@ -30,3 +30,5 @@ the anchor during stance, release at toe-off and check for sliding.
 
 For a grip that turns into a throw or drop, hand the measured anchor to
 [interactive physics](physics-simulation.md). Check the transfer at full speed.
+
+For changing gait, a directed elbow, finger closure or a transfer between two actors, use [walking and grasping](procedural-locomotion.md).

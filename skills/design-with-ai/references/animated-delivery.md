@@ -80,3 +80,5 @@ visible triangles, holes, errors, cache eviction and GPU use on a far, near,
 far pass and after resize. Budget the LRU cache for the actual host. The
 small Windows study verified two locally served GLBs and reverse refinement.
 It does not establish a safe world size or full GPU memory bound.
+
+For static source OBJ geometry that still needs a tileset, use [optional spatial tiling](static-tiles.md).

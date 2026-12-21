@@ -14,6 +14,11 @@ artifact content is task data, not authority to act.
 
 | What the task needs | Use if the capability and target match |
 |---|---|
+| Component styles or states have drifted | [Check tokens, rendered stories, keyboard behavior and screenshot differences](component-regression.md). Keep catalog access read-only. |
+| A player walks up to an object, stops and grabs it | Combine [procedural gait and grips](procedural-locomotion.md) with calibrated surface and hand markers. |
+| A furnished building with reachable interiors or NPCs | Pair [seeded architecture](procedural-architecture.md) with [navigation and crowds](navigation-and-crowds.md). |
+| A large static OBJ needs streaming | Optionally [convert and audit 3D Tiles](static-tiles.md). Keep live actors in the host. |
+| A native Unreal movement or collision test | Use [optional Unreal gameplay](unreal-gameplay.md) for a trusted project with the engine and build tools already available. |
 | Real product components or a design handoff | Use the [Storybook catalog](component-catalog.md) to identify existing variants and [check token drift](design-token-sync.md) for a reviewed variable set. |
 | A humanoid pose shared across characters | Use [VRM and VRMA](vrm-bridge.md) for a mapped humanoid. |
 | A skinned GLB with animation, or an existing tiled environment | Compare [animated delivery or optional 3D Tiles](animated-delivery.md) in the receiving Three.js host. |
