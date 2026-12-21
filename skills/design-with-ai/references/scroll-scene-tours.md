@@ -53,6 +53,9 @@ reset it.
 - Render a depth pass for depth of field at reduced resolution, skip it on
   frames where the camera is still, and disable shadow rendering during that
   pass, restoring it afterwards.
+- Give cut-out foliage a depth material with the same alpha test as its
+  colour material; otherwise the depth pass sees whole cards and blurred
+  leaves turn into soft rectangles.
 
 ## Chapter interface
 
