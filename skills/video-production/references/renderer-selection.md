@@ -57,6 +57,8 @@ Choose a specialist source only for its actual job.
 | Camera coverage and selective rerenders | [Shot management](shot-management.md) for linked cuts and input fingerprints. |
 | A native Windows C++ lens or cut study | [C++ Motion Guide](cpp-motion-guide.md) for a silent local preview. |
 | A synchronized calibrated camera pair | [Multi-view proxy](multiview-capture.md) for timing with visible joints. |
+| Mixed-rate face, voice and body tracks | [Performance capture](performance-capture.md) to align each reviewed source with the shot clock. |
+| Both hands and arms visible on a Mixamo-rigged performer | [Short finger studies](rtm-mocap.md) for a checked interval and skin review. |
 | Visible fingers on a single hand | [Hand capture](hand-capture.md) for a separate gesture proxy. |
 | A recorded expression or blink | [Face capture](face-capture.md) for selected, unused shape keys. |
 | A checked German transcript and isolated voice | [Forced alignment](forced-alignment.md) for audio-derived phone timing. |

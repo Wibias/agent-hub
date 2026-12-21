@@ -85,6 +85,7 @@ not move the UI animation into the film workflow.
    For linked shots or selective rerenders see [shot management](references/shot-management.md).
    For physical releases, C++ previews or recorded fingers, body, speech and
    expression, choose the corresponding source in renderer selection.
+   For combined timing, use [performance capture](references/performance-capture.md).
    Load only the relevant route.
 
 A loose idea, renderer comparison, or planning-only request may stop after the
@@ -200,4 +201,10 @@ the final render when a final render was requested and the renderer is available
 - references/multiview-capture.md -- when to read: a calibrated pair for full-body timing
 - scripts/multiview-capture.py -- when to read: triangulating or replaying visible body landmarks
 - tests/test_director.py -- when to read: checking take integrity and cache invalidation
+- references/performance-capture.md -- when to read: coordinating motion and voice across sample rates
+- references/rtm-mocap.md -- when to read: brief two-hand retargeting on a weighted Mixamo rig
+- scripts/performance-clock.py -- when to read: mapping sampled tracks to output frames
+- scripts/rtm_bake.py -- when to read: baking a checked arm and finger interval in Blender
+- scripts/rtm_video.py -- when to read: extracting local time-indexed body and hand tracks
+- tests/test_clock.py -- when to read: checking subframes, gaps and timing rejection
 <!-- /eval:references -->

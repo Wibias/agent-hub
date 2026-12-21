@@ -1,5 +1,10 @@
 # Transfer a local gait between skinned GLBs
 
+For a VRM 1.0 character with VRMA motion, follow the shared
+[humanoid gesture route](../../design-with-ai/references/vrm-bridge.md)
+and review the retargeted motion in the film camera. Preserve the final
+edit's clock and renderer.
+
 Use for an existing owned clip or a procedural source gait and a second
 character. Start with [reviewed assets](../../design-with-ai/references/character-creation.md).
 Keep both bind poses, source action, units, forward direction and fps.
