@@ -11,6 +11,7 @@
   "skills/design-with-ai/tests/verify-house-world.mjs": "Requires navcat, the optional three package, and a local house glTF.",
   "skills/design-with-ai/tests/verify-kinemiq.mjs": "Opt-in Windows KinemIQ rig probe. It requires the three package and a local GLB archive.",
   "skills/design-with-ai/tests/verify-scene-effects.mjs": "Requires the optional three package, which Ubuntu CI does not install.",
+  "skills/design-with-ai/tests/verify-source-diff.mjs": "Requires the optional Playwright package and its matching Chromium binary in the local design test project.",
   "skills/design-with-ai/tests/verify-static-tiles.mjs": "Requires a Windows native tile runtime and an installed Chrome executable.",
   "skills/design-with-ai/tests/verify-webgl-effects.mjs": "Requires esbuild, playwright-core, and an installed Chrome executable.",
   "skills/design-with-ai/tests/workflow-handoff-browser.test.mjs": "Requires an installed Chrome and a Playwright transport (CHROME_PATH and DWA_PLAYWRIGHT_ROOT). It is executed by .github/workflows/verify-dwa-reference-evidence.yml."

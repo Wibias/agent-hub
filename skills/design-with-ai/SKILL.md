@@ -296,4 +296,12 @@ other conditional resources.
 - scripts/scene-effects.mjs -- when to read: simulate seeded rain or compose a single WebGL output
 - tests/verify-scene-effects.mjs -- when to read: verify fixed particle ticks and cleanup
 - tests/verify-webgl-effects.mjs -- when to read: check HDR buffers, bloom and disposal in Chrome
+- references/design-to-code-verification.md -- when to read: trace design deviations to JSX in a local React project
+- scripts/design-source-diff.mjs -- when to read: compare DOM regions with a frozen browser contract
+- tests/verify-source-diff.mjs -- when to read: verify selectors and attribution with Playwright
+- references/original-mesh-rigging.md -- when to read: preserve the original mesh while binding a proxy rig
+- scripts/transfer-skin-weights.py -- when to read: interpolate deform weights or inpaint overlapping layers
+- references/interactive-scan-worlds.md -- when to read: navigate a capture or composite a moving actor
+- scripts/scan-collision.mjs -- when to read: inspect triangles and test entrance connectivity in a registered scan
+- scripts/render-scan-layer.mjs -- when to read: combine resident Spark, occluding meshes and a shadow receiver
 <!-- /eval:references -->

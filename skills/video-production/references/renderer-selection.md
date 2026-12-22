@@ -53,6 +53,8 @@ Choose a specialist source only for its actual job.
 
 | Need | Source and delivery check |
 | --- | --- |
+| Render a local MP4 with a moving actor passing behind scanned furniture. | [Render a registered scan shot](engine-shots.md) |
+| Prepare a Blender character shot using the original textured mesh and a simplified skinned proxy. | [Verify a transferred character in motion](blender-character-motion.md) |
 | A release, fall or impact across camera cuts | [Replay one simulation](physics-shots.md) on the actor clock. |
 | Camera coverage and selective rerenders | [Shot management](shot-management.md) for linked cuts and input fingerprints. |
 | A native Windows C++ lens or cut study | [C++ Motion Guide](cpp-motion-guide.md) for a silent local preview. |

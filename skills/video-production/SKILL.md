@@ -190,7 +190,7 @@ the final render when a final render was requested and the renderer is available
 - tests/test_face_track.py -- when to read: regression testing shape mapping and existing animation guards
 - scripts/face-to-blender.py -- when to read: keying reviewed mouth channels on a neutral face copy
 - references/environment-shots.md -- when to read: rendering an authored camera move through procedural terrain
-- references/engine-shots.md -- when to read: a Godot, Unity Recorder or Spark source shot for a film
+- references/engine-shots.md -- when to read: a Godot, Unity Recorder or Spark source shot, including actors behind captured furniture
 - scripts/engine-frames.py -- when to read: checking and encoding a fresh silent PNG take at integer fps
 - references/animation-retargeting.md -- when to read: reuse a gait across actors with different proportions
 - references/blender-character-motion.md -- when to read: local Blender character shots, rig qualification, foot placement, hand contacts or frame-sequence checks
