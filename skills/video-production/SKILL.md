@@ -64,7 +64,10 @@ not move the UI animation into the film workflow.
 1. Load `references/renderer-selection.md` for every modifying or render-capable
    video request.
 2. Load `references/product-promo.md` when the subject is a product, website,
-   app, feature launch, or named shot/recipe.
+   app, feature launch, or named shot/recipe. A generic explainer about how
+   a feature works uses the standard video workflow. Load promo guidance
+   for that explainer only when the brief also asks for a launch, a product
+   showcase, a website or app tour, or a specific shot recipe.
 3. Load `references/verification.md` before claiming modifying video work is
    complete or a render has been delivered.
 4. Load only current upstream documentation/source needed for renderer-specific
