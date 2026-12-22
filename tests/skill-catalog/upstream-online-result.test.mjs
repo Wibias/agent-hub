@@ -83,6 +83,53 @@ test('a deferred summary at the same head is not drift, and a moved head still i
   assert.throws(() => inspectOnlineResult(reg, row('DEFERRED', c, 'scope-changed'), 0), /classification mismatch/);
 });
 
+test('a pin-preserving update-pending to deferred reclassification is monitoring-only', () => {
+  const previous = {
+    schemaVersion: 2,
+    reviewedAt: '2026-12-21',
+    sources: [{
+      id: 'pstack', repository: 'cursor/plugins', reviewedCommit: a, localPin: a,
+      scope: 'pstack/', decision: 'update-pending',
+    }, {
+      id: 'impeccable', repository: 'pbakaus/impeccable', reviewedCommit: a, localPin: b,
+      scope: 'whole repository', decision: 'update-pending', integrationOwner: 'design-with-ai',
+      activeEngineVersion: '0.1.36', reviewedEngineTag: 'engine-v0.1.54@' + a,
+    }],
+    referenceSources: [ref],
+  };
+  const deferred = structuredClone(previous);
+  for (const item of deferred.sources) {
+    item.decision = 'deferred';
+    item.deferReason = 'qualification is still outstanding';
+    item.blockedBy = 'runtime qualification';
+  }
+  assert.equal(isMonitoringOnlyRegistryChange(previous, deferred), true);
+
+  for (const change of [
+    next => { next.sources[0].reviewedCommit = c; },
+    next => { next.sources[0].localPin = c; },
+    next => { next.sources[1].reviewedEngineTag = 'engine-v0.1.55@' + c; },
+    next => { next.sources[1].activeEngineVersion = '0.1.55'; },
+    next => { next.sources[0].scope = 'other/'; },
+    next => { next.sources[0].repository = 'other/plugins'; },
+    next => { next.sources[1].integrationOwner = 'other'; },
+    next => { next.referenceSources[0].reviewedCommit = c; },
+    next => { next.sources.pop(); },
+    next => { next.reviewedAt = '2026-12-22'; },
+    next => { next.sources[0].deferReason = ' '; },
+    next => { next.sources[0].blockedBy = ''; },
+    next => {
+      next.sources[0].decision = 'adopted';
+      delete next.sources[0].deferReason;
+      delete next.sources[0].blockedBy;
+    },
+  ]) {
+    const next = structuredClone(deferred);
+    change(next);
+    assert.equal(isMonitoringOnlyRegistryChange(previous, next), false);
+  }
+});
+
 test('only the initial exact Impeccable monitoring expansion retains monitor mode', () => {
   const previous = {
     schemaVersion: 2,
