@@ -220,6 +220,9 @@ the final render when a final render was requested and the renderer is available
 - scripts/finish-cut.py -- when to read: convert a verified shot cache into an editable timeline and final video
 - scripts/check-cuts.py -- when to read: compare decoded hard cuts with OTIO
 - references/shot-management.md -- when to read: linked shots, continuity or local rerenders
+- references/screenplay-planning.md -- when to read: turn scripted dialogue into a continuous sequence of shots
+- scripts/parse-screenplay.mjs -- when to read: extract ordered Fountain or FDX scene blocks
+- scripts/plan-coverage.py -- when to read: select camera coverage and check a prop handover
 - references/film-continuity.md -- when to read: check matched regions, captions and cue timing in a final film
 - references/secondary-motion.md -- when to read: sample pinned cloth against a moving Blender collider
 - scripts/bake-secondary-motion.py -- when to read: extract evaluated garment and collider surfaces
