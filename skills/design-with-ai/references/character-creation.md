@@ -46,3 +46,5 @@ A rig creation receipt cannot establish deformation quality. For a shared
 performance use [animation retargeting](../../video-production/references/animation-retargeting.md).
 
 For a separate unrigged mesh that cannot use MPFB topology, consider [optional UniRig](unirig.md). Do not apply MPFB weights by vertex index to an unrelated mesh.
+
+Keep approved versions in a [character library](actor-comparison.md) when reusing one rig across Three.js and Godot.

@@ -59,3 +59,5 @@ as in [verification](verification.md). For a camera-only revision, check the
 changed shot's image and compare hashes and timestamps on every unchanged take.
 Recheck the transitions. This helper covers straight cuts. Keep time remapping,
 handles, dissolves and fractional rates in the project's full editor.
+
+To plan cuts against audio or finish the verified cache in an editable Blender project, see [local postproduction](postproduction.md). Include the approved character manifest, mesh and animation inputs in affected shot hashes.

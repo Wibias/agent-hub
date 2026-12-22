@@ -131,3 +131,5 @@ and browse context before treating a repeat as a defect. A passing order
 check leaves this review open.
 The strings alone do not prove which utterances reached the speakers.
 Verify other readers, locales and products separately.
+
+For a reproducible layout failure, [trace the CSS](css-cause.md). Rerun the same screens and unaffected controls against their frozen baselines after editing.

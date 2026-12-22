@@ -262,6 +262,8 @@ other conditional resources.
 - tests/physics-camera.test.mjs -- when to read: checking fixed steps and camera replay with local packages
 - references/component-catalog.md -- when to read: looking up project components through local Storybook MCP
 - references/design-token-sync.md -- when to read: mapping approved design variables to CSS and Tailwind
+- references/actor-comparison.md -- when to read: validate a reusable Blender character across Three.js and Godot
+- scripts/compare-actor.mjs -- when to read: compare approved GLB poses, morph weights and material factors
 - references/animated-delivery.md -- when to read: compressed animated GLBs or optional tiled worlds
 - references/vrm-bridge.md -- when to read: a reusable VRM humanoid or VRMA across proportions
 - scripts/component-query.mjs -- when to read: querying a verified local component catalog
@@ -296,6 +298,8 @@ other conditional resources.
 - scripts/scene-effects.mjs -- when to read: simulate seeded rain or compose a single WebGL output
 - tests/verify-scene-effects.mjs -- when to read: verify fixed particle ticks and cleanup
 - tests/verify-webgl-effects.mjs -- when to read: check HDR buffers, bloom and disposal in Chrome
+- references/css-cause.md -- when to read: trace React layout regressions through Chromium styles, variables and source maps
+- scripts/css-cause.mjs -- when to read: test a CSS hypothesis with a reversible Playwright override
 - references/design-to-code-verification.md -- when to read: trace design deviations to JSX in a local React project
 - scripts/design-source-diff.mjs -- when to read: compare DOM regions with a frozen browser contract
 - tests/verify-source-diff.mjs -- when to read: verify selectors and attribution with Playwright

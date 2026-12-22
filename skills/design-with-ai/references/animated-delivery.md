@@ -82,3 +82,5 @@ small Windows study verified two locally served GLBs and reverse refinement.
 It does not establish a safe world size or full GPU memory bound.
 
 For static source OBJ geometry that still needs a tileset, use [optional spatial tiling](static-tiles.md).
+
+For an approved character shared with Godot, [check the export and sampled poses](actor-comparison.md) before optimization and repeat on each supported variant.

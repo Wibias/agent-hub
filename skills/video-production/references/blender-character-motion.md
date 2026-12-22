@@ -121,3 +121,5 @@ For a shared gait across two GLBs use [animation retargeting](animation-retarget
 Check the reloaded target skin after contact correction. Keep the original
 Blender qualification report separate from the target measurement series.
 The script's --audit-retarget mode reads that series without launching Blender.
+
+For a shared actor, ask design-with-ai for its actor-comparison report and approved SHA-256. Match it to the exact GLB and license record. Inspect the shot on the production rig after retargeting. The film and its final checks remain here.

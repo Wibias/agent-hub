@@ -62,3 +62,5 @@ with `scripts/compare-component-pngs.mjs`. Reproduce the failure, correct
 the responsible rule and repeat on narrow, intermediate and wide screens.
 Rebuild and retest the production preview. Search both bundle and DOM for
 injected `data-at`, `data-in`, `data-kind` and source paths. Stop on leaks.
+
+For a repeatable metric mismatch, [inspect the cascade and test a reversible correction](css-cause.md). Keep the original reference fixed across states.
