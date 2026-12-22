@@ -50,6 +50,12 @@ jobs:
         with:
           package-manager-cache: false
           node-version-file: '.node-version'
+      - name: Install root dev dependencies
+        run: npm ci
+      - name: Lint JavaScript
+        run: npm run lint
+      - name: Test ESLint release-core gate
+        run: node --test tests/ci/eslint-ci.test.mjs
       - name: Test public release safety
         run: node --test tests/public-release/verify-public-release.test.mjs tests/ci/spawn-wrapper.test.mjs tests/ci/git-real.test.mjs
       - name: Test workflow cleanup preview isolation
