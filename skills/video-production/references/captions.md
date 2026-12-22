@@ -1,5 +1,38 @@
 # Local German word captions on Windows x64
 
+## Read back burned text from local MP4
+
+Use [rendered-text-qc.py](../scripts/rendered-text-qc.py) for sampled single-line German
+captions. Keep ordinary FFmpeg decode, audio, timing and full-cut review. In an isolated
+Windows x64 Python 3.11 environment install
+`pip install paddlepaddle==3.3.0 paddleocr==3.8.0`. Use the included OpenCV dependency.
+Fetch only the official Apache-2.0 [detector](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det)
+and [recognizer](https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec).
+Pin revisions and verify inference.json, inference.yml and inference.pdiparams under
+models/PP-OCRv6_small_det and models/PP-OCRv6_small_rec. Tested weights SHA256 respectively
+5043d4ccc8d63402ccea8feefcee4db57077431a873e78d2191836a178a492da and
+406e1e689c9a7fbb04178007a3fe10cf852afe7bf8bb3bc6dbb9d532b13bd907.
+Use trusted models and native packages. CPU inference selects local folders. Block outbound
+traffic for private footage, disabling a model source check alone cannot guarantee isolation.
+
+Run `python scripts/rendered-text-qc.py final.mp4 plan.json models`. Use an array of
+zero-based decoded frame indices chosen from actual timestamps at cue start, middle,
+end, word transitions and cuts. All boxes use normalized full-frame left,top,right,bottom.
+
+```json
+[{"frame":6,"text":"Grüße aus Köln","band":[0,0.74,1,1],"active":0,"wordBoxes":[[0.32,0.8,0.433,0.9],[0.435,0.8,0.51,0.9],[0.512,0.8,0.6,0.9]]}]
+```
+
+Supply independent word boxes in reading order and zero-based active index for yellow cues.
+Omit both for plain text. JSON reports OCR boxes in cropped pixels. Review flags (exit 2)
+for text mismatch, confidence below .9, edge proximity, band luma percentile spread below
+50 or unexpected yellow coverage (>2% per box). These are control heuristics. Busy or
+yellow backgrounds can mislead them. Compare overlays and face bounds on the decoded
+image and inspect speech, contrast and spelling manually even on exit 0. Errors block evidence.
+On Windows 1080p and 2160p H.264 controls the correct cue passed and changed city, missing
+umlaut, clipping, low contrast, wrong highlight and absent line each raised review flags.
+Low contrast also produced an OCR mismatch in 4K.
+
 Use this route for short spoken PCM WAV takes. It produces an editable recognition draft and a 720p25 H.264/AAC proof on a solid background. For a known transcript requiring acoustic boundaries, use [forced alignment](forced-alignment.md). Recognition timestamps are estimates. This route provides no phoneme, speaker, lip-sync or forced alignment evidence.
 
 ## Provision once

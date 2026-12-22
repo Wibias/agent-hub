@@ -262,7 +262,9 @@ other conditional resources.
 - tests/physics-camera.test.mjs -- when to read: checking fixed steps and camera replay with local packages
 - references/component-catalog.md -- when to read: looking up project components through local Storybook MCP
 - references/design-token-sync.md -- when to read: mapping approved design variables to CSS and Tailwind
-- references/textured-actor.md -- when to read: compare a textured multi-part skinned GLB in Khronos, Three and Godot
+- references/textured-actor.md -- when to read: compare a textured multi-part skinned GLB in Khronos, Three and Godot or compare full sampled motion and stance
+- scripts/cross-engine-motion.py -- when to read: compare full sampled motion and stance
+- scripts/motion-recording.py -- when to read: optional Rerun timeline for a motion report
 - scripts/actor-surface.mjs -- when to read: verify reviewed maps, joints, bind matrices and clip channels
 - references/actor-comparison.md -- when to read: validate a reusable Blender character across Three.js and Godot
 - scripts/compare-actor.mjs -- when to read: compare approved GLB poses, morph weights and material factors
@@ -300,7 +302,8 @@ other conditional resources.
 - scripts/scene-effects.mjs -- when to read: simulate seeded rain or compose a single WebGL output
 - tests/verify-scene-effects.mjs -- when to read: verify fixed particle ticks and cleanup
 - tests/verify-webgl-effects.mjs -- when to read: check HDR buffers, bloom and disposal in Chrome
-- references/typography-audit.md -- when to read: diagnose missing glyphs, fallback faces, variable weights, kerning or ligatures
+- references/typography-audit.md -- when to read: diagnose missing glyphs, fallback faces, variable weights, kerning or ligatures or measure loading shifts and test Fontaine fallbacks
+- scripts/font-loading-audit.mjs -- when to read: measure loading shifts and test Fontaine fallbacks
 - scripts/type-audit.py -- when to read: inspect local fonts and shape text with FontTools and HarfBuzz
 - scripts/type-browser.mjs -- when to read: identify rendered fonts on a visible Chromium text node
 - references/css-cause.md -- when to read: trace React layout regressions through Chromium styles, variables and source maps

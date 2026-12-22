@@ -1,5 +1,47 @@
 # Textured character comparison
 
+## Full-clip marker comparison
+
+Use [cross-engine-motion.py](../scripts/cross-engine-motion.py) for synchronized local samples.
+Install Coal 3.0.4 with Python 3.11 in a separate conda-forge environment
+(`conda install coal -c conda-forge`). On Windows use the activated environment or micromamba run.
+The pip source build failed here. Use trusted native packages and exports only.
+
+From the evaluated Blender dependency graph capture world transforms for every frame,
+mapping metres to (x,z,-y). Convert rotations by the same basis change. In Three.js sample
+AnimationMixer.setTime(seconds) with LoopOnce and clampWhenFinished, update world matrices.
+In Godot use AnimationPlayer.seek(seconds,true) and global transforms. Check clip names,
+split tracks, first frame offsets, FPS and end clamping before comparing. Keep the approved
+source independent. Use one JSON array per engine with at least two rows like
+
+```json
+{"t":0,"root":[0,0,0],"points":{"Sole":[0,0.05,0]},"stance":["Sole"],"rotations":{"Hip":[0,0,0,1]}}
+```
+
+Use seconds, metres, right-handed Y up, unit xyzw world quaternions. Include all intended
+joint names consistently. Omitted rotations mean no angular evidence. Points are equal-radius
+sphere centres above a fixed floor at y=0. Only reference stance lists specify planted intervals.
+Include swing frames with empty lists. Choose limits from the shot before testing.
+
+```powershell
+python scripts/cross-engine-motion.py reference.json three.json --radius .05 --tolerance .001 --degrees 1
+```
+
+Repeat for Godot. Save JSON stdout even on exit 2 (flags). Exit 0 covers supplied samples only.
+Other failures leave comparison incomplete. Inspect peak root and marker errors, penetration,
+stance separation, horizontal drift from stance onset and angular deviations alongside renders.
+This excludes force, skin deformation and moving supports. Windows control: 25 Blender 5.3.1
+samples at 24 fps starting at zero, exported SCENE with export_anim_scene_split_object=False,
+Three 0.188 and Godot 4.8 matched within 1 mm. Separate clips lost foot motion. Injecting
+2 cm penetration, 5 cm slide and 8 cm root error at indices 2, 4 and 15 flagged each.
+
+Optional local timeline: in another environment `pip install rerun-sdk==0.47.0`.
+Rerun collects usage analytics by default. Check `rerun analytics config` and use
+`rerun analytics disable` with permission before viewer use. No cloud login needed.
+Run `python scripts/motion-recording.py comparison.json fresh.rrd` on a saved report,
+then `rerun rrd verify fresh.rrd`. [The recorder](../scripts/motion-recording.py)
+stores root positions and metric curves without launching a viewer. The numeric check runs independently.
+
 Use this profile after the [single-mesh check](actor-comparison.md) when a character has separate skinned parts. Start in a fresh disposable checkout at skills/design-with-ai with the shared lib/spawn.mjs in its original relative location. Use trusted local files only. npm packages, esbuild, Blender Python and Godot execute code. Do not import unknown assets in an open project. Use a separate directory for each run.
 
 ## Reproduce the walking control
