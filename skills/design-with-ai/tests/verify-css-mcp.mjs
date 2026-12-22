@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { spawn } from '../../../lib/spawn.mjs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'

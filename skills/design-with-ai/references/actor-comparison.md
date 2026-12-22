@@ -2,7 +2,7 @@
 
 Keep one folder per character with a trusted Blender source, a self-contained untextured GLB and a copy of [the manifest](actor.example.json). Record ownership and the approved GLB SHA-256. Only update the pin after reviewing a new export. Use a disposable working directory outside engine projects. The sample scripts overwrite their named outputs.
 
-Tested on Windows x64 with Blender 5.3.1, Node 24.22.1 and Godot 4.8 stable console. Put scripts, tests and references together under the dependency root. Set $blender and $godot to the executable paths. Run in PowerShell from that root.
+Tested on Windows x64 with Blender 5.3.1, Node 24.22.1 and Godot 4.8 stable console. Use a disposable AgentHub checkout or preserve skills/design-with-ai and lib/spawn.mjs from the same revision. Install beside the skill scripts and run the commands below from skills/design-with-ai. Set $blender and $godot to the executable paths. Run in PowerShell from that root.
 
 ~~~powershell
 npm install --prefix . --ignore-scripts --no-audit --no-fund three@0.188.0 gltf-validator@2.0.0-dev.3.10

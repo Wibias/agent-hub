@@ -1,6 +1,6 @@
 import {readFileSync,lstatSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
-import {spawnSync} from 'node:child_process';
+import {spawnSync} from '../../../lib/spawn.mjs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {validateGLB} from './actor-validator.mjs';
