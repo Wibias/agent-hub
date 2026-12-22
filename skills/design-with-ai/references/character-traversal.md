@@ -45,3 +45,5 @@ Cancel with step(true) during travel, then step() until aborted. This reverses v
 ## Check contact
 
 Tests exercise six rises, fresh replay, shuffled seeks, abort, height and reach bounds, missing support, blocked landing, overhead and limb obstacles. They measure planar ball drift during stance, sole height, brace marker error and nearest hand skin height. Rapier sweeps a torso capsule (0.19 m radius, 0.16 m segment half-height) between samples. Deformed vertices are checked against boxes at 60 Hz with a 1 mm rejection threshold. These checks miss triangle interiors, between-sample limb hits and self-contact. Recheck final materials, fingers, timing and clearance in the receiving scene.
+
+A moving support needs its own path and collision checks. For a known hold use the [baked contact clip](character-interaction.md#replay-a-baked-hold) and recheck world space at playback.

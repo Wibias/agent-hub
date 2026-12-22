@@ -83,3 +83,5 @@ on both skins without widening bounds. Keep the source rig and failed report.
 To record an approved procedural gait and prop interaction for a seekable Three.js shot, follow [character performance](character-performance.md).
 
 For a baked UAL GLB, run [motion cleanup](motion-cleanup.md) before and after transfer. Review contacts on the receiving skin.
+
+For simultaneous holds on a sampled rig, [fit the whole tree](full-body-contacts.md) after mapping the clip. Verify the receiving skin again.
