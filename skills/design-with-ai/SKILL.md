@@ -141,6 +141,26 @@ requested or independently required by the repository. Never infer approval,
 complete evidence or a visual pass from a green mechanical check. For existing
 optional trusted Codex hooks only, see `references/codex-stop-enforcement.md`.
 
+## Finish a visible change
+
+Loading this skill completes nothing. These are the steps every visible change
+ends with; for quick work with LOW or NONE risk they are the whole job.
+
+1. **Before editing**, read in full `references/hard-invariants.md`,
+   `references/premise-challenge.md` and the reading route of the chosen
+   workflow. Capture the current surface, check its open findings in
+   `.design-with-ai/findings-ledger.json`, and write down the risk input for
+   `scripts/classify-design-risk.mjs`. MEDIUM or HIGH leaves the quick path.
+2. **After the last edit**, read `references/verification-contract.md` in full
+   and look at the running result: at least two states or sizes, including the
+   one most likely to break. Import new defects into the ledger.
+3. **Record it** with
+   `node <skill-root>/scripts/change-receipt.mjs record --input <receipt.json>`.
+   The input format is in `references/change-receipt.md`. A later UI edit ends
+   the receipt; look again and record again.
+4. **Report** the verdict and everything still open. If a step was missed,
+   do it now and say so. Never fill in a receipt for checks that did not happen.
+
 ## Reference map
 
 Read by task, not as a startup checklist. The evaluation inventory below lists
@@ -219,6 +239,10 @@ other conditional resources.
 - references/concept-resume.md -- when to read: same-task continuation of an existing armed concept phase or already implemented PARTIAL; protected review handoff, focused repair or approval record; no new brief or direction
 - references/post-edit-acceptance.md -- when to read: actual post-edit canonical scope correction, formal acceptance reconciliation or consumer-authority enrollment
 - references/authority-coordinator.md -- when to read: explicitly requested protected consumer registration or maintenance of the optional existing authority host only; never ordinary design completion
+- references/change-receipt.md -- when to read: recording a finished visible change, or setting up or diagnosing the Claude Code push check
+- scripts/change-receipt.mjs -- when to read: record or check a receipt for the current content of changed UI files
+- scripts/claude-push-check.mjs -- when to read: maintaining the optional Claude Code hook that asks for a receipt before a push
+- tests/change-receipt.test.mjs -- when to read: checking receipt freshness and push detection
 - references/hard-invariants.md -- when to read: after target resolution and before acting on any design-with-ai workflow
 - references/design-methods.md -- when to read: vague polish or ambiguous uncommanded routing; not a prerequisite for a clearly open concept
 - references/existing-ui-workflows.md -- when to read: audit-surface; improve-existing; restyle-existing; redesign-existing

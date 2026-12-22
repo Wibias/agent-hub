@@ -9,6 +9,7 @@ const MEDIUM = new Set([
   'CONTROL_GRAMMAR', 'ASSET_PRESENTATION', 'COMPOSITION_CHANGE',
   'INTERACTION_CHANGE', 'MOTION_CHANGE', 'SHARED_IMPACT'
 ]);
+const LOW = new Set(['ISOLATED_MECHANICAL', 'MATCHING_ADDITION']);
 const text = value => typeof value === 'string' && value.trim().length > 0;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const requireInput = (condition, message) => {
@@ -25,7 +26,7 @@ export function classifyDesignRisk(input) {
   requireInput(Array.isArray(observations), 'Expected observations array');
   for (const observation of observations) {
     requireInput(record(observation) && text(observation.evidenceRef) &&
-      (HIGH.has(observation.kind) || MEDIUM.has(observation.kind) || observation.kind === 'ISOLATED_MECHANICAL'),
+      (HIGH.has(observation.kind) || MEDIUM.has(observation.kind) || LOW.has(observation.kind)),
       'Invalid evidence-linked observation');
   }
   if (baseline !== undefined) {

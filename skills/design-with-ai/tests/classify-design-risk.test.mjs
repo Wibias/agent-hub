@@ -18,6 +18,18 @@ test('E132: isolated mechanical repair with inspected sound composition stays LO
   assert.equal(result.requirements.conceptComparison, false);
 });
 
+test('E226: one more matching element in an existing row stays LOW and never lowers a higher risk', () => {
+  const matching = observation('MATCHING_ADDITION');
+  const result = classifyDesignRisk(input({observations: [matching]}));
+  assert.equal(result.level, 'LOW');
+  assert.equal(result.status, 'CLASSIFIED');
+  assert.equal(classifyDesignRisk(input({observations: [matching, observation('CONTROL_GRAMMAR')]})).level, 'MEDIUM');
+  assert.equal(classifyDesignRisk(input({observations: [matching, observation('NEW_SURFACE')]})).level, 'HIGH');
+  assert.equal(classifyDesignRisk(input({
+    observations: [matching], baseline: {status: 'INSPECTED', composition: 'WEAK', evidenceRef: 'before.png'}
+  })).level, 'HIGH');
+});
+
 test('R14: geometry passing cannot downgrade weak composition or recurring structural complaint', () => {
   for (const profile of ['quick', 'standard', 'deep']) {
     const result = classifyDesignRisk(input({
