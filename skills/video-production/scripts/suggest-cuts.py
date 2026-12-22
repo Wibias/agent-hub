@@ -1,12 +1,20 @@
 """Suggest hard cuts near beats for one synchronized multi-camera take."""
 import argparse
+import hashlib
 import json
 from itertools import accumulate
 from math import isfinite
 from pathlib import Path
 
 
-def suggest(plan, analysis, window, offset=0):
+def suggest(plan, report_bytes, window, offset=0):
+    take = plan.get("take_id")
+    if not isinstance(take, str) or not take.strip() or any(
+            shot.get("take_id") != take for shot in plan["shots"]):
+        raise ValueError("Every shot must identify the approved take")
+    if hashlib.sha256(report_bytes).hexdigest() != plan.get("analysis_sha256"):
+        raise ValueError("Expected the pinned audio analysis for this take")
+    analysis = json.loads(report_bytes.decode("utf-8-sig"))
     fps, shots = plan["fps"], plan["shots"]
     if (type(fps) is not int or fps <= 0 or type(window) is not int or window < 0
             or not isfinite(offset) or analysis["schema"] != "agenthub.audio-analysis.v1"
@@ -46,5 +54,5 @@ if __name__ == "__main__":
     cli.add_argument("--offset", type=float, default=0, help="audio origin on timeline in seconds")
     args = cli.parse_args()
     print(json.dumps(suggest(json.loads(args.plan.read_text(encoding="utf-8-sig")),
-                             json.loads(args.analysis.read_text(encoding="utf-8-sig")),
+                             args.analysis.read_bytes(),
                              args.window, args.offset), indent=2))
