@@ -261,7 +261,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "a08b41ed0af1fab5f34aa1e8500fda059b1a6ead0fa04c59592205f9cb62f4a6"
+      "contentHash": "ef10ef1911fa11119359075d4132a6ac7c86e7324d1ed1d253d500e1e348b260"
     },
     {
       "id": "agents/diagnose",
@@ -1005,7 +1005,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "e79e0974f3e77a8e577e9c44b9d7221dd3e40ccb287d48672c28e472847e0b88"
+      "contentHash": "7e853cbe4ae5a8e6b526c4a2611e94381bfe1d92a35eb70a1675eb2fdbd33975"
     },
     {
       "id": "agents/writing-ticks",

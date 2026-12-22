@@ -1,5 +1,40 @@
 # Check a rendered typeface
 
+## Font loading and layout shifts
+
+For a delayed swap or reflow, use the project Playwright adapter on a trusted local page.
+In a disposable project install `npm install --ignore-scripts web-vitals@6.2.3`.
+Import watchFontLoading and sampleFontLoading from [font-loading-audit.mjs](../scripts/font-loading-audit.mjs).
+Before navigation call once per fresh page:
+
+```js
+await watchFontLoading(page, 'node_modules/web-vitals/dist/web-vitals.attribution.iife.js')
+await page.goto(url, {waitUntil:'domcontentloaded'})
+await page.locator('#below').waitFor()
+const before = await sampleFontLoading(page, '#below')
+// Release the held local font response here, then use the usual web-evidence settleWebFrame.
+await page.evaluate(() => document.fonts.ready)
+await page.waitForTimeout(250)
+const after = await sampleFontLoading(page, '#below')
+```
+
+Hold the specific font via page.route until fallback text paints. Save both screenshots,
+font events, bounds, raw shifts (including recent input), reported CLS and attribution.
+Sample the affected heading and its neighbour. Confirm response and actual face separately.
+Missing observation support or null CLS means unmeasured. CLS is page-wide and cannot
+prove font causation. Repeat with failed response and a warm unmocked reload (routing disables cache).
+Keep selectors local. A shifted element may be a victim of an earlier change.
+
+For a demonstrated mismatch try `npm install -D fontaine@1.1.1` in the test project.
+Import FontaineTransform from fontaine and add
+`FontaineTransform.vite({fallbacks:['Arial'],resolvePath:id=>new URL('./public'+id,import.meta.url)})`
+for trusted root-relative local font URLs in public. Adapt the resolver to the actual font
+directory. Use only one transform and inspect built CSS for metric overrides and the fallback
+family, especially with Tailwind variables. Check font rights. Plugins and injected JS run code.
+Replay identical viewports/cache conditions. In a Windows Chrome React 19/Vite/Tailwind 4
+control, delayed Roboto Condensed moved the next block 41.39 CSS px at 390 and 1280 widths,
+then 0 with Fontaine. A failed download also scored zero, so inspect loadingerror and line breaks.
+
 Use this check when German copy switches face, a subset loses spacing or a weight looks wrong. Start with the visible text and intended typeface, locale, weight and feature settings. Record the viewport and application state. Use trusted, licensed local files. Keep any private page text and captures local.
 
 ## Reproduce the controls on Windows x64
