@@ -32,7 +32,24 @@ func probe():
         dst.name = label
         dst.skeleton = NodePath("..")
         src.free()
-    var mesh = actor.find_children("*","MeshInstance3D",true,false)[0]
+    var meshes = actor.find_children("*","MeshInstance3D",true,false)
+    var mesh = meshes[0]
+    if spec.has("surface"):
+        var mapped = false
+        var names = []
+        for item in meshes:
+            names.append(str(item.name))
+            if item.mesh.get_blend_shape_count() > 0 and item.find_blend_shape_by_name(spec.morph) >= 0:
+                mesh = item
+            for index in item.mesh.get_surface_count():
+                var surface = item.get_active_material(index)
+                if surface.resource_name == spec.surface:
+                    mapped = surface.albedo_texture != null and surface.normal_enabled and surface.normal_texture != null
+        names.sort()
+        if not mapped or names != spec.inventory.meshNodes:
+            printerr("Godot surface or mesh mismatch ", mapped, names)
+            quit(5)
+            return
     var bone = sk.find_bone(spec.bone)
     var morph = mesh.find_blend_shape_by_name(spec.morph)
 
@@ -49,19 +66,19 @@ func probe():
         var camera = Camera3D.new()
         camera.projection = Camera3D.PROJECTION_ORTHOGONAL
         camera.size = 3.0
-        camera.position = Vector3(0,1.25,5)
+        camera.position = Vector3(0,1.25,6) if spec.has("surface") else Vector3(0,1.25,5)
         stage.add_child(camera)
         camera.current = true
         var sun = DirectionalLight3D.new()
         sun.rotation_degrees = Vector3(-28, -25, 0)
-        sun.light_energy = 2.0
+        sun.light_energy = 0.65 if spec.has("surface") else 2.0
         stage.add_child(sun)
         var env = Environment.new()
         env.background_mode = Environment.BG_COLOR
         env.background_color = Color("192238")
         env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
         env.ambient_light_color = Color.WHITE
-        env.ambient_light_energy = 0.45
+        env.ambient_light_energy = 0.25 if spec.has("surface") else 0.45
         camera.environment = env
     player.play(spec.clip)
     player.pause()

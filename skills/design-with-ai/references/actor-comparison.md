@@ -1,5 +1,7 @@
 # Compare an original character in Three and Godot
 
+For embedded textures and separate skinned parts use the [textured profile](textured-actor.md). The following instructions cover the single-mesh control.
+
 Keep one folder per character with a trusted Blender source, a self-contained untextured GLB and a copy of [the manifest](actor.example.json). Record ownership and the approved GLB SHA-256. Only update the pin after reviewing a new export. Use a disposable working directory outside engine projects. The sample scripts overwrite their named outputs.
 
 Tested on Windows x64 with Blender 5.3.1, Node 24.22.1 and Godot 4.8 stable console. Use a disposable AgentHub checkout or preserve skills/design-with-ai and lib/spawn.mjs from the same revision. Install beside the skill scripts and run the commands below from skills/design-with-ai. Set $blender and $godot to the executable paths. Run in PowerShell from that root.
@@ -22,6 +24,6 @@ Each sample holds seconds, local Z radians and morph weight. Use increasing time
 
 Scope is one skeleton, one mesh with shared morphs, identity bone rest rotation and one named clip. This checks sampled channels and material factors. It does not certify full vertex or pixel parity. Inspect validator warnings. Pod has a non-root skinned mesh under an identity parent. Keep that parent static. Tests truncate a real GLB and inject bad manifest fields and sample values.
 
-Use versioned folders with a unique id, source revision, unit scale, rig and contact notes, and separate rights for each clip, garment and texture. The example hash is specific to one export. Verify the bytes and set your own lowercase SHA-256 before comparison. Treat every manifest as a test for a single clip and named channels. Use additional manifests for additional poses. The adapter rejects textured assets and multiple meshes. Check clothing, contacts and world-space scale separately on the production character.
+Use versioned folders with a unique id, source revision, unit scale, rig and contact notes, and separate rights for each clip, garment and texture. The example hash is specific to one export. Verify the bytes and set your own lowercase SHA-256 before comparison. Treat every manifest as a test for a single clip and named channels. Use additional manifests for additional poses. The single-mesh profile rejects textured assets and multiple meshes. Check clothing, contacts and world-space scale separately on the production character.
 
 [The Khronos validator](https://github.com/KhronosGroup/glTF-Validator) uses Apache-2.0. Only run trusted Blender scripts and Godot binaries in a private local workspace. Use an empty image output directory. For optional FBX targets, export directly from the source armature with baked animation and no added leaf bones. Verify that the imported clip uses the same skeleton, and inspect morph names and duration. Static mesh import alone fails this check. Do not infer Unity or Unreal parity from the GLB results.
