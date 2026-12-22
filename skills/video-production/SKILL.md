@@ -83,7 +83,7 @@ not move the UI animation into the film workflow.
    For a selected Unreal project, use [Sequencer and Movie Render Queue](references/unreal-shot.md).
    For Godot Movie Maker, an optional Unity Recorder take or a Spark camera
    pass, use [Local engine and scan shots](references/engine-shots.md).
-   For linked shots or selective rerenders see [shot management](references/shot-management.md).
+   For linked shots or selective rerenders see [shot management](references/shot-management.md). For an editable local timeline, audio mix or final cut checks, follow [postproduction](references/postproduction.md).
    For physical releases, C++ previews or recorded fingers, body, speech and
    expression, choose the corresponding source in renderer selection.
    For drift or uncalibrated pairs use [stereo preparation](references/stereo-prep.md).
@@ -209,6 +209,9 @@ the final render when a final render was requested and the renderer is available
 - tests/evals/regression-cases.jsonl -- when to read: retained failures after a real regression is fixed
 - tests/evals/regression-lock.json -- when to read: validating immutable retained regression cases
 - references/physics-shots.md -- when to read: a filmed drop or collision must match across cuts
+- references/postproduction.md -- when to read: beat suggestions, Blender VSE, local mix and MP4 cut checks
+- scripts/finish-cut.py -- when to read: convert a verified shot cache into an editable timeline and final video
+- scripts/check-cuts.py -- when to read: compare decoded hard cuts with OTIO
 - references/shot-management.md -- when to read: linked shots, continuity or local rerenders
 - scripts/shot-timeline.py -- when to read: planning a cache or writing a straight-cut OTIO timeline
 - references/cpp-motion-guide.md -- when to read: explicit Windows native C++ camera or cut study

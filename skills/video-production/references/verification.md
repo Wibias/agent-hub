@@ -101,3 +101,5 @@ Keep the final production report compact:
 - **Limitations:** anything not measured or not executable.
 
 For reconstructed shots verify the [camera pass](engine-shots.md) against held-out views. Review segment boundaries and the actual cut for interpenetration, changes in detail and stale frames.
+
+For a local OTIO sequence, [compare decoded hard cuts and inspect both neighbours](postproduction.md). Audit intentional fades separately.

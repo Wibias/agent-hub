@@ -37,3 +37,5 @@ no valid report; no partially written result should be consumed.
 Provenance: [librosa 1.0.1 source and ISC license](https://github.com/librosa/librosa/tree/9caf46a4ecaeb8ea24bb541231065c9f761174ae);
 [official analysis API](https://librosa.org/doc/1.0.1/). The wrapper is original
 Agent Hub code; the lock pins the optional package and its transitive versions.
+
+For contiguous views of one performance, [propose nearby cuts](postproduction.md) with the actual audio offset and review the result before rendering.
