@@ -1,5 +1,7 @@
 # Textured character comparison
 
+For baked FBX imports use the [editor comparison](fbx-comparison.md).
+
 ## Full-clip marker comparison
 
 Use [cross-engine-motion.py](../scripts/cross-engine-motion.py) for synchronized local samples.

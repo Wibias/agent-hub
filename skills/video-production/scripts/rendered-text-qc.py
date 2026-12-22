@@ -39,6 +39,16 @@ def inspect(frame, sample, model):
     if any(left <= 1 or top <= 1 or right >= band.shape[1]-1 or bottom >= band.shape[0]-1
            for (left, top, right, bottom), _, _ in words):
         flags.append("edge")
+    height, width = frame.shape[:2]
+    bx, by = int(sample["band"][0]*width), int(sample["band"][1]*height)
+    for face in sample.get("faces", []):
+        crop(frame, face)
+        x, y, r, b = face
+        if any(bx+left < r*width and bx+right > x*width and
+               by+top < b*height and by+bottom > y*height
+               for (left, top, right, bottom), _, _ in words):
+            flags.append("face-overlap")
+            break
     gray = cv2.cvtColor(band, cv2.COLOR_BGR2GRAY)
     spread = float(np.percentile(gray, 99) - np.percentile(gray, 1))
     if spread < 50:
@@ -52,7 +62,7 @@ def inspect(frame, sample, model):
             raise ValueError("Invalid active word index")
         if [i for i, fraction in enumerate(yellow) if fraction > .02] != [sample["active"]]:
             flags.append("highlight")
-    return dict(frame=sample["frame"], expected=sample["text"], actual=actual,
+    return dict(frame=sample["frame"], band=sample["band"], expected=sample["text"], actual=actual,
                 confidence=[float(row[2]) for row in words], bandBoxes=[row[0].tolist() for row in words],
                 lumaSpread=spread, yellow=yellow, flags=flags)
 

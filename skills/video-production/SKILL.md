@@ -217,6 +217,8 @@ the final render when a final render was requested and the renderer is available
 - scripts/finish-cut.py -- when to read: convert a verified shot cache into an editable timeline and final video
 - scripts/check-cuts.py -- when to read: compare decoded hard cuts with OTIO
 - references/shot-management.md -- when to read: linked shots, continuity or local rerenders
+- references/film-continuity.md -- when to read: check matched regions, captions and cue timing in a final film
+- scripts/continuity-audit.py -- when to read: measure local SDR patch changes and isolated audio or jaw onsets
 - scripts/shot-timeline.py -- when to read: planning a cache or writing a straight-cut OTIO timeline
 - references/cpp-motion-guide.md -- when to read: explicit Windows native C++ camera or cut study
 - scripts/cpp-motion-guide.py -- when to read: rendering a checked native lens and cut variant
