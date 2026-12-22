@@ -209,6 +209,9 @@ the final render when a final render was requested and the renderer is available
 - tests/evals/regression-cases.jsonl -- when to read: retained failures after a real regression is fixed
 - tests/evals/regression-lock.json -- when to read: validating immutable retained regression cases
 - references/physics-shots.md -- when to read: a filmed drop or collision must match across cuts
+- references/captions.md -- when to read: German transcription, timed words, SRT, WebVTT and animated ASS subtitles
+- scripts/captions.py -- when to read: generate local captions and a proof MP4 from German speech or reviewed times
+- scripts/check-caption-proof.py -- when to read: compare proof audio, sidecars and decoded highlight timing
 - references/postproduction.md -- when to read: beat suggestions, Blender VSE, local mix and MP4 cut checks
 - scripts/finish-cut.py -- when to read: convert a verified shot cache into an editable timeline and final video
 - scripts/check-cuts.py -- when to read: compare decoded hard cuts with OTIO

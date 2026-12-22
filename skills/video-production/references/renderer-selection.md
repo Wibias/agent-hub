@@ -70,6 +70,7 @@ Choose a specialist source only for its actual job.
 | Both hands and arms visible on a Mixamo-rigged performer | [Short finger studies](rtm-mocap.md) for a checked interval and skin review. |
 | Visible fingers on a single hand | [Hand capture](hand-capture.md) for a separate gesture proxy. |
 | A recorded expression or blink | [Face capture](face-capture.md) for selected, unused shape keys. |
+| German speech needing subtitles or timed highlights | [Local word captions](captions.md) for a draft, reviewed sidecars and proof. |
 | A checked German transcript and isolated voice | [Forced alignment](forced-alignment.md) for audio-derived phone timing. |
 | A character delivers dialogue | [Facial animation](facial-animation.md) for a timed mouth track. Verify the rig, mouth closure, pauses and final audio. |
 | A costume grade, light-group change or depth haze on a locked Blender take | [Recompose cached passes](composite-passes.md) and check mask boundaries. |

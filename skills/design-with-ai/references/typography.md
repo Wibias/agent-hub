@@ -1,5 +1,7 @@
 # Typography
 
+For a suspected fallback, weight or shaping regression use the [font and browser checks](typography-audit.md).
+
 Type direction and rendering details for working interfaces.
 
 ## Text Wrapping

@@ -1,0 +1,91 @@
+{
+  "id": "pod",
+  "asset": "actor.glb",
+  "source": "actor.blend",
+  "rights": "Original procedural example",
+  "clip": "Scene",
+  "bone": "Crown",
+  "morph": "Perk",
+  "material": "Honey",
+  "linear": [
+    1,
+    0.41,
+    0.04,
+    1,
+    0.45,
+    0
+  ],
+  "samples": [
+    [
+      0.041666666666666664,
+      0,
+      0
+    ],
+    [
+      0.5416666666666666,
+      0.38,
+      1
+    ],
+    [
+      1.0416666666666667,
+      -0.22,
+      0.25
+    ]
+  ],
+  "sha256": "733a3ebbbf1c42c4a5a152e1beb0f85eafe415b4208493074f06ad615738f421",
+  "surface": "Jade",
+  "inventory": {
+    "meshNodes": [
+      "LeftShoe",
+      "Pod",
+      "RightShoe"
+    ],
+    "joints": [
+      "Base",
+      "Crown",
+      "Left",
+      "Right"
+    ],
+    "bindings": [
+      [
+        "LeftShoe",
+        [
+          "Ink"
+        ]
+      ],
+      [
+        "Pod",
+        [
+          "Honey",
+          "Jade",
+          "Pearl",
+          "Ink"
+        ]
+      ],
+      [
+        "RightShoe",
+        [
+          "Ink"
+        ]
+      ]
+    ],
+    "channels": [
+      "Base:rotation",
+      "Base:scale",
+      "Base:translation",
+      "Crown:rotation",
+      "Crown:scale",
+      "Crown:translation",
+      "Left:rotation",
+      "Left:scale",
+      "Left:translation",
+      "Pod:weights",
+      "Right:rotation",
+      "Right:scale",
+      "Right:translation"
+    ],
+    "bindHash": "e8e00b133982eab6c78278e1439e77a5e08afb94217bd9f37e03990ad55b109a",
+    "baseColorHash": "9caa76d9797d10dac40c8302eb3ab0e585fa76cb4ccff8f5247dc89ac9a2d324",
+    "normalHash": "dfd45ab474ef8b154e0192d040ed6e644f42820ef639e772414eab3c58229bde"
+  }
+}

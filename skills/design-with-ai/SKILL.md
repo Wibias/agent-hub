@@ -262,6 +262,8 @@ other conditional resources.
 - tests/physics-camera.test.mjs -- when to read: checking fixed steps and camera replay with local packages
 - references/component-catalog.md -- when to read: looking up project components through local Storybook MCP
 - references/design-token-sync.md -- when to read: mapping approved design variables to CSS and Tailwind
+- references/textured-actor.md -- when to read: compare a textured multi-part skinned GLB in Khronos, Three and Godot
+- scripts/actor-surface.mjs -- when to read: verify reviewed maps, joints, bind matrices and clip channels
 - references/actor-comparison.md -- when to read: validate a reusable Blender character across Three.js and Godot
 - scripts/compare-actor.mjs -- when to read: compare approved GLB poses, morph weights and material factors
 - references/animated-delivery.md -- when to read: compressed animated GLBs or optional tiled worlds
@@ -298,6 +300,9 @@ other conditional resources.
 - scripts/scene-effects.mjs -- when to read: simulate seeded rain or compose a single WebGL output
 - tests/verify-scene-effects.mjs -- when to read: verify fixed particle ticks and cleanup
 - tests/verify-webgl-effects.mjs -- when to read: check HDR buffers, bloom and disposal in Chrome
+- references/typography-audit.md -- when to read: diagnose missing glyphs, fallback faces, variable weights, kerning or ligatures
+- scripts/type-audit.py -- when to read: inspect local fonts and shape text with FontTools and HarfBuzz
+- scripts/type-browser.mjs -- when to read: identify rendered fonts on a visible Chromium text node
 - references/css-cause.md -- when to read: trace React layout regressions through Chromium styles, variables and source maps
 - scripts/css-cause.mjs -- when to read: test a CSS hypothesis with a reversible Playwright override
 - references/design-to-code-verification.md -- when to read: trace design deviations to JSX in a local React project

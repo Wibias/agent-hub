@@ -1,5 +1,7 @@
 # Finish a straight cut in Blender
 
+For timed text, prepare [reviewed captions](captions.md) against the locked soundtrack. Recheck the rendered film after any edit.
+
 Use the successful [shot builder](shot-management.md) cache and reviewed local WAV stems.
 Keep the original cache, digest files and media together. Only use trusted local
 inputs and tools. Use a new output directory each time.
