@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { coverageErrors, DISCOVERY_COMMAND, loadRepoCoverage, SKIP_MANIFEST } from '../../scripts/dwa-ci-suites.mjs';
+import { coverageErrors, DISCOVERY_COMMAND, executedByWorkflow, loadRepoCoverage, SKIP_MANIFEST } from '../../scripts/dwa-ci-suites.mjs';
 
 const uncovered = 'skills/design-with-ai/tests/component-regression/helpers.test.mjs';
 
@@ -23,6 +23,22 @@ test('a dummy suite outside the workflow and the skip manifest fails the contrac
   assert.match(errors[0], new RegExp(dummy.replaceAll('.', '\\.')));
   assert.match(errors[0], /\.github\/workflows\/verify-skill-routing\.yml/);
   assert.match(errors[0], new RegExp(SKIP_MANIFEST.replaceAll('.', '\\.')));
+});
+
+test('calibration and taste-receipt suites stay on the discovered Ubuntu run', () => {
+  const coverage = loadRepoCoverage(process.cwd());
+  const workflow = coverage.workflows.get('.github/workflows/verify-skill-routing.yml');
+  for (const file of [
+    'skills/design-with-ai/tests/source-calibration.test.mjs',
+    'skills/design-with-ai/tests/render-calibration.test.mjs',
+    'skills/design-with-ai/tests/taste-evidence-receipt.test.mjs',
+  ]) {
+    assert.equal(coverage.skips.has(file), false, file);
+    assert.equal(executedByWorkflow(workflow, file, coverage.skips), true, file);
+  }
+  const hidden = new Map(coverage.skips);
+  hidden.set('skills/design-with-ai/tests/source-calibration.test.mjs', 'temporarily skipped');
+  assert.equal(executedByWorkflow(workflow, 'skills/design-with-ai/tests/source-calibration.test.mjs', hidden), false);
 });
 
 test('dropping the previously uncovered helper suite from the skip manifest fails', () => {
