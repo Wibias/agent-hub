@@ -64,7 +64,10 @@ not move the UI animation into the film workflow.
 1. Load `references/renderer-selection.md` for every modifying or render-capable
    video request.
 2. Load `references/product-promo.md` when the subject is a product, website,
-   app, feature launch, or named shot/recipe.
+   app, feature launch, or named shot/recipe. A generic explainer about how
+   a feature works uses the standard video workflow. Load promo guidance
+   for that explainer only when the brief also asks for a launch, a product
+   showcase, a website or app tour, or a specific shot recipe.
 3. Load `references/verification.md` before claiming modifying video work is
    complete or a render has been delivered.
 4. Load only current upstream documentation/source needed for renderer-specific
@@ -218,6 +221,10 @@ the final render when a final render was requested and the renderer is available
 - scripts/check-cuts.py -- when to read: compare decoded hard cuts with OTIO
 - references/shot-management.md -- when to read: linked shots, continuity or local rerenders
 - references/film-continuity.md -- when to read: check matched regions, captions and cue timing in a final film
+- references/secondary-motion.md -- when to read: sample pinned cloth against a moving Blender collider
+- scripts/bake-secondary-motion.py -- when to read: extract evaluated garment and collider surfaces
+- references/rendered-review.md -- when to read: inspect tracked props and decoded mouth transitions against a master
+- scripts/rendered-review.py -- when to read: compute local FLIP maps and visible mouth offsets
 - scripts/continuity-audit.py -- when to read: measure local SDR patch changes and isolated audio or jaw onsets
 - scripts/shot-timeline.py -- when to read: planning a cache or writing a straight-cut OTIO timeline
 - references/cpp-motion-guide.md -- when to read: explicit Windows native C++ camera or cut study

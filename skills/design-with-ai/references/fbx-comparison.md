@@ -1,5 +1,7 @@
 # Compare one baked FBX across editors
 
+Check [joint directions and swept contact](character-deformation.md) separately.
+
 Use for a selected Unity or Unreal project with permission to execute trusted native
 and editor code. Work only in disposable projects, never in the user's working scene.
 Check the [Unity](unity.md) and [Unreal](unreal-gameplay.md) setup and eligibility.

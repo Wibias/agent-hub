@@ -5,7 +5,10 @@ using UnityEditor;
 using UnityEngine;
 
 public static class FbxSamples {
-    public static void Run() {
+    public static void Run() => Sample(false);
+    public static void World() => Sample(true);
+
+    static void Sample(bool world) {
         var path = "Assets/Actor.fbx";
         var importer = (ModelImporter)AssetImporter.GetAtPath(path);
         importer.animationCompression = ModelImporterAnimationCompression.Off;
@@ -18,11 +21,20 @@ public static class FbxSamples {
         clip.SampleAnimation(obj, 0);
         var r = bones.Select(b => b.localRotation).ToArray();
         var p = bones.Select(b => b.localPosition).ToArray();
-        using var output = new StreamWriter(File.Open(Path.Combine(Application.dataPath,"../../unity.csv"),FileMode.CreateNew));
-        output.WriteLine("t,kind,name,value");
+        var file = world ? "../../world.csv" : "../../unity.csv";
+        using var output = new StreamWriter(File.Open(Path.Combine(Application.dataPath,file),FileMode.CreateNew));
+        output.WriteLine(world ? "t,name,x,y,z,qx,qy,qz,qw" : "t,kind,name,value");
         for (int i=0;i<=24;i++) {
             float t = clip.length*i/24;
             clip.SampleAnimation(obj,t);
+            if (world) {
+                foreach (var bone in bones) {
+                    var v = bone.position;
+                    var q = bone.rotation;
+                    output.WriteLine(FormattableString.Invariant($"{t:R},{bone.name},{-v.x:R},{v.y:R},{v.z:R},{q.x:R},{-q.y:R},{-q.z:R},{q.w:R}"));
+                }
+                continue;
+            }
             void Emit(string kind,string name,float value) =>
                 output.WriteLine(FormattableString.Invariant($"{t:R},{kind},{name},{value:R}"));
             for(int j=0;j<bones.Length;j++) {

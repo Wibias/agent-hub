@@ -180,6 +180,14 @@ other conditional resources.
 - scripts/unreal-fbx.py -- when to read: sample the legacy Unreal FBX importer
 - scripts/compare-fbx.py -- when to read: compare FBX sample grids and morph weights
 - references/asset-variants.md -- when to read: compose modular USD worlds or measure outfit clearance
+- references/character-deformation.md -- when to read: check joint directions or swept cloth contact
+- scripts/continuous-contact.py -- when to read: test continuous triangle contact between mesh samples
+- scripts/world-bones.py -- when to read: export evaluated Blender joint frames
+- scripts/world-bones.mjs -- when to read: sample complete Three.js bone frames
+- references/parametric-worlds.md -- when to read: build a modular street or replay an LOD reduction
+- scripts/build-parametric-world.py -- when to read: construct Manifold street shells
+- scripts/street-nodes.py -- when to read: author editable repeated facade ledges in Blender
+- scripts/replay-lod.py -- when to read: reduce topology-compatible static props
 - scripts/scene-variants.py -- when to read: compose selected USD variants and scatter
 - scripts/restore-scatter.mjs -- when to read: recover missing translation instances in Three.js
 - scripts/garment-clearance.py -- when to read: measure clothing clearance against a closed body

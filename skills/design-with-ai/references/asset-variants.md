@@ -1,5 +1,7 @@
 # Local world and outfit variants
 
+For generated shells and shared LODs see [parametric worlds](parametric-worlds.md).
+
 Keep the editable Blender rig, materials and Geometry Nodes. Work in a trusted
 asset directory with explicitly cleared layers, nested references and plugins.
 USD and native extensions can read files or execute plugins. Do not fetch
