@@ -43,20 +43,30 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             git cat-file -e "$BASE_SHA^{commit}"
             test "$(git rev-parse HEAD^1)" = "$BASE_SHA"
-            if git diff --quiet "$BASE_SHA" HEAD -- docs/upstream-reviews; then
-              git show "$BASE_SHA:upstream-sources.json" > "$RUNNER_TEMP/upstream-base.json"
-              mode=$(node --input-type=module - "$RUNNER_TEMP/upstream-base.json" <<'NODE'
+            docs_changed=0
+            diff_code=0
+            git diff --quiet "$BASE_SHA" HEAD -- docs/upstream-reviews || diff_code=$?
+            if [ "$diff_code" -eq 1 ]; then
+              docs_changed=1
+            elif [ "$diff_code" -ne 0 ]; then
+              exit "$diff_code"
+            fi
+            git show "$BASE_SHA:upstream-sources.json" > "$RUNNER_TEMP/upstream-base.json"
+            mode=$(node --input-type=module - "$RUNNER_TEMP/upstream-base.json" "$docs_changed" <<'NODE'
+          import assert from 'node:assert/strict';
           import { readFileSync } from 'node:fs';
           import { isMonitoringOnlyRegistryChange } from './scripts/lib/upstream-online-result.mjs';
           const previous = JSON.parse(readFileSync(process.argv[2], 'utf8'));
           const next = JSON.parse(readFileSync('upstream-sources.json', 'utf8'));
-          console.log(isMonitoringOnlyRegistryChange(previous, next) ? 'monitor' : 'strict');
+          const docsChanged = process.argv[3] === '1';
+          let identical = true;
+          try { assert.deepEqual(previous, next); } catch { identical = false; }
+          const monitoringOnly = isMonitoringOnlyRegistryChange(previous, next);
+          // A review note with an unchanged registry stays a strict review.
+          // A pin-preserving deferral stays monitoring-only when the note only records it.
+          console.log(docsChanged && identical ? 'strict' : (monitoringOnly ? 'monitor' : 'strict'));
           NODE
-              )
-            else
-              diff_code=$?
-              test "$diff_code" = 1
-            fi
+            )
           fi
           set +e
           node scripts/check-upstream-sources.mjs > "$RUNNER_TEMP/upstream-monitor.txt" 2> "$RUNNER_TEMP/upstream-errors.txt"

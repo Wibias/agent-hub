@@ -65,6 +65,71 @@ test('Impeccable branch and detached engine-tag drift cannot be masked by a pend
 });
 
 
+test('a deferred summary at the same head is not drift, and a moved head still is', () => {
+  const reason = 'runtime qualification is still outstanding';
+  const deferred = {
+    id: 'pstack', repository: 'cursor/plugins', reviewedCommit: a, localPin: a,
+    scope: 'pstack/', decision: 'deferred', deferReason: reason, blockedBy: 'runtime qualification',
+  };
+  const reg = { sources: [deferred] };
+  const row = (status, head, evidence) =>
+    `${status} pstack cursor/plugins reviewed=${a} head=${head} scope=pstack/ evidence=${evidence} adoption=deferred local=${a}` +
+    (status === 'DEFERRED' ? ` summary=${reason}` : '');
+  assert.deepEqual(verifyOnlineResult(reg, row('DEFERRED', a, 'same-head'), 0), { sources: 1, pending: 0 });
+  const outside = row('REMOTE_ADVANCED', c, 'scope-unchanged');
+  assert.deepEqual(verifyOnlineResult(reg, outside, 0), { sources: 1, pending: 0 });
+  const inside = row('SCOPE_CHANGED', c, 'scope-changed');
+  assert.throws(() => verifyOnlineResult(reg, inside, 1), /unexpected relevant upstream drift/);
+  assert.throws(() => inspectOnlineResult(reg, row('DEFERRED', c, 'scope-changed'), 0), /classification mismatch/);
+});
+
+test('a pin-preserving update-pending to deferred reclassification is monitoring-only', () => {
+  const previous = {
+    schemaVersion: 2,
+    reviewedAt: '2026-12-21',
+    sources: [{
+      id: 'pstack', repository: 'cursor/plugins', reviewedCommit: a, localPin: a,
+      scope: 'pstack/', decision: 'update-pending',
+    }, {
+      id: 'impeccable', repository: 'pbakaus/impeccable', reviewedCommit: a, localPin: b,
+      scope: 'whole repository', decision: 'update-pending', integrationOwner: 'design-with-ai',
+      activeEngineVersion: '0.1.36', reviewedEngineTag: 'engine-v0.1.54@' + a,
+    }],
+    referenceSources: [ref],
+  };
+  const deferred = structuredClone(previous);
+  for (const item of deferred.sources) {
+    item.decision = 'deferred';
+    item.deferReason = 'qualification is still outstanding';
+    item.blockedBy = 'runtime qualification';
+  }
+  assert.equal(isMonitoringOnlyRegistryChange(previous, deferred), true);
+
+  for (const change of [
+    next => { next.sources[0].reviewedCommit = c; },
+    next => { next.sources[0].localPin = c; },
+    next => { next.sources[1].reviewedEngineTag = 'engine-v0.1.55@' + c; },
+    next => { next.sources[1].activeEngineVersion = '0.1.55'; },
+    next => { next.sources[0].scope = 'other/'; },
+    next => { next.sources[0].repository = 'other/plugins'; },
+    next => { next.sources[1].integrationOwner = 'other'; },
+    next => { next.referenceSources[0].reviewedCommit = c; },
+    next => { next.sources.pop(); },
+    next => { next.reviewedAt = '2026-12-22'; },
+    next => { next.sources[0].deferReason = ' '; },
+    next => { next.sources[0].blockedBy = ''; },
+    next => {
+      next.sources[0].decision = 'adopted';
+      delete next.sources[0].deferReason;
+      delete next.sources[0].blockedBy;
+    },
+  ]) {
+    const next = structuredClone(deferred);
+    change(next);
+    assert.equal(isMonitoringOnlyRegistryChange(previous, next), false);
+  }
+});
+
 test('only the initial exact Impeccable monitoring expansion retains monitor mode', () => {
   const previous = {
     schemaVersion: 2,
