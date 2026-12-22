@@ -1,4 +1,3 @@
-"""Optional LDR FLIP and decoded transition controls."""
 import importlib.util
 from pathlib import Path
 import unittest

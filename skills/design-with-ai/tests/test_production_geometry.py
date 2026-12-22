@@ -1,4 +1,3 @@
-"""Optional Windows geometry checks in the documented CPython environment."""
 import importlib.util
 from pathlib import Path
 import unittest
