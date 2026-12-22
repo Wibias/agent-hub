@@ -77,7 +77,7 @@ not move the UI animation into the film workflow.
    For a fixed Three.js take with grip transfers, use [character performance](references/character-performance.md).
    For a shared gait across actors, use [animation retargeting](references/animation-retargeting.md).
    For timed speech and mouth shapes, use [facial animation](references/facial-animation.md).
-   For a camera pass through procedural terrain, use [environment shots](references/environment-shots.md).
+   For a parallax shot from a still or a camera pass through procedural terrain, use [environment shots](references/environment-shots.md).
    For a fixed frontal performance with planted feet, use [local pose capture](references/motion-capture.md).
    For a block-by-block build or a BlockReel storyboard, use [BlockReel](references/blockreel.md).
    For a selected Unreal project, use [Sequencer and Movie Render Queue](references/unreal-shot.md).
@@ -189,8 +189,8 @@ the final render when a final render was requested and the renderer is available
 - scripts/facial-animation.py -- when to read: producing OpenFaceFX curves from a local WAV and timed German cues
 - tests/test_face_track.py -- when to read: regression testing shape mapping and existing animation guards
 - scripts/face-to-blender.py -- when to read: keying reviewed mouth channels on a neutral face copy
-- references/environment-shots.md -- when to read: rendering an authored camera move through procedural terrain
-- references/engine-shots.md -- when to read: a Godot, Unity Recorder or Spark source shot for a film
+- references/environment-shots.md -- when to read: rendering parallax from a painted still or a camera move through procedural terrain
+- references/engine-shots.md -- when to read: a Godot, Unity Recorder or Spark source shot, including actors behind captured furniture
 - scripts/engine-frames.py -- when to read: checking and encoding a fresh silent PNG take at integer fps
 - references/animation-retargeting.md -- when to read: reuse a gait across actors with different proportions
 - references/blender-character-motion.md -- when to read: local Blender character shots, rig qualification, foot placement, hand contacts or frame-sequence checks

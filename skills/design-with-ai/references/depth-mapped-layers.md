@@ -6,6 +6,10 @@ their own surfaces, a camera move, and materials that react to light. For
 modelled assets use [Blender and glTF](blender-gltf.md); for camera choice on a
 modelled subject use [camera composition](camera-composition.md).
 
+For interactive use, bound the camera by the player's actual pan range.
+For an authored shot, hand the registered layers, projection and tested
+camera limits to video-production, even if the request stops at a Blender take.
+
 Start from the approved composition at the delivery aspect ratio and decide the
 largest camera move first. That move determines which hidden background needs
 painting, which silhouettes need separate surfaces, and whether a second angle

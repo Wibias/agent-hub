@@ -53,6 +53,8 @@ Choose a specialist source only for its actual job.
 
 | Need | Source and delivery check |
 | --- | --- |
+| Render a local MP4 with a moving actor passing behind scanned furniture. | [Render a registered scan shot](engine-shots.md) |
+| Prepare a Blender character shot using the original textured mesh and a simplified skinned proxy. | [Verify a transferred character in motion](blender-character-motion.md) |
 | A release, fall or impact across camera cuts | [Replay one simulation](physics-shots.md) on the actor clock. |
 | Camera coverage and selective rerenders | [Shot management](shot-management.md) for linked cuts and input fingerprints. |
 | A native Windows C++ lens or cut study | [C++ Motion Guide](cpp-motion-guide.md) for a silent local preview. |
@@ -73,6 +75,7 @@ Choose a specialist source only for its actual job.
 | A costume grade, light-group change or depth haze on a locked Blender take | [Recompose cached passes](composite-passes.md) and check mask boundaries. |
 | Weather, cloth or suspicious frame changes in an authored shot | Keep the renderer and use [cinematic effects](cinematic-effects.md). For RGB interchange use [color management](color-management.md). |
 | A slipping baked humanoid or known hand or foot targets | Use [motion cleanup](motion-cleanup.md) for a UAL clip or [contact refinement](contact-refinement.md) for timed markers. |
+| A timed parallax shot from a painting or photograph | [Environment shots](environment-shots.md) for registered layers, camera limits and relighting. |
 | A flythrough of a procedural landscape | [Environment shots](environment-shots.md) for the scene handoff, clearance and temporal checks. |
 | A frontal gesture from a fixed camera with planted feet | [OpenCV pose capture](motion-capture.md) for timing on a Blender proxy. Review visibility and contact before retargeting. |
 | A procedural Three.js action or two actors passing a prop for a fixed take | [Bake character performance](character-performance.md), replay at exact output times and inspect the encoded contact frames. |

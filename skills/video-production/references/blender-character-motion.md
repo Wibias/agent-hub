@@ -5,6 +5,14 @@ Keep the source, action and final shot editable. Use the existing rig when
 it already has controls. A rigid robot can use just the gait planner and
 an independent contact audit. Do not rebuild its skeleton for the checklist.
 
+For a simplified proxy and an original textured actor, complete the bind
+first. Use the companion design-with-ai procedure in
+`references/original-mesh-rigging.md` when available. Start with the bound
+copy, isolate it from the donor and unbound original, and check UVs,
+materials, morphs and two opposing poses in the actual shot renderer.
+Inspect the deformed silhouette, garment clearance and contacts across
+the final motion. A static GLB bind still needs an authored performance.
+
 ## Qualify one skinned humanoid
 
 Use a reviewed, locally owned scene with one skinned character. Work in a

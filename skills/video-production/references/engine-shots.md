@@ -71,3 +71,24 @@ proxies. Use its spatial-quality check on each continuous camera move before
 rendering. Re-evaluate the edited move after reframing, retiming or cuts.
 Reject incorrect parallax or texture loss against held-out views even if the
 path clears. Keep source imagery and pose data private.
+
+## Moving actors inside a scan
+
+For a resident PLY and an opaque actor use the registered mesh and
+`scripts/render-scan-layer.mjs` described in the companion design-with-ai
+reference `references/interactive-scan-worlds.md`. Bring the helper into
+the approved shot project with its own Three.js dependency. Keep the
+visible scan fixed. Calibrate a separate depth proxy and shadow receiver.
+Use the measured floor even when a voxel proxy passes navigation.
+
+Animate the camera and actor from the same frame index. Test the deformed
+bounds, foot or wheel contact and clearance against the measured room at
+every sample. Inspect between samples at fast crossings. Await one render
+before reading the canvas or advancing time. At entry, occlusion, exit
+and hold, repeat the same seek and compare to actor-off, depth-off and
+shadow-off controls. Check the outline, shadow direction and contact
+in the decoded review. A hidden shadow may legitimately give no difference.
+Reject flicker, sliding, punch-through, stale frames or changing repeat seeks.
+For 96 frames at 24 fps the local silent review command is
+`python scripts/engine-frames.py TAKE review.mp4 --fps 24 --frames 96 --start 0`.
+Use the receiving edit for final timing, cuts, sound and delivery.

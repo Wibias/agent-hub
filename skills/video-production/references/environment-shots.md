@@ -1,5 +1,21 @@
 # Environment shots
 
+## Parallax from a still
+
+Own the timed shot even when the requested output is a Blender take.
+Reuse the [projected stage](../../design-with-ai/references/depth-mapped-layers.md)
+if available. Register colour, depth, normals and masks to the same crop
+and reference camera. Separate the moving silhouette from the background.
+Inpaint the area revealed at both ends of the move. Sweep the light across
+the subject to check the normal direction and matte edges.
+
+Set duration and frame rate before keying the camera. Measure the screen
+drift of a chosen anchor against the agreed pixel limit at the start,
+middle and end. Inspect newly visible edges throughout the rendered take.
+Reduce the move or extend the clean plate if gaps appear.
+
+## Procedural landscape
+
 Use this source when a linear camera move needs an editable landscape. Reuse an
 existing environment first. For a new procedural set use design-with-ai's
 references/procedural-worlds.md and its isolated terrain generator. Preserve
