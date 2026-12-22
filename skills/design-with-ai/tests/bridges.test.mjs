@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url'
 import {spawnSync} from 'node:child_process'
 
 test('tokens resolve aliases and check mode detects drift without modifying the destination', async t => {
-  try { import.meta.resolve('style-dictionary') } catch { return t.skip('Requires local Style Dictionary') }
+  try { void import.meta.resolve('style-dictionary') } catch { return t.skip('Requires local Style Dictionary') }
   const folder = mkdtempSync(join(tmpdir(), 'tokens-'))
   t.after(() => rmSync(folder, {recursive:true, force:true}))
   const input = join(folder, 'tokens.json'), output = join(folder, 'tokens.css')
@@ -33,7 +33,7 @@ test('tokens resolve aliases and check mode detects drift without modifying the 
 })
 
 test('moving joint and morph deltas are checked at interior samples', async t => {
-  try { import.meta.resolve('three') } catch { return t.skip('Requires local Three.js') }
+  try { void import.meta.resolve('three') } catch { return t.skip('Requires local Three.js') }
   const {AnimationClip, Bone, Skeleton, NumberKeyframeTrack, SkinnedMesh} = await import('three')
   const {compareTake} = await import('../scripts/compare-take.mjs')
   function asset(x=1, weight=1) {
@@ -67,7 +67,7 @@ test('catalog rejects publication before contacting a service', () => {
 
 test('animated packing retains a named morph and rejects static input', async t => {
   for (const dep of ['@gltf-transform/core','@gltf-transform/extensions','@gltf-transform/functions','meshoptimizer']) {
-    try { import.meta.resolve(dep) } catch { return t.skip('Requires the optional animated GLB toolchain') }
+    try { void import.meta.resolve(dep) } catch { return t.skip('Requires the optional animated GLB toolchain') }
   }
   const { Document, NodeIO } = await import('@gltf-transform/core')
   const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions')

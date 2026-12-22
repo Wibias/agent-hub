@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 let available = true
 try {
-  import.meta.resolve('three')
+  void import.meta.resolve('three')
 } catch (error) {
   if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error
   available = false
