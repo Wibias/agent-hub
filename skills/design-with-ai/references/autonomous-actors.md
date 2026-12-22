@@ -7,8 +7,8 @@ import { serviceTick } from './scripts/goal-planner.mjs';
 
 const state = { seats: Array(6).fill(null), owners: [null, null] };
 const command = { guest: 0, server: 1, open: true };
-serviceTick(state, command); // seat
-serviceTick(state, command); // handover
+serviceTick(state, command);
+serviceTick(state, command);
 serviceTick(state, { ...command, leave: true });
 ```
 
