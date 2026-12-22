@@ -1,5 +1,7 @@
 # Check continuity on a finished local edit
 
+For moving props and visible lip transitions see [rendered review](rendered-review.md).
+
 Use trusted local SDR footage with constant frame rate and matching zero-based
 audio and video origins. Keep FFmpeg on PATH. Use a separate Windows CPython
 3.11 environment with `python -m pip install --only-binary=:all: scikit-image==0.26.0 opencv-python-headless`.

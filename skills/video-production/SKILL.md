@@ -218,6 +218,10 @@ the final render when a final render was requested and the renderer is available
 - scripts/check-cuts.py -- when to read: compare decoded hard cuts with OTIO
 - references/shot-management.md -- when to read: linked shots, continuity or local rerenders
 - references/film-continuity.md -- when to read: check matched regions, captions and cue timing in a final film
+- references/secondary-motion.md -- when to read: sample pinned cloth against a moving Blender collider
+- scripts/bake-secondary-motion.py -- when to read: extract evaluated garment and collider surfaces
+- references/rendered-review.md -- when to read: inspect tracked props and decoded mouth transitions against a master
+- scripts/rendered-review.py -- when to read: compute local FLIP maps and visible mouth offsets
 - scripts/continuity-audit.py -- when to read: measure local SDR patch changes and isolated audio or jaw onsets
 - scripts/shot-timeline.py -- when to read: planning a cache or writing a straight-cut OTIO timeline
 - references/cpp-motion-guide.md -- when to read: explicit Windows native C++ camera or cut study

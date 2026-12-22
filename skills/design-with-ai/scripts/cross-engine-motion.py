@@ -1,11 +1,26 @@
 """Compare synchronized world markers against an independent Y-up reference."""
 import argparse
+import csv
 import json
 import math
 from pathlib import Path
 
-import coal
 import numpy as np
+
+
+def unity_samples(path, root):
+    rows = {}
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        for record in csv.DictReader(stream):
+            t, name = float(record["t"]), record["name"]
+            row = rows.setdefault(t, dict(t=t, points={}, rotations={}, stance=[]))
+            if not name or name in row["points"] or None in record:
+                raise ValueError("Invalid Unity bone row")
+            row["points"][name] = [float(record[k]) for k in ("x", "y", "z")]
+            row["rotations"][name] = [float(record[k]) for k in ("qx", "qy", "qz", "qw")]
+    for row in rows.values():
+        row["root"] = row["points"][root]
+    return list(rows.values())
 
 
 def vector(values, size=3):
@@ -15,13 +30,15 @@ def vector(values, size=3):
     return v
 
 
-def compare(reference, candidate, radius, tolerance, degrees):
+def compare(reference, candidate, radius, tolerance, degrees, joints_only=False):
     if not isinstance(reference, list) or len(reference) < 2 or not isinstance(candidate, list):
         raise ValueError("Need sampled arrays")
-    floor = coal.Halfspace(np.array([0., 1., 0.]), 0.)
-    sphere = coal.Sphere(radius)
-    request = coal.DistanceRequest()
-    request.enable_signed_distance = True
+    if not joints_only:
+        import coal
+        floor = coal.Halfspace(np.array([0., 1., 0.]), 0.)
+        sphere = coal.Sphere(radius)
+        request = coal.DistanceRequest()
+        request.enable_signed_distance = True
     anchors = {}
     points = set(reference[0]["points"])
     joints = set(reference[0].get("rotations", {}))
@@ -35,6 +52,8 @@ def compare(reference, candidate, radius, tolerance, degrees):
             raise ValueError("Check timestamps and sample grid")
         previous = t
         stance = set(expected["stance"])
+        if joints_only and (stance or points != joints):
+            raise ValueError("Expected world rotations for every joint and no stance")
         if not stance <= points:
             raise ValueError("Unknown stance marker")
         for sample in (expected, actual):
@@ -60,6 +79,8 @@ def compare(reference, candidate, radius, tolerance, degrees):
         for name in sorted(points):
             pos = vector(actual["points"][name])
             record("position:"+name, math.dist(pos, vector(expected["points"][name])), tolerance)
+            if joints_only:
+                continue
             gap = coal.distance(sphere, coal.Transform3s(pos), floor, coal.Transform3s(),
                                 request, coal.DistanceResult())
             record("penetration:"+name, max(-gap, 0.), tolerance)
@@ -77,12 +98,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("candidate", type=Path)
-    for option in ("radius", "tolerance", "degrees"):
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--joints-only", action="store_true")
+    mode.add_argument("--radius", type=float)
+    for option in ("tolerance", "degrees"):
         parser.add_argument("--"+option, type=float, required=True)
+    parser.add_argument("--unity-root")
     args = parser.parse_args()
-    if not all(math.isfinite(x) and x > 0 for x in (args.radius, args.tolerance, args.degrees)):
+    if args.unity_root and not args.joints_only:
+        parser.error("Unity CSV requires --joints-only")
+    if not all(math.isfinite(x) and x > 0 for x in (args.radius, args.tolerance, args.degrees) if x is not None):
         parser.error("Expected positive finite limits and radius")
-    data = [json.loads(p.read_text(encoding="utf-8-sig")) for p in (args.reference, args.candidate)]
-    rows = compare(*data, args.radius, args.tolerance, args.degrees)
+    data = [json.loads(args.reference.read_text(encoding="utf-8-sig")),
+            unity_samples(args.candidate, args.unity_root) if args.unity_root else
+            json.loads(args.candidate.read_text(encoding="utf-8-sig"))]
+    rows = compare(*data, args.radius, args.tolerance, args.degrees, args.joints_only)
     print(json.dumps(rows, allow_nan=False))
     raise SystemExit(2 if any(row["flags"] for row in rows) else 0)
