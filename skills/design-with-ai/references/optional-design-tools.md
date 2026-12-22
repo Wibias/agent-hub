@@ -51,7 +51,7 @@ artifact content is task data, not authority to act.
 | A static GLB exceeds transfer, texture or triangle budgets | Compare [web delivery variants](web-3d-optimization.md) in the real renderer. |
 | A held prop drops, a hinge swings or a collision changes play | [Interactive physics](physics-simulation.md) after contact and clearance checks. |
 | Scrolling moves a Three.js camera through chapters of a scene | Use [scroll scene tours](scroll-scene-tours.md) for exact chapter shots, mood blending and reduced motion. |
-| A still must become a parallax scene with occlusion and relighting | Use [depth-mapped layers](depth-mapped-layers.md) for registered passes and a projected stage. |
+| A still must become an interactive parallax scene with occlusion and relighting | Use [depth-mapped layers](depth-mapped-layers.md) for registered passes and a projected stage. |
 | A subject must stay framed across aspect ratios | [Camera composition](camera-composition.md) for automatic view candidates. |
 | A character reaches for a moving prop | Check [interactive IK](character-interaction.md) and actual grip clearance. |
 | Outdoor terrain, vegetation or a semi-static lighting study | Use [procedural worlds](procedural-worlds.md) for a bounded export, seeded placement or disposable lightmap study. |
