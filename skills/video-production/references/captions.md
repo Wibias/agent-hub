@@ -1,5 +1,7 @@
 # Local German word captions on Windows x64
 
+For multiple lines and face exclusions see [film continuity](film-continuity.md).
+
 ## Read back burned text from local MP4
 
 Use [rendered-text-qc.py](../scripts/rendered-text-qc.py) for sampled single-line German

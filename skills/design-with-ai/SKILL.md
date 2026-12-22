@@ -174,6 +174,15 @@ other conditional resources.
 - scripts/godot-motion.gd -- when to read: hand an AnimationTree pose to physical bones and reset
 - scripts/godot-motion-matching.gd -- when to read: query a trusted Godot animation database with the optional native extension
 - references/unity.md -- when to read: an existing or explicitly chosen Unity interactive project
+- references/fbx-comparison.md -- when to read: compare a baked FBX across Unity and Unreal
+- scripts/fbx-reference.cpp -- when to read: sample a baked FBX using ufbx
+- scripts/FbxSamples.cs -- when to read: sample a Unity FBX import in a disposable project
+- scripts/unreal-fbx.py -- when to read: sample the legacy Unreal FBX importer
+- scripts/compare-fbx.py -- when to read: compare FBX sample grids and morph weights
+- references/asset-variants.md -- when to read: compose modular USD worlds or measure outfit clearance
+- scripts/scene-variants.py -- when to read: compose selected USD variants and scatter
+- scripts/restore-scatter.mjs -- when to read: recover missing translation instances in Three.js
+- scripts/garment-clearance.py -- when to read: measure clothing clearance against a closed body
 - references/interactive-rive.md -- when to read: building or checking a data-driven Rive component or a local interactive graphic with its own state machine
 - references/unirig.md -- when to read: explicit automatic skinning for an existing unrigged mesh on a prepared Windows runtime
 - scripts/unirig-local.py -- when to read: a local two-stage UniRig job with pinned checkpoints

@@ -1,5 +1,7 @@
 # Local adult character assets
 
+For USD outfits and sampled clearance see [asset variants](asset-variants.md).
+
 Use an existing approved character when available. For original human studies,
 record the intended adult age, silhouette, scale, clothing and use rights.
 [MPFB](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md)

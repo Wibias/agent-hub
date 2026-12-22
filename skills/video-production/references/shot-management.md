@@ -1,5 +1,7 @@
 # Keep a cut editable across cameras
 
+Check [film continuity](film-continuity.md) on the decoded final edit.
+
 Keep the selected renderer. Use [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO)
 for a local cut list with linked media. It does not store meshes or render pixels.
 The [adapter](../scripts/shot-timeline.py) uses the bundled OTIO JSON writer.
