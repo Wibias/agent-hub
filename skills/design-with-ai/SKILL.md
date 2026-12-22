@@ -333,6 +333,11 @@ other conditional resources.
 - references/unreal-gameplay.md -- when to read: optionally test Unreal pawn movement, blocking and reset
 - scripts/unreal-gameplay.ps1 -- when to read: run the paired Win64 native collision fixture
 - references/gameplay-orchestration.md -- when to read: play through a gated entrance, NPC decisions or a parcel exchange
+- references/interior-planning.md -- when to read: furnish rooms with reserved circulation space and optional static props
+- scripts/plan-interior.py -- when to read: solve and check rectangular furniture placements in centimetres
+- references/autonomous-actors.md -- when to read: plan guest actions and test contested resources
+- scripts/goal-planner.mjs -- when to read: choose and commit a single service action
+- tests/verify-autonomous-actors.mjs -- when to read: replay seat and cup ownership failures
 - scripts/gameplay-world.mjs -- when to read: synchronize XState, Mistreevous, navcat and Rapier at 30 Hz
 - tests/verify-gameplay-world.mjs -- when to read: check controller, routing, ownership and replay
 - tests/inspect-gameplay.mjs -- when to read: inspect named Three.js objects in a private Playwright scene
