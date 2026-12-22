@@ -96,8 +96,11 @@ not type or switch apps during the run. Check for a leftover test process
 on interruption. Use one worker and keep traces, reports and audio private.
 
 Copy [component-speech](../tests/component-speech/reader.spec.mjs)'s folder
-beside the provisioned component-regression copy. From component-speech
-run these commands in a fresh PowerShell session.
+beside the provisioned component-regression copy. Use a disposable AgentHub
+checkout or preserve its layout in a private directory. Both packages belong
+under `skills/design-with-ai/tests/`. Include the same revision of
+`lib/spawn.mjs` at the copy root for hidden, shell-free PowerShell calls.
+Run these commands from component-speech in a fresh PowerShell session.
 
 ~~~powershell
 npm ci --ignore-scripts --no-audit --no-fund

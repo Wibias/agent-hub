@@ -1,13 +1,12 @@
 import { withGuidepup } from '@guidepup/playwright'
-import { execFileSync } from 'node:child_process'
+import { execFileSync } from '../../../../lib/spawn.mjs'
 import { resolve } from 'node:path'
 
 if (process.platform !== 'win32' || process.env.DWA_NVDA !== '1') {
   throw Error('Run only on an isolated interactive Windows desktop with DWA_NVDA=1')
 }
 execFileSync('pwsh.exe', ['-NoProfile', '-Command',
-  "if (Get-Process -Name nvda -ErrorAction SilentlyContinue) {throw 'NVDA is already in use'}"],
-{ windowsHide: true })
+  "if (Get-Process -Name nvda -ErrorAction SilentlyContinue) {throw 'NVDA is already in use'}"])
 process.env.GUIDEPUP_SCREEN_READERS_PATH = resolve(import.meta.dirname, 'assets')
 const baseURL = 'http://127.0.0.1:4197/motion/'
 export default withGuidepup({

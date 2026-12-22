@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync } from '../../../../lib/spawn.mjs'
 import { nvdaTest } from '@guidepup/playwright'
 import { expect } from '@playwright/test'
 
@@ -17,7 +17,7 @@ function checkWindow(activate = false) {
       if ([DateTime]::UtcNow -gt $deadline) { throw 'Focus the DWA reader test window' }
       Start-Sleep -Milliseconds 250
     }
-  `], { windowsHide: true })
+  `])
 }
 
 const test = nvdaTest.extend({
