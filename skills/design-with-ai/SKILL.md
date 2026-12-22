@@ -153,6 +153,7 @@ other conditional resources.
 - `references/verification-contract.md`: product evidence and completion.
 
 <!-- eval:references -->
+- scripts/contact-clip.mjs -- when to read: Play a fitted two-foot and hand hold on a moving platform in Three.js.
 - references/godot-traversal.md -- when to read: Check the optional ItsAshn GDScript motion database in a Windows Godot release export.
 - scripts/godot-traversal.gd -- when to read: prepare an isolated GDScript motion library for a Godot test
 - references/character-traversal.md -- when to read: Can my Three.js player jump up a low step or climb a fixed ledge without hitting the ceiling?

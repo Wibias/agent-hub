@@ -99,3 +99,5 @@ audio. The original study rig uses millimetres. Frames 128–139 at 6 fps
 gave 51.09 px median, 81.00 px p95 and 176 of 180 predictions rightward on
 cam_1, seven low-confidence points. Expected exit 3. Keep this as timing
 evidence only. The discrepancy alone cannot identify a faulty lens.
+
+For a stopped audit, [separate timing, projection bias and low confidence](camera-diagnosis.md) before considering a new capture.

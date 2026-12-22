@@ -20,5 +20,13 @@
   },
   "name": "component-regression-lab",
   "type": "module",
-  "private": true
+  "private": true,
+  "scripts": {
+    "motion:serve": "vite --host 127.0.0.1 --port 4173 --strictPort",
+    "motion:test": "playwright test -c motion/playwright.config.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "framesheet": "0.3.0"
+  }
 }

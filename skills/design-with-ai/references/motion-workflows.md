@@ -129,3 +129,5 @@ leaks require `motion-optimize` and runtime profiling. Conversely,
 
 For spring/easing decisions, `spring-decision.md`, `motion-systems.md`, and
 `standards.md` are supporting references inside this same skill.
+
+For a reproducible Motion dialog defect, use [component regression](component-regression.md#test-motion-and-speech) to separate sampled pixels, real-time interruption and screen reader output.

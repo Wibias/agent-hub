@@ -32,3 +32,35 @@ For a grip that turns into a throw or drop, hand the measured anchor to
 [interactive physics](physics-simulation.md). Check the transfer at full speed.
 
 For changing gait, a directed elbow, finger closure or a transfer between two actors, use [walking and grasping](procedural-locomotion.md).
+
+## Replay a baked hold
+
+For a fixed interval on a moving support, prepare the rig-specific
+[source and fitted take](../../video-production/references/full-body-contacts.md)
+offline. Use the same rigid, unit-scale hierarchy with unique bone names
+and a stationary parent above the sampled root. Keep the platform on the
+same clock. Supply the original ordered JSON and checked output to
+[contact-clip.mjs](../scripts/contact-clip.mjs) beside the project's Three.js.
+
+~~~js
+import { AnimationMixer, LoopOnce } from 'three'
+import { contactClip } from './scripts/contact-clip.mjs'
+const clip = contactClip(actor, source, fit)
+const mixer = new AnimationMixer(actor)
+const action = mixer.clipAction(clip).setLoop(LoopOnce, 1)
+action.clampWhenFinished = true
+action.play()
+mixer.setTime(frameIndex / source.fps)
+~~~
+
+The adapter checks the supplied anchors at source times, converts root
+world transforms to parent space and binds local tracks by UUID. Use this
+instance only. Stop competing tracks on these bones, preserve other channels
+and check seams when handing control back. Refit after a rig, world path or
+timing change. For unpredictable motion use live IK. Python stays offline.
+
+Recheck the sampled and interpolated skin for relative stance velocity,
+floor penetration, wrist error, rail clearance and edge stretch. The Windows
+trial used Three.js 0.187.0 and two proportions of the traversal fixture.
+Run `node --test tests/contact-clip.test.mjs` with the adapter under scripts
+in an isolated Three.js project to check a rotated parent and stale goals.

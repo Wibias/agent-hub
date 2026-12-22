@@ -167,6 +167,10 @@ the final render when a final render was requested and the renderer is available
 ## References
 
 <!-- eval:references -->
+- references/camera-diagnosis.md -- when to read: Diagnose a large projection error on my unused camera without adjusting the frozen take.
+- scripts/camera-diagnosis.py -- when to read: Diagnose a large projection error on my unused camera without adjusting the frozen take.
+- references/full-body-contacts.md -- when to read: Keep both feet and one hand anchored to a moving platform in a sampled film take.
+- scripts/fit_contacts.py -- when to read: Keep both feet and one hand anchored to a moving platform in a sampled film take.
 - references/blendqueue.md -- when to read: Test a paused Blender CPU preview with a local BlendQueue worker on Windows.
 - scripts/blendqueue.py -- when to read: inspect a private scene and check a single local queue restart
 - references/motion-quality.md -- when to read: Before fitting my motion capture, identify likely swapped limbs and short tracking gaps.

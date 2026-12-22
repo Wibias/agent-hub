@@ -58,6 +58,8 @@ Choose a specialist source only for its actual job.
 | A native Windows C++ lens or cut study | [C++ Motion Guide](cpp-motion-guide.md) for a silent local preview. |
 | Resume an interrupted UHD Cycles shot on my NVIDIA card and compare filtered previews. | [Resume a verified Cycles pass sequence](gpu-rendering.md) |
 | Calibrate three fixed cameras and check a recorded marker take in an unused view. | [Calibrate fixed cameras and check an unused view](multicamera-calibration.md) |
+| Diagnose a large projection error on my unused camera without adjusting the frozen take. | [Camera diagnosis](camera-diagnosis.md) |
+| Keep both feet and one hand anchored to a moving platform in a sampled film take. | [Whole-body hold](full-body-contacts.md) |
 | Before fitting my motion capture, identify likely swapped limbs and short tracking gaps. | [Review 3D markers before fitting contacts](motion-quality.md) |
 | Test a paused Blender CPU preview with a local BlendQueue worker on Windows. | [Interrupt a local Blender preview](blendqueue.md) |
 | A pair with unknown timing or camera geometry | [Prepare stereo footage](stereo-prep.md) before two-view capture. |

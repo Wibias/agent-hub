@@ -84,3 +84,5 @@ Tested PyPI CPython 3.14 win_amd64 wheels, SHA-256 from the install report.
 Retain wheel notices for bundled components including OpenBLAS, LAPACK and
 the GCC runtime (GPL-3.0-or-later with GCC-exception-3.1). No weights,
 inference service or footage are needed for the helper or tests.
+
+For simultaneous holds on a sampled rig, [fit the whole tree](full-body-contacts.md) after mapping the clip. Verify the receiving skin again.

@@ -1,0 +1,10 @@
+{
+  "name": "component-speech",
+  "private": true,
+  "dependencies": {
+    "@guidepup/guidepup": "0.41.1",
+    "@guidepup/playwright": "0.22.0",
+    "@guidepup/setup": "0.30.0",
+    "@playwright/test": "1.66.1"
+  }
+}

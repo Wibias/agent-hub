@@ -64,3 +64,67 @@ node node_modules/storybook/dist/bin/dispatcher.js dev --host 127.0.0.1 --port 6
 Use only the trusted fixture in a private working directory. Vitest allows screenshot writes through its local test API on loopback. Keep ports 61991, 61992 and 61994 private. These synthetic checks run with reduced motion. Verify full motion and real component behavior in the target application.
 
 On a provisioned Windows host, the optional fixture under `$HOME/AppData/Local/AgentHub/design-tools/field/ui` includes the locked dependencies. Compare the fixture and helpers against this skill before reuse. Use a private copy for captures. Skip installation when the exact dependencies are already available.
+
+## Test motion and speech
+
+Run the [Motion dialog lab](../tests/component-regression/motion/README.md)
+in a fresh copy of the complete component-regression package. Keep its
+motion folder beside package.json. Retain the existing reduced-motion story
+checks. For product work use a separate reviewed baseline for each OS, font
+set, viewport and browser. Adapt the target, trigger and accepted path to
+the component. Never approve a changed baseline automatically.
+
+[Framesheet](https://github.com/phil65/framesheet) 0.3.0 (MIT, bundled
+Aileron font CC0) samples a paused Web Animation in Chromium. For JS-driven
+frames call prepare(page) before navigation and verify the actual clock
+advanced. Inspect the intermediate images, endpoints and heatmap. In a
+separate live run interrupt the entrance, reopen, exercise reduced motion,
+check focus and inspect real frame timing. Pixel identity cannot establish
+smoothness or visual quality. The test dependencies run trusted JS and
+download browser binaries during setup. Keep Vite and evidence private.
+
+### Optional real NVDA pass on Windows x64
+
+Use only a dedicated interactive session with Chrome, PowerShell 7 and
+Node 24. Close sensitive windows. Guidepup controls a desktop-wide screen
+reader, can quit another NVDA instance and reads speech including unrelated
+focus changes. The test refuses an existing NVDA and checks the Chrome foreground window
+before reader startup. If activation fails, select the exact DWA reader
+window printed by the test within two minutes. The test sends dialog keys
+through Playwright and logs only fixture matches. Do
+not type or switch apps during the run. Check for a leftover test process
+on interruption. Use one worker and keep traces, reports and audio private.
+
+Copy [component-speech](../tests/component-speech/reader.spec.mjs)'s folder
+beside the provisioned component-regression copy. From component-speech
+run these commands in a fresh PowerShell session.
+
+~~~powershell
+npm ci --ignore-scripts --no-audit --no-fund
+if ($LASTEXITCODE) { throw 'Reader packages unavailable' }
+$env:GUIDEPUP_SCREEN_READERS_PATH = Join-Path $PWD 'assets'
+./node_modules/.bin/guidepup.cmd install nvda
+if ($LASTEXITCODE) { throw 'Reader unavailable' }
+$env:DWA_NVDA = '1'
+./node_modules/.bin/playwright.cmd test --reporter=list
+~~~
+
+Review [Guidepup](https://github.com/guidepup/guidepup) and
+[its Playwright fixture](https://github.com/guidepup/guidepup-playwright)
+(MIT) and verify the portable [NVDA](https://github.com/guidepup/nvda)
+archive (GPL-2.0-or-later with exceptions) against the installed package's
+manifest before use. The 0.41.1 trial used 0.2.1-2026.3.2 with SHA-256
+`870e6db7d4b81996907f8f84ca6e546c52a72796bbc2273c7c2ed541d4cdc00d`.
+Retain third-party notices. Setup downloads code. NVDA usage statistics
+and update checks were off in this portable configuration. Vite uses
+loopback port 4197 and Guidepup uses a local relay. Check network and
+telemetry settings separately for each browser.
+
+Require actual speech for the opener, dialog title followed by the close control and
+opener after Escape. Compare with DOM focus. Missing speech or lost
+foreground blocks verification. This checks captured speech text in one
+configuration. REVIEW flags repeated titles separately. Check the focus
+and browse context before treating a repeat as a defect. A passing order
+check leaves this review open.
+The strings alone do not prove which utterances reached the speakers.
+Verify other readers, locales and products separately.
