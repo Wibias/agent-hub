@@ -39,7 +39,12 @@ Keep any reuse rationale in the existing decision, not a new inventory.
 
 - NONE: evidence establishes no visible impact.
 - LOW: isolated mechanical defect with sound inspected composition and known
-  affected scope. Fix directly and verify the actual state and context.
+  affected scope (`ISOLATED_MECHANICAL`), or one more element of an existing
+  group (`MATCHING_ADDITION`): same component and behavior as its neighbours,
+  sound inspected composition, and no new control type, layout, dependency
+  between controls or shared-component change. If any of that is missing or
+  unclear, use the higher risk. Make the change directly and verify the actual
+  state and context.
 - MEDIUM: meaningful control grammar, asset presentation, composition,
   interaction, motion or shared-consumer change.
 - HIGH: new surface/overlay/primary interaction, weak composition, structural

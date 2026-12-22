@@ -241,6 +241,7 @@ Profile depth:
 
 - **quick**: one component or bounded route section, one critique pass, targeted
   browser check, no IA changes.
+  Use the steps in `SKILL.md`, Finish a visible change, as the checklist.
 - **standard**: named route/flow, complete applicable quality stack, desktop and
   mobile verification.
 - **deep**: use only for systemic visual debt where the product model remains

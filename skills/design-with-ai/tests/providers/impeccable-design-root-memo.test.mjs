@@ -191,6 +191,7 @@ test("pre-existing fallback directories invalidate memoized roots when DESIGN.md
         "new " + rel + " policy must override the memoized outer DESIGN.md");
       assert.notStrictEqual(updated, inherited);
       // A disappearance must not retain an obsolete parsed contract.
+      advanceDirectorySignature(fallback);
       fs.unlinkSync(inner);
       const restored = loadDesignSystemForTarget(page, { cache });
       assert.equal(restored?.sourcePath, join(project, "DESIGN.md"));
@@ -224,6 +225,7 @@ test("sibling cache refresh cannot silently revalidate stale descendant resoluti
       "an ancestor signature refreshed by a sibling must not validate stale older roots");
     assert.equal(cache.get(olderKey)?.dir, resolve(source));
 
+    advanceDirectorySignature(source);
     fs.unlinkSync(join(source, "package.json"));
     const recovered = loadDesignSystemForTarget(older, { cache });
     assert.equal(recovered?.sourcePath, join(project, "DESIGN.md"),
