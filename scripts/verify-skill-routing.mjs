@@ -2,6 +2,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { DISCOVERY_COMMAND, executedByWorkflow, loadRepoCoverage } from "./dwa-ci-suites.mjs";
 
 const root = process.cwd();
 const casesPath = resolve(root, "skills/design-with-ai/tests/evals/cases.jsonl");
@@ -520,15 +521,30 @@ function assertReleaseGovernanceWorkflowContract() {
     "pull_request:",
     "- main",
     "contents: read",
-    "Test source anti-slop calibration matrix",
-    "Test rendered design calibration matrix",
-    "Test unified taste evidence receipt",
     "Run design skill local structural validator",
     "Require generated index to be current",
     "git diff --exit-code",
+    DISCOVERY_COMMAND,
   ]) {
     if (!release.includes(token))
       throw new Error(`release governance workflow missing token: ${token}`);
+  }
+  const dwaStart = release.indexOf("\n  dwa-unit:");
+  const dwaEnd = release.indexOf("\n  memory-foundation:");
+  if (dwaStart === -1 || dwaEnd <= dwaStart)
+    throw new Error("release governance workflow is missing the dwa-unit job");
+  const dwaUnit = release.slice(dwaStart, dwaEnd);
+  if (!dwaUnit.includes(DISCOVERY_COMMAND))
+    throw new Error(`dwa-unit must run ${DISCOVERY_COMMAND}`);
+  const coverage = loadRepoCoverage(root);
+  const routing = coverage.workflows.get(".github/workflows/verify-skill-routing.yml");
+  for (const file of [
+    "skills/design-with-ai/tests/source-calibration.test.mjs",
+    "skills/design-with-ai/tests/render-calibration.test.mjs",
+    "skills/design-with-ai/tests/taste-evidence-receipt.test.mjs",
+  ]) {
+    if (!existsSync(resolve(root, file)) || !executedByWorkflow(routing, file, coverage.skips))
+      throw new Error(`dwa-unit no longer executes ${file}`);
   }
   if (release.includes("contents: write") || /\bgit\s+push\b/.test(release))
     throw new Error("release governance workflow must remain read-only");

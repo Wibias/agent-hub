@@ -1,0 +1,17 @@
+{
+  "skills/design-with-ai/tests/component-regression/helpers.test.mjs": "Local design-token project. It needs dtcg-lint.config.json and tokens/ that are not in this repo, and it invokes scripts/component-token-lint.mjs relative to the working directory.",
+  "skills/design-with-ai/tests/component-regression/verify-matrix.mjs": "Browser matrix. It reads local vitest capture reports at captures/vitest/matrix.json and captures/vitest/a11y.json.",
+  "skills/design-with-ai/tests/impeccable-engine-rust-live-native.test.mjs": "Live native engine. It requires IMPECCABLE_TEST_ENGINE_PATH and is executed by .github/workflows/verify-impeccable-engine.yml.",
+  "skills/design-with-ai/tests/test_godot_motion.py": "Windows Godot native motion fixtures.",
+  "skills/design-with-ai/tests/test_godot_traversal.py": "Windows Godot native traversal fixtures.",
+  "skills/design-with-ai/tests/test_material_export.py": "Optional Windows material pipeline. It imports Pillow, which Ubuntu CI does not install.",
+  "skills/design-with-ai/tests/verify-animation-controller.mjs": "Requires an extracted KinemIQ v1.0 directory and the optional three package.",
+  "skills/design-with-ai/tests/verify-character-traversal.mjs": "Requires the optional three package and a local traversal fixture directory.",
+  "skills/design-with-ai/tests/verify-gameplay-world.mjs": "Requires WORLD_ARTIFACTS garden layout JSON that is not in this repo.",
+  "skills/design-with-ai/tests/verify-house-world.mjs": "Requires navcat, the optional three package, and a local house glTF.",
+  "skills/design-with-ai/tests/verify-kinemiq.mjs": "Opt-in Windows KinemIQ rig probe. It requires the three package and a local GLB archive.",
+  "skills/design-with-ai/tests/verify-scene-effects.mjs": "Requires the optional three package, which Ubuntu CI does not install.",
+  "skills/design-with-ai/tests/verify-static-tiles.mjs": "Requires a Windows native tile runtime and an installed Chrome executable.",
+  "skills/design-with-ai/tests/verify-webgl-effects.mjs": "Requires esbuild, playwright-core, and an installed Chrome executable.",
+  "skills/design-with-ai/tests/workflow-handoff-browser.test.mjs": "Requires an installed Chrome and a Playwright transport (CHROME_PATH and DWA_PLAYWRIGHT_ROOT). It is executed by .github/workflows/verify-dwa-reference-evidence.yml."
+}
