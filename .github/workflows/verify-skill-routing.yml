@@ -180,8 +180,8 @@ jobs:
         run: node --test knowledge/design-guidance/tests/*.test.mjs
       - name: Check design-with-ai CI suite contract
         run: node --test tests/ci/dwa-ci-contract.test.mjs
-      - name: Provision CSS probes for the runner's preinstalled Chrome
-        run: npm install --prefix skills/design-with-ai --no-save --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.66.1 chrome-devtools-mcp@1.17.0
+      - name: Install browser probes and NPC test dependencies
+        run: npm install --prefix skills/design-with-ai --no-save --ignore-scripts --no-audit --no-fund --package-lock=false playwright@1.66.1 chrome-devtools-mcp@1.17.0 fast-check@5.0.1 goap-minimal@1.0.0
       - name: Test design-with-ai suites
         run: node scripts/run-dwa-ci-tests.mjs
   memory-foundation:
