@@ -81,18 +81,22 @@ test('Escape reverses from the current position', async ({ page }) => {
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => {
     const [opening] = document.querySelector('dialog').getAnimations();
-    return opening?.currentTime > 180 && opening.currentTime < 330;
+    if (!(opening?.currentTime > 180 && opening.currentTime < 330)) return false;
+    opening.pause();
+    return true;
   }, null, { timeout: 2000 });
   await dialog.evaluate(element => {
     window.reversePath = [];
     element.addEventListener('cancel', () => {
+      const [opening] = element.getAnimations();
+      opening.play();
       function record() {
         if (!element.open) return;
         window.reversePath.push(element.getBoundingClientRect().top);
         requestAnimationFrame(record);
       }
       record();
-    }, { once: true });
+    }, { once: true, capture: true });
   });
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

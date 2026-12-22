@@ -29,5 +29,8 @@ changed baseline fails the test. Browser builds and fonts can affect pixels.
 
 The live projects sample position and focus on real animation frames in Chromium,
 Firefox and WebKit. Each checks both clean runs, both motion faults, reduced
-motion, interrupted reopening and both focus faults. These synthetic checks
+motion, interrupted reopening and both focus faults. The reversal test pauses
+the entrance mid-flight until Escape reaches the dialog, then resumes it in
+the capture phase to keep driver latency out of the measured path.
+These synthetic checks
 do not establish screen reader speech or product acceptance.
