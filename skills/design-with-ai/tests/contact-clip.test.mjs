@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 
 test('plays world anchors under a rotated parent and rejects stale targets', async t => {
-  try { import.meta.resolve('three') } catch {
+  try { void import.meta.resolve('three') } catch {
     return t.skip('Requires the optional Three.js project')
   }
   const { AnimationMixer, Bone, Group, LoopOnce, Vector3 } = await import('three')

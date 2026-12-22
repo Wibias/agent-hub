@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 // Run this optional integration test from a project provisioned as in UPSTREAM.md.
 test('held body becomes dynamic and absolute camera seeks survive a rewind', async t => {
   for (const name of ['three', 'camera-controls', '@dimforge/rapier3d-deterministic-compat']) {
-    try { import.meta.resolve(name) } catch {
+    try { void import.meta.resolve(name) } catch {
       return t.skip('Requires the optional local simulation packages')
     }
   }
