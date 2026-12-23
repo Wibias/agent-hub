@@ -14,8 +14,8 @@ test('Hosted Dot diagnostic cannot derive a grant from caller-controlled workspa
   const observed = JSON.parse(result.stdout);
   assert.equal(observed.host, 'dot');
   assert.equal(observed.diagnosticOnly, true);
-  assert.equal(observed.workspaceAuthority.status, 'blocked');
-  assert.equal(observed.workspaceAuthority.reason, 'host_write_grant_integration_unavailable');
+  assert.equal(observed.workspaceAuthority.status, 'not-assessed');
+  assert.equal(observed.workspaceAuthority.reason, 'diagnostic_does_not_inspect_effective_host_scope');
   assert.equal(observed.codexStopEnforcement, 'not-established');
   assert.doesNotMatch(result.stdout, /writable_roots/);
 });
