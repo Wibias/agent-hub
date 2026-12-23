@@ -225,3 +225,32 @@ that workspace authority was not assessed; it does not decide whether the
 current platform permits the requested operation. See the [DWA write
 authority rules](../skills/design-with-ai/references/hard-invariants.md#write-authority)
 for ordinary in-scope work. Codex Stop is not established by this diagnostic.
+
+### Publication guard
+
+`scripts/claude-publication-guard.mjs` is a Claude Code `PreToolUse` hook. In
+repositories whose `origin` belongs to `--owner`, it denies direct `git push`
+and `gh pr create` and names the `github-delivery` route to use instead. The
+broker `skills/github-delivery/scripts/github-mutate.mjs` passes. A command
+whose repository cannot be resolved is denied.
+
+`setup-claude-host.mjs` does not register it. Add this group to
+`hooks.PreToolUse` in `~/.claude/settings.json`; the part after `||` still
+blocks publishing when the script is missing from the current Hub checkout:
+
+```json
+{
+  "matcher": "Bash|PowerShell|mcp__Windows-MCP__PowerShell|mcp__Desktop_Commander__start_process|mcp__terminal__run_in_terminal",
+  "hooks": [
+    {
+      "type": "command",
+      "command": "node \"<hub>/scripts/claude-publication-guard.mjs\" --owner <github-owner> || { ! grep -qE 'push|pr +(create|new)' || { echo 'The publication guard script did not run, so publishing is blocked. Tell the user.' >&2; exit 2; }; }",
+      "timeout": 30
+    }
+  ]
+}
+```
+
+It cannot see pushes outside Claude Code, inside script files or Git aliases,
+through other tools such as GitHub connectors, or typed into an already running
+process.
