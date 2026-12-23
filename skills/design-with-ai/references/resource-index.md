@@ -138,7 +138,7 @@ consumer contracts, not instructions to run a product workflow:
 - references/direct-manipulation.md -- when to read: direct drag/swipe/throw/reorder/sheet gesture mechanics
 - references/durable-design-contract.md -- when to read: explicit multi-surface design-system/design-contract persistence
 - references/taste-correction-retention.md -- when to read: explicit approved design-taste correction retention workflow
-- references/premise-challenge.md -- when to read: modifying visible work before production edits, across all risk levels and profiles
+- references/premise-challenge.md -- when to read: full workflows and structural compact-route work before production edits; other compact-route work before a push
 - references/scene-composition.md -- when to read: first for open creative work (including non-spatial); also meaningful representation, spatial/camera/scene or substantive asset decisions
 - references/scene-construction.md -- when to read: exploring, building or diagnosing a spatial relationship, or studying a camera or medium decision
 - references/critique-protocol.md -- when to read: image capability/early critique section for a visual study; applicable full independent review for structural selection or final acceptance
@@ -157,7 +157,7 @@ consumer contracts, not instructions to run a product workflow:
 - references/motion-performance.md -- when to read: motion-optimize
 - references/motion-vocabulary.md -- when to read: motion-name
 - references/autonomous-repair-loop.md -- when to read: improve-existing modifying work after baseline/ledger freeze and before source edits
-- references/verification-contract.md -- when to read: modifying workflows before completion
+- references/verification-contract.md -- when to read: full workflows before completion; on the compact route before a push
 - references/durable-findings-ledger.md -- when to read: existing UI modifying work before editing and final ledger reconciliation
 - references/codex-stop-enforcement.md -- when to read: configuring/troubleshooting Codex Stop hooks only
 - tests/evals/cases.jsonl -- when to read: before skill evaluation

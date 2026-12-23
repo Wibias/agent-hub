@@ -8,7 +8,9 @@ description: >-
 
 Design the requested experience, not just the first defect you can fix.
 Resolve the actual surface, audience/job and authorized outcome. If a material
-target is missing or ambiguous, ask before loading workflow references. Read
+target is missing or ambiguous, ask before loading workflow references. For
+anti-slop detector or registry maintenance the named signal is the target; do
+not ask for a product surface. Read
 `references/hard-invariants.md` before acting. Preserve product behavior,
 accessibility, security, explicit design locks and write authority; existing
 layouts, components and assets are not locks on their own.
@@ -42,8 +44,15 @@ it as unverified.
 
 ## Finish a visible change
 
-1. **Before editing**, capture the current surface. If the project has
-   `.design-with-ai/findings-ledger.json`, check its open findings for it.
+1. **Before editing**, capture the current surface. A new surface has none:
+   record that and inspect the adjacent product context instead. If the project
+   has `.design-with-ai/findings-ledger.json`, check its open findings for it.
+   For a redesign, a new surface, or a change to composition, control types,
+   interaction, motion or a shared component, read
+   `references/premise-challenge.md` now and classify the risk. MEDIUM or HIGH
+   needs its pre-edit checkpoint before production edits: the receipt in step 5
+   requires that decision and an independent review, and neither can be
+   backdated.
 2. **After the last edit**, look at the running result: at least two states or
    sizes, including the one most likely to break.
 3. Walk `references/anti-slop-gates.md` against the rendered result and fix what
