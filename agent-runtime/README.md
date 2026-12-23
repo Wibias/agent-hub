@@ -213,3 +213,15 @@ lock reset, or new approval is implied. Alternate homes still require correctly
 configured and trusted hooks. Per-home isolation is not a security sandbox.
 
 Optional read-only Raycast shortcuts: [scripts/raycast](../scripts/raycast/README.md).
+
+
+### Hosted Dot
+
+Run `node scripts/inspect-agent-runtime.mjs --host dot` for the diagnostic.
+The result is not a permission check and never grants writes. Computer
+attachment, project registration, and worktree attachment are distinct from
+a write grant for the active session. When the host does not explicitly
+provide and enforce that grant for the intended target, stop before editing
+the target or starting its evidence cycle. Codex Stop is not established by
+selecting this diagnostic. Use the existing authorized host workflow if one
+is available; do not copy workspace policy or infer a grant from local files.

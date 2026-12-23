@@ -1,6 +1,18 @@
 {
   "version": 1,
   "hosts": {
+    "dot": {
+      "displayName": "Hosted Dot",
+      "adapter": {
+        "configRenderer": "unsupported",
+        "note": "The Hosted Dot diagnostic does not establish worktree write authority or Codex Stop enforcement."
+      },
+      "workspaceAuthority": {
+        "status": "blocked",
+        "reason": "host_write_grant_integration_unavailable",
+        "requiredEvidence": "The active host must confirm a current write grant for the exact target in this session and enforce it on the executor."
+      }
+    },
     "cursor": {
       "displayName": "Cursor",
       "reviewed": "2026-09-04",
