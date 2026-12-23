@@ -114,7 +114,9 @@ These add to the compact route unless the row names a command of its own.
 | `learn-design-taste` | `references/taste-correction-retention.md`, only for explicit persistence. |
 | Explicit `impeccable <verb>` (including legacy command aliases) | `references/impeccable-routes.md`. Internal `internal/impeccable` is not a separate skill; casual praise does not invoke it or authorize engine use. |
 | Actual post-edit scope reconciliation or protected consumer enrollment | `references/post-edit-acceptance.md`; `references/authority-coordinator.md` only for requested protected authority maintenance. |
-| Design canvas, Storybook, tokens, Rive, 3D assets, game engines, pixel art, browser diagnosis | The matching [optional tool route](references/optional-design-tools.md). |
+| UI copy that is wrong or does not help the user recover; interviews, support tickets or other user research that must shape a UI decision | `references/ux-copy-research-evidence.md`. |
+| Design canvas, Storybook, tokens, Rive, 3D assets, game engines, pixel art | The matching [optional tool route](references/optional-design-tools.md). |
+| Browser diagnosis that existing traces, tests or captures cannot answer | The matching [optional tool route](references/optional-design-tools.md). Otherwise use the evidence already there. |
 | Specific inspiration, evidence or a technique | Creative Library via `references/reference-library.md`. |
 | DWA detector or registry maintenance, or any resource not named here | `references/resource-index.md`. |
 
@@ -142,7 +144,7 @@ Read by task, not as a startup checklist.
 - `references/anti-slop-gates.md`: review of the rendered result.
 - `references/design-methods.md`: ownership when the route is unclear.
 - `references/verification-contract.md`: evidence for full workflows and pushes.
-- `references/resource-index.md`: every other reference, script and test.
+- `references/resource-index.md`: specialist references, scripts and tests not named above.
 
 <!-- eval:references -->
 - references/hard-invariants.md -- when to read: after target resolution and before acting on any design-with-ai workflow

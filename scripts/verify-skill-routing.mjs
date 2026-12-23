@@ -675,6 +675,7 @@ function assertCompactRouteContract() {
   };
   const route = between("## Default: the compact route", "## Finish a visible change");
   const finish = between("## Finish a visible change", "## Choose the entry");
+  const other = between("## Route other work only when it applies", "## Reference map");
   const required = [
     [route, "Use this for every ordinary request:"],
     [route, "**Redesign or new surface:** leave this route before production edits"],
@@ -684,6 +685,8 @@ function assertCompactRouteContract() {
     [finish, "5. **Before a push**"],
     [finish, "`references/hard-invariants.md`, `references/premise-challenge.md` and `references/verification-contract.md`"],
     [finish, "change-receipt.mjs record"],
+    [other, "or other user research that must shape a UI decision | `references/ux-copy-research-evidence.md`."],
+    [other, "| Browser diagnosis that existing traces, tests or captures cannot answer |"],
     [read("references/hard-invariants.md"), "HIGH risk, a redesign and a new surface leave the route"],
   ];
   for (const [text, phrase] of required)

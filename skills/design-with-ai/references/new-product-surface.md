@@ -18,6 +18,7 @@
   icon-family/utility decision.
 - Structural approach documented; apply `premise-challenge.md` before
   production edits for all profiles (new surfaces are HIGH risk); for `deep`, 2–3 approaches compared and one chosen with evidence.
+- One named direction shown to the user and approved before production edits. Delegation lets the agent choose what to propose; it is not that approval.
 - Visual-world specificity verdict recorded; deep compares at least two
   distinct visual worlds separately from structural approaches.
 - Role-to-treatment map recorded for materially different content jobs; shared visual language does not imply identical component treatment.
