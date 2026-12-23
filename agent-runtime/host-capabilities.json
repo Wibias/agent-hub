@@ -8,9 +8,9 @@
         "note": "The Hosted Dot diagnostic does not establish worktree write authority or Codex Stop enforcement."
       },
       "workspaceAuthority": {
-        "status": "blocked",
-        "reason": "host_write_grant_integration_unavailable",
-        "requiredEvidence": "The active host must confirm a current write grant for the exact target in this session and enforce it on the executor."
+        "status": "not-assessed",
+        "reason": "diagnostic_does_not_inspect_effective_host_scope",
+        "requiredEvidence": "The active platform must authenticate and enforce current session write scope covering the canonical target and all actual mutation paths."
       }
     },
     "cursor": {

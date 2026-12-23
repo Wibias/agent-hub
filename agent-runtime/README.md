@@ -220,8 +220,8 @@ Optional read-only Raycast shortcuts: [scripts/raycast](../scripts/raycast/READM
 Run `node scripts/inspect-agent-runtime.mjs --host dot` for the diagnostic.
 The result is not a permission check and never grants writes. Computer
 attachment, project registration, and worktree attachment are distinct from
-a write grant for the active session. When the host does not explicitly
-provide and enforce that grant for the intended target, stop before editing
-the target or starting its evidence cycle. Codex Stop is not established by
-selecting this diagnostic. Use the existing authorized host workflow if one
-is available; do not copy workspace policy or infer a grant from local files.
+effective write permission for the active session. The diagnostic reports
+that workspace authority was not assessed; it does not decide whether the
+current platform permits the requested operation. See the [DWA write
+authority rules](../skills/design-with-ai/references/hard-invariants.md#write-authority)
+for ordinary in-scope work. Codex Stop is not established by this diagnostic.

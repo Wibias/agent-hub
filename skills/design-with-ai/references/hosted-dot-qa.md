@@ -25,4 +25,6 @@ authentic, current, session-bound host grant for the exact target. A genuine
 platform approval limited to one command on one target covers only that
 operation, not later writes or a persistent workspace grant. A self-authored
 receipt, caller flag, Git path or successful file write is not such evidence.
-Without an independently verifiable integration, stay read-only.
+This command is always read-only. It neither grants nor denies ordinary
+local editing elsewhere in the session. For independently established,
+host-enforced in-scope work, follow the [write authority rules](hard-invariants.md#write-authority).
