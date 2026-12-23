@@ -13,11 +13,11 @@ import { parseShell } from "./lib/shell-words.mjs";
 
 const TOOLS = new Set(["Bash", "PowerShell", "mcp__Windows-MCP__PowerShell",
   "mcp__Desktop_Commander__start_process", "mcp__terminal__run_in_terminal"]);
-const MENTIONS_PUBLISHING = /\bpush\b|\bpr\b|\/pulls\b/i;
+const MENTIONS_PUBLISHING = /\bpush\b|\bsend-pack\b|\bpr\b|\/pulls\b/i;
 const SKILL = fileURLToPath(new URL("../skills/github-delivery", import.meta.url)).replaceAll("\\", "/");
 
 const PREFIXES = new Set(["if", "then", "else", "elif", "do", "while", "until", "!", "time", "command", "exec",
-  "builtin", "nohup", "sudo", "env", "winpty", "rtk", "proxy", "timeout", "xargs", "nice", "stdbuf"]);
+  "builtin", "coproc", "nohup", "sudo", "env", "winpty", "rtk", "proxy", "timeout", "xargs", "nice", "stdbuf"]);
 const REPO_ENVIRONMENT = /^(?:\$env:)?(?:GIT_DIR|GIT_WORK_TREE|GH_REPO)(?:=|$)/i;
 const LOCATION = new Set(["cd", "chdir", "sl", "set-location", "pushd", "push-location"]);
 
@@ -50,7 +50,9 @@ function withoutPrefixes(input, context) {
       words.shift();
     } else if (PREFIXES.has(first.text)) {
       words.shift();
-      while (words.length && /^(-.*|\d+(\.\d+)?[smhd]?)$/.test(words[0].text)) words.shift();
+      while (words.length && /^(-.*|\d+(\.\d+)?[smhd]?)$/.test(words[0].text)) {
+        words.splice(0, words[0].text === "-u" ? 2 : 1);
+      }
     } else break;
   }
   return words;
@@ -76,7 +78,8 @@ function gitAction(words, context) {
       (command.text === "config" && rest.some((word) => /^(remote|url)\./i.test(word.text)))) {
     context.repositoryChanged = true;
   }
-  if (command.text !== "push" && !command.dynamic) return null;
+  const pushes = ["push", "send-pack"].includes(command.text) || (command.text === "subtree" && rest[0]?.text === "push");
+  if (!pushes && !command.dynamic) return null;
   if (rest.some((word) => isFlag(word, "--dry-run", "-n", "--help", "-h"))) return null;
   return { kind: "push", dir, unclear: unclear || command.dynamic, targets: rest.map((word) => word.text) };
 }

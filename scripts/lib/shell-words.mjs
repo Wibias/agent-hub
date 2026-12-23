@@ -104,7 +104,6 @@ export function parseShell(source, flavour = "posix") {
         endWord();
         at += 1;
       } else if (char === escape) {
-        // An escaped line break continues the line.
         const lineBreak = source.slice(at + 1).match(/^\r?\n/)?.[0];
         if (!lineBreak) open().text += next ?? "";
         at += 1 + (lineBreak?.length ?? 1);
