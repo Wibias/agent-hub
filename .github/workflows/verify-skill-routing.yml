@@ -60,6 +60,8 @@ jobs:
         run: node --test tests/public-release/verify-public-release.test.mjs tests/ci/spawn-wrapper.test.mjs tests/ci/git-real.test.mjs
       - name: Test workflow cleanup preview isolation
         run: node --test tests/ci/cleanup-agenthub-workflows.test.mjs
+      - name: Test Claude Code publication guard
+        run: node --test tests/claude-host/*.test.mjs
       - name: Ratchet shared helpers and direct child_process imports
         run: node --test tests/ci/helper-spawn-ratchet.test.mjs
       - name: Test memory ratchet specification
