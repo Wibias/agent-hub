@@ -118,6 +118,7 @@ These add to the compact route unless the row names a command of its own.
 | Design canvas, Storybook, tokens, Rive, 3D assets, game engines, pixel art | The matching [optional tool route](references/optional-design-tools.md). |
 | Browser diagnosis that existing traces, tests or captures cannot answer | The matching [optional tool route](references/optional-design-tools.md). Otherwise use the evidence already there. |
 | Specific inspiration, evidence or a technique | Creative Library via `references/reference-library.md`. |
+| Diagnose whether this skill was found, loaded or followed: an installed copy, a Codex session log, a Stop hook event or a failure that survived earlier DWA passes | `references/activation-debug.md`. The installation or session is the target; no product surface is needed. Product fixes then use their own row. |
 | DWA detector or registry maintenance, or any resource not named here | `references/resource-index.md`. |
 
 Spatial rules, only for such work:

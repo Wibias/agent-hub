@@ -159,6 +159,7 @@ consumer contracts, not instructions to run a product workflow:
 - references/autonomous-repair-loop.md -- when to read: improve-existing modifying work after baseline/ledger freeze and before source edits
 - references/verification-contract.md -- when to read: full workflows before completion; on the compact route before a push
 - references/durable-findings-ledger.md -- when to read: existing UI modifying work before editing and final ledger reconciliation
+- references/activation-debug.md -- when to read: diagnosing whether the skill was found, loaded or followed
 - references/codex-stop-enforcement.md -- when to read: configuring/troubleshooting Codex Stop hooks only
 - tests/evals/cases.jsonl -- when to read: before skill evaluation
 - tests/evals/penpot-cases.jsonl -- when to read: Penpot adapter acceptance and ownership boundaries

@@ -687,6 +687,7 @@ function assertCompactRouteContract() {
     [finish, "change-receipt.mjs record"],
     [other, "or other user research that must shape a UI decision | `references/ux-copy-research-evidence.md`."],
     [other, "| Browser diagnosis that existing traces, tests or captures cannot answer |"],
+    [other, "| `references/activation-debug.md`. The installation or session is the target;"],
     [read("references/hard-invariants.md"), "HIGH risk, a redesign and a new surface leave the route"],
   ];
   for (const [text, phrase] of required)
