@@ -62,11 +62,11 @@ an optional installed candidate.
 For look better / polish / improve UI / less AI without an explicit command:
 
 1. Keep `design-with-ai` as owner.
-2. Route to `improve-existing standard`.
-3. Load `existing-ui-workflows.md`, `core-design-workflow.md`, and the applicable
-   evidence references for the selected profile.
-4. Run the internal quality stack:
-   `Direction -> Baseline -> Craft -> Gate`.
+2. Use the compact route in `SKILL.md`. It does not load the quality stack.
+3. Use `improve-existing standard` with its evidence references and the internal
+   quality stack `Direction -> Baseline -> Craft -> Gate` only when the user names
+   that command or a table row in `SKILL.md` sends you there.
+4. Do not switch to the full workflow only because the task feels important.
 5. Load an internal Impeccable craft reference only when the selected work
    needs it. Do not start its engine or make it a generic prerequisite.
 6. Motion is opt-in. Use a motion route only when requested or when a grounded
@@ -76,9 +76,10 @@ For look better / polish / improve UI / less AI without an explicit command:
    into an unrequested cinematic sequence.
 
 If the product model, surface role, journey, information architecture, or
-content placement appears wrong, do not polish by reflex. Route to
-`redesign-existing`. Use a bounded Intent leaf only for the strategic gap, then
-return its artifact to the visual workflow.
+content placement appears wrong, do not polish by reflex. Treat it
+as a redesign on the compact route, or as `redesign-existing` when that command
+is in use. Use a bounded Intent leaf only for the strategic gap, then return its
+artifact to the visual workflow.
 
 ## Work from the experience
 
@@ -132,7 +133,7 @@ it. Otherwise it returns control instead of guessing or reopening method choice.
 3. If the first render misses the brief, revise the design, not just its finish.
 4. Coherent palette, type, shape, and interaction logic are required; no single
    visual recipe applies to every product.
-5. Look-better runs the full internal quality stack, not one phase alone.
+5. A full workflow runs the whole internal quality stack, not one phase alone.
 6. Strategic UX leaves do not take over visual implementation.
 7. Internal Impeccable playbooks do not rerun completed DWA workflow steps.
 8. Verify the rendered result before claiming modifying UI work complete when

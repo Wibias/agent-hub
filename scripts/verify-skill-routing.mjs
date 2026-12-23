@@ -666,6 +666,13 @@ assertMotionVocabularyContract();
 assertGuidanceCatalogContract();
 
 const d1 = cases.find((row) => row.id === "D1");
+for (const required of ["references/hard-invariants.md","references/anti-slop-gates.md"])
+  if (!d1.expected_resources?.includes(required))
+    throw new Error(`D1 missing compact design resource ${required}`);
+for (const forbidden of ["references/core-design-workflow.md","references/quality-stack.md"])
+  if (!d1.unnecessary_resources?.includes(forbidden))
+    throw new Error(`D1 must keep the full workflow out of the compact default: ${forbidden}`);
+const e1 = cases.find((row) => row.id === "E1");
 for (const required of [
   "references/hard-invariants.md",
   "references/core-design-workflow.md",
@@ -676,8 +683,8 @@ for (const required of [
   "references/baseline-ui.md",
   "references/micro-craft.md",
 ]) {
-  if (!d1.expected_resources?.includes(required))
-    throw new Error(`D1 missing unified design resource ${required}`);
+  if (!e1.expected_resources?.includes(required))
+    throw new Error(`E1 missing unified design resource ${required}`);
 }
 for (const forbidden of ["references/data-visualization.md","references/native-mobile.md","references/design-guidance.md"])
   if (!d1.unnecessary_resources?.includes(forbidden))

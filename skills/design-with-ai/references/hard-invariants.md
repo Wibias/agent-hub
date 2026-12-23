@@ -41,6 +41,13 @@ different tool to bypass it.
 
 ## When the work reaches a decision or production edit
 
+The compact route in `SKILL.md` is the exception to the reads in this section
+and to the `verification-contract.md` read above: its own approval rule and
+finish steps apply. `premise-challenge.md` and `verification-contract.md` are
+then due before a push. Source evidence is due as soon as the user asks for
+research or the work makes an external design claim. Everything else in this
+file applies on every route.
+
 Use the Contract Ledger in `core-design-workflow.md` for binding versus
 negotiable constraints. For all visible production edits, including bounded,
 motion, delegated or provider work, follow the risk and approval requirements
