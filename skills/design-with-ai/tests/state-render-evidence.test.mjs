@@ -24,6 +24,7 @@ import { LENSES, RUBRIC_VERSION, buildExperienceReviewRequest } from '../scripts
 import { initializeLedger, readLedger, makeLedgerBaseline, syncLedger } from '../scripts/findings-ledger.mjs';
 import { decideRepairLoop } from '../scripts/repair-loop-controller.mjs';
 import { runGate, checkProof } from '../scripts/run-iteration-gate.mjs';
+import { verifyHostedDotQa } from '../scripts/verify-hosted-dot-qa.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 function crc32(bytes) {
@@ -428,11 +429,22 @@ test('ordinary local structural completion needs evidence and a separate review,
  const ran=runGate(opts);assert.equal(ran.exitCode,0,JSON.stringify(ran.proof.result));
  const checked=checkProof({...opts,checkProof:f.proof});
  assert.equal(checked.valid,true,JSON.stringify(checked));assert.equal(checked.completionEligible,true);
+ const qa={target:f.source,receipt:f.receipt,baseline,ledger,proof:f.proof};
+ const hosted=verifyHostedDotQa(qa);
+ assert.equal(hosted.qaStatus,'LOCAL_QA_COMPLETE',JSON.stringify(hosted));
+ assert.equal(hosted.hostMutationAuthority,'NOT_ESTABLISHED');
+ assert.equal(hosted.nativeCodexStop,'NOT_VERIFIED');
+ assert.equal(hosted.protectedAcceptance,'NOT_VERIFIED');
+ assert.equal(verifyHostedDotQa({...qa,hostGrant:{status:'ALLOWED'}}).qaStatus,'NOT_VERIFIED');
+ assert.equal(verifyHostedDotQa({...qa,ledger:baseline}).qaStatus,'NOT_VERIFIED');
+ assert.equal(verifyHostedDotQa({...qa,target:f.evidence}).qaStatus,'NOT_VERIFIED');
+ assert.equal(verifyHostedDotQa({...qa,proof:baseline}).qaStatus,'NOT_VERIFIED');
  assert.equal(checked.acceptanceMode,'LOCAL');assert.equal(checked.protectedAcceptance,'NOT_VERIFIED');assert.equal(checked.preEditAuthority,'UNVERIFIED');
  assert.equal(checked.experienceReview.authority,'UNVERIFIED');
  const r=evaluateConsumerGate({repo:f.source,base:f.trust.base,head:f.trust.head,proofOptions:{receipt:f.receipt,baseline,ledger,proof:f.proof,renderEvidence:null}});
  assert.equal(r.success,false,JSON.stringify(r));
  writeFileSync(join(f.source,'app.js'),'export const ui = 9;');
+ assert.equal(verifyHostedDotQa(qa).qaStatus,'NOT_VERIFIED');
  assert.equal(checkProof({...opts,checkProof:f.proof}).completionEligible,false);
 },{consumer:true}));
 
