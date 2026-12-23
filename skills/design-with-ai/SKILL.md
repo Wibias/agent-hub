@@ -82,6 +82,7 @@ own contract. Open only the matching row.
 | A redesign or a new surface, with or without the command: `redesign-existing [standard|deep]` / `build-product-surface [standard|deep]` | Default deep. [Existing-surface reading route](references/existing-ui-workflows.md#read-the-selected-mode) / `references/new-product-surface.md` respectively. |
 | Exact reviewed direction, same-target PARTIAL or same-turn compaction | `references/concept-resume.md` first. Do not replay discovery or reopen a reviewed direction just to record approval. New scope or an open direction is not a resume. |
 | Findings from earlier DWA rounds that must be closed, or defects that survived several passes | `references/durable-findings-ledger.md`, then `improve-existing standard`. |
+| Start a findings ledger in a project that has none | `references/durable-findings-ledger.md`. Search earlier reviews first and import only findings with evidence; an empty ledger does not prove that there were no earlier issues. UI fixes then use their own row. |
 | `design-spec` / `design-spec handoff` | `references/design-first-prompting.md`; load `references/developer-handoff.md` for an implementation-ready handoff, not for an ordinary prompt. |
 | Unclear owner, or another skill named as optional | `references/design-methods.md`. |
 
