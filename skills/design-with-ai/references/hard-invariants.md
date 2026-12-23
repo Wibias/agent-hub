@@ -23,7 +23,9 @@ separately authorized editing integration.
 
 On Hosted Dot without the native Codex Stop contract, use the [Hosted Dot
 diagnostic](../../../agent-runtime/README.md#hosted-dot). It does not grant
-write authority or replace any protected repository gate.
+write authority or replace any protected repository gate. Read-only review of existing evidence
+may use the [Hosted Dot QA workflow](hosted-dot-qa.md) when the host permits
+reading the exact project and artifacts.
 
 Reversible work in an authorized scratch or State Studio target does not permit
 writes to production, the baseline, or an alternate workspace. An existing
