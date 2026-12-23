@@ -21,6 +21,10 @@ or establish cross-project authority. This applies to local source edits,
 not read-only remote design files or workflows explicitly backed by a
 separately authorized editing integration.
 
+On Hosted Dot without the native Codex Stop contract, use the [Hosted Dot
+diagnostic](../../../agent-runtime/README.md#hosted-dot). It does not grant
+write authority or replace any protected repository gate.
+
 Reversible work in an authorized scratch or State Studio target does not permit
 writes to production, the baseline, or an alternate workspace. An existing
 protected host boundary stays in force. Do not disarm it, release it or use a

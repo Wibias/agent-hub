@@ -104,7 +104,17 @@ export function inspectAgentRuntime({ frontend = 'unknown', codexHome = process.
     },
   };
 }
+export function inspectHostedDot() {
+  const { status, reason, requiredEvidence } = registry.hosts.dot.workspaceAuthority;
+  return { host: 'dot', hostSource: 'caller-selected', diagnosticOnly: true,
+    workspaceAuthority: { status, reason, requiredEvidence }, codexStopEnforcement: 'not-established' };
+}
+
 function main() {
+  if (process.argv.length === 4 && process.argv[2] === '--host' && process.argv[3] === 'dot') {
+    console.log(JSON.stringify(inspectHostedDot(), null, 2));
+    return;
+  }
   const options = {};
   const keys = { '--frontend': 'frontend', '--codex-home': 'codexHome', '--session': 'sessionId', '--turn': 'turnId', '--agent': 'agentId',
     '--model': 'model', '--catalog': 'modelCatalog' };
