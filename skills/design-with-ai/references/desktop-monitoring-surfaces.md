@@ -349,6 +349,8 @@ inspector leaves at most two visible rows among ten or more processes,
 or a required compact/medium/maximized/focus/collecting capture is missing.
 In v2, fewer than three fully visible rows when ten or more processes exist
 is a hold in any required normal window state.
+An incumbent that already leaves at most two visible rows has weak composition:
+classify it as HIGH with `premise-challenge.md`.
 Those thresholds are conditional failure evidence, not a universal
 aesthetic rule or an instruction to remove useful process details.
 

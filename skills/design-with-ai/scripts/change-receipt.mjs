@@ -155,8 +155,14 @@ export function recordReceipt(root, input, { base = root, now = new Date() } = {
   if (visible && checkedFindings.length === 0) need(text(input.noFindings), "List the findings, or explain in noFindings why there are none");
 
   const review = {};
+  const gaps = [];
   if (structural) {
+    const compactMedium = input.workflow === "compact" && risk.level === "MEDIUM";
     for (const key of ["decision", "independentReview"]) {
+      if (compactMedium && input[key] === undefined) {
+        if (key === "independentReview") gaps.push("Independent review not run (MEDIUM risk on the compact route)");
+        continue;
+      }
       need(text(input[key]), `${risk.level} risk also needs ${key}: the file from the structural workflow`);
       const file = resolve(base, input[key]);
       need(existsSync(file) && statSync(file).isFile(), `${key} file is missing: ${input[key]}`);
@@ -164,7 +170,7 @@ export function recordReceipt(root, input, { base = root, now = new Date() } = {
     }
   }
 
-  const stillOpen = [...open, ...checkedFindings.filter((item) => OPEN.has(item.disposition)).map((item) => `${item.id}: ${item.disposition}`)];
+  const stillOpen = [...gaps, ...open, ...checkedFindings.filter((item) => OPEN.has(item.disposition)).map((item) => `${item.id}: ${item.disposition}`)];
   const receipt = {
     recordedAt: now.toISOString(),
     workflow: input.workflow,

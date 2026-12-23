@@ -665,7 +665,46 @@ assertRepositoryInjectionContract();
 assertMotionVocabularyContract();
 assertGuidanceCatalogContract();
 
+function assertCompactRouteContract() {
+  const read = (path) => readFileSync(resolve(root, "skills/design-with-ai", path), "utf8").replace(/\s+/g, " ");
+  const design = read("SKILL.md");
+  const between = (from, to) => {
+    const start = design.indexOf(from), end = design.indexOf(to, start + from.length);
+    if (start < 0 || end < 0) throw new Error(`design-with-ai/SKILL.md lost its section: ${from}`);
+    return design.slice(start, end);
+  };
+  const route = between("## Default: the compact route", "## Finish a visible change");
+  const finish = between("## Finish a visible change", "## Choose the entry");
+  const entry = between("## Choose the entry", "## Route other work only when it applies");
+  const other = between("## Route other work only when it applies", "## Reference map");
+  const required = [
+    [route, "Use this for every ordinary request:"],
+    [route, "**Redesign or new surface:** leave this route before production edits"],
+    [route, "get the user's approval of it first"],
+    [route, "it does not approve a direction the user has not seen"],
+    [finish, "MEDIUM stays on this route without a formal checkpoint. HIGH leaves it before production edits"],
+    [finish, "5. **Before a push**"],
+    [finish, "`references/hard-invariants.md`, `references/premise-challenge.md` and `references/verification-contract.md`"],
+    [finish, "change-receipt.mjs record"],
+    [entry, "| Start a findings ledger in a project that has none | `references/durable-findings-ledger.md`."],
+    [other, "or other user research that must shape a UI decision | `references/ux-copy-research-evidence.md`."],
+    [other, "| Browser diagnosis that existing traces, tests or captures cannot answer |"],
+    [other, "| `references/activation-debug.md`. The installation or session is the target;"],
+    [read("references/hard-invariants.md"), "HIGH risk, a redesign and a new surface leave the route"],
+  ];
+  for (const [text, phrase] of required)
+    if (!text.includes(phrase)) throw new Error(`design-with-ai compact route lost a required rule: ${phrase}`);
+}
+assertCompactRouteContract();
+
 const d1 = cases.find((row) => row.id === "D1");
+for (const required of ["references/hard-invariants.md","references/anti-slop-gates.md"])
+  if (!d1.expected_resources?.includes(required))
+    throw new Error(`D1 missing compact design resource ${required}`);
+for (const forbidden of ["references/core-design-workflow.md","references/quality-stack.md"])
+  if (!d1.unnecessary_resources?.includes(forbidden))
+    throw new Error(`D1 must keep the full workflow out of the compact default: ${forbidden}`);
+const e1 = cases.find((row) => row.id === "E1");
 for (const required of [
   "references/hard-invariants.md",
   "references/core-design-workflow.md",
@@ -676,8 +715,8 @@ for (const required of [
   "references/baseline-ui.md",
   "references/micro-craft.md",
 ]) {
-  if (!d1.expected_resources?.includes(required))
-    throw new Error(`D1 missing unified design resource ${required}`);
+  if (!e1.expected_resources?.includes(required))
+    throw new Error(`E1 missing unified design resource ${required}`);
 }
 for (const forbidden of ["references/data-visualization.md","references/native-mobile.md","references/design-guidance.md"])
   if (!d1.unnecessary_resources?.includes(forbidden))

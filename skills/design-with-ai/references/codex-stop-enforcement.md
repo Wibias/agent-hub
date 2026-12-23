@@ -10,6 +10,13 @@ This is an optional **host-level enforcement companion** for
 `design-with-ai`, not a universal default that runs merely because the
 skill is installed. Do not register it automatically as part of a repo clone.
 
+**Compact route:** the hook accepts only a `run-iteration-gate.mjs` proof. It
+does not know the compact route in `SKILL.md`, and a change receipt is not hook
+proof. With the hook active, a finished compact edit can therefore get its one
+automatic continuation. Run the gate if the user or project requires hook
+proof. Otherwise report the compact result and say that the hook's proof did not
+run. Do not invent a baseline or start a full workflow only to satisfy the hook.
+
 ## Protected consumer CI and structural authority (explicit opt-in only)
 
 Ordinary DWA uses local evidence-based acceptance and does not need this

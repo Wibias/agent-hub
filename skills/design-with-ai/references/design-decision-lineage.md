@@ -27,12 +27,13 @@ For the following design decisions, load this reference after
 - a representative design slice passed across an agent/session boundary.
 
 Skip this reference for a read-only `audit-surface`, a LOW-risk isolated
-repair or an ordinary bounded spec with adequate accepted source identity
-outside the approved deep handoff route. Improvements, quick passes and
+repair, a MEDIUM change on the compact route in `SKILL.md` or an ordinary
+bounded spec with adequate accepted source identity outside the approved deep
+handoff route. In a full workflow, improvements, quick passes and
 fixed-direction restyles still require it for MEDIUM/HIGH structural risk.
 The project's existing design authority and locked contracts always win.
 
-A user's authorization to do design work does not by itself approve a particular direction. In workflows with a mandatory human lock (notably `redesign-existing deep`), proceed to implementation only after an explicit human selection of the displayed direction. Elsewhere, explicit design-decision delegation may be recorded as `AGENT_SELECTED_UNDER_DELEGATION`, with the delegation source and scope; **never** call it `HUMAN_SELECTED` or `HUMAN_APPROVED`. Delegation does not bypass a route's mandatory human-approval gate.
+A user's authorization to do design work does not by itself approve a particular direction. In workflows with a mandatory human lock (every redesign and every new product surface, with or without the command), proceed to implementation only after an explicit human selection of the displayed direction. Elsewhere, explicit design-decision delegation may be recorded as `AGENT_SELECTED_UNDER_DELEGATION`, with the delegation source and scope; **never** call it `HUMAN_SELECTED` or `HUMAN_APPROVED`. Delegation does not bypass a route's mandatory human-approval gate.
 
 ## Thin lifecycle, not a runtime state machine
 
