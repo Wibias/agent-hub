@@ -76,10 +76,9 @@ For look better / polish / improve UI / less AI without an explicit command:
    into an unrequested cinematic sequence.
 
 If the product model, surface role, journey, information architecture, or
-content placement appears wrong, do not polish by reflex. Treat it
-as a redesign on the compact route, or as `redesign-existing` when that command
-is in use. Use a bounded Intent leaf only for the strategic gap, then return its
-artifact to the visual workflow.
+content placement appears wrong, do not polish by reflex. Route to
+`redesign-existing`. Use a bounded Intent leaf only for the strategic gap, then
+return its artifact to the visual workflow.
 
 ## Work from the experience
 

@@ -96,6 +96,12 @@ to challenge the organizing idea while it can change. Apply the formal
 risk-driven comparison and authority requirements below at their existing
 decision boundaries.
 
+On the compact route in `SKILL.md`, a MEDIUM change needs the classification
+above but not the lineage packet, checkpoint, decision-specific reference query
+or independent review below. Its receipt stays `PARTIAL` without that review,
+and full quality is not claimed. HIGH risk leaves the compact route. The rest of
+this section applies to every full workflow.
+
 For new MEDIUM/HIGH structural choices, use `design-decision-lineage.md` and
 its v2 DIRECTION_SET, independently recorded DIRECTION_DECISION and pre-edit
 checkpoint before production edits. Do not replace these with a final

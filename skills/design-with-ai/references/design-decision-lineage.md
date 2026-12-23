@@ -27,8 +27,9 @@ For the following design decisions, load this reference after
 - a representative design slice passed across an agent/session boundary.
 
 Skip this reference for a read-only `audit-surface`, a LOW-risk isolated
-repair or an ordinary bounded spec with adequate accepted source identity
-outside the approved deep handoff route. Improvements, quick passes and
+repair, a MEDIUM change on the compact route in `SKILL.md` or an ordinary
+bounded spec with adequate accepted source identity outside the approved deep
+handoff route. In a full workflow, improvements, quick passes and
 fixed-direction restyles still require it for MEDIUM/HIGH structural risk.
 The project's existing design authority and locked contracts always win.
 

@@ -665,6 +665,32 @@ assertRepositoryInjectionContract();
 assertMotionVocabularyContract();
 assertGuidanceCatalogContract();
 
+function assertCompactRouteContract() {
+  const read = (path) => readFileSync(resolve(root, "skills/design-with-ai", path), "utf8").replace(/\s+/g, " ");
+  const design = read("SKILL.md");
+  const between = (from, to) => {
+    const start = design.indexOf(from), end = design.indexOf(to, start + from.length);
+    if (start < 0 || end < 0) throw new Error(`design-with-ai/SKILL.md lost its section: ${from}`);
+    return design.slice(start, end);
+  };
+  const route = between("## Default: the compact route", "## Finish a visible change");
+  const finish = between("## Finish a visible change", "## Choose the entry");
+  const required = [
+    [route, "Use this for every ordinary request:"],
+    [route, "**Redesign or new surface:** leave this route before production edits"],
+    [route, "get the user's approval of it first"],
+    [route, "it does not approve a direction the user has not seen"],
+    [finish, "MEDIUM stays on this route without a formal checkpoint. HIGH leaves it before production edits"],
+    [finish, "5. **Before a push**"],
+    [finish, "`references/hard-invariants.md`, `references/premise-challenge.md` and `references/verification-contract.md`"],
+    [finish, "change-receipt.mjs record"],
+    [read("references/hard-invariants.md"), "HIGH risk, a redesign and a new surface leave the route"],
+  ];
+  for (const [text, phrase] of required)
+    if (!text.includes(phrase)) throw new Error(`design-with-ai compact route lost a required rule: ${phrase}`);
+}
+assertCompactRouteContract();
+
 const d1 = cases.find((row) => row.id === "D1");
 for (const required of ["references/hard-invariants.md","references/anti-slop-gates.md"])
   if (!d1.expected_resources?.includes(required))

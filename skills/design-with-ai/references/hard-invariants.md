@@ -44,10 +44,13 @@ different tool to bypass it.
 The compact route in `SKILL.md` is the exception to the reads in this section
 and to the `verification-contract.md` read above: its own approval rule and
 finish steps apply. `premise-challenge.md` is then due before production edits
-for the structural work named in those steps, otherwise before a push;
-`verification-contract.md` is due before a push. Source evidence is due as soon
-as the user asks for research or the work makes an external design claim.
-Everything else in this file applies on every route.
+for the changes named in those steps, otherwise before a push;
+`verification-contract.md` is due before a push. A MEDIUM change on that route
+needs no formal checkpoint or independent review, but its receipt says that no
+review ran. HIGH risk, a redesign and a new surface leave the route, and this
+section then applies in full. Source evidence is due as soon as the user asks
+for research or the work makes an external design claim. Everything else in this
+file applies on every route.
 
 Use the Contract Ledger in `core-design-workflow.md` for binding versus
 negotiable constraints. For all visible production edits, including bounded,

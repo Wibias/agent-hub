@@ -17,23 +17,23 @@ layouts, components and assets are not locks on their own.
 
 ## Default: the compact route
 
-Use this for every ordinary request: polish, an isolated defect, a redesign or
-a new surface. It is complete on its own. Links inside its references are
-optional here; follow one only when it answers a question you actually have.
-Leave it only when a row in the tables below matches.
+Use this for every ordinary request: polish, an isolated defect or an
+improvement of an existing surface. It is complete on its own. Links inside its
+references are optional here; follow one only when it answers a question you
+actually have. Leave it only when a row in the tables below matches or the
+change turns out to be HIGH risk.
 
 - **Ordinary improvement or isolated defect:** keep a sound incumbent and
   improve it. No open concept exercise.
-- **Redesign:** start from the user's job and what must survive. Test the
-  assumption that would change the design before settling on a layout.
-- **New surface:** read `references/taste-workflow.md` and settle on an
-  organizing idea before writing production code.
+- **Redesign or new surface:** leave this route before production edits and use
+  the matching row below, even when the user did not type its command. Show one
+  named direction and get the user's approval of it first. A general go-ahead
+  or "you decide" lets you choose what to propose; it does not approve a
+  direction the user has not seen. A direction already approved needs no second
+  approval.
 
 A narrow defect, a known solution and an open brief are different jobs. Work in
-the project's existing medium. Do not add sound or motion by default. If a
-redesign or new surface leaves a structural direction open and the user has not
-left that choice to you, name the direction and get approval before production
-edits.
+the project's existing medium. Do not add sound or motion by default.
 
 When building or materially changing a state-changing core workflow, exercise
 the key action through its visible result and the next relevant state. Compare
@@ -46,13 +46,14 @@ it as unverified.
 
 1. **Before editing**, capture the current surface. A new surface has none:
    record that and inspect the adjacent product context instead. If the project
-   has `.design-with-ai/findings-ledger.json`, check its open findings for it.
-   For a redesign, a new surface, or a change to composition, control types,
-   interaction, motion or a shared component, read
-   `references/premise-challenge.md` now and classify the risk. MEDIUM or HIGH
-   needs its pre-edit checkpoint before production edits: the receipt in step 5
-   requires that decision and an independent review, and neither can be
-   backdated.
+   has `.design-with-ai/findings-ledger.json`, check its open findings for it
+   and import defects you find; the receipt accepts only findings listed there.
+   For a change to composition, control types, interaction, motion or a shared
+   component, or when the current composition is weak, read
+   `references/premise-challenge.md` now and classify the risk. MEDIUM stays on
+   this route without a formal checkpoint. HIGH leaves it before production
+   edits, with `improve-existing standard` unless another row fits: its receipt
+   needs a decision and an independent review that cannot be backdated.
 2. **After the last edit**, look at the running result: at least two states or
    sizes, including the one most likely to break.
 3. Walk `references/anti-slop-gates.md` against the rendered result and fix what
@@ -64,7 +65,9 @@ it as unverified.
    `references/verification-contract.md`, then record the change with
    `node <skill-root>/scripts/change-receipt.mjs record --input <receipt.json>`
    as described in `references/change-receipt.md`. A later UI edit ends the
-   receipt; look again and record again.
+   receipt; look again and record again. Use `"workflow": "compact"` for this
+   route. A MEDIUM change without an independent review is then recorded as
+   `PARTIAL`; tell the user that no independent review ran.
 
 ## Choose the entry when the compact route is not enough
 
@@ -76,7 +79,7 @@ own contract. Open only the matching row.
 | Open concept: the user asks to explore directions or an open visual world | `references/scene-composition.md` now. Explore in authorized reversible media, including isolated State Studio; this is not production selection. |
 | Ordinary improvement by command: `improve-existing [quick|standard|deep]` | [existing-surface reading route](references/existing-ui-workflows.md#read-the-selected-mode); default standard. Quick requires inspected LOW/NONE scope. |
 | Read-only audit, `audit-surface` / `restyle-existing` | [existing-surface reading route](references/existing-ui-workflows.md#read-the-selected-mode); default standard. Audit does not edit; restyle does not reopen IA. |
-| `redesign-existing [standard|deep]` / `build-product-surface [standard|deep]` | Default deep. [Existing-surface reading route](references/existing-ui-workflows.md#read-the-selected-mode) / `references/new-product-surface.md` respectively. |
+| A redesign or a new surface, with or without the command: `redesign-existing [standard|deep]` / `build-product-surface [standard|deep]` | Default deep. [Existing-surface reading route](references/existing-ui-workflows.md#read-the-selected-mode) / `references/new-product-surface.md` respectively. |
 | Exact reviewed direction, same-target PARTIAL or same-turn compaction | `references/concept-resume.md` first. Do not replay discovery or reopen a reviewed direction just to record approval. New scope or an open direction is not a resume. |
 | Findings from earlier DWA rounds that must be closed, or defects that survived several passes | `references/durable-findings-ledger.md`, then `improve-existing standard`. |
 | `design-spec` / `design-spec handoff` | `references/design-first-prompting.md`; load `references/developer-handoff.md` for an implementation-ready handoff, not for an ordinary prompt. |

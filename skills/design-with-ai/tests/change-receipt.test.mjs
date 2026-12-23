@@ -105,6 +105,29 @@ test("higher risk needs the structural decision and an independent review", (t) 
   assert.equal(stored.receipt.risk, "MEDIUM");
 });
 
+test("a medium change on the compact route passes with the missing review on record", (t) => {
+  const p = edited(t);
+  p.commit();
+  const input = receipt({ workflow: "compact", risk: risk("INTERACTION_CHANGE") });
+  const { receipt: stored } = recordReceipt(p.dir, input);
+  assert.equal(stored.verdict, "PARTIAL");
+  assert.match(stored.open.join(), /Independent review not run/);
+  const answer = hook(p, "git push origin work");
+  assert.equal(answer.permissionDecision, undefined);
+  assert.match(answer.additionalContext, /Independent review not run/);
+  p.write("shots/review.json", "{}");
+  assert.equal(recordReceipt(p.dir, { ...input, independentReview: "shots/review.json" }).receipt.verdict, "COMPLETE");
+  assert.throws(() => recordReceipt(p.dir, { ...input, independentReview: "" }), /MEDIUM risk also needs independentReview/);
+});
+
+test("the compact route gives high risk no exception", (t) => {
+  const p = edited(t);
+  const weak = { ...risk("INTERACTION_CHANGE"), baseline: { status: "INSPECTED", composition: "WEAK", evidenceRef: "before.png" } };
+  for (const high of [risk("STRUCTURAL_REDESIGN"), risk("NEW_OVERLAY"), weak]) {
+    assert.throws(() => recordReceipt(p.dir, receipt({ workflow: "compact", risk: high })), /HIGH risk also needs decision/);
+  }
+});
+
 test("a push without a receipt is refused, with one it passes", (t) => {
   const p = edited(t);
   p.commit();

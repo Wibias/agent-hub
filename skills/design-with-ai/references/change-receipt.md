@@ -33,6 +33,9 @@ UI edit.
 - Findings use ledger IDs and dispositions. Without any, `noFindings` says why.
 - MEDIUM and HIGH also need `decision` and `independentReview`, the files the
   structural workflow already produces.
+- Exception: with `"workflow": "compact"`, MEDIUM may leave them out. Without
+  `independentReview` the receipt adds that gap to `open` and is `PARTIAL`.
+  HIGH has no exception.
 - `visualImpact` `NONE`, for a refactor for example, needs only `risk` and `reason`.
 - Open points or findings make the verdict `PARTIAL`. Report them to the user.
 
