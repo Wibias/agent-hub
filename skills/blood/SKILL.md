@@ -1,6 +1,6 @@
 ---
 name: blood
-description: Write, test, port, and ship Blood code, or work on the Blood compiler. Use when a task touches `.blood` files, a `package.blood` or `workspace.blood`, a Blood store directory, `@derive`, the compiler under `compiler/`, porting or migrating existing code (Rust, C, Python, TS) to Blood, or a Blood diagnostic that needs decoding.
+description: Write, test, port, and ship Blood code, or work on the Blood compiler. Use when a task touches `.blood` files, a `package.blood` or `workspace.blood`, a Blood store directory, `@derive`, the compiler under `compiler/`, porting existing code to Blood, or a Blood diagnostic that needs decoding.
 ---
 
 # Blood

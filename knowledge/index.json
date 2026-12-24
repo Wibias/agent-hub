@@ -19,7 +19,7 @@
       "triggers": [],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "325bb10fad6b6f5d2c28ef0eebdd4c88c82479cf9f7169a7cef184bdb5fb4e66"
+      "contentHash": "db0b487e120c4b5daa72505b253c8b1a9a0fce721214e25368884e260770fec9"
     },
     {
       "id": "agents/ai-agent-security",
@@ -87,6 +87,31 @@
       "status": "active",
       "canonicalId": null,
       "contentHash": "8a76d33bd80d0aee1101c5185071bdbb9c8446a11f2169e7007cb54318feeed6"
+    },
+    {
+      "id": "agents/blood",
+      "path": "~/.agents/skills/blood/SKILL.md",
+      "type": "skill",
+      "harness": "agents",
+      "scope": "global",
+      "name": "blood",
+      "description": "Write, test, port, and ship Blood code, or work on the Blood compiler. Use when a task touches `.blood` files, a `package.blood` or `workspace.blood`, a Blood store directory, `@derive`, the compiler under `compiler/`, porting existing code to Blood, or a Blood diagnostic that needs decoding.",
+      "tags": [
+        "blood"
+      ],
+      "triggers": [
+        "Write",
+        "test",
+        "port",
+        "and ship Blood code",
+        "or work on the Blood compiler.",
+        "a task touches `.blood` files",
+        "a `package.blood` or `workspace.blood`",
+        "a Blood store directory"
+      ],
+      "status": "active",
+      "canonicalId": null,
+      "contentHash": "64befbc256cafdfd5469437f12b2dee8e8352dd2e68f837a6a1e2b2229afa90c"
     },
     {
       "id": "agents/code-simplification",
