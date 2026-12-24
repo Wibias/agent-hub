@@ -243,7 +243,7 @@
       "harness": "agents",
       "scope": "global",
       "name": "design-with-ai",
-      "description": "Use for visible product-UI design: polish dashboards/screens, redesign or build product surfaces, write design handoffs, or improve motion, assets and interactive scenes. Penpot MCP product-design work includes design-system audits, visual-token cleanup, screen design, components, variants, palette, component style, spacing, and typography. Explicit Impeccable requests use the integrated DWA command route. Not for backend, module interfaces (codebase-design), general code review, non-UI charts/reports, linear video or copy-only edits.",
+      "description": "Use for visible product-UI design: polish dashboards/screens, redesign or build product surfaces, write design handoffs, or improve motion, assets and interactive scenes. Also for game and 3D scenes: character movement and collisions, NPC routes and behavior, walkable generated levels, and checks in the running engine. Penpot MCP product-design work includes design-system audits, visual-token cleanup, screen design, components, variants, palette, component style, spacing, and typography. Explicit Impeccable requests use the integrated DWA command route. Not for backend, netcode, save data, rules-only logic, module interfaces (codebase-design), general code review, non-UI charts/reports, linear video or copy-only edits.",
       "tags": [
         "design",
         "with",
@@ -254,14 +254,14 @@
         "redesign or build product surfaces",
         "write design handoffs",
         "or improve motion",
-        "assets and interactive scenes. Penpot MCP product-design work includes design-system audits",
-        "visual-token cleanup",
-        "screen design",
-        "components"
+        "assets and interactive scenes. Also for game and 3D scenes: character movement and collisions",
+        "NPC routes and behavior",
+        "walkable generated levels",
+        "and checks in the running engine. Penpot MCP product-design work includes design-system audits"
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "2f59780bd46a906383bd0f4b6063161f46bbabbf891218906aa2a2a107d3b326"
+      "contentHash": "039a5f1df7b5e5eb7b334afb914fd792f1d812977943aa4d7dfaf5d8fce6bd28"
     },
     {
       "id": "agents/diagnose",
