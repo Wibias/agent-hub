@@ -25,3 +25,5 @@
 {"id":"N3","prompt":"Summarise this paragraph in two sentences","expected_skill":null}
 {"id":"N4","prompt":"Building with frameworks and libraries is routine here; implement this feature","expected_skill":null}
 {"id":"N5","prompt":"We finished debugging tricky fixes and an assumption broke; do not persist anything","expected_skill":null}
+{"id":"D29","prompt":"Improve the character movement in my game scene","expected_skill":"design-with-ai"}
+{"id":"D30","prompt":"Check the NPC routes in this 3D game scene","expected_skill":"design-with-ai"}

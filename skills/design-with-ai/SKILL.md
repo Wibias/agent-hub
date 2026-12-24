@@ -1,7 +1,7 @@
 ---
 name: design-with-ai
 description: >-
-  Use for visible product-UI design: polish dashboards/screens, redesign or build product surfaces, write design handoffs, or improve motion, assets and interactive scenes. Also for game and 3D scenes: character movement and collisions, NPC routes and behavior, walkable generated levels, and checks in the running engine. Penpot MCP product-design work includes design-system audits, visual-token cleanup, screen design, components, variants, palette, component style, spacing, and typography. Explicit Impeccable requests use the integrated DWA command route. Not for backend, netcode, save data or game rules without a scene, module interfaces (codebase-design), general code review, non-UI charts/reports, linear video or copy-only edits.
+  Use for visible product-UI design: polish dashboards/screens, redesign or build product surfaces, write design handoffs, or improve motion, assets and interactive scenes. Also for game and 3D scenes: character movement and collisions, NPC routes and behavior, walkable generated levels, and checks in the running engine. Penpot MCP product-design work includes design-system audits, visual-token cleanup, screen design, components, variants, palette, component style, spacing, and typography. Explicit Impeccable requests use the integrated DWA command route. Not for backend, netcode, save data, rules-only logic, module interfaces (codebase-design), general code review, non-UI charts/reports, linear video or copy-only edits.
 ---
 
 # Design with AI
