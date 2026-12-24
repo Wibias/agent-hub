@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { portableFailureMessage, portablePath, resolveBuildRoots } from "../../knowledge/index-portability.mjs";
 
 const windowsHome = ["C:", "Users", "alice"].join("\\");
@@ -72,4 +76,32 @@ test("portableFailureMessage removes concrete source paths", () => {
   const message = portableFailureMessage(error, source, "~/.agents/skills");
   assert.equal(message, "ENOENT: no such file or directory, scandir '~/.agents/skills'");
   assert.doesNotMatch(message, /alice/);
+});
+
+
+test("builder skips github-delivery installer backups but keeps archived skills", (t) => {
+  const hub = mkdtempSync(join(tmpdir(), "build-index-"));
+  t.after(() => rmSync(hub, { recursive: true, force: true }));
+  mkdirSync(join(hub, "knowledge"));
+  for (const file of ["build-index.mjs", "index-portability.mjs"]) {
+    copyFileSync(fileURLToPath(new URL(`../../knowledge/${file}`, import.meta.url)), join(hub, "knowledge", file));
+  }
+  const writeSkill = (path, name) => {
+    const target = join(hub, "skills", path, "SKILL.md");
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, `---\nname: ${name}\ndescription: Demo ${name}.\n---\n`);
+  };
+  writeSkill("github-delivery", "github-delivery");
+  writeSkill(".github-delivery-backups/github-delivery-1-1.0.0", "github-delivery");
+  writeSkill(".github-delivery-hotfix-backups/github-delivery-1", "github-delivery");
+  writeSkill("_archive/retired", "retired");
+
+  execFileSync(process.execPath, [join(hub, "knowledge", "build-index.mjs")], { stdio: "pipe" });
+
+  const { entries } = JSON.parse(readFileSync(join(hub, "knowledge", "index.json"), "utf8"));
+  const skills = entries.filter((entry) => entry.type === "skill").map(({ id, status }) => ({ id, status }));
+  assert.deepEqual(skills, [
+    { id: "agents/github-delivery", status: "active" },
+    { id: "agents/retired", status: "archived" },
+  ]);
 });

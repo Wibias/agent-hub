@@ -98,6 +98,7 @@ function walkFiles(dir, filter = () => true) {
   for (const ent of entries) {
     const full = join(dir, ent.name);
     if (ent.isDirectory()) {
+      if (isInstallerDir(ent.name)) continue;
       out.push(...walkFiles(full, filter));
     } else if (ent.isFile() && filter(full)) {
       out.push(full);
@@ -176,16 +177,19 @@ function globPluginSkills() {
 }
 
 /**
+ * The github-delivery installer keeps machine-local backups next to the skill.
+ * Indexing them would duplicate the installed skill and take over its entry ids.
+ * @param {string} name
+ */
+function isInstallerDir(name) {
+  return name.toLowerCase().startsWith(".github-delivery-");
+}
+
+/**
  * @param {string} absPath
  */
 function isArchivedPath(absPath) {
-  const parts = absPath.split(/[/\\]/);
-  const skipped = new Set([
-    "_archive",
-    ".github-delivery-backups",
-    ".github-delivery-hotfix-backups",
-  ]);
-  return parts.some((p) => skipped.has(p.toLowerCase()) || p.startsWith(".github-delivery-"));
+  return absPath.split(/[/\\]/).some((p) => p.toLowerCase() === "_archive");
 }
 
 /**
