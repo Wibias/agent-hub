@@ -29,9 +29,9 @@ function turn(t, prompt = POLISH) {
   git("update-ref", "refs/remotes/origin/main", "HEAD");
   git("switch", "-qc", "work");
   const native = { session_id: "s1", turn_id: "t1", cwd: dir };
-  const submit = (text = prompt, turn_id = "t1") => recordTurnHook(
+  const submit = (text = prompt, turn_id = "t1", now = Date.now()) => recordTurnHook(
     { ...native, turn_id, hook_event_name: "UserPromptSubmit", prompt: text },
-    { root: turnRoot, preEditRoot: join(temp, "phases") });
+    { root: turnRoot, preEditRoot: join(temp, "phases"), now });
   const edit = (content = "a{color:red}\n") => {
     write("src/ui/settings.css", content);
     write("shots/a.png", "a");
@@ -101,9 +101,8 @@ test("a later UI edit or a receipt from an earlier turn does not pass", async (t
   p.write("src/ui/settings.css", "a{color:blue}\n");
   blocked(await p.stop(), "COMPACT_RECEIPT_STALE");
   p.edit();
-  p.record();
-  await new Promise((done) => setTimeout(done, 5));
-  p.submit(POLISH, "t2");
+  const { receipt } = p.record();
+  p.submit(POLISH, "t2", Date.parse(receipt.recordedAt) + 1);
   blocked(await p.stop("Done.", { turn_id: "t2" }), "NO_GATE_COMMAND");
 });
 
