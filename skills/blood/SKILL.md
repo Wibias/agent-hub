@@ -13,7 +13,7 @@ Store-backed `.blood` language (`.blood/store` else `.blood/store-main`; `--db D
 
 > **Pre-alpha:** No back-compat before 1.0. Crypto (`std.crypto`, `std.hash` BLAKE3, `pkg/bls`, `pkg/jwt`, `pkg/kzg`, `pkg/merkle`, `pkg/secp256k1`) and TLS (`pkg/tls`, `pkg/tls/io`, `pkg/http/tls`) are unaudited — **not for production**.
 
-The `v0.0.19` snapshot matches the syntax below.
+The `v0.0.21` snapshot matches the syntax below. `v0.0.21` removed `std.sync.Mutex.with_try`; `with` and `try_with` now take `fails E` closures.
 
 ## Write this
 
@@ -29,7 +29,7 @@ The `v0.0.19` snapshot matches the syntax below.
 | `dbg(expr)` (stderr; banned in external deps) | ad-hoc prints |
 | `std.sys.Stdio.write_out(s)?` (in `Host`) | `std.os.print` (needs FFI) |
 | `pub fn main() -> u8`: the exit status | `std.os.exit(1)` (needs FFI) |
-| `std.os.args()[0]`: the first argument | `std.os.args()[1]` |
+| `std.os.args()[0]`: the first argument, not the program's name | `std.os.args()[1]` |
 | `.Some(x)`, `.None`, `.Ok(x)`, `.Err(e)` | `Option.Some { value: x }` |
 | `f() catch { E { .. } => v }`, `f() ?? v` | `catch { _ => () }` |
 | `f(mut x)`, `f(move x)` (dot `mut` is automatic) | `f(x)` for `mut`/`move` |
@@ -37,7 +37,7 @@ The `v0.0.19` snapshot matches the syntax below.
 | `if x is .Some(v)`, `let .Some(v) = x else { return }` | 2-arm `match` -> `bool` |
 | `std.u64.MAX`, `fail .NotFound` | `u64::MAX`, `fail MyErr.NotFound` |
 | `'\n'`, `x + 1`, `[]`, `Map.new()` (omit inferred types) | `10u8`, `Vec.new<T>()` |
-| `x.to_u64()`, `"hi $name (${n + 1})"`, `s.push(t)` | `as`, `+` on `str` |
+| `x.to_u64()`, `"hi $name (${u.age + 1})"`, `s.push(t)` | `as`, `"$u.age"`, `+` on `str` |
 | `for i in 0..n`, `1..=n`; `match` guards `x if ...` | typed binder / range patterns |
 | `xs.filter { x => x.ok }`, `A -> B`, `ensures { r => r > 0 }` | `\|x\|`, `\|A\| -> B` |
 
@@ -110,7 +110,15 @@ Add a `Dep` instead of reimplementing (`blood guide packages` says what each one
 
 ## A project
 
-Needs **Clang 16+** (`$BLOOD_CC`); **macOS 15+** arm64, **Linux x86-64-v3**, or **Linux arm64** (optional archive). On Linux arm64, programs you build need Armv8.2 with dot product; `BLOOD_CPU=generic` drops that. Start: `blood new app && cd app && blood test`. Minimal manifest: `Package { name: "app" }`. Manifests, workspaces, `caps`, `std-store`: `blood guide packages`; C and `Ptr`: `blood guide ffi`; services and layers: `blood guide effects`.
+Needs **Clang 16+** (`$BLOOD_CC`); **macOS 15+** arm64, **Linux x86-64-v3**, **Linux arm64** (optional archive), or **Windows x86-64-v3** (experimental; see [Install](#install)). On Linux arm64, programs you build need Armv8.2 with dot product; `BLOOD_CPU=generic` drops that. Start: `blood new app && cd app && blood test`. Minimal manifest: `Package { name: "app" }`. Manifests, workspaces, `caps`, `std-store`: `blood guide packages`; C and `Ptr`: `blood guide ffi`; services and layers: `blood guide effects`.
+
+**Windows link failure:** `native link failed` with `clang: error: unable to execute command: program not executable` can mean `PATH` finds a MinGW `clang`, which ships no `lld-link`. Point Blood at the regular LLVM build for the session; no `PATH` change is needed:
+
+```powershell
+$env:BLOOD_CC = 'C:\Program Files\LLVM\bin\clang.exe'
+```
+
+`blood check` passes without linking, so confirm with `blood build`.
 
 ## Ownership
 
@@ -157,7 +165,7 @@ Global flags: `--db`, `--store-branch` (not `test`), `--json`, `--color`, `--no-
 ```sh
 (
   set -eu
-  ver=0.0.19
+  ver=0.0.21
   platform=$(uname -sm) || exit 1
   case "$platform" in
     "Darwin arm64") host=macos-arm64 ;;
