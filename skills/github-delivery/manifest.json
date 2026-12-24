@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.13.0",
-  "sourceCommit": "1c5fa719dcbddec2c1292c8740a34718478c67b0",
+  "version": "1.13.1",
+  "sourceCommit": "2b9b6d8fd7f5a1ec85821c8dae5c65d7d2f94d80",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 111143,
+      "bytes": 111819,
       "mode": "0644",
-      "sha256": "f3a1a06b33bfbb15a46aa4e922ec842fc1789bb993adb0894b9dba8caf7e5fc7"
+      "sha256": "7c135af1d8946c34120629336b9972950c960a0a11a9ec153d8385cf5592926c"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "10f8aa95c27e09d5af6fa402055de78a5f16ba35aea29f48be7779355812abfc"
+      "sha256": "0e9999b80947e235aec291539f72adadf03a9eaff22e651a9dd2a7b726462a43"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -351,7 +351,7 @@
       "path": "package.json",
       "bytes": 3732,
       "mode": "0644",
-      "sha256": "ae839a0d752514811f00535bf1f3d940c49b1cbad899f10aff37826ca7d66a79"
+      "sha256": "34c4a88f07289ac2e9b8f4dd886ed3d09e1d14959c98010c63538f789b9acb3f"
     },
     {
       "path": "references/agent-brief.md",
@@ -991,9 +991,9 @@
     },
     {
       "path": "scripts/comment-review-guard.mjs",
-      "bytes": 10762,
+      "bytes": 11015,
       "mode": "0755",
-      "sha256": "6c9ca20c2538e3f1ca630db1635670ab1d0a573ed3fbe497f79bd046ce4bddf9"
+      "sha256": "50540f0734dc6b4a86f5de002dcc0ba6b9e506a37eb0aa58b81c018b2581e525"
     },
     {
       "path": "scripts/comment-review-result.mjs",
@@ -1447,9 +1447,9 @@
     },
     {
       "path": "scripts/lib/github-mutation-broker.mjs",
-      "bytes": 34211,
+      "bytes": 34509,
       "mode": "0755",
-      "sha256": "09c8e15a86d4ac8ffa612e79b1da740a3a6172b8260b093b2c004aa68e8c11bc"
+      "sha256": "ee6eb67a16cd60c3c23855319ee148e6c8f88c437bbb42406e83e5eb19699846"
     },
     {
       "path": "scripts/lib/github-mutation-router.mjs",
@@ -2239,9 +2239,9 @@
     },
     {
       "path": "scripts/review-threads.mjs",
-      "bytes": 7200,
+      "bytes": 7429,
       "mode": "0755",
-      "sha256": "49acdeac264173e9a5523702935d3bfc3211e6e2ac9f27809e5f43e39b0e2d36"
+      "sha256": "875e6f3b61a12b1034c03787638314d5e70baa9a9b45c28f0ae9fadc55481f64"
     },
     {
       "path": "scripts/runtime-capabilities.mjs",
