@@ -193,6 +193,8 @@ Do not create a new capability when an existing skill can responsibly be reused 
 
 When adding or changing shared skill frontmatter or `agent-runtime/` preferences, run `node scripts/verify-portable-skills.mjs`. Host-specific adapters must not be inferred when the capability registry marks their renderer unsupported or manual.
 
+When adding, updating, improving, or removing a skill under `skills/`, regenerate `knowledge/INDEX.md` and `knowledge/index.json` with `node knowledge/build-index.mjs`, keep its `README.md` `<!-- skill-doc:<name> -->` entry in sync, and run `node scripts/audit-skill-catalog.mjs --strict`.
+
 ---
 
 ## Reusable knowledge
