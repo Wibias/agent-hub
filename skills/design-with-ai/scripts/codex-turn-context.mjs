@@ -23,6 +23,10 @@ const STRUCTURAL_ROUTE = /\b(?:redesign-existing|build-product-surface|motion-bu
 const DESIGN_SCOPE = /\b(?:gestalterisch|gestaltung|visuell|visual(?:ly)?|design|aesthetic(?:s|ally)?)\b/i;
 const FUNCTION_SCOPE = /\b(?:funktional|funktionalit(?:ät|aet)|bedienbarkeit|interaktion|functional(?:ly|ity)?|usability|interaction|workflow)\b/i;
 const BROAD_REDESIGN = /\b(?:redesign|neu gestalten|neugestalt(?:e|en|ung)|strukturell(?:e|en)?|structural(?:ly)?|scene-native|scene-first)\b/i;
+// These keep the full workflow contract; a compact receipt cannot finish them.
+// Like the signals above this is positive evidence, not exhaustive detection.
+const FULL_WORKFLOW = /\b(?:improve-existing|restyle-existing|redesign-existing|build-product-surface)\b/i;
+const NEW_SURFACE = /\b(?:implement|build|create|implementier(?:e|en)|bau(?:e|en)|erstell(?:e|en))\s+(?:an?|eine?n?)\s+(?:new|neue[ns]?)\s+(?:[\p{L}\p{N}-]+\s+){0,2}[\p{L}\p{N}-]*(?:page|screen|view|dashboard|surface|seite|ansicht|oberfläche)(?![\p{L}\p{N}])/iu;
 const CLAUSE_BOUNDARY = /[.!?;\n]|,\s*(?=(?:but|sondern|aber)\s)/iu;
 const MUTATION_COORDINATION = new RegExp(String.raw`\s+(?=(?:and|und)\s+(?:${MODIFY.source}))`, "iu");
 const READ_ONLY_START = /^(?:(?:please|bitte)\s+)?(?:audit|assess|check|compare|evaluate|inspect|review|analyse|analyze|bewerte|prüfe|vergleiche|analysiere)\b/iu;
@@ -53,7 +57,9 @@ export function classifyPrompt(prompt) {
   const structural = modifying && (
     clauses.some(clause => STRUCTURAL_ROUTE.test(clause) || BROAD_REDESIGN.test(clause)) ||
     (DESIGN_SCOPE.test(scopeWithoutSkillName) && FUNCTION_SCOPE.test(scopeWithoutSkillName)));
-  return { modifying, explicit: EXPLICIT.test(value), ...(structural ? {structuralRequired:true} : {}) };
+  const fullWorkflow = clauses.some(clause => FULL_WORKFLOW.test(clause) || NEW_SURFACE.test(clause));
+  return { modifying, explicit: EXPLICIT.test(value), ...(structural ? {structuralRequired:true} : {}),
+    ...(fullWorkflow ? {fullWorkflow:true} : {}) };
 }
 function commandText(payload) {
   let v = payload?.tool_input;
@@ -257,6 +263,7 @@ export function readTurnContext(event, {
       ...(parsed[0].structuralRequired === true || parsed.some(x =>
         x.kind === "structural-attempt" || (x.kind === "gate" && x.requireStructural === true))
         ? {structuralRequired:true} : {}),
+      ...(parsed[0].fullWorkflow === true ? {fullWorkflow:true} : {}),
       structuralAttempt: parsed.some(x => x.kind === "structural-attempt"),
       projectPatched: parsed.some(x => x.kind === "project-patch"),
       readsSkill: parsed.some(x => x.kind === "skill"),

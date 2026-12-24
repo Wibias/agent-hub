@@ -67,4 +67,5 @@ Limits: it checks the branch checked out in that folder, recognises UI files by
 type and folder, does nothing without an `origin` branch, and cannot see pushes
 made outside Claude Code or inside other scripts. A folder given through a shell
 variable is not resolved; it then checks the current folder. It cannot tell
-whether someone looked carefully. Codex has its own hooks in `codex-stop-enforcement.md`.
+whether someone looked carefully. Codex has its own hooks in
+`codex-stop-enforcement.md`; its Stop hook accepts a current compact receipt.

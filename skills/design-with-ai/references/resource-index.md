@@ -115,6 +115,7 @@ consumer contracts, not instructions to run a product workflow:
 - scripts/change-receipt.mjs -- when to read: record or check a receipt for the current content of changed UI files
 - scripts/claude-push-check.mjs -- when to read: maintaining the optional Claude Code hook that asks for a receipt before a push
 - tests/change-receipt.test.mjs -- when to read: checking receipt freshness and push detection
+- tests/codex-stop-compact.test.mjs -- when to read: checking which compact receipts satisfy the Codex Stop hook
 - references/hard-invariants.md -- when to read: after target resolution and before acting on any design-with-ai workflow
 - references/design-methods.md -- when to read: vague polish or ambiguous uncommanded routing; not a prerequisite for a clearly open concept
 - references/existing-ui-workflows.md -- when to read: audit-surface; improve-existing; restyle-existing; redesign-existing

@@ -10,12 +10,27 @@ This is an optional **host-level enforcement companion** for
 `design-with-ai`, not a universal default that runs merely because the
 skill is installed. Do not register it automatically as part of a repo clone.
 
-**Compact route:** the hook accepts only a `run-iteration-gate.mjs` proof. It
-does not know the compact route in `SKILL.md`, and a change receipt is not hook
-proof. With the hook active, a finished compact edit can therefore get its one
-automatic continuation. Run the gate if the user or project requires hook
-proof. Otherwise report the compact result and say that the hook's proof did not
-run. Do not invent a baseline or start a full workflow only to satisfy the hook.
+**Compact route:** a LOW or MEDIUM edit can finish with a change receipt instead
+of a `run-iteration-gate.mjs` proof. The receipt must have `"workflow": "compact"`,
+be recorded in the current turn and match the current content of all changed UI
+files; the receipt and its evidence files must be unchanged. A `PARTIAL` receipt
+also needs the word PARTIAL in the final message.
+
+The full proof stays required for HIGH risk, structural requests, explicit full
+commands, requests that name a new surface, a bound design scope, and a turn that
+already ran the iteration gate. The prompt check recognises common wording only;
+otherwise the declared risk decides, and a new surface is always HIGH there.
+
+An edit without a receipt still gets its one continuation, because the hook
+cannot tell a checked edit from an unchecked one. That continuation asks for the
+receipt, not for a full workflow. With the hook active, record the receipt before
+finishing, even without a push. If that is not possible, report NOT_VERIFIED; do
+not invent a baseline. Without a Git repository, an `origin` branch or native
+turn events, only the full proof counts.
+
+The receipt remains a declaration. Its digest reveals later changes, but not a
+false statement or a process of the same user that recalculates it. UI files are
+recognised by type and folder, as in the push check.
 
 ## Protected consumer CI and structural authority (explicit opt-in only)
 
