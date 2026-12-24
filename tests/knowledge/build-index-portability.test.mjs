@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "../../lib/spawn.mjs";
 import { portableFailureMessage, portablePath, resolveBuildRoots } from "../../knowledge/index-portability.mjs";
 
 const windowsHome = ["C:", "Users", "alice"].join("\\");
