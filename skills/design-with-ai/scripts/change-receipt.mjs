@@ -38,6 +38,8 @@ export function git(dir, args, { input, optional = false } = {}) {
   throw new Error(`git ${args[0]} failed: ${(result.error?.message ?? result.stderr).trim()}`);
 }
 const ref = (dir, name) => git(dir, ["rev-parse", "--verify", "-q", `${name}^{commit}`], { optional: true })?.trim() || null;
+const sha256 = (data) => createHash("sha256").update(data).digest("hex");
+const digestOf = ({ digest, ...receipt }) => sha256(JSON.stringify(receipt));
 const names = (output) => output.split("\0").filter(Boolean);
 
 export const repositoryRoot = (dir) => git(dir, ["rev-parse", "--show-toplevel"], { optional: true })?.trim() || null;
@@ -112,7 +114,7 @@ function evidence(base, path, newestEdit, label) {
   const file = resolve(base, path);
   need(existsSync(file) && statSync(file).isFile() && statSync(file).size > 0, `${label}: evidence file is missing: ${path}`);
   need(statSync(file).mtimeMs >= newestEdit, `${label}: ${path} is older than the last UI edit; capture it again`);
-  return { path, sha256: createHash("sha256").update(readFileSync(file)).digest("hex") };
+  return { path, sha256: sha256(readFileSync(file)) };
 }
 
 export function recordReceipt(root, input, { base = root, now = new Date() } = {}) {
@@ -166,7 +168,7 @@ export function recordReceipt(root, input, { base = root, now = new Date() } = {
       need(text(input[key]), `${risk.level} risk also needs ${key}: the file from the structural workflow`);
       const file = resolve(base, input[key]);
       need(existsSync(file) && statSync(file).isFile(), `${key} file is missing: ${input[key]}`);
-      review[key] = { path: input[key], sha256: createHash("sha256").update(readFileSync(file)).digest("hex") };
+      review[key] = { path: input[key], sha256: sha256(readFileSync(file)) };
     }
   }
 
@@ -182,8 +184,10 @@ export function recordReceipt(root, input, { base = root, now = new Date() } = {
     views: checkedViews,
     findings: checkedFindings,
     ...review,
+    evidenceRoot: resolve(base),
     files: Object.fromEntries(files),
   };
+  receipt.digest = digestOf(receipt);
   const path = storePath(root);
   mkdirSync(dirname(path), { recursive: true });
   const receipts = [...readStore(root), receipt].slice(-MAX_RECEIPTS);
@@ -203,6 +207,32 @@ export function checkFiles(root, files) {
     else receipt.open.forEach((entry) => open.add(entry));
   }
   return { checked: files.size, missing, open: [...open] };
+}
+
+/**
+ * The receipt that lets a compact LOW or MEDIUM edit finish: recorded since
+ * `since`, for exactly the current UI files, with unchanged evidence. The
+ * digest reveals a later change to the receipt; it does not prove who wrote it.
+ */
+export function currentCompactReceipt(root, { since, now = Date.now() }) {
+  try {
+    const recent = readStore(root).filter((item) => {
+      const at = Date.parse(item.recordedAt);
+      return at >= since && at <= now + 60000;
+    });
+    if (recent.length === 0) return { status: "MISSING" };
+    const files = changedUiFiles(root);
+    const receipt = recent.findLast((item) => files.size > 0 && Object.keys(item.files).length === files.size &&
+      [...files].every(([path, blob]) => item.files[path] === blob));
+    if (!receipt) return { status: "STALE" };
+    if (receipt.digest !== digestOf(receipt)) return { status: "INVALID" };
+    if (receipt.workflow !== "compact" || !["LOW", "MEDIUM"].includes(receipt.risk)) return { status: "NOT_ELIGIBLE" };
+    const proofs = [...receipt.views.map((item) => item.evidence), receipt.decision, receipt.independentReview].filter(Boolean);
+    const unchanged = proofs.every((item) => sha256(readFileSync(resolve(receipt.evidenceRoot, item.path))) === item.sha256);
+    return unchanged ? { status: "CURRENT", verdict: receipt.verdict } : { status: "INVALID" };
+  } catch {
+    return { status: "INVALID" };
+  }
 }
 
 const USAGE = "Usage: change-receipt.mjs files|check|record [--input receipt.json] [--repo DIR]";

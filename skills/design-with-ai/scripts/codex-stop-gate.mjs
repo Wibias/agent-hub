@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Read-only Codex Stop guard: one continuation for a modifying design-with-ai
-// turn missing independently checked iteration-gate evidence.
+// turn missing independently checked iteration-gate evidence, or a current
+// change receipt when the turn stayed on the compact route.
 // The hook cannot authenticate a host transcript or force other hooks to comply.
 import { createReadStream, existsSync, readFileSync, statSync, lstatSync, readdirSync, realpathSync } from "node:fs";
 import { createInterface } from "node:readline";
@@ -16,6 +17,7 @@ import { readTurnContext, classifyPrompt, gateCommand } from "./codex-turn-conte
 import { inspectPhaseForStop } from "./codex-preedit-guard.mjs";
 import { matchDesignScopeProof } from "./codex-design-scope.mjs";
 import { defaultNativeGateIndexRoot, gateArtifactDirectories, inspectRecentNativeGateProofs } from "./native-gate-proof-index.mjs";
+import { currentCompactReceipt, repositoryRoot } from "./change-receipt.mjs";
 import { orderProofSources, orderStopCandidates, proofPayloadRejection } from "./proof-lookup.mjs";
 
 const SKILL_PATH = /(?:^|[\\/])design-with-ai[\\/]SKILL\.md/i;
@@ -391,6 +393,19 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
   const commands = orderStopCandidates(report.gateCommands, artifactOptions);
   let proofStatus = commands.length ? "NO_VALID_PROOF" : "NO_GATE_COMMAND";
   let turnScopedDisjoint = nativeDiagnostic.turnScopedDisjoint === true;
+  // Any sign of a full workflow keeps its contract. Without the prompt time a
+  // receipt cannot be tied to this turn. The compact route needs a Git project.
+  const started = Date.parse(report.promptAt);
+  const compactRoot = !boundScope && !requireStructural && !toolGate && !hints.length && !commands.length &&
+    !report.fullWorkflow && !promptScope.fullWorkflow && Number.isFinite(started) ? repositoryRoot(cwd) : null;
+  if (compactRoot) {
+    const compact = currentCompactReceipt(compactRoot, { since: started });
+    if (compact.status === "CURRENT") {
+      if (compact.verdict === "COMPLETE") return allow("COMPACT_RECEIPT_CURRENT", "COMPACT_RECEIPT_CURRENT");
+      if (/\bPARTIAL\b/i.test(event.last_assistant_message ?? "")) return allow("COMPACT_RECEIPT_CURRENT", "VERIFIED_INCOMPLETE");
+      proofStatus = "INCOMPLETE_NOT_DISCLOSED";
+    } else if (compact.status !== "MISSING") proofStatus = "COMPACT_RECEIPT_" + compact.status;
+  }
   for (const options of commands) {
     const boundGit = isBoundGitProof(options, boundWorktree, cwd, home);
     const sourceRoot = boundGit ? null : options["source-root"] ??
@@ -555,6 +570,10 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
     gateIndexStatus: nativeDiagnostic.indexStatus,
     reason: "The current modifying design-with-ai turn has no verified iteration-gate proof (" + proofStatus +
       "; native index: " + nativeDiagnostic.indexStatus + "). " +
+      (compactRoot ? "If this was a LOW or MEDIUM edit on the compact route, do not start a full workflow: " +
+        "look at the running result, record it with scripts/change-receipt.mjs record and workflow compact as described in " +
+        "references/change-receipt.md, and say PARTIAL in the final message if the receipt does. If that is not possible, " +
+        "report NOT_VERIFIED. HIGH risk, a redesign or a new surface needs the full proof instead: " : "") +
       "Before finishing, write the iteration receipt and independent pre-edit baseline (if applicable), " +
       "initialize or locate the canonical .design-with-ai/findings-ledger.json in this project, import available earlier findings, then freeze a pre-edit snapshot. " +
       "Reconcile all old in-scope findings against the current receipt. " +
