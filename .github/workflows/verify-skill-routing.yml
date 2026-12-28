@@ -92,6 +92,10 @@ jobs:
         run: node scripts/audit-skill-catalog.mjs
       - name: Test Skill Ratchet validator
         run: node --test skills/skill-ratchet/tests/*.test.mjs
+      - name: Check skill reference reachability
+        run: node scripts/check-reference-reachability.mjs
+      - name: Test repo-wide reference reachability
+        run: node --test tests/ci/reference-reachability.test.mjs
       - name: Validate Skill Ratchet structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/skill-ratchet
       - name: Validate active retrospective skill structure
