@@ -137,6 +137,10 @@ jobs:
           node -e "const fs=require('fs'); JSON.parse(fs.readFileSync('skills/diagram-design/tests/evals/regression-lock.json','utf8')); for (const p of ['skills/diagram-design/tests/evals/cases.jsonl','skills/diagram-design/tests/evals/regression-cases.jsonl','tests/skill-catalog/diagram-design-routing.jsonl']) fs.readFileSync(p,'utf8').split(/\\r?\\n/).filter(Boolean).forEach(JSON.parse)"
       - name: Validate video production skill structure
         run: node skills/skill-ratchet/scripts/skill-ratchet.mjs validate --skill-root skills/video-production
+      - name: Check video-production CI suite contract
+        run: node --test tests/ci/video-production-ci-contract.test.mjs
+      - name: Test portable video-production suites
+        run: node scripts/run-video-production-ci-tests.mjs
       - name: Stage repository as canonical agent home
         run: |
           rm -rf "$HOME/.agents"
