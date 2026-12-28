@@ -631,7 +631,7 @@ def serve(args, path):
     try:
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_RDWR | os.O_BINARY | os.O_TEMPORARY)
     except FileExistsError:
-        return  # A concurrent caller won the startup race.
+        return
     with os.fdopen(fd, "wb", buffering=0) as lease:
         encrypted(path)
         nonce, secret = os.urandom(16), os.urandom(32)
