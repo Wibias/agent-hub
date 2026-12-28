@@ -1,0 +1,19 @@
+{
+  "skills/video-production/scripts/test_captions.py": "Requires pysubs2 and NumPy. Ubuntu CI does not install those packages.",
+  "skills/video-production/tests/bake-character-performance.test.mjs": "Requires the optional three package, which Ubuntu CI does not install.",
+  "skills/video-production/tests/test-post.py": "Requires NumPy, FFmpeg, and Blender. Ubuntu CI does not install those tools.",
+  "skills/video-production/tests/test_blendqueue.py": "Requires Pillow and Blender bpy. Ubuntu CI does not install those packages.",
+  "skills/video-production/tests/test_camera_diagnosis.py": "Requires OpenCV and NumPy. Ubuntu CI does not install those packages.",
+  "skills/video-production/tests/test_camera_validation.py": "Requires OpenCV, NumPy, and SciPy. Ubuntu CI does not install those packages.",
+  "skills/video-production/tests/test_character_motion_audit.py": "Requires the motion_audit package and NumPy. Ubuntu CI does not install those packages.",
+  "skills/video-production/tests/test_fit_contacts.py": "Requires mink, MuJoCo, and NumPy. Ubuntu CI does not install those packages.",
+  "skills/video-production/tests/test_pose_capture.py": "Requires NumPy, and the evaluated-rig case needs Blender. Ubuntu CI does not install those tools.",
+  "skills/video-production/tests/test_recompose_passes.py": "Requires NumPy and OpenEXR. Ubuntu CI does not install those packages.",
+  "skills/video-production/tests/test_render_resume.py": "Loads take-preview.py, which imports NumPy and OpenImageIO. Ubuntu CI does not install those packages.",
+  "skills/video-production/tests/test_shot_color.py": "Requires NumPy. Ubuntu CI does not install that package.",
+  "skills/video-production/tests/test_stereo_calibration.py": "Requires OpenCV, NumPy, and SciPy. Ubuntu CI does not install those packages.",
+  "skills/video-production/tests/test_stereo_sync.py": "Requires NumPy. Ubuntu CI does not install that package.",
+  "skills/video-production/tests/test_temporal_quality.py": "Requires FFmpeg to synthesize comparison clips. Ubuntu CI does not install FFmpeg.",
+  "skills/video-production/tests/verify-character-performance.mjs": "Requires the optional three package and a local KinemIQ GLB argument.",
+  "skills/video-production/tests/verify-stereo-timing.py": "Requires OpenCV, NumPy, and FFmpeg. Ubuntu CI does not install those tools."
+}
