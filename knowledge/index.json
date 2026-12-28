@@ -95,23 +95,23 @@
       "harness": "agents",
       "scope": "global",
       "name": "blood",
-      "description": "Write, test, port, and ship Blood code, or work on the Blood compiler. Use when a task touches `.blood` files, a `package.blood` or `workspace.blood`, a Blood store directory, `@derive`, the compiler under `compiler/`, porting existing code to Blood, or a Blood diagnostic that needs decoding.",
+      "description": "Write, test and ship Blood code, or work on the Blood compiler. Use when a task touches `.blood` files, a `package.blood` or `workspace.blood`, a Blood store directory, `@derive`, the compiler under `compiler/`, or a Blood diagnostic that needs decoding.",
       "tags": [
         "blood"
       ],
       "triggers": [
         "Write",
-        "test",
-        "port",
-        "and ship Blood code",
+        "test and ship Blood code",
         "or work on the Blood compiler.",
         "a task touches `.blood` files",
         "a `package.blood` or `workspace.blood`",
-        "a Blood store directory"
+        "a Blood store directory",
+        "`@derive`",
+        "the compiler under `compiler/`"
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "401680e4d928cacac11bf95ee1455af526a7d183223d2b1cb1652aad9e3b7285"
+      "contentHash": "82d14229fba6a3af59679d9acb63bbafa9c5f801e676aee32fc202ba331fc4ca"
     },
     {
       "id": "agents/code-simplification",
