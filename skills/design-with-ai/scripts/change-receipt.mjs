@@ -2,9 +2,9 @@
 // Records what a visible change was checked against, bound to the Git content
 // of the UI files. Committing keeps a receipt valid, editing a file ends it.
 // A receipt is a declaration with evidence files, not proof of a good design.
-import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { spawnSync } from "../../../lib/spawn.mjs";
+import { sha256 } from "../../../lib/sha256.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { classifyDesignRisk } from "./classify-design-risk.mjs";
@@ -38,7 +38,6 @@ export function git(dir, args, { input, optional = false } = {}) {
   throw new Error(`git ${args[0]} failed: ${(result.error?.message ?? result.stderr).trim()}`);
 }
 const ref = (dir, name) => git(dir, ["rev-parse", "--verify", "-q", `${name}^{commit}`], { optional: true })?.trim() || null;
-const sha256 = (data) => createHash("sha256").update(data).digest("hex");
 const digestOf = ({ digest, ...receipt }) => sha256(JSON.stringify(receipt));
 const names = (output) => output.split("\0").filter(Boolean);
 
