@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { coverageErrors, DISCOVERY_COMMAND, executedByWorkflow, loadRepoCoverage, SKIP_MANIFEST } from '../../scripts/dwa-ci-suites.mjs';
+import { coverageErrors, DISCOVERY_COMMAND, executedByWorkflow, importsAssertOrPlaywright, loadRepoCoverage, SKIP_MANIFEST } from '../../scripts/dwa-ci-suites.mjs';
 
 const uncovered = 'skills/design-with-ai/tests/component-regression/helpers.test.mjs';
 
@@ -50,4 +50,30 @@ test('dropping the previously uncovered helper suite from the skip manifest fail
   coverage.skips.delete(uncovered);
   const errors = coverageErrors({ ...coverage, workflows });
   assert.match(errors.join('\n'), new RegExp(`${uncovered.replaceAll('.', '\\.')} is neither executed by \\.github/workflows/verify-skill-routing\\.yml nor listed with a reason in ${SKIP_MANIFEST.replaceAll('.', '\\.')}`));
+});
+
+test('an unskipped assert or playwright file outside the suite pattern fails the contract', () => {
+  assert.equal(importsAssertOrPlaywright("import assert from 'node:assert/strict';\n"), true);
+  assert.equal(importsAssertOrPlaywright('import assert from "node:assert";\n'), true);
+  assert.equal(importsAssertOrPlaywright("import { test, expect } from '@playwright/test';\n"), true);
+  const workflows = new Map([
+    ['.github/workflows/verify-skill-routing.yml', `run: ${DISCOVERY_COMMAND}\n`],
+  ]);
+  for (const dummy of [
+    'skills/design-with-ai/tests/unlisted-dummy.mjs',
+    'skills/design-with-ai/tests/unlisted-dummy.spec.mjs',
+  ]) {
+    const errors = coverageErrors({
+      suites: [],
+      candidates: [dummy],
+      workflows,
+      skips: new Map(),
+    });
+    assert.equal(errors.length, 1, dummy);
+    assert.match(errors[0], new RegExp(dummy.replaceAll('.', '\\.')));
+    assert.match(errors[0], /imports node:assert or @playwright\/test/);
+    assert.match(errors[0], /does not match the executed suite pattern/);
+    assert.match(errors[0], new RegExp(SKIP_MANIFEST.replaceAll('.', '\\.')));
+    assert.match(errors[0], /Rename it to \*\.test\.mjs or verify-\*\.mjs, or add it to/);
+  }
 });
