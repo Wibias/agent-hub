@@ -86,11 +86,39 @@ export function launchImports(source) {
   return [...names].sort();
 }
 
+const FUNCTION_DECL = /^(?:export\s+)?(?:async\s+)?function\s+(canonicalJson|nonEmpty|sha256)\s*\(/;
+const BOUND_FUNCTION = /^(?:export\s+)?(?:const|let|var)\s+(canonicalJson|nonEmpty|sha256)\s*=\s*(?:async\s+)?(?:function\b|(?:\([^;\n]*\)|[A-Za-z_$][\w$]*)\s*=>)/;
+
+function definitionText(lines, index) {
+  let text = lines[index] ?? '';
+  for (let i = index + 1; i < lines.length && !text.includes(';'); i += 1) {
+    text += `\n${lines[i]}`;
+  }
+  return text;
+}
+
+// lib/sha256.mjs returns hex. A top-level sha256 arrow or function expression
+// that calls .digest() with no encoding returns raw bytes instead, so it is
+// not a copy of that module. See memory-engine/evidence-bound-webauthn-verifier.mjs.
+function rawBytesSha256(definition) {
+  return /\.digest\s*\(\s*\)/.test(definition) && !/\.digest\s*\(\s*['"]hex['"]\s*\)/.test(definition);
+}
+
 export function helperDefinitions(source) {
   const names = [];
-  for (const line of stripCommentsAndStrings(source).split('\n')) {
-    const match = line.match(/^(?:export\s+)?(?:async\s+)?function\s+(canonicalJson|nonEmpty|sha256)\s*\(/);
-    if (match && HELPERS.has(match[1])) names.push(match[1]);
+  const original = source.split('\n');
+  const lines = stripCommentsAndStrings(source).split('\n');
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const declared = line.match(FUNCTION_DECL);
+    if (declared && HELPERS.has(declared[1])) {
+      names.push(declared[1]);
+      continue;
+    }
+    const bound = line.match(BOUND_FUNCTION);
+    if (!bound || !HELPERS.has(bound[1])) continue;
+    if (bound[1] === 'sha256' && rawBytesSha256(definitionText(original, i))) continue;
+    names.push(bound[1]);
   }
   return names;
 }
