@@ -80,6 +80,13 @@ class SearchTest(unittest.TestCase):
                 run, count = refresh()
                 self.assertEqual(count, 1)
                 self.assertTrue(api["search"](run, "publicchild"))
+                requests = [("--json", "publicchild"), ("show", sid, "2", "--around", "0"),
+                            ("--json", "privatedeveloper"), ("--json", "privateparent")]
+                replies = api["native_batch"](run, requests)
+                self.assertEqual(replies, [run(*request) for request in requests])
+                self.assertIn(b"publicchild", replies[1])
+                self.assertFalse(json.loads(replies[2]))
+                self.assertFalse(json.loads(replies[3]))
                 self.assertEqual(run.labels, {sid: {"git diff"}})
                 _, _, labels = api["enrich"](run, "git diff", [], [])
                 self.assertEqual(labels, [dict(source="tool", command="git diff", session=sid)])
@@ -108,6 +115,8 @@ class SearchTest(unittest.TestCase):
                 run, count = refresh()
                 self.assertEqual(count, 1)
                 self.assertFalse(api["search"](run, "revokedrecord"))
+                replies = api["native_batch"](run, [("--json", "revokedrecord"), ("--json", "editedchild")])
+                self.assertEqual([json.loads(reply) for reply in replies], [[], []])
                 (base / "pilot/projects.json").write_text("{}")
                 with self.assertRaises(RuntimeError):
                     refresh()
@@ -312,22 +321,22 @@ main()
         calls = []
         start = threading.Barrier(4, timeout=5)
 
-        def fetch(*args):
+        def fetch(*args, payload):
             calls.append(args)
-            return b"filtered"
+            return json.dumps(dict(id="0", status=0, out="filtered", err="")).encode()
 
         read = api["batch_reader"](fetch)
 
         def lookup(_):
             start.wait()
-            return read("session", 7)
+            return read([("session", 7)])[0]
 
         with ThreadPoolExecutor(max_workers=4) as pool:
             self.assertEqual(list(pool.map(lookup, range(4))), [b"filtered"] * 4)
         self.assertEqual(len(calls), 1)
-        read("other", 7)
-        read("session", 8)
-        api["batch_reader"](fetch)("session", 7)
+        read([("other", 7)])
+        read([("session", 8)])
+        api["batch_reader"](fetch)([("session", 7)])
         self.assertEqual(len(calls), 4)
 
     def test_inline_terms_match_filtered_view(self):
@@ -426,40 +435,59 @@ main()
                 return sum(bool(g & api["evidence_words"](text)) for g in groups)
             self.assertGreater(score(evidence), score(weak))
 
-    def test_parallel_retries_preserve_first_source(self):
-        import threading
-        from concurrent.futures import ThreadPoolExecutor
+    def test_native_batch_validation(self):
+        requests = [("--json", "one"), ("show", "demo", "2")]
+        good = dict(id="0", status=0, out="first", err="")
+        second = dict(good, id="1", out="second")
 
-        barrier = threading.Barrier(3, timeout=5)
+        def fake(*args, payload):
+            self.assertEqual(args, ("batch",))
+            self.assertEqual([json.loads(line) for line in payload.splitlines()],
+                             [dict(id=str(i), args=list(req)) for i, req in enumerate(requests)])
+            return b"".join(json.dumps(row).encode() + b"\n" for row in replies)
 
-        def fetch(*args):
-            tokens = args[3:]
-            if len(tokens) == 4:
+        self.assertEqual(api["native_batch"](fake, []), [])
+        replies = [good, second]
+        self.assertEqual(api["native_batch"](fake, requests), [b"first", b"second"])
+        for replies in ([good], [second, good], [good, good], [good, second, second],
+                        [good, dict(second, status=1)], [good, dict(second, err="private")],
+                        [good, dict(second, out=None)], [good, dict(second, status=False)]):
+            with self.assertRaisesRegex(RuntimeError, "^Invalid Marrow batch response$"):
+                api["native_batch"](fake, requests)
+        for invalid in [[("raw", "demo")], [("show", "x")] * 201, [("--json", "x" * 1000000)]]:
+            with self.assertRaises(ValueError):
+                api["native_batch"](fake, invalid)
+
+    def test_batched_retries_preserve_first_source(self):
+        def fetch(*args, payload=None):
+            if args[0] == "--json":
                 return "[]"
-            barrier.wait()
-            return json.dumps([dict(session=tokens[0] + tokens[1], passages=[
-                dict(text="x " * 900 + "alpha_beta gamma delta", line=4)])])
+            self.assertEqual(args, ("batch",))
+            requests = [json.loads(line) for line in payload.splitlines()]
+            self.assertEqual(len(requests), 3)
+            replies = []
+            for req in requests:
+                text = "x " * 900 + "alpha_beta gamma delta"
+                rows = [dict(session="".join(req["args"][3:]), passages=[dict(text=text, line=4)])]
+                replies.append(json.dumps(dict(id=req["id"], status=0, out=json.dumps(rows), err="")))
+            return "\n".join(replies).encode()
 
-        with ThreadPoolExecutor(3) as pool:
-            result = api["search"](fetch, "alpha beta gamma delta", ordered_map=pool.map)
+        result = api["search"](fetch, "alpha beta gamma delta")
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["session"], "alphabeta")
         self.assertEqual(result[0]["matched"], ["alpha", "beta", "delta", "gamma"])
 
-    def test_parallel_passage_failure_aborts(self):
-        from concurrent.futures import ThreadPoolExecutor
-        from types import SimpleNamespace
-        run = SimpleNamespace(labels={}, terms=({hash("deployment"): [0, 1]},
-                                                 [("first", 1), ("second", 2)]))
+    def test_batch_failure_reaches_all_waiters(self):
+        calls = []
+        def fail(*args, payload):
+            calls.append(args)
+            raise RuntimeError("failed passage")
 
-        def read(sid, line):
-            if line == 2:
-                raise RuntimeError("failed passage")
-            return b"1 agent: deployment"
-
-        with ThreadPoolExecutor(2) as pool, self.assertRaisesRegex(RuntimeError, "failed passage"):
-            api["enrich"](run, "deployment", [], [], read, pool.map)
-
+        read = api["batch_reader"](fail)
+        for keys in [[("a", 1), ("b", 2)], [("b", 2)], [("a", 1)]]:
+            with self.assertRaisesRegex(RuntimeError, "failed passage"):
+                read(keys)
+        self.assertEqual(calls, [("batch",)])
 
     def test_rank_and_deduplicate(self):
         def fake(*args):

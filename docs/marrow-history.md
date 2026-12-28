@@ -1,8 +1,13 @@
 # Search approved Codex history with Blood Marrow
 
 This local fallback for Windows x64 requires Python 3.14, NTFS with EFS, and
-[Blood Marrow 0.3.0](https://github.com/austeane/blood-marrow/releases/tag/v0.3.0).
+[Blood Marrow 0.4.0](https://github.com/austeane/blood-marrow/releases/tag/v0.4.0).
 It is opt-in. No startup hook, background indexer or network service is required.
+
+The adapter sends follow-up searches and passage lookups to native Marrow
+batches over stdin. Each batch stays within one filtered project view and one
+group of questions. Missing, out-of-order or failed replies abort the request.
+The adapter rechecks the approved view before returning results.
 
 ## Set up one project
 
@@ -15,7 +20,7 @@ review the steps before adding the project manually.
 ```powershell
 $ErrorActionPreference = 'Stop'
 $source = Read-Host 'Full path to extracted marrow.exe'
-$expected = '86e69f7422c0e65bfe6b1d9d52a245a12db7a93863a88b2508cf69108d1aa94e'
+$expected = '08e2a92aa42e2e40bd56668383486534f76475948783da0256f92bc3ce1b46d7'
 if ((Get-FileHash -LiteralPath $source).Hash -ne $expected) { throw 'Unexpected executable' }
 $base = Join-Path $HOME '.marrow'
 $bin = Join-Path $HOME '.local/bin'
