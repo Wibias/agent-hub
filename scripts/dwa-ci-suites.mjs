@@ -22,11 +22,28 @@ export function isSuite(file) {
     || (base.startsWith('test_') && base.endsWith('.py'));
 }
 
-export function listSuites(root = SUITE_ROOT) {
+const TEST_RUNTIME_IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)['"](?:node:assert(?:\/strict)?|@playwright\/test)['"]/;
+
+export function importsAssertOrPlaywright(source) {
+  return TEST_RUNTIME_IMPORT.test(source);
+}
+
+function listTestFiles(root = SUITE_ROOT) {
   return walk(root).map((abs) => {
     const rel = path.relative(root, abs).split(path.sep).join('/');
     return `${SUITE_ROOT}/${rel}`;
-  }).filter(isSuite).sort();
+  }).sort();
+}
+
+export function listSuites(root = SUITE_ROOT) {
+  return listTestFiles(root).filter(isSuite);
+}
+
+export function listCandidates(root = SUITE_ROOT, repoRoot = process.cwd()) {
+  return listTestFiles(root).filter((file) => {
+    if (!file.endsWith('.mjs')) return false;
+    return importsAssertOrPlaywright(readFileSync(path.join(repoRoot, file), 'utf8'));
+  });
 }
 
 export function readSkipManifest(text) {
@@ -82,12 +99,13 @@ export function executedByWorkflow(workflow, file, skips) {
   return text.includes(DISCOVERY_COMMAND) && !skips.has(file);
 }
 
-export function coverageErrors({ suites, workflows, skips }) {
+export function coverageErrors({ suites, workflows, skips, candidates = [] }) {
   const present = new Set(suites);
+  const candidateSet = new Set(candidates);
   const errors = [];
   for (const [file, reason] of skips) {
-    if (!present.has(file)) {
-      errors.push(`${file} is listed in ${SKIP_MANIFEST} but is not a suite under ${SUITE_ROOT}/. Remove it so the skip manifest can only shrink.`);
+    if (!present.has(file) && !candidateSet.has(file)) {
+      errors.push(`${file} is listed in ${SKIP_MANIFEST} but is neither a suite nor a .mjs/.spec.mjs file that imports node:assert or @playwright/test under ${SUITE_ROOT}/. Remove it so the skip manifest can only shrink.`);
       continue;
     }
     if (typeof reason !== 'string' || reason.trim() === '') {
@@ -101,6 +119,12 @@ export function coverageErrors({ suites, workflows, skips }) {
     if (covered) continue;
     errors.push(`${file} is neither executed by ${ROUTING_WORKFLOW} nor listed with a reason in ${SKIP_MANIFEST}.`);
   }
+  for (const file of candidates) {
+    if (present.has(file)) continue;
+    const reason = skips.get(file);
+    if (typeof reason === 'string' && reason.trim() !== '') continue;
+    errors.push(`${file} imports node:assert or @playwright/test, does not match the executed suite pattern, and is not listed with a reason in ${SKIP_MANIFEST}. Rename it to *.test.mjs or verify-*.mjs, or add it to ${SKIP_MANIFEST} with a reason.`);
+  }
   return errors.sort();
 }
 
@@ -109,7 +133,9 @@ export function suitesForUbuntu(suites, skips) {
 }
 
 export function loadRepoCoverage(repoRoot) {
-  const suites = listSuites(path.join(repoRoot, SUITE_ROOT));
+  const suiteRoot = path.join(repoRoot, SUITE_ROOT);
+  const suites = listSuites(suiteRoot);
+  const candidates = listCandidates(suiteRoot, repoRoot);
   const skips = readSkipManifest(readFileSync(path.join(repoRoot, SKIP_MANIFEST), 'utf8'));
   const workflowDir = path.join(repoRoot, '.github/workflows');
   const workflows = new Map();
@@ -118,5 +144,5 @@ export function loadRepoCoverage(repoRoot) {
     const rel = `.github/workflows/${name}`;
     workflows.set(rel, readFileSync(path.join(repoRoot, rel), 'utf8'));
   }
-  return { suites, skips, workflows };
+  return { suites, candidates, skips, workflows };
 }

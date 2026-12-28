@@ -13,7 +13,7 @@ npm install --prefix . --ignore-scripts --no-audit --no-fund three@0.188.0 gltf-
 Copy-Item references/actor.example.json actor.json
 Get-FileHash actor.glb
 node tests/actor-validator.mjs actor.glb
-node tests/actor-check.mjs
+node tests/actor-check.test.mjs
 node scripts/compare-actor.mjs actor.json $godot
 node scripts/compare-actor.mjs actor.json $godot .
 ~~~
