@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
-  helperErrors, readList, scanRepository, spawnErrors,
+  helperDefinitions, helperErrors, readList, scanRepository, spawnErrors,
 } from './helper-spawn-scan.mjs';
 
 const helperBaselinePath = 'scripts/baselines/helper-defs.txt';
@@ -44,6 +44,18 @@ test('removing a real direct child_process import from the baseline names lib/sp
   assert.match(errors.join('\n'), /memory-engine\/adapters\/claude-code-hook-cli\.mjs imports spawn, exec, or fork from node:child_process outside lib\/spawn\.mjs/);
   assert.match(errors.join('\n'), /Import from lib\/spawn\.mjs so windowsHide stays set/);
   assert.match(errors.join('\n'), /scripts\/baselines\/direct-spawn\.txt/);
+});
+
+test('a new top-level arrow-function sha256 or nonEmpty copy is rejected', () => {
+  assert.deepEqual(helperDefinitions('const sha256 = (value) => value;\n'), ['sha256']);
+  assert.deepEqual(helperDefinitions('const nonEmpty = (value) => value;\n'), ['nonEmpty']);
+  assert.deepEqual(helperDefinitions('const sha256 = data => createHash("sha256").update(data).digest();\n'), []);
+  const errors = helperErrors(
+    ['nonEmpty scripts/arrow-non-empty.mjs', 'sha256 scripts/arrow-sha256.mjs'],
+    [],
+  );
+  assert.match(errors.join('\n'), /scripts\/arrow-sha256\.mjs defines top-level function sha256\. Import it from lib\/sha256\.mjs/);
+  assert.match(errors.join('\n'), /scripts\/arrow-non-empty\.mjs defines top-level function nonEmpty\. Import it from lib\/non-empty\.mjs/);
 });
 
 test('a new copy and a stale allowlist line both fail', () => {
