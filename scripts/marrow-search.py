@@ -154,8 +154,8 @@ def storage(base):
         (root / "remove-deleted").write_text("yes\n")
         env = dict(os.environ, MARROW_HOME=str(root))
 
-        def run(*args):
-            result = subprocess.run([EXE, *args], env=env, capture_output=True, timeout=60)
+        def run(*args, payload=None):
+            result = subprocess.run([EXE, *args], input=payload, env=env, capture_output=True, timeout=60)
             if result.returncode:
                 raise RuntimeError("Marrow failed in isolated search")
             return result.stdout
@@ -315,23 +315,47 @@ def words(s):
     return set(re.findall(r"\w+", s.casefold().replace("_", " ")))
 
 
-def search(run, query, ordered_map=map):
+def native_batch(run, requests):
+    if not requests:
+        return []
+    if len(requests) > 200 or any(not req or req[0] not in ("--json", "show") for req in requests):
+        raise ValueError("Invalid Marrow batch")
+    payload = b"".join(
+        json.dumps({"id": str(i), "args": req}, ensure_ascii=False, separators=(",", ":")).encode() + b"\n"
+        for i, req in enumerate(requests)
+    )
+    if len(payload) > 1_000_000:
+        raise ValueError("Marrow batch too large")
+    lines = run("batch", payload=payload).splitlines()
+    try:
+        outputs = []
+        for i, (_, line) in enumerate(zip(requests, lines, strict=True)):
+            row = json.loads(line)
+            if (not isinstance(row, dict) or row.get("id") != str(i)
+                    or type(row.get("status")) is not int or row["status"] != 0
+                    or row.get("err") != "" or not isinstance(row.get("out"), str)):
+                raise ValueError
+            outputs.append(row["out"].encode())
+        return outputs
+    except ValueError:
+        raise RuntimeError("Invalid Marrow batch response") from None
+
+
+def search(run, query):
     tokens = sorted(t for t in words(query) if len(t) >= 2 and t not in {"with", "and", "the", "und"})
     if not tokens or len(tokens) > 24:
         raise ValueError("Provide 1 to 24 search terms of at least two characters")
     wanted = set(tokens)
     # Anchor options before query data. Avoid interpreting a query as a CLI command.
-    def fetch(terms):
-        return json.loads(run("--json", "--limit", "50", *terms))
-
-    rows = fetch(tokens)
+    prefix = ("--json", "--limit", "50")
+    rows = json.loads(run(*prefix, *tokens))
     hits = [wanted & words(p["text"]) for row in rows if len(tokens) > 2 for p in row["passages"]]
     if len(tokens) > 2 and not any(wanted <= hit for hit in hits):
         rare = sorted(tokens, key=lambda t: sum(t in hit for hit in hits))
         ordered = list(dict.fromkeys(t for t in re.findall(r"[^\W_]+", query.casefold()) if t in wanted))
         pairs = dict.fromkeys([tuple(rare[:2]), tuple(ordered[-2:]), (ordered[0], ordered[2])])
-        for extra in ordered_map(fetch, pairs):
-            rows.extend(extra)
+        for extra in native_batch(run, [(*prefix, *pair) for pair in pairs]):
+            rows.extend(json.loads(extra))
     candidates = {}
     # Later copies always select the same span and lose the first-source tie.
     seen_text = set()
@@ -531,25 +555,31 @@ def batch_reader(run):
     pending = {}
     lock = threading.Lock()
 
-    def read(sid, line):
-        key = sid, line
+    def read(keys):
+        missing = {}
+        futures = []
         with lock:
-            future = pending.get(key)
-            owner = future is None
-            if owner:
-                future = pending[key] = Future()
-        if owner:
+            for key in keys:
+                if key not in pending:
+                    missing[key] = pending[key] = Future()
+                futures.append(pending[key])
+        # Fulfil our own requests before waiting for any concurrent reader.
+        if missing:
             try:
-                future.set_result(run("show", sid, str(line), "--around", "0"))
+                results = native_batch(run, [("show", sid, str(line), "--around", "0")
+                                             for sid, line in missing])
             except BaseException as exc:
-                future.set_exception(exc)
+                for future in missing.values():
+                    future.set_exception(exc)
                 raise
-        return future.result()
+            for future, result in zip(missing.values(), results, strict=True):
+                future.set_result(result)
+        return [future.result() for future in futures]
 
     return read
 
 
-def enrich(run, query, hits, notes, read=None, ordered_map=map):
+def enrich(run, query, hits, notes, read=None):
     groups = concepts(query)
     if not groups:
         return hits, [], []
@@ -587,7 +617,7 @@ def enrich(run, query, hits, notes, read=None, ordered_map=map):
     candidates = []
     read = read or batch_reader(run)
     selected = keys[:5]
-    for (sid, line), raw in zip(selected, ordered_map(lambda key: read(*key), selected)):
+    for (sid, line), raw in zip(selected, read(selected), strict=True):
         output = raw.decode("utf8", "replace")
         marker = re.search(rf"(?m)^\s*{line} agent: ", output)
         if not marker:
@@ -722,7 +752,7 @@ def main():
     parser.add_argument("queries", nargs="*", help="Quote each query separately")
     args = parser.parse_args()
     if hashlib.sha256(EXE.read_bytes()).hexdigest() != (
-            "86e69f7422c0e65bfe6b1d9d52a245a12db7a93863a88b2508cf69108d1aa94e"):
+            "08e2a92aa42e2e40bd56668383486534f76475948783da0256f92bc3ce1b46d7"):
         raise RuntimeError("Verify Marrow executable before changing the pin")
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}", args.project):
         parser.error("Invalid project alias")
@@ -761,16 +791,11 @@ def process(args, requests):
                 key = hashlib.sha256(q.encode()).digest()
                 if key in cache:
                     return key, cache[key]
-                hits = search(run, q, ordered_map) if count else []
-                return key, (hits, enrich(run, q, hits, notes, read, ordered_map))
+                hits = search(run, q) if count else []
+                return key, (hits, enrich(run, q, hits, notes, read))
 
             with ThreadPoolExecutor(max_workers=14) as pool:
-                if len(queries) == 1:
-                    ordered_map = pool.map
-                    resolved = list(map(resolve, queries))
-                else:
-                    ordered_map = map
-                    resolved = list(pool.map(resolve, queries))
+                resolved = list(pool.map(resolve, queries))
             del read
             for key, value in resolved:
                 cache[key] = value
