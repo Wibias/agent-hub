@@ -215,5 +215,6 @@ Intel macOS is cross-compile only. `blood guide` prints a minimal package, workf
 | A package | `README.md` under `pkg/`, or `blood map --sig 'csv.*'` once added |
 | A whole program | `examples/` |
 | Language rules, errors, surprises | `references/{language,errors,traps}.md` |
+| Porting existing code to Blood | `references/porting.md` |
 | Style and naming | `blood guide style\|naming` |
 | Upgrading Blood | `blood guide upgrading` (`UPGRADE.md`, `api-diff.txt`, `blood rewrite`, `blood pkg update`) |
