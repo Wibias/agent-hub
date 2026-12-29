@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.14.2",
-  "sourceCommit": "8e163726cc293f1531a83fcfa0fc6c596f7119aa",
+  "version": "1.14.3",
+  "sourceCommit": "c5f137c72dce040556eb6a18d288861510ce4e8f",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 113764,
+      "bytes": 114153,
       "mode": "0644",
-      "sha256": "d1c5ce2b61b7bbd162504b787ab56216f6f12218acc2c74934bfd41822dfa51f"
+      "sha256": "f5e23d0c6d0d4f4753ea6c10b0b08b6df18651b26e58f56fbe86e5334bcffc88"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "2127fdbd6d20f716e289de105c3e19288bf419340ae5b74bb644ee7739572844"
+      "sha256": "cc248d757f33ab1dfd3c27ba30e686613cd9704974077cff1ed964d99dea1d85"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -375,7 +375,7 @@
       "path": "package.json",
       "bytes": 3732,
       "mode": "0644",
-      "sha256": "373e9c87fa3e891549aeb0fffe7cdfd228c93f9f36f6f3bc4658e1bd51cdfa85"
+      "sha256": "9560446ccc357864cf73b54ee90a738ae609645acf2ca795769601ddf9c9c5d1"
     },
     {
       "path": "references/agent-brief.md",
@@ -787,9 +787,9 @@
     },
     {
       "path": "references/runtime-capabilities.md",
-      "bytes": 9659,
+      "bytes": 10257,
       "mode": "0644",
-      "sha256": "2fe44a999e786fbf0da53ce000abadfa5f2aff4b1885325c52b27fad3a42eb90"
+      "sha256": "6198b9103ebe345740cf772fd2f1461a01a52b7cc51c3930fbd2c3f1de280a77"
     },
     {
       "path": "references/runtime-evidence.md",
@@ -2269,9 +2269,9 @@
     },
     {
       "path": "scripts/runtime-capabilities.mjs",
-      "bytes": 5073,
+      "bytes": 6623,
       "mode": "0755",
-      "sha256": "526e61155abd9a0fc274060c1dfa495cb1b928cd88e360ea9173bdaae40b672d"
+      "sha256": "74bcd9ee63225e13f1ecec06d8e6bb27cf69842dd9884007b4f180035aee1979"
     },
     {
       "path": "scripts/runtime-verification-receipt.mjs",
