@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.13.1",
-  "sourceCommit": "2b9b6d8fd7f5a1ec85821c8dae5c65d7d2f94d80",
+  "version": "1.14.0",
+  "sourceCommit": "648173034ee9b594b179f1192edecc3a0bd19414",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 111819,
+      "bytes": 112623,
       "mode": "0644",
-      "sha256": "7c135af1d8946c34120629336b9972950c960a0a11a9ec153d8385cf5592926c"
+      "sha256": "4a7532e436f6a9e6570d2767940834b392d270dea89e0d49ebc8740e66312c44"
     },
     {
       "path": "INSTALL.md",
@@ -25,9 +25,9 @@
     },
     {
       "path": "README.md",
-      "bytes": 42609,
+      "bytes": 42839,
       "mode": "0644",
-      "sha256": "77cc92489810673da14e871fba9467a203b853d90100dbe6e46d20b33440bf45"
+      "sha256": "3cdd122c5e49f2641024a41b7e3ff2a107cab299eda5df9490eb714fec7ca2f9"
     },
     {
       "path": "SECURITY.md",
@@ -39,13 +39,31 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "0e9999b80947e235aec291539f72adadf03a9eaff22e651a9dd2a7b726462a43"
+      "sha256": "06f70a37afd70a35acaf317e9061690a8ab1b35f5aedda88946d0a3cefd9c452"
     },
     {
       "path": "agents/comment-inspector.md",
       "bytes": 4691,
       "mode": "0644",
       "sha256": "6f37d38f3ff4023c02cc911a2984f5dcf7245631bd1b46b8ebd62a43265fb29c"
+    },
+    {
+      "path": "authority-host/linux/README.md",
+      "bytes": 4839,
+      "mode": "0644",
+      "sha256": "2a320d89fe733d87a3e0040698baf6dd93333411ff3600bd8e6b45bd774ad1a7"
+    },
+    {
+      "path": "authority-host/linux/relay.py",
+      "bytes": 9179,
+      "mode": "0644",
+      "sha256": "12a62d8f91737b17c33f4a8cdcaf3d7739bc578176975288068cc8a13dee491b"
+    },
+    {
+      "path": "authority-host/linux/test_relay.py",
+      "bytes": 4933,
+      "mode": "0644",
+      "sha256": "698392d4f304115fff677004cb6722274ee7c84e88c44a95479c2097329ce151"
     },
     {
       "path": "authority-host/windows/GitHubDeliveryAuthority/ActivityListItem.cs",
@@ -330,6 +348,12 @@
       "sha256": "a597ec3a048195f08f03e2c2dbed4aa36168bdda0a2900b47cd96e9d222031c2"
     },
     {
+      "path": "authority-host/windows/relay-stdio.mjs",
+      "bytes": 3825,
+      "mode": "0644",
+      "sha256": "5623fb6f17f2bdcc5dcdcfcfe82a08415fa87bb5443e1edd3a4db0f476a24e31"
+    },
+    {
       "path": "overrides/babysit-pr/SKILL.md",
       "bytes": 1900,
       "mode": "0644",
@@ -351,7 +375,7 @@
       "path": "package.json",
       "bytes": 3732,
       "mode": "0644",
-      "sha256": "34c4a88f07289ac2e9b8f4dd886ed3d09e1d14959c98010c63538f789b9acb3f"
+      "sha256": "56ed77d10f93188545c57b3112bddbb95cdf3f12411a789e50a6aa520526fce5"
     },
     {
       "path": "references/agent-brief.md",
@@ -1177,15 +1201,15 @@
     },
     {
       "path": "scripts/lib/authority-host-client.mjs",
-      "bytes": 7122,
+      "bytes": 11130,
       "mode": "0755",
-      "sha256": "b0330efa35bb0ec7aab8d99753671fa00a6e94fa5ee12b406ecaf56128c12f94"
+      "sha256": "427404086913e8ab351f9280a9f88a90626f805f3e6e4ccb73e650dd7cfd4fce"
     },
     {
       "path": "scripts/lib/authority-host-install.mjs",
-      "bytes": 20401,
+      "bytes": 21747,
       "mode": "0755",
-      "sha256": "47356194efd7126f9e929a75f6df9d7aaa76cb6f450b1eb6fca13631d43a9494"
+      "sha256": "19e03cef105aa5c9d523b75f7a3f48ac7bf5c8dc92f43eaf4bb21026d4c5c7fe"
     },
     {
       "path": "scripts/lib/authority-host-release.mjs",
@@ -1255,9 +1279,9 @@
     },
     {
       "path": "scripts/lib/bootstrap-maintenance.mjs",
-      "bytes": 16260,
+      "bytes": 16538,
       "mode": "0755",
-      "sha256": "cfa666530d3be5c421aba28579ef3e73bca398152c3ba8ad1041980b55a91015"
+      "sha256": "3d333be36fab29ca49d680ab48fe34c418f380d4a2bcdb43c662750e822b55f6"
     },
     {
       "path": "scripts/lib/branch-review-input.mjs",
@@ -1411,9 +1435,9 @@
     },
     {
       "path": "scripts/lib/distribution.mjs",
-      "bytes": 29950,
+      "bytes": 29976,
       "mode": "0755",
-      "sha256": "0ccd0879bc94fe1c1bd930c91974be5d0507a42ade6d87118b819a4320baac47"
+      "sha256": "9ec88e6e3cf93bf67789e47ae3de642c4c6978fc28ab1c4663b90e2fa84544df"
     },
     {
       "path": "scripts/lib/eval-contracts.mjs",
@@ -1651,9 +1675,9 @@
     },
     {
       "path": "scripts/lib/mutation-execution-context.mjs",
-      "bytes": 10225,
+      "bytes": 10665,
       "mode": "0755",
-      "sha256": "192b64e13281e7fb66764dfb9f968e9c48a2314b470ebafc49392db97bf35cd4"
+      "sha256": "594f0db6dc6a49e7238bfebe215dca1aa19851ee9dba2240cf6d7ba17e264823"
     },
     {
       "path": "scripts/lib/mutation-policy.mjs",
