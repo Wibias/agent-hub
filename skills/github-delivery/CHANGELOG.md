@@ -4,6 +4,30 @@ All notable changes to `github-delivery` are documented here.
 
 ## [Unreleased]
 
+## [1.14.2] - 2026-12-29
+
+### Fixed
+
+- Route the Linux Authority IPC helper through the existing bounded subprocess policy instead of importing the raw launcher directly. Preserve framed binary IPC, trusted peer and endpoint checks, sanitized child environment, response bounds, and authority error handling while enforcing the shared hard process deadline.
+
+## [1.14.1] - 2026-12-29
+
+### Fixed
+
+- Exact brokered branch pushes and draft PR creation now use official REST repository identity, create, and paginated readback endpoints rather than GraphQL-backed GitHub CLI subcommands. The broker binds both fetch and push remote URLs to the authorized repository, verifies the live PR head/base/draft and body, and requires the authenticated REST actor before creating a PR and again when matching the idempotency receipt.
+- Bootstrap recognizes actual authenticated REST actor access independently of local GitHub CLI login status, including a supported GitHub proxy. This does not bypass release attestations, protected authorization, or exact pre-open evidence. GraphQL-only review/merge operations remain unavailable on REST-only hosts.
+
+## [1.14.0] - 2026-12-29
+
+### Added
+
+- Linux clients can use an independently administered Unix-domain relay for protected branch pushes and draft PR creation. The existing Windows Hello / TPM Authority still grants and redeems the exact, single-use authorization. The relay checks kernel peer identity and bounds requests and responses; the Windows named-pipe transport is unchanged.
+- Linux protected publication requires a separately provisioned administrator-owned relay, restricted authenticated connection to the Windows Authority, and working human approval. The source support does not provision that service, copy signing keys or GitHub credentials, or enable unattended Antigravity publication.
+
+### Changed
+
+- Updated the pinned `actions/create-github-app-token` workflow reference to 3.5.0.
+
 ## [1.13.1] - 2026-12-24
 
 ### Fixed
