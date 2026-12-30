@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.14.3",
-  "sourceCommit": "c5f137c72dce040556eb6a18d288861510ce4e8f",
+  "version": "1.14.4",
+  "sourceCommit": "d81eece7c93721cd8f4509cef8e900d40af9fcb8",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 114153,
+      "bytes": 114396,
       "mode": "0644",
-      "sha256": "f5e23d0c6d0d4f4753ea6c10b0b08b6df18651b26e58f56fbe86e5334bcffc88"
+      "sha256": "d89adc3277059069ba9fb7af4a2b40331c1404b2f6b7e6756c5565d86f07757a"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "cc248d757f33ab1dfd3c27ba30e686613cd9704974077cff1ed964d99dea1d85"
+      "sha256": "53a9363bce6c8718a607ea939032f8f15d71679e9a6fc8cba78eb44e1ae5b2b3"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -375,7 +375,7 @@
       "path": "package.json",
       "bytes": 3732,
       "mode": "0644",
-      "sha256": "9560446ccc357864cf73b54ee90a738ae609645acf2ca795769601ddf9c9c5d1"
+      "sha256": "cecae59db5c76979e2481cd486ea369d8db3e7c8143f72753e135c5382e290aa"
     },
     {
       "path": "references/agent-brief.md",
@@ -1099,9 +1099,9 @@
     },
     {
       "path": "scripts/github-mutate.mjs",
-      "bytes": 5156,
+      "bytes": 5208,
       "mode": "0755",
-      "sha256": "ed598eae7acff04a9f3c36281796adb5c2762290b2d741991c652f79685aa1f7"
+      "sha256": "62902a331ec4ef87707efec55ce9cfc51c2b2e859ce6c3fdc1e196e949d1a4a6"
     },
     {
       "path": "scripts/grok-trace.mjs",
@@ -1663,21 +1663,21 @@
     },
     {
       "path": "scripts/lib/mutation-checkpoint.mjs",
-      "bytes": 15426,
+      "bytes": 15479,
       "mode": "0755",
-      "sha256": "b488f1bbb889dfcca342a02ac597d4def5aa9373a2da845bcdd68ef3f9efb216"
+      "sha256": "e9c7fc11416ec1099eabf45349b1ceeb115403c13dc9437f1546ebd04383e151"
     },
     {
       "path": "scripts/lib/mutation-document-execution.mjs",
-      "bytes": 7715,
+      "bytes": 7831,
       "mode": "0755",
-      "sha256": "afe66443dbadc13562e17f043e53cb7a389481b4ccc564aca150d9e1e6d3642c"
+      "sha256": "7189cb763ecafa86ce14cc9fb9ae4d57efe3a62354eb1bf7cb48008af1ed4a89"
     },
     {
       "path": "scripts/lib/mutation-execution-context.mjs",
-      "bytes": 10665,
+      "bytes": 10985,
       "mode": "0755",
-      "sha256": "594f0db6dc6a49e7238bfebe215dca1aa19851ee9dba2240cf6d7ba17e264823"
+      "sha256": "b567642008e9ae4a47f0b921020f36eae3cae29b29f150ea8010b83b66e0ebb9"
     },
     {
       "path": "scripts/lib/mutation-policy.mjs",
