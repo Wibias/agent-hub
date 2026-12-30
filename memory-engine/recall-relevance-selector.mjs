@@ -1,4 +1,5 @@
 export const RECALL_RELEVANCE_POLICY_VERSION = 'recall-relevance-v2';
+export const cacheHit = Symbol('validated recall cache hit');
 
 const FIELDS = Object.freeze([
   'selected_ids',
@@ -248,7 +249,8 @@ export async function selectRelevantRecallItems({
         policy_version: RECALL_RELEVANCE_POLICY_VERSION,
         candidate_count: items.length,
         selected_count: selectedItems.length,
-        judge_called: true,
+        judge_called: raw?.[cacheHit] !== true,
+        ...(raw?.[cacheHit] && { cache_hit: true }),
         duration_ms: Number.isFinite(durationMs) ? durationMs : 0,
         failed: false,
       },

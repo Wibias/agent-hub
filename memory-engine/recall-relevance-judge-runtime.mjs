@@ -52,6 +52,7 @@ export async function createRecallRelevanceJudgeRuntime({
 
   return {
     evaluatorId,
+    warm: () => runner.warm?.(),
     async judge({ prompt } = {}) {
       if (!nonEmpty(prompt)) {
         throw new TypeError('recall relevance judge prompt must be a non-empty string');

@@ -20,6 +20,7 @@ import {
   defaultMemoryCandidatePipelineLogFile,
 } from '../memory-engine/candidate-pipeline-launcher.mjs';
 import { resolveGitContext } from '../memory-engine/git-freshness.mjs';
+import { applyDesktopRollout } from '../memory-engine/desktop-rollout.mjs';
 import {
   runMemoryCandidatePipelineWorker,
 } from './run-memory-candidate-pipeline-worker.mjs';
@@ -103,6 +104,8 @@ export async function runCodexAgentPipelineHook({
     };
   }
 
+  event = { ...event };
+  applyDesktopRollout(event, { ignoreMemoryEnv: configOptions.ignoreMemoryEnv === true });
   const config = parseCodexMemoryConfig(env, {
     ignoreMemoryEnv: configOptions.ignoreMemoryEnv === true,
   });

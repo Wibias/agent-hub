@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+test('prewarming is isolated to one runtime and sends no judgment', async () => {
+  const calls = [];
+  const lazy = createLazyRecallRelevanceJudge({ enabled: true, createRuntime: async () => ({
+    warm: () => calls.push('ready'), judge: async () => calls.push('judge'), close: () => calls.push('close'),
+  }) });
+  await lazy.warm();
+  await lazy.close();
+  assert.deepEqual(calls, ['ready', 'close']);
+});
+
 import {
   createLazyRecallRelevanceJudge,
 } from '../../memory-engine/lazy-recall-relevance-judge.mjs';
