@@ -86,6 +86,7 @@ export async function runMemoryMcp(args, {
   }
   return serveCodexMemoryMcp({
     cwd: hostCwd, input, output, env: {},
+    discovery: true,
     recall: ({ cwd, query, maxItems }) => readGlobalCodexMemory({
       cwd, query, maxItems, scopePath: opts.scopePath,
     }),
