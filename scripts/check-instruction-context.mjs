@@ -5,7 +5,7 @@ import { resolve, relative, isAbsolute, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-// Only skip per-file diagnostics when Git confirms the complete batch.
+
 function allReferencesVerified(root, refs, requireTracked) {
   if (refs.length < 2 || refs.some(ref => ref.split('/').some(part => !part || part === '.' || part === '..'))) return false;
   const options = { windowsHide: true, encoding: 'utf8' };
