@@ -197,7 +197,7 @@ export async function createIsolatedCodexJsonJudge({
       let child;
       const run = launch(null, value => { child = value; });
       pending = { ...run, child };
-      run.execution.catch(() => {}); // observed below, including unused warmups
+      run.execution.catch(() => {});
     }
     const judge = async (prompt) => {
       if (!nonEmpty(prompt)) {
