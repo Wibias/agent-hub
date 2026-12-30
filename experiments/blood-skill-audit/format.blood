@@ -1,0 +1,385 @@
+namespace blood_skill_audit
+
+fn push_key(mut out: std.bytes.Bytes, key: str) {
+    std.json.push_str(mut out, key)
+    out.push_byte(':')
+}
+
+fn push_bool(mut out: std.bytes.Bytes, value: bool) {
+    if value {
+        out.push_str("true")
+    } else {
+        out.push_str("false")
+    }
+}
+
+fn push_nullable_string(mut out: std.bytes.Bytes, value: Option<str>) {
+    match value {
+        .Some(text) => std.json.push_str(mut out, text),
+        .None => out.push_str("null"),
+    }
+}
+
+fn push_score_number(mut out: std.bytes.Bytes, value: f64) {
+    let fixed = std.text.fmt_f64_fixed(value, 4)
+    let end = fixed.len()
+    while end > 0 && fixed.byte(end - 1) == '0' {
+        end -= 1
+    }
+    if end > 0 && fixed.byte(end - 1) == '.' {
+        end -= 1
+    }
+    out.push_str(fixed[0..end].clone())
+}
+
+fn score_fixed4(value: f64) -> str {
+    std.text.fmt_f64_fixed(value, 4)
+}
+
+fn escaped_scalar(value: Option<str>) -> str {
+    let out = std.bytes.Bytes.with_capacity(32)
+    push_nullable_string(mut out, value)
+    out.to_str() ?? ""
+}
+
+fn inline_code(value: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(value.len() + 2)
+    out.push_byte('`')
+    out.push_str(value)
+    out.push_byte('`')
+    out.to_str() ?? ""
+}
+
+fn join_skill_names(names: Vec<str>) -> str {
+    let out = std.bytes.Bytes.with_capacity(64)
+    let i: u64 = 0
+    while i < names.len() {
+        if i > 0 {
+            out.push_str(" <-> ")
+        }
+        out.push_str(names[i])
+        i += 1
+    }
+    out.to_str() ?? ""
+}
+
+fn join_routing_names(names: Vec<str>) -> str {
+    let out = std.bytes.Bytes.with_capacity(64)
+    let i: u64 = 0
+    while i < names.len() {
+        if i > 0 {
+            out.push_str(" \u{2194} ")
+        }
+        out.push_byte('`')
+        out.push_str(names[i])
+        out.push_byte('`')
+        i += 1
+    }
+    out.to_str() ?? ""
+}
+
+pub fn render_json(result: AuditResult) -> str {
+    let out = std.bytes.Bytes.with_capacity(65536)
+    out.push_byte('{')
+
+    push_key(mut out, "catalog")
+    out.push_byte('[')
+    let ci: u64 = 0
+    while ci < result.catalog.len() {
+        if ci > 0 { out.push_byte(',') }
+        let entry = result.catalog[ci]
+        out.push_byte('{')
+        push_key(mut out, "name")
+        std.json.push_str(mut out, entry.name)
+        out.push_byte(',')
+        push_key(mut out, "path")
+        std.json.push_str(mut out, entry.path)
+        out.push_byte(',')
+        push_key(mut out, "description")
+        std.json.push_str(mut out, entry.description)
+        out.push_byte(',')
+        push_key(mut out, "classification")
+        std.json.push_str(mut out, entry.classification)
+        out.push_byte(',')
+        push_key(mut out, "variant_count")
+        out.push_u64(entry.variant_count)
+        out.push_byte('}')
+        ci += 1
+    }
+    out.push_byte(']')
+    out.push_byte(',')
+
+    push_key(mut out, "findings")
+    out.push_byte('[')
+    let fi: u64 = 0
+    while fi < result.findings.len() {
+        if fi > 0 { out.push_byte(',') }
+        let finding = result.findings[fi]
+        out.push_byte('{')
+        push_key(mut out, "code")
+        std.json.push_str(mut out, finding.code)
+        out.push_byte(',')
+        push_key(mut out, "severity")
+        std.json.push_str(mut out, finding.severity)
+        if finding.code == "DISCOVERY_OVERLAP" {
+            out.push_byte(',')
+            push_key(mut out, "skills")
+            out.push_byte('[')
+            let si: u64 = 0
+            while si < finding.skills.len() {
+                if si > 0 { out.push_byte(',') }
+                std.json.push_str(mut out, finding.skills[si])
+                si += 1
+            }
+            out.push_byte(']')
+            out.push_byte(',')
+            push_key(mut out, "score")
+            push_score_number(mut out, finding.score)
+        } else {
+            out.push_byte(',')
+            push_key(mut out, "skill")
+            push_nullable_string(mut out, finding.skill)
+        }
+        out.push_byte(',')
+        push_key(mut out, "message")
+        std.json.push_str(mut out, finding.message)
+        out.push_byte('}')
+        fi += 1
+    }
+    out.push_byte(']')
+    out.push_byte(',')
+
+    push_key(mut out, "cases")
+    out.push_byte('[')
+    let ri: u64 = 0
+    while ri < result.cases.len() {
+        if ri > 0 { out.push_byte(',') }
+        let row = result.cases[ri]
+        out.push_byte('{')
+        push_key(mut out, "id")
+        std.json.push_str(mut out, row.id)
+        out.push_byte(',')
+        push_key(mut out, "prompt")
+        std.json.push_str(mut out, row.prompt)
+        out.push_byte(',')
+        push_key(mut out, "expected_skill")
+        push_nullable_string(mut out, row.expected_skill)
+        out.push_byte(',')
+        push_key(mut out, "actual_skill")
+        push_nullable_string(mut out, row.actual_skill)
+        out.push_byte(',')
+        push_key(mut out, "top_score")
+        push_score_number(mut out, row.top_score)
+        out.push_byte(',')
+        push_key(mut out, "ambiguous")
+        push_bool(mut out, row.ambiguous)
+        out.push_byte(',')
+        push_key(mut out, "candidates")
+        out.push_byte('[')
+        let ki: u64 = 0
+        while ki < row.candidates.len() {
+            if ki > 0 { out.push_byte(',') }
+            let candidate = row.candidates[ki]
+            out.push_byte('{')
+            push_key(mut out, "name")
+            std.json.push_str(mut out, candidate.name)
+            out.push_byte(',')
+            push_key(mut out, "classification")
+            std.json.push_str(mut out, candidate.classification)
+            out.push_byte(',')
+            push_key(mut out, "score")
+            push_score_number(mut out, candidate.score)
+            out.push_byte('}')
+            ki += 1
+        }
+        out.push_byte(']')
+        out.push_byte(',')
+        push_key(mut out, "pass")
+        push_bool(mut out, row.pass)
+        out.push_byte('}')
+        ri += 1
+    }
+    out.push_byte(']')
+    out.push_byte(',')
+
+    push_key(mut out, "summary")
+    out.push_byte('{')
+    push_key(mut out, "skills")
+    out.push_u64(result.summary.skills)
+    out.push_byte(',')
+    push_key(mut out, "active")
+    out.push_u64(result.summary.active)
+    out.push_byte(',')
+    push_key(mut out, "redirects")
+    out.push_u64(result.summary.redirects)
+    out.push_byte(',')
+    push_key(mut out, "vendored")
+    out.push_u64(result.summary.vendored)
+    out.push_byte(',')
+    push_key(mut out, "inactive")
+    out.push_u64(result.summary.inactive)
+    out.push_byte(',')
+    push_key(mut out, "findings")
+    out.push_u64(result.summary.findings)
+    out.push_byte(',')
+    push_key(mut out, "case_failures")
+    out.push_u64(result.summary.case_failures)
+    out.push_byte('}')
+    out.push_byte('}')
+
+    let compact = out.to_str() ?? "{}"
+    let pretty = std.json.format_pretty(compact) ?? compact.clone()
+    "$pretty\n"
+}
+
+pub fn render_summary(result: AuditResult) -> str {
+    let out = std.bytes.Bytes.with_capacity(4096)
+    out.push_str("Skill catalog audit: ")
+    out.push_u64(result.summary.skills)
+    out.push_str(" skills, ")
+    out.push_u64(result.summary.findings)
+    out.push_str(" finding(s), ")
+    out.push_u64(result.summary.case_failures)
+    out.push_str(" routing-case failure(s).\n")
+    let i: u64 = 0
+    while i < result.findings.len() {
+        let finding = result.findings[i]
+        out.push_str("- ")
+        out.push_str(finding.code)
+        out.push_str(": ")
+        if finding.code == "DISCOVERY_OVERLAP" {
+            out.push_str(join_skill_names(finding.skills))
+        } else {
+            out.push_str(finding.skill ?? "")
+        }
+        out.push_str(": ")
+        out.push_str(finding.message)
+        out.push_byte('\n')
+        i += 1
+    }
+    let j: u64 = 0
+    while j < result.cases.len() {
+        let row = result.cases[j]
+        if !row.pass {
+            out.push_str("- ROUTING_CASE ")
+            out.push_str(row.id)
+            out.push_str(": expected ")
+            out.push_str(escaped_scalar(row.expected_skill))
+            out.push_str(", got ")
+            out.push_str(escaped_scalar(row.actual_skill))
+            if row.ambiguous {
+                out.push_str(" (ambiguous)")
+            }
+            out.push_byte('\n')
+        }
+        j += 1
+    }
+    out.to_str() ?? ""
+}
+
+pub fn render_overlap_report(result: AuditResult) -> str {
+    let lines = Vec.new<str>()
+    lines.push("# Skill catalog overlap report")
+    lines.push("")
+    lines.push("Generated from live SKILL.md frontmatter by `node scripts/audit-skill-catalog.mjs --overlap-report`.")
+    lines.push("This is a lexical screen, not proof of actual model routing or absence of semantic overlap.")
+    lines.push("")
+    lines.push("Catalog: ${result.summary.skills} entries (${result.summary.active} active, ${result.summary.redirects} redirects, ${result.summary.vendored} vendored, ${result.summary.inactive} inactive).")
+    lines.push("")
+    lines.push("## Active description overlaps")
+    lines.push("")
+    let overlaps: u64 = 0
+    let i: u64 = 0
+    while i < result.findings.len() {
+        let finding = result.findings[i]
+        if finding.code == "DISCOVERY_OVERLAP" {
+            let line = "- ${join_routing_names(finding.skills)} (${score_fixed4(finding.score)})"
+            lines.push(line)
+            overlaps += 1
+        }
+        i += 1
+    }
+    if overlaps == 0 {
+        lines.push("None.")
+    }
+    lines.push("")
+    lines.push("## Other discovery findings")
+    lines.push("")
+    let metadata: u64 = 0
+    let j: u64 = 0
+    while j < result.findings.len() {
+        let finding = result.findings[j]
+        if finding.code != "DISCOVERY_OVERLAP" {
+            let skill = finding.skill ?? ""
+            let line = "- ${inline_code(skill)}: ${finding.code}. ${finding.message}"
+            lines.push(line)
+            metadata += 1
+        }
+        j += 1
+    }
+    if metadata == 0 {
+        lines.push("None.")
+    }
+    lines.push("")
+    lines.push("## Routing-case mismatches (${result.summary.case_failures}/${result.cases.len()})")
+    lines.push("")
+    let mismatches: u64 = 0
+    let k: u64 = 0
+    while k < result.cases.len() {
+        let row = result.cases[k]
+        if !row.pass {
+            let expected = row.expected_skill ?? "no route"
+            let actual = row.actual_skill ?? "no route"
+            let ambiguous = if row.ambiguous { " (ambiguous)" } else { "" }
+            let line = "- ${inline_code(row.id)}: expected ${inline_code(expected)}; got ${inline_code(actual)}${ambiguous}."
+            lines.push(line)
+            mismatches += 1
+        }
+        k += 1
+    }
+    if mismatches == 0 {
+        lines.push("None.")
+    }
+    lines.push("")
+    std.text.join(lines, "\n")
+}
+
+pub fn render_review_prompt(result: AuditResult) -> str {
+    let out = std.bytes.Bytes.with_capacity(8192)
+    out.push_str("Review this Agent Skill discovery catalog as discovery metadata only.\n\n")
+    out.push_str("Rules:\n")
+    out.push_str("- Judge routing from name + description first.\n")
+    out.push_str("- A generic request may correctly route to no skill.\n")
+    out.push_str("- Prefer canonical active owners over redirects unless the user explicitly invokes the redirect alias.\n")
+    out.push_str("- Open a full SKILL.md only when name + description remain genuinely ambiguous.\n")
+    out.push_str("- Report broad triggers, workflow leakage, and collisions. Do not rewrite skills in this review.\n\n")
+    out.push_str("Catalog:\n")
+    let i: u64 = 0
+    while i < result.catalog.len() {
+        let entry = result.catalog[i]
+        if entry.classification != "inactive" {
+            out.push_str("- ")
+            out.push_str(entry.name)
+            out.push_str(" [")
+            out.push_str(entry.classification)
+            out.push_str("]: ")
+            out.push_str(entry.description)
+            out.push_byte('\n')
+        }
+        i += 1
+    }
+    out.push_str("\nCases:\n")
+    let j: u64 = 0
+    while j < result.cases.len() {
+        let row = result.cases[j]
+        out.push_str("- ")
+        out.push_str(row.id)
+        out.push_str(": ")
+        out.push_str(row.prompt)
+        out.push_str(" -> ")
+        out.push_str(escaped_scalar(row.expected_skill))
+        out.push_byte('\n')
+        j += 1
+    }
+    out.to_str() ?? ""
+}

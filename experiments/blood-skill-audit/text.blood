@@ -1,0 +1,963 @@
+namespace blood_skill_audit
+
+pub const STOPWORDS: [str; 35] = [
+    "a", "an", "and", "are", "as", "at", "be", "before", "by", "do", "does",
+    "for", "from", "in", "into", "is", "it", "of", "on", "or", "the", "this",
+    "to", "use", "uses", "using", "when", "with", "your", "you", "any", "all",
+    "only", "skill", "skills",
+]
+
+pub struct DiscoverySplit {
+    positive: str
+    negative: str
+}
+
+pub struct Frontmatter {
+    name: Option<str>
+    description: Option<str>
+    status: Option<str>
+    deprecated: Option<str>
+}
+
+pub fn ascii_lower(text: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(text.len())
+    let b: [u8] = text
+    for c in b {
+        if c >= 'A' && c <= 'Z' {
+            out.push_byte(c + 32)
+        } else {
+            out.push_byte(c)
+        }
+    }
+    out.to_str() ?? ""
+}
+
+fn ascii_lower_byte(c: u8) -> u8 {
+    if c >= 'A' && c <= 'Z' {
+        c + 32
+    } else {
+        c
+    }
+}
+
+pub fn is_word_byte(c: u8) -> bool {
+    (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_'
+}
+
+fn is_name_byte(c: u8) -> bool {
+    is_word_byte(c) || c == '-'
+}
+
+pub fn is_ascii_ws(c: u8) -> bool {
+    c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == 11 || c == 12
+}
+
+fn is_alnum_lower(c: u8) -> bool {
+    (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+}
+
+fn is_stopword(token: str) -> bool {
+    for word in STOPWORDS {
+        if token == word {
+            return true
+        }
+    }
+    false
+}
+
+pub fn tokenize(text: str) -> Set<str> {
+    let result = Set.new<str>()
+    let lower = ascii_lower(text)
+    let b: [u8] = lower
+    let i: u64 = 0
+    let len = b.len()
+    while i < len {
+        if is_alnum_lower(b[i]) {
+            let start = i
+            i += 1
+            while i < len && is_alnum_lower(b[i]) {
+                i += 1
+            }
+            if i - start > 1 {
+                let token = lower[start..i].clone()
+                if !is_stopword(token) {
+                    result.insert(token)
+                }
+            }
+        } else {
+            i += 1
+        }
+    }
+    result
+}
+
+pub fn shared_token_count(left: Set<str>, right: Set<str>) -> u64 {
+    let count: u64 = 0
+    for token in left.items_view() {
+        if right.contains_str(token) {
+            count += 1
+        }
+    }
+    count
+}
+
+pub fn similarity(left: Set<str>, right: Set<str>) -> f64 {
+    if left.len() == 0 || right.len() == 0 {
+        return 0.0
+    }
+    let intersection = shared_token_count(left, right)
+    let union = left.len() + right.len() - intersection
+    if union == 0 {
+        0.0
+    } else {
+        intersection.to_f64() / union.to_f64()
+    }
+}
+
+pub fn round4(value: f64) -> f64 {
+    let fixed = std.text.fmt_f64_fixed(value, 4)
+    std.num.parse_f64(fixed) ?? 0.0
+}
+
+pub fn score(query: Set<str>, surface: Set<str>) -> f64 {
+    if query.len() == 0 || surface.len() == 0 {
+        return 0.0
+    }
+    let intersection = shared_token_count(query, surface)
+    let sim = if query.len() == 0 || surface.len() == 0 {
+        0.0
+    } else {
+        let union = query.len() + surface.len() - intersection
+        if union == 0 { 0.0 } else { intersection.to_f64() / union.to_f64() }
+    }
+    let recall = intersection.to_f64() / query.len().to_f64()
+    let boosted = recall * 0.85
+    let best = if sim > boosted { sim } else { boosted }
+    round4(best)
+}
+
+fn match_bytes_ci_at(text: str, pos: u64, needle: str) -> bool {
+    let text_len = text.len()
+    let needle_len = needle.len()
+    if pos + needle_len > text_len {
+        return false
+    }
+    let i: u64 = 0
+    while i < needle_len {
+        if ascii_lower_byte(text.byte(pos + i)) != ascii_lower_byte(needle.byte(i)) {
+            return false
+        }
+        i += 1
+    }
+    true
+}
+
+pub fn find_ci_from(text: str, needle: str, from: u64) -> Option<u64> {
+    let n = needle.len()
+    let len = text.len()
+    if n == 0 {
+        return .Some(from)
+    }
+    if n > len || from > len - n {
+        return .None
+    }
+    let last = len - n
+    let i = from
+    while i <= last {
+        if match_bytes_ci_at(text, i, needle) {
+            return .Some(i)
+        }
+        i += 1
+    }
+    .None
+}
+
+pub fn contains_ci(text: str, needle: str) -> bool {
+    find_ci_from(text, needle, 0) is .Some(_)
+}
+
+pub fn word_ci_at(text: str, pos: u64, word: str) -> Option<u64> {
+    let len = text.len()
+    if pos >= len {
+        return .None
+    }
+    if pos > 0 && is_word_byte(text.byte(pos - 1)) {
+        return .None
+    }
+    if !match_bytes_ci_at(text, pos, word) {
+        return .None
+    }
+    let end = pos + word.len()
+    if end < len && is_word_byte(text.byte(end)) {
+        return .None
+    }
+    .Some(end)
+}
+
+fn find_word_ci(text: str, word: str) -> Option<u64> {
+    if word.len() == 0 || word.len() > text.len() {
+        return .None
+    }
+    let last = text.len() - word.len()
+    let i: u64 = 0
+    while i <= last {
+        if word_ci_at(text, i, word) is .Some(_) {
+            return .Some(i)
+        }
+        i += 1
+    }
+    .None
+}
+
+pub fn contains_word_ci(text: str, word: str) -> bool {
+    find_word_ci(text, word) is .Some(_)
+}
+
+pub fn skip_spaces(text: str, pos: u64) -> u64 {
+    let p = pos
+    while p < text.len() && is_ascii_ws(text.byte(p)) {
+        p += 1
+    }
+    p
+}
+
+fn require_spaces(text: str, pos: u64) -> Option<u64> {
+    let p = skip_spaces(text, pos)
+    if p > pos {
+        .Some(p)
+    } else {
+        .None
+    }
+}
+
+fn consume_word_plus_space(text: str, pos: u64, word: str) -> Option<u64> {
+    if word_ci_at(text, pos, word) is .Some(end) {
+        if require_spaces(text, end) is .Some(after) {
+            return .Some(after)
+        }
+    }
+    .None
+}
+
+fn finish_marker(text: str, pos: u64) -> u64 {
+    let p = skip_spaces(text, pos)
+    if p < text.len() && text.byte(p) == ':' {
+        return skip_spaces(text, p + 1)
+    }
+    p
+}
+
+fn marker_at(text: str, pos: u64) -> Option<u64> {
+    if pos > 0 && is_word_byte(text.byte(pos - 1)) {
+        return .None
+    }
+
+    if word_ci_at(text, pos, "not") is .Some(not_end) {
+        if require_spaces(text, not_end) is .Some(p) {
+            if word_ci_at(text, p, "for") is .Some(end) {
+                return .Some(finish_marker(text, end))
+            }
+        }
+    }
+
+    if word_ci_at(text, pos, "do") is .Some(do_end) {
+        if require_spaces(text, do_end) is .Some(p1) {
+            if word_ci_at(text, p1, "not") is .Some(not_end) {
+                if require_spaces(text, not_end) is .Some(p2) {
+                    if word_ci_at(text, p2, "use") is .Some(use_end) {
+                let p = require_spaces(text, use_end) ?? 0
+                if p == 0 {
+                    return .None
+                }
+                if consume_word_plus_space(text, p, "merely") is .Some(after_merely) {
+                    p = after_merely
+                }
+                if word_ci_at(text, p, "as") is .Some(as_end) {
+                    if require_spaces(text, as_end) is .Some(after_as) {
+                        let q = after_as
+                        if consume_word_plus_space(text, q, "the") is .Some(after_the) {
+                            q = after_the
+                        }
+                        if word_ci_at(text, q, "entry") is .Some(entry_end) {
+                            let point_pos = entry_end
+                            if point_pos < text.len() && (text.byte(point_pos) == '-' || text.byte(point_pos) == ' ') {
+                                point_pos += 1
+                            }
+                            if word_ci_at(text, point_pos, "point") is .Some(point_end) {
+                                if require_spaces(text, point_end) is .Some(after_point) {
+                                    p = after_point
+                                } else {
+                                    return .None
+                                }
+                            } else {
+                                return .None
+                            }
+                        } else {
+                            return .None
+                        }
+                    } else {
+                        return .None
+                    }
+                }
+                        if word_ci_at(text, p, "for") is .Some(end) {
+                            return .Some(finish_marker(text, end))
+                        }
+                        if word_ci_at(text, p, "to") is .Some(end) {
+                            return .Some(finish_marker(text, end))
+                        }
+                    }
+                }
+            }
+        }
+    }
+    .None
+}
+
+pub fn split_discovery(description: str) -> DiscoverySplit {
+    let i: u64 = 0
+    let len = description.len()
+    while i < len {
+        if marker_at(description, i) is .Some(end) {
+            return DiscoverySplit {
+                positive: description[0..i].trim(),
+                negative: description[end..len].trim(),
+            }
+        }
+        i += 1
+    }
+    DiscoverySplit { positive: description.clone(), negative: "" }
+}
+
+fn is_quote(c: u8) -> bool {
+    c == '"' || c == '\''
+}
+
+fn strip_edge_quotes(value: str) -> str {
+    let start: u64 = 0
+    let end = value.len()
+    if end > 0 && is_quote(value.byte(0)) {
+        start = 1
+    }
+    if end > start && is_quote(value.byte(end - 1)) {
+        end -= 1
+    }
+    value[start..end].clone()
+}
+
+fn split_lines(text: str) -> Vec<str> {
+    let out = Vec.new<str>()
+    let start: u64 = 0
+    let i: u64 = 0
+    let len = text.len()
+    while i < len {
+        if text.byte(i) == '\n' {
+            let end = if i > start && text.byte(i - 1) == '\r' { i - 1 } else { i }
+            out.push(text[start..end].clone())
+            start = i + 1
+        }
+        i += 1
+    }
+    out.push(text[start..len].clone())
+    out
+}
+
+fn is_key_byte(c: u8) -> bool {
+    is_word_byte(c) || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+}
+
+fn is_block_scalar(raw: str) -> bool {
+    raw == ">" || raw == ">-" || raw == ">+" || raw == "|" || raw == "|-" || raw == "|+"
+}
+
+fn is_top_level_key_line(line: str) -> bool {
+    if line.len() == 0 || is_ascii_ws(line.byte(0)) {
+        return false
+    }
+    let i: u64 = 0
+    while i < line.len() {
+        if line.byte(i) == ':' {
+            return true
+        }
+        i += 1
+    }
+    false
+}
+
+fn frontmatter_bounds(text: str) -> Option<(u64, u64)> {
+    let len = text.len()
+    if len < 3 || text.byte(0) != '-' || text.byte(1) != '-' || text.byte(2) != '-' {
+        return .None
+    }
+    let p = 3
+    let last_newline: u64 = 0
+    let has_newline = false
+    while p < len && is_ascii_ws(text.byte(p)) {
+        if text.byte(p) == '\n' {
+            last_newline = p
+            has_newline = true
+        }
+        p += 1
+    }
+    if !has_newline {
+        return .None
+    }
+    let start = last_newline + 1
+    let j = start
+    while j + 3 < len {
+        if text.byte(j) == '\n' && text.byte(j + 1) == '-' && text.byte(j + 2) == '-' && text.byte(j + 3) == '-' {
+            let mut_end = j
+            if mut_end > start && text.byte(mut_end - 1) == '\r' {
+                mut_end -= 1
+            }
+            return .Some((start, mut_end))
+        }
+        j += 1
+    }
+    .None
+}
+
+fn set_frontmatter_field(mut fm: Frontmatter, key: str, value: str) {
+    if key == "name" {
+        fm.name = .Some(value.clone())
+    } else if key == "description" {
+        fm.description = .Some(value.clone())
+    } else if key == "status" {
+        fm.status = .Some(value.clone())
+    } else if key == "deprecated" {
+        fm.deprecated = .Some(value.clone())
+    }
+}
+
+pub fn parse_frontmatter(text: str) -> Frontmatter {
+    let fm = Frontmatter { name: .None, description: .None, status: .None, deprecated: .None }
+    match frontmatter_bounds(text) {
+        .None => return fm,
+        .Some(bounds) => {
+            let capture = text[bounds.0..bounds.1]
+            let lines = split_lines(capture)
+            let i: u64 = 0
+            while i < lines.len() {
+                let line = lines[i]
+                let b: [u8] = line
+                let key_end: u64 = 0
+                let valid = b.len() > 1
+                while valid && key_end < b.len() && is_key_byte(b[key_end]) {
+                    key_end += 1
+                }
+                if key_end > 0 && key_end < b.len() && b[key_end] == ':' {
+                    let key = line[0..key_end]
+                    let raw = line[key_end + 1..b.len()].trim()
+                    if is_block_scalar(raw) {
+                        let parts = Vec.new<str>()
+                        let j = i + 1
+                        while j < lines.len() && !is_top_level_key_line(lines[j]) {
+                            let child = lines[j]
+                            if child.len() > 0 && is_ascii_ws(child.byte(0)) {
+                                let first_non_ws = skip_spaces(child, 0)
+                                parts.push(child[first_non_ws..child.len()].trim())
+                            }
+                            j += 1
+                        }
+                        let joined = std.text.join(parts, " ").trim()
+                        set_frontmatter_field(mut fm, key, joined)
+                    } else {
+                        set_frontmatter_field(mut fm, key, strip_edge_quotes(raw))
+                    }
+                }
+                i += 1
+            }
+        }
+    }
+    fm
+}
+
+pub fn normalize_slash(value: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(value.len())
+    let b: [u8] = value
+    for c in b {
+        if c == '\\' {
+            out.push_byte('/')
+        } else {
+            out.push_byte(c)
+        }
+    }
+    out.to_str() ?? ""
+}
+
+fn is_excluded_segment(segment: str) -> bool {
+    let lower = ascii_lower(segment)
+    lower == "node_modules"
+        || lower == ".git"
+        || lower == ".sandbox-secrets"
+        || lower == "secret"
+        || lower == "secrets"
+        || lower == "credential"
+        || lower == "credentials"
+        || lower == ".github-delivery-backups"
+        || lower == ".github-delivery-hotfix-backups"
+}
+
+pub fn is_excluded_path(path: str) -> bool {
+    let start: u64 = 0
+    let i: u64 = 0
+    let len = path.len()
+    while i <= len {
+        let at_sep = i == len || path.byte(i) == '/' || path.byte(i) == '\\'
+        if at_sep {
+            if i > start && is_excluded_segment(path[start..i]) {
+                return true
+            }
+            start = i + 1
+        }
+        i += 1
+    }
+    false
+}
+
+pub fn classification(file_path: str, fm: Frontmatter, description: str) -> str {
+    let normalized = ascii_lower(normalize_slash(file_path))
+    let status = match fm.status {
+        .Some(value) => ascii_lower(value),
+        .None => "",
+    }
+    let deprecated = match fm.deprecated {
+        .Some(value) => ascii_lower(value),
+        .None => "",
+    }
+    if status == "inactive" || status == "retired" || status == "disabled" || deprecated == "true" {
+        return "inactive"
+    }
+    if contains_ci(normalized, "/skills/superpowers/") {
+        return "vendored"
+    }
+    if contains_word_ci(description, "redirect") {
+        return "redirect"
+    }
+    "active"
+}
+
+pub fn has_explicit_phrase(description: str) -> bool {
+    let i: u64 = 0
+    let len = description.len()
+    while i < len {
+        if word_ci_at(description, i, "explicit") is .Some(end) {
+            let suffix = end + 5
+            if suffix <= len && match_bytes_ci_at(description, end, "-only") {
+                if suffix == len || !is_word_byte(description.byte(suffix)) {
+                    return true
+                }
+            }
+            if require_spaces(description, end) is .Some(p) {
+                if word_ci_at(description, p, "only") is .Some(_) {
+                    return true
+                }
+            }
+        }
+        i += 1
+    }
+    has_use_only_when(description)
+}
+
+fn has_use_only_when(text: str) -> bool {
+    let i: u64 = 0
+    while i < text.len() {
+        if word_ci_at(text, i, "use") is .Some(e1) {
+            if require_spaces(text, e1) is .Some(p1) {
+                if word_ci_at(text, p1, "only") is .Some(e2) {
+                    if require_spaces(text, e2) is .Some(p2) {
+                        if word_ci_at(text, p2, "when") is .Some(_) {
+                            return true
+                        }
+                    }
+                }
+            }
+        }
+        i += 1
+    }
+    false
+}
+
+fn literal_phrase_at(text: str, pos: u64, phrase: str) -> bool {
+    if pos > 0 && is_word_byte(text.byte(pos - 1)) {
+        return false
+    }
+    if !match_bytes_ci_at(text, pos, phrase) {
+        return false
+    }
+    let end = pos + phrase.len()
+    if end < text.len() && is_word_byte(text.byte(end)) {
+        return false
+    }
+    true
+}
+
+fn is_action_word_ci(text: str, pos: u64) -> bool {
+    if word_ci_at(text, pos, "run") is .Some(_) { return true }
+    if word_ci_at(text, pos, "load") is .Some(_) { return true }
+    if word_ci_at(text, pos, "read") is .Some(_) { return true }
+    if word_ci_at(text, pos, "execute") is .Some(_) { return true }
+    if word_ci_at(text, pos, "call") is .Some(_) { return true }
+    if word_ci_at(text, pos, "invoke") is .Some(_) { return true }
+    false
+}
+
+fn has_trigger_action(text: str, trigger: str) -> bool {
+    let i: u64 = 0
+    while i < text.len() {
+        if word_ci_at(text, i, trigger) is .Some(end) {
+            if require_spaces(text, end) is .Some(p) {
+                if is_action_word_ci(text, p) {
+                    return true
+                }
+            }
+        }
+        i += 1
+    }
+    false
+}
+
+fn has_negated_action(text: str, trigger: str) -> bool {
+    let i: u64 = 0
+    while i < text.len() {
+        if literal_phrase_at(text, i, trigger) {
+            let end = i + trigger.len()
+            if require_spaces(text, end) is .Some(p) {
+                if is_action_word_ci(text, p) {
+                    return true
+                }
+            }
+        }
+        i += 1
+    }
+    false
+}
+
+fn has_scripts_path(text: str) -> bool {
+    let i: u64 = 0
+    let len = text.len()
+    while i + 8 < len {
+        if match_bytes_ci_at(text, i, "scripts/") || match_bytes_ci_at(text, i, "scripts\\") {
+            let before_ok = i == 0 || is_ascii_ws(text.byte(i - 1)) || text.byte(i - 1) == '`'
+            let next = i + 8
+            if before_ok && next < len && !is_ascii_ws(text.byte(next)) && text.byte(next) != '`' {
+                return true
+            }
+        }
+        i += 1
+    }
+    false
+}
+
+fn has_node_js(text: str) -> bool {
+    let i: u64 = 0
+    let len = text.len()
+    while i < len {
+        if word_ci_at(text, i, "node") is .Some(end) {
+            if require_spaces(text, end) is .Some(p) {
+                let q = p
+                let saw = false
+                while q < len && text.byte(q) != '.' && !is_ascii_ws(text.byte(q)) {
+                    saw = true
+                    q += 1
+                }
+                if saw && q < len && text.byte(q) == '.' {
+                    if match_bytes_ci_at(text, q, ".mjs") {
+                        let after = q + 4
+                        if after == len || !is_word_byte(text.byte(after)) {
+                            return true
+                        }
+                    }
+                    if match_bytes_ci_at(text, q, ".js") {
+                        let after = q + 3
+                        if after == len || !is_word_byte(text.byte(after)) {
+                            return true
+                        }
+                    }
+                }
+            }
+        }
+        i += 1
+    }
+    false
+}
+
+pub fn workflow_leak(description: str) -> bool {
+    if has_trigger_action(description, "must") || has_trigger_action(description, "always") {
+        return true
+    }
+    if has_negated_action(description, "do not")
+        || has_negated_action(description, "don't")
+        || has_negated_action(description, "never") {
+        return true
+    }
+    has_scripts_path(description) || has_node_js(description)
+}
+
+fn is_broad_activity_at(text: str, pos: u64) -> bool {
+    if word_ci_at(text, pos, "working with") is .Some(_) { return true }
+    if word_ci_at(text, pos, "writing") is .Some(_) { return true }
+    if word_ci_at(text, pos, "building") is .Some(_) { return true }
+    if word_ci_at(text, pos, "fixing") is .Some(_) { return true }
+    if word_ci_at(text, pos, "debugging") is .Some(_) { return true }
+    if word_ci_at(text, pos, "testing") is .Some(_) { return true }
+    if word_ci_at(text, pos, "finishing") is .Some(_) { return true }
+    if word_ci_at(text, pos, "committing") is .Some(_) { return true }
+    false
+}
+
+pub fn broad_trigger(description: str) -> bool {
+    let i: u64 = 0
+    while i < description.len() {
+        if word_ci_at(description, i, "use") is .Some(e1) {
+            if require_spaces(description, e1) is .Some(p1) {
+                if word_ci_at(description, p1, "when") is .Some(e2) {
+                    if require_spaces(description, e2) is .Some(p2) {
+                        if is_broad_activity_at(description, p2) {
+                            return true
+                        }
+                    }
+                }
+            }
+        }
+        i += 1
+    }
+    false
+}
+
+fn exact_name_at(text: str, pos: u64, name: str) -> bool {
+    let len = text.len()
+    if pos > len || name.len() > len - pos {
+        return false
+    }
+    if pos > 0 && is_name_byte(text.byte(pos - 1)) {
+        return false
+    }
+    if !match_bytes_ci_at(text, pos, name) {
+        return false
+    }
+    let end = pos + name.len()
+    if end < len && is_name_byte(text.byte(end)) {
+        return false
+    }
+    true
+}
+
+fn one_of_words_ci(text: str, pos: u64, a: str, b: str, c: str) -> bool {
+    word_ci_at(text, pos, a) is .Some(_)
+        || word_ci_at(text, pos, b) is .Some(_)
+        || word_ci_at(text, pos, c) is .Some(_)
+}
+
+fn match_verb_phrase(text: str, pos: u64) -> Option<u64> {
+    let verb_end = if word_ci_at(text, pos, "trigger") is .Some(end) {
+        end
+    } else if word_ci_at(text, pos, "apply") is .Some(end) {
+        end
+    } else if word_ci_at(text, pos, "invoke") is .Some(end) {
+        end
+    } else if word_ci_at(text, pos, "run") is .Some(end) {
+        end
+    } else if word_ci_at(text, pos, "use") is .Some(end) {
+        end
+    } else {
+        return .None
+    }
+    if require_spaces(text, verb_end) is .Some(p) {
+        let q = p
+        if word_ci_at(text, q, "the") is .Some(the_end) {
+            if require_spaces(text, the_end) is .Some(after_the) {
+                q = after_the
+            }
+        }
+        if q < text.len() && (text.byte(q) == '/' || text.byte(q) == '$') {
+            q += 1
+        }
+        return .Some(q)
+    }
+    .None
+}
+
+fn match_avoid_prefix(text: str, pos: u64) -> Option<u64> {
+    let key = if word_ci_at(text, pos, "avoid") is .Some(_) {
+        "avoid"
+    } else if word_ci_at(text, pos, "skip") is .Some(_) {
+        "skip"
+    } else if word_ci_at(text, pos, "without") is .Some(_) {
+        "without"
+    } else {
+        return .None
+    }
+    let end = pos + key.len()
+    if require_spaces(text, end) is .Some(p) {
+        let q = p
+        if one_of_words_ci(text, q, "using", "running", "invoking") {
+            let optional_end: Option<u64> = if word_ci_at(text, q, "using") is .Some(e) {
+                .Some(e)
+            } else if word_ci_at(text, q, "running") is .Some(e) {
+                .Some(e)
+            } else if word_ci_at(text, q, "invoking") is .Some(e) {
+                .Some(e)
+            } else {
+                .None
+            }
+            if optional_end is .Some(e) {
+                if require_spaces(text, e) is .Some(after) {
+                    q = after
+                }
+            }
+        }
+        if q < text.len() && (text.byte(q) == '/' || text.byte(q) == '$') {
+            q += 1
+        }
+        return .Some(q)
+    }
+    .None
+}
+
+fn is_negated_invocation(text: str, name: str) -> bool {
+    let i: u64 = 0
+    while i < text.len() {
+        if literal_phrase_at(text, i, "do not") || literal_phrase_at(text, i, "don't") || literal_phrase_at(text, i, "never") {
+            let end = if literal_phrase_at(text, i, "do not") {
+                i + 6
+            } else if literal_phrase_at(text, i, "don't") {
+                i + 5
+            } else {
+                i + 5
+            }
+            if require_spaces(text, end) is .Some(p) {
+                if match_verb_phrase(text, p) is .Some(q) {
+                    if exact_name_at(text, q, name) {
+                        return true
+                    }
+                }
+            }
+        }
+        if match_avoid_prefix(text, i) is .Some(q) {
+            if exact_name_at(text, q, name) {
+                return true
+            }
+        }
+        i += 1
+    }
+    false
+}
+
+fn invocation_named_for_active(text: str, name: str) -> bool {
+    let i: u64 = 0
+    while i < text.len() {
+        if exact_name_at(text, i, name) {
+            let end = i + name.len()
+            if require_spaces(text, end) is .Some(p) {
+                if one_of_words_ci(text, p, "skill", "specialist", "workflow") {
+                    return true
+                }
+            }
+        }
+        i += 1
+    }
+    false
+}
+
+pub fn invocation_matches(name: str, redirect: bool, prompt: str) -> bool {
+    if is_negated_invocation(prompt.replace("’", "'"), name) {
+        return false
+    }
+    let i: u64 = 0
+    while i < prompt.len() {
+        if match_verb_phrase(prompt, i) is .Some(q) {
+            if exact_name_at(prompt, q, name) {
+                return true
+            }
+        }
+        if prompt.byte(i) == '/' || prompt.byte(i) == '$' {
+            if i == 0 || is_ascii_ws(prompt.byte(i - 1)) {
+                if exact_name_at(prompt, i + 1, name) {
+                    return true
+                }
+            }
+        }
+        i += 1
+    }
+    if redirect {
+        let p = skip_spaces(prompt, 0)
+        if word_ci_at(prompt, p, "please") is .Some(end) {
+            if require_spaces(prompt, end) is .Some(after) {
+                p = after
+            }
+        }
+        return exact_name_at(prompt, p, name)
+    }
+    invocation_named_for_active(prompt, name)
+}
+
+test "tokenize removes stopwords and one-character tokens" {
+    let tokens = tokenize("Use the Skill, with a GitHub-PR and 42 items")
+    assert tokens.contains_str("github")
+    assert tokens.contains_str("skill") == false
+    assert tokens.contains_str("pr")
+    assert tokens.contains_str("items")
+    assert tokens.contains_str("a") == false
+}
+
+test "split discovery separates negative examples" {
+    let parts = split_discovery("Use for routing. Not for ordinary cleanup; use simplify.")
+    assert parts.positive == "Use for routing."
+    assert parts.negative == "ordinary cleanup; use simplify."
+    let empty = split_discovery("Do not use merely as entry point for unrelated work")
+    assert empty.positive == ""
+    assert empty.negative == "unrelated work"
+}
+
+test "parse frontmatter handles folded and quoted values" {
+    let text = "---\nname: demo\ndescription: >-\n  first line\n  second line\nstatus: ACTIVE\n---\nbody"
+    let fm = parse_frontmatter(text)
+    if fm.name is .Some(n) { assert n == "demo" } else { assert false }
+    if fm.description is .Some(d) { assert d == "first line second line" } else { assert false }
+    if fm.status is .Some(s) { assert s == "ACTIVE" } else { assert false }
+}
+
+test "similarity and score round to four decimals" {
+    let a = tokenize("alpha beta gamma")
+    let b = tokenize("alpha beta delta")
+    let sim = similarity(a, b)
+    assert sim > 0.49 && sim < 0.51
+    let s = score(a, b)
+    assert s > 0.56 && s < 0.57
+    assert std.text.fmt_f64_fixed(0.10625, 4) == "0.1062"
+    assert std.text.fmt_f64_fixed(0.03125, 4) == "0.0313"
+    assert round4(0.10625) == 0.1062
+}
+
+test "classification and content predicates" {
+    let empty = parse_frontmatter("")
+    assert classification("skills/github-delivery/overrides/babysit/SKILL.md", empty, "Compatibility redirect for babysit") == "redirect"
+    assert classification("skills/node_modules/x/SKILL.md", empty, "whatever") == "active"
+    assert classification("C:/repo/skills/superpowers/foo/SKILL.md", empty, "x") == "vendored"
+    let inactive = parse_frontmatter("---\nstatus: retired\n---\n")
+    assert classification("skills/x/SKILL.md", inactive, "x") == "inactive"
+    let deprecated = parse_frontmatter("---\ndeprecated: TRUE\n---\n")
+    assert classification("skills/x/SKILL.md", deprecated, "x") == "inactive"
+    assert has_explicit_phrase("Use only when the user explicitly names it")
+    assert has_explicit_phrase("Specialist explicit-only skill")
+    assert !has_explicit_phrase("Use for explicit routing")
+    assert workflow_leak("You must run this before edits")
+    assert workflow_leak("Do not read this file")
+    assert workflow_leak("Run `scripts/foo.mjs` now")
+    assert workflow_leak("Run node scripts/foo.mjs now")
+    assert !workflow_leak("Run tests when asked")
+    assert broad_trigger("Use when debugging a hard failure")
+    assert broad_trigger("Use when working with design systems")
+    assert !broad_trigger("Use when the user names a specific route")
+}
+
+test "invocation matcher follows explicit and redirect examples" {
+    assert invocation_matches("babysit-pr", true, "babysit-pr this pull request")
+    assert invocation_matches("review-security", true, "/review-security this GitHub PR #42")
+    assert invocation_matches("ponytail-review", false, "Use /ponytail-review on this diff")
+    assert invocation_matches("code-simplification", false, "Use code-simplification on this function")
+    assert !invocation_matches("code-simplification", false, "Don’t use code-simplification")
+    assert invocation_matches("code-simplification", false, "Apply the code-simplification skill")
+    assert !invocation_matches("code-simplification", false, "Do not use code-simplification here")
+    assert !invocation_matches("babysit", true, "babysit-pr this pull request")
+}

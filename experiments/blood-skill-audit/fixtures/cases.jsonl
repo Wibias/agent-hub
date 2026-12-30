@@ -1,0 +1,6 @@
+{"id":"F1","prompt":"billing invoices refunds disputes reconciliation process","expected_skill":"alpha"}
+{"id":"F2","prompt":"/old alias","expected_skill":"old"}
+{"id":"F3","prompt":"Use special skill for billing","expected_skill":"special"}
+{"id":"F4","prompt":"weather forecast for tomorrow","expected_skill":null}
+{"id":"F5","prompt":"Use special for billing","expected_skill":"special"}
+{"id":"F6","prompt":"Do not use special here","expected_skill":null}

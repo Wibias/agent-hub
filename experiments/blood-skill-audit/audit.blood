@@ -1,0 +1,622 @@
+namespace blood_skill_audit
+
+pub enum AuditError {
+    Message(str)
+}
+
+pub struct Options {
+    skills_root: str
+    cases_path: str
+    json: bool
+    strict: bool
+    review_prompt: bool
+    overlap_report: bool
+    threshold: f64
+    help: bool
+}
+
+pub struct CatalogEntry {
+    name: str
+    path: str
+    root_relative: str
+    description: str
+    classification: str
+    invocation_present: bool
+    positive_tokens: Set<str>
+    negative_tokens: Set<str>
+    variant_count: u64
+}
+
+pub struct CaseRow {
+    id: str
+    prompt: str
+    expected_skill: Option<str>
+}
+
+pub struct Candidate {
+    name: str
+    classification: str
+    score: f64
+}
+
+pub struct CaseResult {
+    id: str
+    prompt: str
+    expected_skill: Option<str>
+    actual_skill: Option<str>
+    top_score: f64
+    ambiguous: bool
+    candidates: Vec<Candidate>
+    pass: bool
+}
+
+pub struct Finding {
+    code: str
+    severity: str
+    skill: Option<str>
+    skills: Vec<str>
+    score: f64
+    message: str
+}
+
+@derive(Copy)
+pub struct Summary {
+    skills: u64
+    active: u64
+    redirects: u64
+    vendored: u64
+    inactive: u64
+    findings: u64
+    case_failures: u64
+}
+
+pub struct AuditResult {
+    catalog: Vec<CatalogEntry>
+    findings: Vec<Finding>
+    cases: Vec<CaseResult>
+    summary: Summary
+}
+
+fn parse_options(args: Vec<str>) -> Options fails { AuditError } {
+    let options = Options {
+        skills_root: "skills",
+        cases_path: "tests/skill-catalog/catalog-routing.jsonl",
+        json: false,
+        strict: false,
+        review_prompt: false,
+        overlap_report: false,
+        threshold: 0.4,
+        help: false,
+    }
+    let i: u64 = 0
+    while i < args.len() {
+        let arg = args[i]
+        if arg == "--skills-root" {
+            i += 1
+            if i >= args.len() {
+                fail AuditError.Message("--skills-root requires a path")
+            }
+            options.skills_root = args[i].clone()
+        } else if arg == "--cases" {
+            i += 1
+            if i >= args.len() {
+                fail AuditError.Message("--cases requires a path")
+            }
+            options.cases_path = args[i].clone()
+        } else if arg == "--json" {
+            options.json = true
+        } else if arg == "--strict" {
+            options.strict = true
+        } else if arg == "--review-prompt" {
+            options.review_prompt = true
+        } else if arg == "--overlap-report" {
+            options.overlap_report = true
+        } else if arg == "--threshold" {
+            i += 1
+            if i >= args.len() {
+                fail AuditError.Message("--threshold requires a number")
+            }
+            let raw = args[i].trim()
+            let value = std.num.parse_f64(raw) ?? -1.0
+            options.threshold = value
+        } else if arg == "--help" || arg == "-h" {
+            options.help = true
+        } else {
+            fail AuditError.Message("Unknown argument: $arg")
+        }
+        i += 1
+    }
+    if !(options.threshold >= 0.0 && options.threshold <= 1.0) {
+        fail AuditError.Message("--threshold must be between 0 and 1")
+    }
+    options
+}
+
+fn resolve_path(raw: str) -> str needs { std.sys.Fs } fails { AuditError } {
+    std.path.resolve(raw) catch {
+        std.sys.IoError { .. } => fail AuditError.Message("cannot resolve path: $raw")
+    }
+}
+
+fn walk_into(dir: str, mut out: Vec<str>) needs { std.sys.Fs } {
+    let entries = std.sys.Fs.list(dir) catch {
+        std.sys.IoError { .. } => Vec.new<std.sys.DirEntry>()
+    }
+    let flavor = std.path.host_flavor()
+    for entry in move entries {
+        if is_excluded_path(entry.name) {
+            continue
+        }
+        let full = std.path.join_in(flavor, dir, entry.name)
+        if entry.kind is .Dir {
+            let children = walk_files_internal(full)
+            for child in move children {
+                out.push(child)
+            }
+        } else if entry.kind is .File {
+            out.push(full)
+        }
+    }
+}
+
+fn walk_files_internal(root: str) -> Vec<str> needs { std.sys.Fs } {
+    let out = Vec.new<str>()
+    if is_excluded_path(root) {
+        return out
+    }
+    walk_into(root, mut out)
+    out
+}
+
+fn cmp_str(a: str, b: str) -> Ordering {
+    let la = a.len()
+    let lb = b.len()
+    let n = if la < lb { la } else { lb }
+    let i: u64 = 0
+    while i < n {
+        let ca = a.byte(i)
+        let cb = b.byte(i)
+        if ca < cb {
+            return .Less
+        }
+        if ca > cb {
+            return .Greater
+        }
+        i += 1
+    }
+    if la < lb {
+        .Less
+    } else if la > lb {
+        .Greater
+    } else {
+        .Equal
+    }
+}
+
+fn depth_count(relative_path: str) -> u64 {
+    let count: u64 = 1
+    let i: u64 = 0
+    while i < relative_path.len() {
+        if relative_path.byte(i) == '/' {
+            count += 1
+        }
+        i += 1
+    }
+    count
+}
+
+fn compare_group_desc(a: CatalogEntry, b: CatalogEntry) -> Ordering {
+    let da = depth_count(a.root_relative)
+    let db = depth_count(b.root_relative)
+    if da > db {
+        return .Less
+    }
+    if da < db {
+        return .Greater
+    }
+    match cmp_str(a.root_relative, b.root_relative) {
+        .Less => .Greater,
+        .Greater => .Less,
+        .Equal => .Equal,
+    }
+}
+
+fn compare_name_path(a: CatalogEntry, b: CatalogEntry) -> Ordering {
+    match cmp_str(a.name, b.name) {
+        .Equal => cmp_str(a.path, b.path),
+        other => other,
+    }
+}
+
+// Match the reference's UTF-16 budget without splitting a UTF-8 sequence.
+fn header_prefix(text: str) -> str {
+    if text.len() <= 16384 { return text.clone() }
+    let bytes: u64 = 0
+    let units: u64 = 0
+    for c in text.chars() {
+        units += if c > 65535 { 2 } else { 1 }
+        if units > 16384 { break }
+        bytes += if c < 128 { 1 } else if c < 2048 { 2 } else if c <= 65535 { 3 } else { 4 }
+    }
+    text[0..bytes].clone()
+}
+
+fn load_catalog(root: str, repo_root: str) -> Vec<CatalogEntry> needs { std.sys.Fs } {
+    let files = walk_files_internal(root)
+    let flavor = std.path.host_flavor()
+    let entries = Vec.new<CatalogEntry>()
+    for file in move files {
+        let leaf = std.path.file_name_in(flavor, file) ?? ""
+        if leaf != "SKILL.md" {
+            continue
+        }
+        let text = std.sys.Fs.read_text(file) ?? ""
+        let fm = parse_frontmatter(header_prefix(text))
+        let description = fm.description.clone() ?? ""
+        let kind = classification(file, fm, description)
+        let explicit_flag = has_explicit_phrase(description)
+        let invocation_present = kind == "redirect" || explicit_flag
+        let fallback_name = std.path.file_name_in(flavor, std.path.parent_in(flavor, file) ?? "") ?? ""
+        let declared_name = fm.name.clone() ?? ""
+        let name = if declared_name.len() > 0 { declared_name } else { fallback_name }
+        let split = split_discovery(description)
+        let negatives = tokenize(split.negative)
+        let name_tokens = tokenize(name)
+        let name_token_list = name_tokens.items()
+        for token in move name_token_list {
+            negatives.remove(token)
+        }
+        let positive_text = "$name ${split.positive}"
+        let positive_tokens = tokenize(positive_text)
+        let rel = std.path.relative_in(flavor, repo_root, file)
+        let path_out = if rel.len() > 0 { normalize_slash(rel) } else { normalize_slash(file) }
+        let root_rel = normalize_slash(std.path.relative_in(flavor, root, file))
+        entries.push(CatalogEntry {
+            name,
+            path: path_out,
+            root_relative: root_rel,
+            description,
+            classification: kind,
+            invocation_present,
+            positive_tokens,
+            negative_tokens: negatives,
+            variant_count: 0,
+        })
+    }
+
+    let grouped = Map.new<str, Vec<CatalogEntry>>()
+    for entry in move entries {
+        let key = ascii_lower(entry.name)
+        grouped.push_entry(key, entry)
+    }
+    let deduped = Vec.new<CatalogEntry>()
+    let pairs = grouped.into_entries()
+    for pair in move pairs {
+        let (_, group) = pair
+        if group.len() == 0 {
+            continue
+        }
+        group.sort_by { a, b => compare_group_desc(a, b) }
+        let canonical = group.pop() catch {
+            std.NotFound { .. } => continue
+        }
+        canonical.variant_count = group.len()
+        deduped.push(canonical)
+    }
+    deduped.sort_by { a, b => compare_name_path(a, b) }
+    deduped
+}
+
+fn read_required_text(path: str) -> str needs { std.sys.Fs } fails { AuditError } {
+    std.sys.Fs.read_text(path) catch {
+        std.sys.IoError { .. } => fail AuditError.Message("cannot read $path"),
+        std.Malformed { .. } => fail AuditError.Message("$path is not valid UTF-8"),
+    }
+}
+
+fn json_get_str(value: std.json.Value, key: str) -> Option<str> {
+    let v = value.get(key) catch {
+        std.NotFound { .. } => return .None
+    }
+    std.json.Value.as_str(v)
+}
+
+fn load_cases(path: str, strict: bool) -> Vec<CaseRow> needs { std.sys.Fs } fails { AuditError } {
+    let text = read_required_text(path)?
+    let lines = split_lines(text)
+    let ids = Set.new<str>()
+    let cases = Vec.new<CaseRow>()
+    let i: u64 = 0
+    while i < lines.len() {
+        let line = lines[i]
+        let line_no = i + 1
+        if line.trim().len() == 0 {
+            i += 1
+            continue
+        }
+        let value = std.json.Value.parse(line) catch {
+            std.json.Bad { .. } => fail AuditError.Message("${path}:${line_no}: invalid JSON")
+        }
+        if !std.json.Value.is_object(value) {
+            fail AuditError.Message("${path}:${line_no}: requires id, prompt, and expected_skill")
+        }
+        if !(std.json.Value.get_view(value, "expected_skill") is .Some(_)) {
+            fail AuditError.Message("${path}:${line_no}: requires id, prompt, and expected_skill")
+        }
+        let id = json_get_str(value, "id") ?? ""
+        let prompt_value = json_get_str(value, "prompt")
+        if id.len() == 0 || prompt_value is .None {
+            fail AuditError.Message("${path}:${line_no}: requires id, prompt, and expected_skill")
+        }
+        let prompt = prompt_value ?? ""
+        let expected_node = std.json.Value.get(value, "expected_skill") catch {
+            std.NotFound { .. } => fail AuditError.Message("${path}:${line_no}: requires id, prompt, and expected_skill")
+        }
+        let expected: Option<str> = .None
+        if !std.json.Value.is_null(expected_node) {
+            if std.json.Value.as_str(expected_node) is .Some(expected_text) {
+                expected = .Some(expected_text)
+            } else {
+                fail AuditError.Message("${path}:${line_no}: expected_skill must be string or null")
+            }
+        }
+        if strict {
+            if id.trim().len() == 0 || prompt.trim().len() == 0 {
+                fail AuditError.Message("${path}:${line_no}: requires non-empty id and prompt")
+            }
+            if expected is .Some(expected_text) && expected_text.trim().len() == 0 {
+                fail AuditError.Message("${path}:${line_no}: expected_skill must be a non-empty name or null")
+            }
+            if ids.contains_str(id) {
+                fail AuditError.Message("${path}:${line_no}: duplicate case ID $id")
+            }
+            ids.insert(id.clone())
+        }
+        cases.push(CaseRow { id, prompt, expected_skill: expected })
+        i += 1
+    }
+    if strict && cases.len() == 0 {
+        fail AuditError.Message("${path}: no routing cases")
+    }
+    cases
+}
+
+fn compare_candidates(a: Candidate, b: Candidate) -> Ordering {
+    if a.score > b.score {
+        return .Less
+    }
+    if a.score < b.score {
+        return .Greater
+    }
+    let a_active = a.classification == "active"
+    let b_active = b.classification == "active"
+    if a_active && !b_active {
+        return .Less
+    }
+    if !a_active && b_active {
+        return .Greater
+    }
+    cmp_str(a.name, b.name)
+}
+
+fn option_str_eq(left: Option<str>, right: Option<str>) -> bool {
+    match left {
+        .Some(a) => match right {
+            .Some(b) => a == b,
+            .None => false,
+        },
+        .None => right is .None,
+    }
+}
+
+fn route_case(row: CaseRow, catalog: Vec<CatalogEntry>, threshold: f64) -> CaseResult {
+    let query = tokenize(row.prompt)
+    let candidates = Vec.new<Candidate>()
+    for entry in catalog {
+        if entry.classification == "inactive" || entry.classification == "vendored" {
+            continue
+        }
+        let base_score = score(query, entry.positive_tokens)
+        let candidate_score = base_score
+        if shared_token_count(query, entry.negative_tokens) >= 2 {
+            candidate_score = 0.0
+        }
+        if entry.invocation_present {
+            let invoked = invocation_matches(entry.name, entry.classification == "redirect", row.prompt)
+            if invoked {
+                if candidate_score < 0.95 {
+                    candidate_score = 0.95
+                }
+            } else {
+                candidate_score = 0.0
+            }
+        }
+        candidates.push(Candidate {
+            name: entry.name.clone(),
+            classification: entry.classification.clone(),
+            score: candidate_score,
+        })
+    }
+    candidates.sort_by { a, b => compare_candidates(a, b) }
+    let top_score = if candidates.len() > 0 { candidates[0].score } else { 0.0 }
+    let actual: Option<str> = if candidates.len() > 0 && candidates[0].score > 0.0 && candidates[0].score >= threshold {
+        .Some(candidates[0].name.clone())
+    } else {
+        .None
+    }
+    let ambiguous = false
+    if actual is .Some(_) && candidates.len() > 1 {
+        let second_score = candidates[1].score
+        if second_score >= threshold && second_score >= top_score * 0.9 {
+            ambiguous = true
+        }
+    }
+    let top_candidates = Vec.new<Candidate>()
+    let take = if candidates.len() < 5 { candidates.len() } else { 5 }
+    let j: u64 = 0
+    while j < take {
+        let c = candidates[j]
+        top_candidates.push(Candidate {
+            name: c.name.clone(),
+            classification: c.classification.clone(),
+            score: c.score,
+        })
+        j += 1
+    }
+    let pass = option_str_eq(actual, row.expected_skill) && !ambiguous
+    CaseResult {
+        id: row.id.clone(),
+        prompt: row.prompt.clone(),
+        expected_skill: row.expected_skill.clone(),
+        actual_skill: actual,
+        top_score,
+        ambiguous,
+        candidates: top_candidates,
+        pass,
+    }
+}
+
+fn findings_for(catalog: Vec<CatalogEntry>) -> Vec<Finding> {
+    let findings = Vec.new<Finding>()
+    for entry in catalog {
+        if entry.classification == "inactive" {
+            continue
+        }
+        if workflow_leak(entry.description) {
+            findings.push(Finding {
+                code: "WORKFLOW_LEAK",
+                severity: "warning",
+                skill: .Some(entry.name.clone()),
+                skills: Vec.new<str>(),
+                score: 0.0,
+                message: "Discovery description contains execution procedure that belongs in the skill workflow.",
+            })
+        }
+        if broad_trigger(entry.description) {
+            findings.push(Finding {
+                code: "BROAD_TRIGGER",
+                severity: "warning",
+                skill: .Some(entry.name.clone()),
+                skills: Vec.new<str>(),
+                score: 0.0,
+                message: "Discovery description uses a broad activity trigger that can absorb unrelated requests.",
+            })
+        }
+    }
+    let i: u64 = 0
+    while i < catalog.len() {
+        if catalog[i].classification != "active" {
+            i += 1
+            continue
+        }
+        let j = i + 1
+        while j < catalog.len() {
+            if catalog[j].classification != "active" {
+                j += 1
+                continue
+            }
+            let overlap = similarity(catalog[i].positive_tokens, catalog[j].positive_tokens)
+            let shared = shared_token_count(catalog[i].positive_tokens, catalog[j].positive_tokens)
+            if overlap >= 0.42 && shared >= 4 {
+                let names = Vec.new<str>()
+                names.push(catalog[i].name.clone())
+                names.push(catalog[j].name.clone())
+                findings.push(Finding {
+                    code: "DISCOVERY_OVERLAP",
+                    severity: "info",
+                    skill: .None,
+                    skills: names,
+                    score: round4(overlap),
+                    message: "Active discovery surfaces overlap enough to merit semantic review.",
+                })
+            }
+            j += 1
+        }
+        i += 1
+    }
+    findings
+}
+
+fn count_class(catalog: Vec<CatalogEntry>, kind: str) -> u64 {
+    let count: u64 = 0
+    for entry in catalog {
+        if entry.classification == kind {
+            count += 1
+        }
+    }
+    count
+}
+
+pub fn audit_catalog(options: Options) -> AuditResult needs { std.sys.Fs } fails { AuditError } {
+    let repo_root = resolve_path(".")?
+    let root = resolve_path(options.skills_root)?
+    let cases_path = resolve_path(options.cases_path)?
+    let raw_cases = load_cases(cases_path, options.strict)?
+    let catalog = load_catalog(root, repo_root)
+    if options.strict {
+        let routable = count_class(catalog, "active") + count_class(catalog, "redirect")
+        if routable == 0 {
+            fail AuditError.Message("$root: no routable skills")
+        }
+    }
+    let cases = Vec.new<CaseResult>()
+    for row in move raw_cases {
+        cases.push(route_case(row, catalog, options.threshold))
+    }
+    let findings = findings_for(catalog)
+    let case_failures: u64 = 0
+    for row in cases {
+        if !row.pass {
+            case_failures += 1
+        }
+    }
+    let summary = Summary {
+        skills: catalog.len(),
+        active: count_class(catalog, "active"),
+        redirects: count_class(catalog, "redirect"),
+        vendored: count_class(catalog, "vendored"),
+        inactive: count_class(catalog, "inactive"),
+        findings: findings.len(),
+        case_failures,
+    }
+    AuditResult { catalog, findings, cases, summary }
+}
+
+fn help_text() -> str {
+    "Usage: node scripts/audit-skill-catalog.mjs [options]\n\nOptions:\n  --skills-root <path>  Skill tree to inspect (default: skills/)\n  --cases <path>        JSONL routing cases\n  --threshold <0..1>    Minimum deterministic route score (default: 0.4)\n  --json                Emit machine-readable result\n  --review-prompt       Print bounded model-review prompt\n  --overlap-report      Print the live Markdown overlap report\n  --strict              Exit non-zero on routing-case failures\n"
+}
+
+pub fn main() -> u8 needs { std.sys.Host } {
+    let args = std.os.args()
+    let options = parse_options(args) catch {
+        AuditError.Message(text) => {
+            std.sys.Stdio.eprintln(text)
+            return 1
+        }
+    }
+    if options.help {
+        std.sys.Stdio.write_out(help_text()) ?? ()
+        return 0
+    }
+    let result = audit_catalog(options) catch {
+        AuditError.Message(text) => {
+            std.sys.Stdio.eprintln(text)
+            return 1
+        }
+    }
+    let output = if options.overlap_report {
+        render_overlap_report(result)
+    } else if options.review_prompt {
+        render_review_prompt(result)
+    } else if options.json {
+        render_json(result)
+    } else {
+        render_summary(result)
+    }
+    std.sys.Stdio.write_out(output) ?? ()
+    if options.strict && result.summary.case_failures > 0 {
+        1
+    } else {
+        0
+    }
+}

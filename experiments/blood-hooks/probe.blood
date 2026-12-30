@@ -1,0 +1,78 @@
+namespace hook_probe
+
+// Offline probe only. No state access, permission decisions or hook installation.
+fn watchdog(name: str) -> str {
+    if name == "Agent" { return "delegate" }
+    if name == "Write" || name == "Edit" { return "write" }
+    if name.contains("shell") { return "fallback" }
+    for c in name.chars() {
+        if c > 127 || (c >= 65 && c <= 90) { return "fallback" }
+    }
+    let reads = "fetch get list search read view status diff compare find inspect lookup show log logs check checks".split(" ")
+    let writes = "create update delete remove merge reply push close reopen mark set add apply write edit patch commit move rename archive restore publish".split(" ")
+    let read = false
+    let write = false
+    for part in name.split("_") {
+        if part == "agent" || part == "delegate" || part == "collab" { return "delegate" }
+        if reads.contains(part) { read = true }
+        if writes.contains(part) { write = true }
+    }
+    if read == write { return "unknown" }
+    if write { return "write" }
+    for marker in "check workflow run status mergeable pull_request pr_ queue job".split(" ") {
+        if name.contains(marker) { return "read:volatile" }
+    }
+    "read:stable"
+}
+
+fn design(command: str) -> str {
+    if command.len() > 131072 { return "fallback" }
+    for c in command.chars() {
+        if c < 32 || c > 126 || c == 34 || c == 39 || c == 38 || c == 59 || c == 124 || c == 35 || c == 58 { return "fallback" }
+    }
+    let words = command.trim().split(" ")
+    if words.len() < 2 { return "none" }
+    if command.contains("  ") { return "fallback" }
+    if words[0] != "node" && words[0] != "node.exe" {
+        for c in command.chars() {
+            if c >= 65 && c <= 90 { return "fallback" }
+        }
+        if command.contains("node") { return "fallback" }
+        return "none"
+    }
+    if !words[1].ends_with("run-iteration-gate.mjs") { return "fallback" }
+    let receipt = ""
+    let proof = ""
+    let structural = "0"
+    let i: u64 = 2
+    while i < words.len() {
+        let key = words[i]
+        i += 1
+        if key == "--require-structural" {
+            structural = "1"
+            continue
+        }
+        if i >= words.len() || words[i].starts_with("--") || words[i].len() > 2048 { return "fallback" }
+        if key == "--receipt" {
+            if receipt.len() > 0 { return "none" }
+            receipt = words[i].clone()
+        } else if key == "--proof" {
+            if proof.len() > 0 { return "none" }
+            proof = words[i].clone()
+        } else if key == "--check-proof" {
+            return "none"
+        } else { return "fallback" }
+        i += 1
+    }
+    if receipt.len() == 0 || proof.len() == 0 { return "none" }
+    "${receipt}:${proof}:${structural}"
+}
+
+pub fn main() -> u8 needs { std.sys.Host } {
+    let args = std.os.args()
+    if args.len() != 2 { return 2 }
+    let watch = watchdog(args[0])
+    let gate = design(args[1])
+    std.sys.Stdio.write_out("${watch}|${gate}") ?? ()
+    0
+}
