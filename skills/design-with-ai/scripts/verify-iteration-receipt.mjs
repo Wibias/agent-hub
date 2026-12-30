@@ -6,6 +6,10 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validateDesktopRenderEvidence } from "./desktop-render-evidence.mjs";
 
+export function isBaselineIntent(intent) {
+  return ["IMPROVE", "RESTYLE", "SCOPED_COSMETIC"].includes(intent);
+}
+
 const dispositions = new Set([
   "RESOLVED", "IMPROVED_BUT_OPEN", "PERSISTS", "REGRESSED",
   "KEEP_JUSTIFIED", "DEFERRED", "UNVERIFIED",
@@ -284,8 +288,7 @@ export function validateIterationReceipt(input, baseline = null, desktopEvidence
     const baselineIssues = Array.isArray(baseline?.findings) ? baseline.findings : [];
     const baselineScope = Array.isArray(baseline?.scope) ? baseline.scope : [];
     const intent = baseline?.intent;
-    if (!record(baseline) || baseline.schemaVersion !== 1 ||
-        !["IMPROVE", "RESTYLE", "SCOPED_COSMETIC"].includes(intent)) {
+    if (!record(baseline) || baseline.schemaVersion !== 1 || !isBaselineIntent(intent)) {
       fail("baseline must declare schemaVersion: 1 and a supported intent");
     }
     if (baselineScope.length === 0 || baselineScope.some((route) => !populated(route)) ||
