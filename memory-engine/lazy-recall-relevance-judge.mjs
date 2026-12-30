@@ -13,6 +13,7 @@ export function createLazyRecallRelevanceJudge({
     throw new TypeError('runtimeOptions must be an object');
   }
 
+  /** @type {{judge:(args:unknown)=>Promise<unknown>,warm?:()=>unknown,evaluatorId?:string,close?:()=>unknown}|null} */
   let runtime = null;
   let runtimePromise = null;
 
@@ -39,6 +40,11 @@ export function createLazyRecallRelevanceJudge({
 
   return {
     judge,
+    async warm() {
+      if (!enabled) return;
+      try { await (await ensureRuntime()).warm?.(); }
+      catch { if (!runtime) runtimePromise = null; }
+    },
     evaluatorId() {
       return runtime?.evaluatorId ?? null;
     },

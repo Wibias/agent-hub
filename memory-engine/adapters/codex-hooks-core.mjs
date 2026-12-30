@@ -1273,6 +1273,7 @@ export function createCodexMemoryHookAdapter({
   atomicRuleConfirmationCapture = false,
   diagnoseRecall = null,
   healthCheck = null,
+  historyFallback = /** @type {null | (()=>Promise<string|null>)} */ (null),
   recallRelevanceJudge = null,
   recallFastPath = null,
   recallFastPathShadowMode = false,
@@ -2314,7 +2315,13 @@ export function createCodexMemoryHookAdapter({
           }
         }
 
-        if (!additionalContext) return null;
+        if (!additionalContext) {
+          if (!historyFallback || recalledConflicts.length || reliance.selector?.failed
+              || parseExplicitMemoryPrompt(event.prompt) || isAtomicRuleConfirmationAttempt(event.prompt)) return null;
+          const pointers = await historyFallback();
+          if (!pointers || byteLength(pointers) > maxContextBytes) return null;
+          return { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: pointers } };
+        }
 
         return {
           hookSpecificOutput: {

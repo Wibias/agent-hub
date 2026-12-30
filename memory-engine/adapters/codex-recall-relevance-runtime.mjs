@@ -82,6 +82,7 @@ export function createCodexRecallRelevanceRuntime({
 
   return {
     judge: lazy.judge,
+    warm: lazy.warm,
     evaluatorId: lazy.evaluatorId,
     async close() {
       try {

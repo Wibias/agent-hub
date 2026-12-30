@@ -14,6 +14,7 @@ from collections import Counter, OrderedDict
 from datetime import datetime, timezone
 import queue
 import threading
+import time
 from concurrent.futures import Future, ThreadPoolExecutor
 
 HOME = Path.home()
@@ -22,6 +23,7 @@ EXE = HOME / ".local/bin/marrow.exe"
 SESSIONS = HOME / ".codex/sessions"
 IDLE = 30
 PARALLEL_BYTES = 32 * 1024**2
+REFERENCE_DEADLINE = None
 
 
 def encrypted(path):
@@ -155,7 +157,10 @@ def storage(base):
         env = dict(os.environ, MARROW_HOME=str(root))
 
         def run(*args, payload=None):
-            result = subprocess.run([EXE, *args], input=payload, env=env, capture_output=True, timeout=60)
+            timeout = 60 if REFERENCE_DEADLINE is None else REFERENCE_DEADLINE - time.monotonic()
+            if timeout <= 0:
+                raise TimeoutError("Reference budget exhausted")
+            result = subprocess.run([EXE, *args], input=payload, env=env, capture_output=True, timeout=timeout)
             if result.returncode:
                 raise RuntimeError("Marrow failed in isolated search")
             return result.stdout
@@ -247,8 +252,22 @@ def export_files(jobs, dest, project, roots, labels, *, opens, initial):
     return terms
 
 
+def finished_transcript(path):
+    # A growing conversation would invalidate the entire search during refresh.
+    # Compressed archives still pass the ordinary identity and freshness checks.
+    if path.suffix == ".zst":
+        return True
+    try:
+        with path.open("rb") as stream:
+            stream.seek(max(0, stream.seek(0, 2) - 65536))
+            last = json.loads(stream.read().rstrip().splitlines()[-1])
+        return last["type"] == "event_msg" and last["payload"]["type"] == "task_complete"
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        return False
+
+
 @contextmanager
-def live(base, folder, name):
+def live(base, folder, name, finished_only=False):
     scope = project_scope(base, name)
     project, roots, since = scope
     known = {}
@@ -269,6 +288,9 @@ def live(base, folder, name):
                 denied = set()
             valid = known if last_approved == approved else {}
             current = inventory(folder, roots, approved, denied, valid, since)
+            if finished_only:
+                current = {p: entry for p, entry in current.items()
+                           if valid.get(p) == entry or finished_transcript(p)}
             last_approved = approved
             ids = {v[1] for v in current.values()}
             if len(ids) != len(current):
@@ -743,11 +765,14 @@ def shared(args, path):
 
 
 def main():
+    global REFERENCE_DEADLINE
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--serve", action="store_true", help=argparse.SUPPRESS)
     mode.add_argument("--once", action="store_true", help="Exit and discard the view after this call")
     mode.add_argument("--interactive", action="store_true", help="Read JSON query arrays on stdin")
+    parser.add_argument("--reference-root", help="Return only source pointers for an exact approved working directory")
+    parser.add_argument("--reference-budget-ms", type=int)
     parser.add_argument("project", help="Approved alias in the local projects.json")
     parser.add_argument("queries", nargs="*", help="Quote each query separately")
     args = parser.parse_args()
@@ -756,6 +781,12 @@ def main():
         raise RuntimeError("Verify Marrow executable before changing the pin")
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}", args.project):
         parser.error("Invalid project alias")
+    if args.reference_root is not None and (not args.interactive or args.queries):
+        parser.error("Reference mode requires interactive stdin")
+    if args.reference_budget_ms is not None:
+        if not args.reference_root or not 1 <= args.reference_budget_ms <= 60000:
+            parser.error("Invalid reference budget")
+        REFERENCE_DEADLINE = time.monotonic() + args.reference_budget_ms / 1000
     project_scope(BASE, args.project)
     path = channel(args.project)
     if args.serve:
@@ -772,11 +803,20 @@ def main():
 
 
 def process(args, requests):
-    with live(BASE, SESSIONS, args.project) as (refresh, roots):
+    with live(BASE, SESSIONS, args.project, getattr(args, "reference_root", None) is not None) as (refresh, roots):
         # Only masked results, within this short-lived project view. Never persist queries.
         cache = OrderedDict()
         previous = None
         for queries, conn in requests:
+            root = getattr(args, "reference_root", None)
+            if root is not None and root not in roots:
+                raise RuntimeError("Reference root was not approved")
+            if root is not None:
+                # Hook prompts can include a long response format after the question.
+                queries = [" ".join(list(dict.fromkeys(
+                    t for t in re.findall(r"[^\W_]+", q.casefold())
+                    if len(t) >= 2 and t not in {"with", "and", "the", "und"}
+                ))[:24]) for q in queries]
             run, count = refresh()
             memory = HOME / ".codex/memories/MEMORY.md"
             version = run.terms
@@ -808,6 +848,12 @@ def process(args, requests):
                     or version is not run.terms):
                 raise RuntimeError("Search scope changed, retry the batch")
             combined, references, tools = zip(*extra)
+            if root is not None:
+                if root not in project_scope(BASE, args.project)[1]:
+                    raise RuntimeError("Reference root approval changed")
+                yield conn, json.dumps([[dict(session=x["session"], line=x["line"]) for x in group]
+                                        for group in combined])
+                continue
             yield conn, json.dumps(dict(transcripts=count, results=results, combined=combined,
                                   memory=references, tools=tools, source_counts=dict(
                                       memory=len(notes), tool_sessions=sum(bool(x) for x in run.labels.values()))))

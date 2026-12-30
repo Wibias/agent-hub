@@ -1,5 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
+import { buildCodexPassiveMemoryHookEntries } from '../../memory-engine/codex-passive-memory-hook-config.mjs';
+
+test('simple synchronous Windows commands pin Node and preserve the passive flags', () => {
+  const hubRoot = 'C:/agent-hub-test';
+  const entries = buildCodexPassiveMemoryHookEntries({ hubRoot, nodePath: 'C:/runtime/node.exe' });
+  const script = resolve(hubRoot, 'memory-engine/adapters/codex-passive-memory-hook-cli.mjs');
+  for (const event of ['UserPromptSubmit', 'PostToolUse']) {
+    assert.equal(entries[event].hooks[0].commandWindows, `C:/runtime/node.exe "${script}" --ignore-memory-env`);
+  }
+  for (const path of ['C:/a b', 'C:/a%b', 'C:/a&b', 'C:/ü']) {
+    const config = buildCodexPassiveMemoryHookEntries({ hubRoot: path, nodePath: 'C:/runtime/node.exe' });
+    assert.match(config.PostToolUse.hooks[0].commandWindows, /^powershell\.exe /);
+  }
+  assert.match(entries.Stop.hooks[0].commandWindows, /^powershell\.exe /);
+});
 
 test('passive hook config builder exposes prompt, tool, and root-stop entries', async () => {
   let module = null;

@@ -145,7 +145,7 @@ export async function runEvidenceBoundMemoryPipeline({
 
 export async function createEvidenceBoundJudgeBundle({
   createJsonJudge,
-  model = null,
+  model = /** @type {string|null} */ (null),
   reasoningEffort = 'medium',
   env = process.env,
   timeoutMs = 120_000,
