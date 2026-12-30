@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../lib/spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { withMemoryDiscovery } from '../../memory-engine/adapters/codex-memory-discovery.mjs';
 import { createCodexMemoryMcpDispatcher } from '../../memory-engine/adapters/codex-readonly-memory-mcp.mjs';
