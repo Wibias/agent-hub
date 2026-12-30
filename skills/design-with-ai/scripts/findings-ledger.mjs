@@ -5,7 +5,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateIterationReceipt } from "./verify-iteration-receipt.mjs";
+import { isBaselineIntent, validateIterationReceipt } from "./verify-iteration-receipt.mjs";
 
 const object = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const filled = (x) => typeof x === "string" && x.trim().length > 0;
@@ -135,7 +135,7 @@ function uniqueRoutes(scope) {
 
 export function makeLedgerBaseline(ledger, { scope, intent = "IMPROVE", runId = randomUUID() }) {
   uniqueRoutes(scope);
-  if (!["IMPROVE", "RESTYLE", "SCOPED_COSMETIC"].includes(intent)) {
+  if (!isBaselineIntent(intent)) {
     throw new Error("Unsupported baseline intent");
   }
   if (!filled(runId)) throw new Error("runId required");
@@ -151,14 +151,19 @@ export function makeLedgerBaseline(ledger, { scope, intent = "IMPROVE", runId = 
   };
 }
 
-export function verifyLedgerCoverage(ledger, baseline, receipt, { requireSynced = true } = {}) {
+export function verifyLedgerBaseline(ledger, baseline) {
   const problems = [];
   const fail = (s) => problems.push(s);
+  if (baseline?.schemaVersion !== 1 || !isBaselineIntent(baseline.intent)) {
+    fail("baseline must declare schemaVersion: 1 and a supported intent");
+  }
+  if (!Array.isArray(baseline?.findings)) fail("baseline must declare findings[]");
   const snapshot = baseline?.ledgerSnapshot;
   if (!object(snapshot) || !filled(snapshot.runId) ||
       !Number.isInteger(snapshot.eventCount) || snapshot.eventCount < 0 ||
       snapshot.eventCount > ledger.events.length || !filled(snapshot.eventsSha256)) {
-    return { valid: false, problems: ["Missing or invalid durable ledgerSnapshot in baseline"] };
+    fail("Missing or invalid durable ledgerSnapshot in baseline");
+    return { valid: false, problems };
   }
   const priorEvents = ledger.events.slice(0, snapshot.eventCount);
   if (hashEvents(priorEvents) !== snapshot.eventsSha256) {
@@ -178,10 +183,18 @@ export function verifyLedgerCoverage(ledger, baseline, receipt, { requireSynced 
     }
   }
   for (const item of frozen) {
-    if (!prior.some(x => x.id === item.id)) {
-      fail("Baseline finding has no matching pre-edit ledger event: " + item.id);
+    if (!object(item) || !prior.some(x => x.id === item.id)) {
+      fail("Baseline finding has no matching pre-edit ledger event: " + item?.id);
     }
   }
+  return { valid: problems.length === 0, problems, prior, priorEvents, scope };
+}
+
+export function verifyLedgerCoverage(ledger, baseline, receipt, { requireSynced = true } = {}) {
+  const { problems, prior, priorEvents, scope } = verifyLedgerBaseline(ledger, baseline);
+  if (!priorEvents) return { valid: false, problems };
+  const fail = (s) => problems.push(s);
+  const snapshot = baseline.ledgerSnapshot;
   const later = ledger.events.slice(snapshot.eventCount);
   const runEvents = later.filter(e => e.type === "REVIEWED" && e.runId === snapshot.runId);
   const seen = new Set();

@@ -28,7 +28,10 @@ function fixture(run) {
   );
   const baseline = (name, scope, target = product) => {
     const file = join(target, name + ".json");
-    writeFileSync(file, JSON.stringify({ schemaVersion: 1, intent: "IMPROVE", scope, findings: [] }));
+    const ledger = join(target, ".design-with-ai", "findings-ledger.json");
+    mkdirSync(join(target, ".design-with-ai"), { recursive: true });
+    if (!fs.existsSync(ledger)) initializeLedger(ledger);
+    writeFileSync(file, JSON.stringify(makeLedgerBaseline(readLedger(ledger), { scope })));
     return file;
   };
   const bind = (turn, mode, file, target = product, session = session_id, promptRevision) => bindDesignScope(
@@ -41,6 +44,32 @@ function fixture(run) {
   try { return run({ root, event, submit, baseline, bind, stop, product, sibling }); }
   finally { rmSync(temp, { recursive: true, force: true }); }
 }
+
+test("Draht story expansion rejects a hand-written baseline before binding and allows a frozen retry", () => fixture(f => {
+  f.submit("first", "Improve the chat design");
+  f.bind("first", "start", f.baseline("initial", ["Chats"]));
+  f.submit("stories", "Add story viewer and editor");
+  const scope = ["Chats", "Story-Viewer", "Story-Editor"];
+  const file = join(f.product, "stories-baseline.json");
+  const bind = () => f.bind("stories", "expanded", file);
+  const draft = { intent: "IMPROVE", scope, findings: [] };
+  writeFileSync(file, JSON.stringify(draft));
+  assert.throws(bind, /schemaVersion/);
+  writeFileSync(file, JSON.stringify({ schemaVersion: 1, ...draft }));
+  assert.throws(bind, /ledgerSnapshot/);
+  assert.equal(f.stop("stories").status, "DESIGN_SCOPE_RECHECK_REQUIRED");
+  f.baseline("stories-baseline", scope);
+  assert.equal(bind().status, "DESIGN_SCOPE_BOUND");
+}));
+
+test("scope registration checks the snapshot hash against the product ledger", () => fixture(f => {
+  f.submit("first", "Improve the chat design");
+  const file = f.baseline("initial", ["Chats"]);
+  const baseline = JSON.parse(readFileSync(file, "utf8"));
+  baseline.ledgerSnapshot.eventsSha256 = "0".repeat(64);
+  writeFileSync(file, JSON.stringify(baseline));
+  assert.throws(() => f.bind("first", "start", file), /ledger prefix changed/);
+}));
 
 test("same-session scope correction reopens design review without repeating DWA or an edit verb", () => fixture(f => {
   f.submit("first", "Verbessere Add-ons und Cockpit");

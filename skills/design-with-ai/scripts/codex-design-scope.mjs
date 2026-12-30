@@ -3,6 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSy
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { designSessionRoot } from "./codex-state-paths.mjs";
+import { readLedger, verifyLedgerBaseline } from "./findings-ledger.mjs";
 
 const MAX_AGE = 48 * 60 * 60 * 1000;
 const defaultRoot = () => join(designSessionRoot(), "turns");
@@ -99,12 +100,12 @@ export function beginDesignScope(event, { root = defaultRoot(), now = Date.now()
   const identity = "Use --session " + event.session_id + " --turn " + event.turn_id +
     (revised ? " --prompt-revision " + promptHash : "") + ".";
   if (decision !== "pending") return !task && !readOnly && offerStart
-    ? "For standard/deep Design-with-AI work, register the current project and frozen verification baseline before editing with codex-design-scope.mjs --mode start. " + identity
+    ? "For standard/deep Design-with-AI work, freeze the project ledger with findings-ledger.mjs snapshot and register that baseline before editing with codex-design-scope.mjs --mode start. " + identity
     : null;
   return "Design-with-AI is active for this project. Before editing, reconcile the latest user request with the previous scope. " +
     "Read the current verification-contract and classify this turn: same, expanded, new (a distinct project task), or inspect (no design edits). " +
     "Use the existing rendered verification workflow and bind its scope with codex-design-scope.mjs. " +
-    "For an expansion, freeze the added views in a new baseline. Run the rendered verification checklist on each newly in-scope view. " +
+    "For an expansion, use findings-ledger.mjs snapshot to freeze all prior and added views in a new baseline. Run the rendered verification checklist on each newly in-scope view. " +
     "Record one concrete visible observation per applicable check; a successful build or an overflow check is not a visual pass. " +
     identity + " This restores no edit or release approval.";
 }
@@ -118,14 +119,20 @@ export function inspectDesignScope(event, { root = defaultRoot(), now = Date.now
   catch { return null; }
 }
 
-function readBaseline(file) {
+function readBaseline(file, project) {
   const stat = lstatSync(file);
   if (!stat.isFile() || stat.size > 1024 * 1024) throw new Error("Invalid scope baseline");
   const bytes = readFileSync(file);
-  const { scope } = JSON.parse(bytes.toString("utf8"));
+  const baseline = JSON.parse(bytes.toString("utf8"));
+  const { scope } = baseline;
   if (!Array.isArray(scope) || !scope.length || scope.length > 150 ||
       scope.some(x => typeof x !== "string" || !x.trim() || x !== x.trim() || x.length > 120) ||
       new Set(scope).size !== scope.length) throw new Error("Baseline requires unique, nonempty scope routes");
+  if (project) {
+    const ledger = readLedger(join(project, ".design-with-ai", "findings-ledger.json"));
+    const check = verifyLedgerBaseline(ledger, baseline);
+    if (!check.valid) throw new Error(check.problems.join("; ") + ". Run findings-ledger.mjs snapshot before editing.");
+  }
   return { routes: scope, digest: hash(bytes) };
 }
 
@@ -179,7 +186,7 @@ export function bindDesignScope({ session, turn, promptRevision, mode, baseline,
     throw new Error("Project is outside the native workspace");
   }
   const file = canonical(baseline);
-  const current = readBaseline(file);
+  const current = readBaseline(file, project);
   if (["same", "expanded"].includes(mode)) {
     if (state.task.projectKey !== pathKey(project)) throw new Error("Scope continuation must use the same product");
     if (state.task.routes.some(route => !current.routes.includes(route))) throw new Error("A prior route is missing from the continued scope");
