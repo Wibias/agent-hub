@@ -14,7 +14,12 @@ test('adding a synchronous receipt preserves all existing trust slots and is ide
   assert.deepEqual(plan.config.hooks.Stop.slice(0,2),existing.hooks.Stop);
   const receipt = plan.config.hooks.Stop[2].hooks[0];
   assert.equal(receipt.async,undefined);
-  assert.match(receipt.commandWindows,/--queue-receipt/);
+  const command = receipt.commandWindows;
+  const effective = command.startsWith('powershell.exe ')
+    ? Buffer.from(command.split(' ').at(-1), 'base64').toString('utf16le')
+    : command;
+  assert.match(effective, /--queue-receipt/);
+  assert.match(receipt.command, /--queue-receipt/);
   assert.equal(planCodexPassiveMemoryHooks({existing:plan.config,...args,queueReceipt:true}).changed,false);
 });
 
