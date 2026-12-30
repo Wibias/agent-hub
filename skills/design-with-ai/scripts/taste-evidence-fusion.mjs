@@ -23,7 +23,7 @@ function readJson(path, label) {
   try {
     return { path: absolute, value: JSON.parse(readFileSync(absolute, "utf8")) };
   } catch (error) {
-    throw new Error(`${label} is invalid JSON: ${absolute}: ${error.message}`);
+    throw new Error(`${label} is invalid JSON: ${absolute}: ${error.message}`, { cause: error });
   }
 }
 

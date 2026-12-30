@@ -27,7 +27,7 @@ function readJson(path, label) {
   try {
     return JSON.parse(readFileSync(path, "utf8"));
   } catch (error) {
-    throw new Error(`${label} is invalid JSON: ${path}: ${error.message}`);
+    throw new Error(`${label} is invalid JSON: ${path}: ${error.message}`, { cause: error });
   }
 }
 
@@ -36,7 +36,7 @@ function compilePatterns(patterns, owner) {
     try {
       return new RegExp(pattern, "iu");
     } catch (error) {
-      throw new Error(`Invalid regex for ${owner}: ${pattern}: ${error.message}`);
+      throw new Error(`Invalid regex for ${owner}: ${pattern}: ${error.message}`, { cause: error });
     }
   });
 }

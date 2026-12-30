@@ -83,7 +83,7 @@ function parseArgs(argv) {
   return args;
 }
 
-function parseJsonOutput(result, label) {
+function parseJsonOutput(result) {
   try {
     return JSON.parse(result.stdout);
   } catch {
@@ -169,9 +169,9 @@ function assertGateOutput(parsed, kind, exitStatus, expected = {}) {
   if (!valid) throw new Error("Receipt child audit emitted invalid report");
 }
 
-function runNode(script, args, label, accepted = new Set([0]), kind = "source", expected = {}) {
+function runNode(script, args, accepted = new Set([0]), kind = "source", expected = {}) {
   const result = spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
-  const parsed = parseJsonOutput(result, label);
+  const parsed = parseJsonOutput(result);
   if (!accepted.has(result.status)) {
     // Child-reported errors are not trusted diagnostic text.
     // Keep the nonzero fail-closed status without copying child JSON fields.
@@ -181,7 +181,7 @@ function runNode(script, args, label, accepted = new Set([0]), kind = "source", 
   return { status: result.status, parsed };
 }
 
-function readJsonFile(path, label) {
+function readJsonFile(path) {
   const absolute = resolve(path);
   if (!existsSync(absolute)) throw new Error("Required receipt input file not found");
   try {
@@ -231,7 +231,7 @@ function verifySnapshotBytes(frozen) {
 }
 
 function readSnapshotBinding(path, declaredRoute) {
-  const snapshot = readJsonFile(path, "Render snapshot");
+  const snapshot = readJsonFile(path);
   if (snapshot.value?.schemaVersion !== 1) {
     throw new Error(`Unsupported or missing render snapshot schemaVersion: ${snapshot.path}`);
   }
@@ -275,7 +275,7 @@ function resolveMaybeRelative(baseDir, value) {
 }
 
 function readManifest(path) {
-  const manifest = readJsonFile(path, "Receipt manifest");
+  const manifest = readJsonFile(path);
   const baseDir = dirname(manifest.path);
   if (manifest.value?.schemaVersion !== 1) {
     throw new Error("Receipt manifest requires schemaVersion 1");
@@ -317,7 +317,7 @@ function readManifest(path) {
 }
 
 function readCrossSurface(path) {
-  const report = readJsonFile(path, "Cross-surface report");
+  const report = readJsonFile(path);
   const value = report.value;
   if (!["PASS_CROSS_SURFACE_EVIDENCE", "REVIEW_CROSS_SURFACE"].includes(value?.verdict)) {
     throw new Error("Cross-surface report has unsupported verdict");
@@ -435,7 +435,7 @@ function runCandidate(candidate, tools, tempRoot, frozenSnapshot = null) {
   if (candidate.intent) sourceArgs.push("--intent", candidate.intent);
   if (candidate.extensions) sourceArgs.push("--extensions", candidate.extensions);
 
-  const source = runNode(tools.sourceGate, sourceArgs, `Source taste gate [${candidate.id}]`,
+  const source = runNode(tools.sourceGate, sourceArgs,
     new Set([0, 1]), "source", {
       sourcePath: candidate.path, intentPath: candidate.intent,
     });
@@ -456,7 +456,6 @@ function runCandidate(candidate, tools, tempRoot, frozenSnapshot = null) {
     render = runNode(
       tools.renderGate,
       ["--snapshot", frozenSnapshot.frozenPath, "--json"],
-      `Rendered taste gate [${candidate.id}]`,
       new Set([0]), "render", {
         snapshotPath: frozenSnapshot.frozenPath, snapshotUrl: binding.snapshotUrl,
         viewport: snapshotInfo.expectedViewport,
@@ -477,7 +476,6 @@ function runCandidate(candidate, tools, tempRoot, frozenSnapshot = null) {
     fused = runNode(
       tools.fusionGate,
       ["--source-report", sourcePath, "--render-report", renderPath, "--json"],
-      `Taste evidence fusion [${candidate.id}]`,
       new Set([0, 1]), "fusion", {
         sourceVerdict: source.parsed.verdict,
         renderVerdict: render.parsed.verdict,
@@ -609,7 +607,7 @@ function aggregateReceipt({ target, candidates, cross, crossBinding }) {
   return { receipt, sourceHold: sourceHoldCandidates.length > 0 };
 }
 
-function singleCandidateReceipt(candidate, cross) {
+function singleCandidateReceipt(candidate) {
   const receipt = {
     schemaVersion: 1,
     target: candidate.sourcePath,
@@ -683,7 +681,7 @@ function main() {
         ? freezeSnapshot(candidateInput.snapshot, tempDir, 0) : null;
       const candidate = runCandidate(candidateInput, tools, tempDir, frozen);
       if (frozen) verifySnapshotBytes(frozen);
-      output = singleCandidateReceipt(candidate, null);
+      output = singleCandidateReceipt(candidate);
     }
 
   } catch (error) {
