@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from '../../lib/spawn.mjs';
 import { join } from 'node:path';
 import { classifyCodexTool } from '../../skills/github-delivery/scripts/lib/codex-watchdog-hook.mjs';
 import { gateCommand } from '../../skills/design-with-ai/scripts/codex-turn-context.mjs';
