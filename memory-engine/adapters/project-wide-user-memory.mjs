@@ -37,7 +37,7 @@ function ensureProjectUserClaim(memory, { projectId, claimId }) {
 // Scope changes are append-only canonical Evidence; export/import preserves them.
 // No Claim value, branch, lifecycle edge or semantic embedding is rewritten.
 function publicationEvents(dbPath, projectId) {
-  const db = new DatabaseSync(dbPath, { readOnly: true });
+  const db = new DatabaseSync(dbPath, { readOnly: true, timeout: 250 });
   try {
     return db.prepare(`
       SELECT id, captured_at, metadata_json FROM evidence
