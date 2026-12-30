@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.14.4",
-  "sourceCommit": "d81eece7c93721cd8f4509cef8e900d40af9fcb8",
+  "version": "1.14.5",
+  "sourceCommit": "bb2f966951bead061998a8d5823a6aa223a1896e",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 114396,
+      "bytes": 114696,
       "mode": "0644",
-      "sha256": "d89adc3277059069ba9fb7af4a2b40331c1404b2f6b7e6756c5565d86f07757a"
+      "sha256": "8ad87e89287b80220b5132d0986414c5a8b39dee65d30a2d1e96e8ff8b06d739"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "53a9363bce6c8718a607ea939032f8f15d71679e9a6fc8cba78eb44e1ae5b2b3"
+      "sha256": "b60b81c3304fa184fec2859d94ab616fa229a6966efbd6046f4b5c81dd4fa6c1"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -375,7 +375,7 @@
       "path": "package.json",
       "bytes": 3732,
       "mode": "0644",
-      "sha256": "cecae59db5c76979e2481cd486ea369d8db3e7c8143f72753e135c5382e290aa"
+      "sha256": "4a2437a02525e0a9b94680e4abfb412eee3e7be13db9b0d83a8e73d81ae60f26"
     },
     {
       "path": "references/agent-brief.md",
@@ -1393,9 +1393,9 @@
     },
     {
       "path": "scripts/lib/create-pr-publication-state.mjs",
-      "bytes": 15394,
+      "bytes": 15558,
       "mode": "0755",
-      "sha256": "3ef99079e0ce0d3bf0cbe9a6c2315b9c77a878065865ceacc2826da4b90f8419"
+      "sha256": "fdebf5f98fa44908fe93096316b3d837205fdfc277c512e8556d04f97d201fba"
     },
     {
       "path": "scripts/lib/cursor-debug-trace.mjs",
@@ -1405,9 +1405,9 @@
     },
     {
       "path": "scripts/lib/delivery-workflow-controller.mjs",
-      "bytes": 25552,
+      "bytes": 25683,
       "mode": "0755",
-      "sha256": "b74ccde8adca3c38e1013766bdbd8e6a00309a7bf82b8cb5684ab3244b5ce567"
+      "sha256": "dfa6169ad3dbac305a3a4ceff85994ff196a8a6ecb467c5c2c23cda182134af2"
     },
     {
       "path": "scripts/lib/delivery-workflow-profiles.mjs",
@@ -1663,9 +1663,9 @@
     },
     {
       "path": "scripts/lib/mutation-checkpoint.mjs",
-      "bytes": 15479,
+      "bytes": 15602,
       "mode": "0755",
-      "sha256": "e9c7fc11416ec1099eabf45349b1ceeb115403c13dc9437f1546ebd04383e151"
+      "sha256": "71c23f59c54cb4980578361f4b34b3fcca9ab3ef4387cd10ac42ebfe50325a51"
     },
     {
       "path": "scripts/lib/mutation-document-execution.mjs",
