@@ -516,7 +516,7 @@ async function main() {
       configOptions,
     });
     if (configOptions.drainOnce && event.hook_event_name === 'Stop' && !configOptions.queueReceipt) {
-      const { spawnSync } = await import('node:child_process');
+      const { spawnSync } = await import('../../lib/spawn.mjs');
       const worker = fileURLToPath(new URL('../../scripts/drain-memory-stops.mjs', import.meta.url));
       spawnSync(process.execPath, [worker], { windowsHide:true, stdio:'ignore', timeout:570000 });
     }

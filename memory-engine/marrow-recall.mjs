@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile } from '../lib/spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { dirname } from 'node:path';
 import { inspectMemoryTextSensitivity } from './index.mjs';
