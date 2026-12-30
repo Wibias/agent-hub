@@ -2,14 +2,10 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { spawnSync } from '../lib/spawn.mjs';
+import { checkSkill } from '../skills/skill-ratchet/scripts/reference-reachability.mjs';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepoRoot = path.resolve(scriptDir, '..');
-const reachabilityCli = path.join(
-  defaultRepoRoot,
-  'skills/skill-ratchet/scripts/reference-reachability.mjs',
-);
 
 export function listSkillsWithReferences(repoRoot) {
   const skillsRoot = path.join(repoRoot, 'skills');
@@ -28,18 +24,12 @@ export function listSkillsWithReferences(repoRoot) {
 export function checkRepoReferences(repoRoot = defaultRepoRoot) {
   const failures = [];
   for (const skillRoot of listSkillsWithReferences(repoRoot)) {
-    const result = spawnSync(
-      process.execPath,
-      [reachabilityCli, '--skill-root', skillRoot],
-      { cwd: repoRoot, encoding: 'utf8' },
-    );
-    if (result.error) {
-      failures.push(`${path.relative(repoRoot, skillRoot)}: ${result.error.message}`);
-      continue;
+    try {
+      const errors = checkSkill(path.resolve(skillRoot));
+      if (errors.length) failures.push(errors.join('\n'));
+    } catch (error) {
+      failures.push(`${path.relative(repoRoot, skillRoot)}: ${error.message}`);
     }
-    if (result.status === 0) continue;
-    const detail = `${result.stderr ?? ''}${result.stdout ?? ''}`.trim();
-    failures.push(detail || `${path.relative(repoRoot, skillRoot)} failed with exit ${result.status}`);
   }
   return failures;
 }

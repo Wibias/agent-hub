@@ -5,6 +5,21 @@ import { resolve, relative, isAbsolute, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
+
+function allReferencesVerified(root, refs, requireTracked) {
+  if (refs.length < 2 || refs.some(ref => ref.split('/').some(part => !part || part === '.' || part === '..'))) return false;
+  const options = { windowsHide: true, encoding: 'utf8' };
+  const ignored = spawnSync('git', ['-C', root, 'check-ignore', '--stdin', '-z'], {
+    ...options, input: refs.join('\0') + '\0',
+  });
+  if (ignored.status !== 1 || ignored.stdout !== '') return false;
+  if (!requireTracked) return true;
+  const tracked = spawnSync('git', ['--literal-pathspecs', '-C', root, 'ls-files', '-z', '--error-unmatch', '--', ...refs], options);
+  if (tracked.status !== 0) return false;
+  const files = new Set(tracked.stdout.split('\0'));
+  return refs.every(ref => files.has(ref));
+}
+
 export function checkInstructionContext(root, maxBytes = 16384, { requireTracked = false } = {}) {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1024) throw Error('Invalid byte budget');
   root = realpathSync(root);
@@ -18,6 +33,7 @@ export function checkInstructionContext(root, maxBytes = 16384, { requireTracked
   if (bytes.length > maxBytes) problems.push('INSTRUCTION_BUDGET_EXCEEDED');
   const git = spawnSync('git', ['-C', root, 'rev-parse', '--is-inside-work-tree'], { encoding: 'utf8', windowsHide: true });
   const inGit = git.status === 0 && git.stdout.trim() === 'true';
+  const verified = inGit && allReferencesVerified(root, references, requireTracked);
   if (requireTracked && !inGit) problems.push('REFERENCE_TRACKING_UNAVAILABLE');
   for (const ref of references) {
     try {
@@ -29,7 +45,7 @@ export function checkInstructionContext(root, maxBytes = 16384, { requireTracked
       }
       const rel = relative(root, realpathSync(path));
       if (isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep) || !lstatSync(path).isFile()) throw Error('Outside scope or not a file');
-      if (inGit) {
+      if (inGit && !verified) {
         const ignored = spawnSync('git', ['-C', root, 'check-ignore', '--quiet', '--', ref], { windowsHide: true });
         if (ignored.status === 0) problems.push('REFERENCE_IGNORED: ' + ref);
         else if (ignored.status !== 1) problems.push('REFERENCE_TRACKING_UNVERIFIED: ' + ref);
