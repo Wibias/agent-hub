@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, statSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { openStopQueue } from '../stop-queue.mjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -127,8 +129,10 @@ function validEvent(event) {
   );
 }
 
+/** @typedef {{ignoreMemoryEnv?:boolean,model?:string|null,reasoningEffort?:string,judgeTimeoutMs?:number,durableStop?:boolean,queueReceipt?:boolean,drainOnce?:boolean}} PassiveOptions */
 export function parsePassiveMemoryHookOptions(argv = []) {
   if (!Array.isArray(argv)) throw new TypeError('argv must be an array');
+  /** @type {PassiveOptions} */
   const result = {
     ignoreMemoryEnv: false,
     model: null,
@@ -138,6 +142,8 @@ export function parsePassiveMemoryHookOptions(argv = []) {
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
+    if (arg === '--durable-stop') { result.durableStop = true; continue; }
+    if (arg === '--queue-receipt') { result.queueReceipt = true; continue; }
     if (arg === '--ignore-memory-env') {
       result.ignoreMemoryEnv = true;
       continue;
@@ -197,7 +203,7 @@ async function loadDefaultRuntime() {
     MemoryEngine: indexModule.MemoryEngine,
     inspectMemoryTextSensitivity: indexModule.inspectMemoryTextSensitivity,
     createMemoryProtocol: protocolModule.createMemoryProtocol,
-    resolveGitContext: gitModule.resolveGitContext,
+    resolveGitContext: gitModule.resolvePassiveGitContext,
     memoryRestoreLocked: maintenanceModule.memoryRestoreLocked,
     parseCodexMemoryConfig: hookCliModule.parseCodexMemoryConfig,
     defaultCodexMemoryDbPath: hookCliModule.defaultCodexMemoryDbPath,
@@ -218,7 +224,7 @@ function passiveAuthority({ sourceKind, metadata }) {
 export async function runCodexPassiveMemoryHook({
   event,
   env = process.env,
-  configOptions = {},
+  configOptions = /** @type {PassiveOptions} */ ({}),
   clock = () => new Date().toISOString(),
   runtime = null,
   ensureDbDirectory = (dbPath) => {
@@ -232,6 +238,8 @@ export async function runCodexPassiveMemoryHook({
   createTelemetryRecorder = createModelJudgeTelemetryRecorder,
   syncSemantic = null,
   createPipelineRunId = defaultCreatePipelineRunId,
+  queuedJob = /** @type {(import('../stop-queue.mjs').StopJob & {dbPath:string}) | null} */ (null),
+  onOutcome = /** @type {(outcome:string)=>void} */ (() => {}),
 } = {}) {
   const response = { continue: true };
   if (!validEvent(event)) return response;
@@ -243,6 +251,7 @@ export async function runCodexPassiveMemoryHook({
   let judgeBundle = null;
   let telemetryRecorder = null;
   let evidenceRun = null;
+  let writingJob = false;
   try {
     const deps = runtime ?? await loadDefaultRuntime();
     const config = deps.parseCodexMemoryConfig(env, {
@@ -253,8 +262,29 @@ export async function runCodexPassiveMemoryHook({
     }
     if (deps.memoryRestoreLocked({ dbPath: config.dbPath })) return response;
 
-    const scope = deps.resolveCodexProjectScope({ event, config });
-    const git = deps.resolveGitContext({ cwd: event.cwd });
+    let git, scope;
+    try {
+      git = deps.resolveGitContext({ cwd: event.cwd });
+      scope = deps.resolveCodexProjectScope({ event, config, resolvedRoot: git.repoPath });
+    } catch (error) {
+      if (!configOptions.durableStop || queuedJob || event.hook_event_name !== 'Stop') throw error;
+      // Global hooks also run outside Git. Only a previously buffered prompt
+      // can lose work here. Never infer a new project from the buffer.
+      if (!statSync(config.dbPath, {throwIfNoEntry:false})) return response;
+      const db = new DatabaseSync(config.dbPath, {readOnly:true, timeout:1000});
+      try {
+        const buffered = db.prepare(`SELECT 1 FROM memory_run_observations
+          WHERE session_id=? AND turn_id=? AND source_kind='session'
+          AND authority_class='user_direct' LIMIT 1`).get(event.session_id,event.turn_id);
+        if (!buffered) return response;
+        return { continue:true, systemMessage:'AgentHub Memory could not resolve the Git context for this buffered turn.' };
+      } finally { db.close(); }
+    }
+    if (queuedJob && (queuedJob.projectId !== scope.projectId || queuedJob.branch !== git.branch
+        || queuedJob.revisionSha !== git.revisionSha || queuedJob.dbPath !== config.dbPath)) {
+      onOutcome('review');
+      return response;
+    }
     if (
       configOptions.ignoreMemoryEnv === true
       || !nonEmpty(env.AGENT_HUB_MEMORY_DB)
@@ -299,7 +329,23 @@ export async function runCodexPassiveMemoryHook({
         sessionId: event.session_id,
         turnId: event.turn_id,
       });
-      if (!eligibility.eligible) return response;
+      if (!eligibility.eligible) {
+        if (queuedJob) onOutcome('review');
+        return response;
+      }
+      if (configOptions.durableStop && !queuedJob) {
+        writingJob = true;
+        const queue = openStopQueue(config.dbPath);
+        try {
+          queue.enqueue({
+            projectId: scope.projectId, branch: git.branch, revisionSha: git.revisionSha,
+            cwd: event.cwd, sessionId: event.session_id, turnId: event.turn_id,
+            model: configOptions.model, reasoningEffort: configOptions.reasoningEffort,
+            judgeTimeoutMs: configOptions.judgeTimeoutMs,
+          });
+        } finally { queue.close(); }
+        return response;
+      }
 
       expireClaims({
         dbPath: config.dbPath,
@@ -408,7 +454,15 @@ export async function runCodexPassiveMemoryHook({
         }
       }
     }
+    if (queuedJob && handled?.pipeline?.extraction) {
+      onOutcome(summarizeEvidenceBoundPipelineRun(handled.pipeline).failed ? 'review' : 'done');
+    }
   } catch (error) {
+    if (configOptions.durableStop && !queuedJob && event.hook_event_name === 'Stop') {
+      return { continue: true, systemMessage: writingJob
+        ? 'AgentHub Memory could not persist the Stop job.'
+        : 'AgentHub Memory could not check the buffered turn before queueing.' };
+    }
     if (event.hook_event_name === 'Stop' && evidenceRun !== null && memory) {
       finishEvidenceBoundPipelineRun({
         memory,
@@ -446,10 +500,26 @@ async function main() {
   let output = { continue: true };
   try {
     const event = JSON.parse(await readStdin());
+    const configOptions = parsePassiveMemoryHookOptions(process.argv.slice(2));
+    const { applyDesktopRollout, isSuggestion } = await import('../desktop-rollout.mjs');
+    if (isSuggestion(event)) {
+      process.stdout.write(JSON.stringify(output) + '\n');
+      return;
+    }
+    applyDesktopRollout(event, configOptions);
+    if (configOptions.queueReceipt && (!configOptions.durableStop || event.hook_event_name !== 'Stop')) {
+      process.stdout.write(JSON.stringify(output) + '\n');
+      return;
+    }
     output = await runCodexPassiveMemoryHook({
       event,
-      configOptions: parsePassiveMemoryHookOptions(process.argv.slice(2)),
+      configOptions,
     });
+    if (configOptions.drainOnce && event.hook_event_name === 'Stop' && !configOptions.queueReceipt) {
+      const { spawnSync } = await import('../../lib/spawn.mjs');
+      const worker = fileURLToPath(new URL('../../scripts/drain-memory-stops.mjs', import.meta.url));
+      spawnSync(process.execPath, [worker], { windowsHide:true, stdio:'ignore', timeout:570000 });
+    }
   } catch {
     output = { continue: true };
   }

@@ -3,6 +3,24 @@ import assert from 'node:assert/strict';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import * as git from '../../memory-engine/git-freshness.mjs';
+
+test('passive capture resolves nested branch names and revision in one Git invocation', () => {
+  const calls = [];
+  const revisionSha = 'a'.repeat(40);
+  const ctx = git.resolvePassiveGitContext({ cwd: 'C:/repo/src', execFile(command, args) {
+    calls.push([command, ...args]);
+    return `C:/repo\r\n${revisionSha}\r\nrefs/heads/topic/task\r\n`;
+  } });
+  assert.deepEqual(ctx, { repoPath: 'C:/repo', branch: 'topic/task', revisionSha });
+  assert.equal(calls.length, 1);
+});
+
+test('passive capture preserves detached HEAD rejection', () => {
+  const execFile = (_, args) => args.includes('branch') ? '' : args.includes('HEAD')
+    ? 'C:/repo\n' + 'a'.repeat(40) + '\nHEAD\n' : 'C:/repo';
+  assert.throws(() => git.resolvePassiveGitContext({ cwd: 'C:/repo', execFile }), /detached HEAD/);
+});
 
 import { MemoryEngine } from '../../memory-engine/index.mjs';
 import { runRecallCase } from '../memory-ratchet/adapter-contract.mjs';

@@ -28,7 +28,8 @@ function nonEmpty(value) {
 function runProcess(command, args, {
   cwd,
   env,
-  input = null,
+  input = /** @type {string|null} */ (null),
+  deferInput = /** @type {null | ((child:import('node:child_process').ChildProcessWithoutNullStreams)=>void)} */ (null),
   timeoutMs = 120_000,
 } = {}) {
   return new Promise((resolvePromise, reject) => {
@@ -78,7 +79,9 @@ function runProcess(command, args, {
       });
     });
 
-    if (input === null) child.stdin.end();
+    child.stdin.on('error', () => {});
+    if (deferInput) deferInput(child);
+    else if (input === null) child.stdin.end();
     else child.stdin.end(input);
   });
 }
@@ -177,6 +180,25 @@ export async function createIsolatedCodexJsonJudge({
 
     let sequence = 0;
     let lastUsage = null;
+    /** @typedef {import('node:child_process').ChildProcessWithoutNullStreams} Process */
+    /** @type {(ReturnType<typeof launch> & {child?:Process}) | null} */
+    let pending = null;
+    /** @param {string|null} input @param {null|((child:Process)=>void)} deferInput */
+    function launch(input, deferInput = null) {
+      const resultPath = join(root, 'result-' + (++sequence) + '.json');
+      const args = buildCodexIsolatedJudgeExecArgs({ workspace, resultPath, reasoningEffort, model });
+      const execution = runProcess(resolvedCodex.command, [...resolvedCodex.prefixArgs, ...args], {
+        cwd: workspace, env: isolatedEnv, input, deferInput, timeoutMs: bounded(timeoutMs),
+      });
+      return { resultPath, execution };
+    }
+    function warm() {
+      if (pending || sequence) return;
+      let child;
+      const run = launch(null, value => { child = value; });
+      pending = { ...run, child };
+      run.execution.catch(() => {});
+    }
     const judge = async (prompt) => {
       if (!nonEmpty(prompt)) {
         throw new TypeError('judge prompt must be a non-empty string');
@@ -184,21 +206,12 @@ export async function createIsolatedCodexJsonJudge({
       // Never leak the previous call's usage into telemetry for a failed
       // retry that produced no turn.completed event.
       lastUsage = null;
-      sequence += 1;
-      const resultPath = join(root, 'result-' + sequence + '.json');
-      const args = buildCodexIsolatedJudgeExecArgs({
-        workspace,
-        resultPath,
-        reasoningEffort,
-        model,
-      });
-
-      const executed = await runProcess(resolvedCodex.command, [...resolvedCodex.prefixArgs, ...args], {
-        cwd: workspace,
-        env: isolatedEnv,
-        input: prompt,
-        timeoutMs: bounded(timeoutMs),
-      });
+      const ready = pending;
+      pending = null;
+      const reuse = ready?.child?.stdin.writable && ready.child.exitCode === null && !ready.child.killed;
+      const { resultPath, execution } = reuse ? ready : launch(prompt);
+      if (reuse) ready.child?.stdin.end(prompt);
+      const executed = await execution;
       if (executed.code !== 0) {
         throw new Error(
           [
@@ -214,6 +227,7 @@ export async function createIsolatedCodexJsonJudge({
 
     return {
       judge,
+      warm,
       evaluatorId,
       lastUsage() {
         return lastUsage;
@@ -228,6 +242,11 @@ export async function createIsolatedCodexJsonJudge({
         emptyWorkspace: true,
       },
       async close() {
+        if (pending) {
+          pending.child?.stdin.end();
+          await pending.execution.catch(() => {});
+          pending = null;
+        }
         await rm(root, {
           recursive: true,
           force: true,

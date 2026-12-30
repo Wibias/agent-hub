@@ -1,5 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+
+test('Stop distinguishes an unscoped turn, lost Git context and a failed queue write', async t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'stop-scope-'));
+  t.after(() => rmSync(cwd, { recursive:true, force:true }));
+  const dbPath = join(cwd,'test.sqlite');
+  const runtime = fakeRuntime([]);
+  runtime.parseCodexMemoryConfig = () => ({ dbPath });
+  const git = runtime.resolveGitContext;
+  runtime.resolveGitContext = () => { throw Error('no checkout'); };
+  const stop = () => runCodexPassiveMemoryHook({
+    event:{hook_event_name:'Stop',session_id:'s',turn_id:'t',cwd},
+    configOptions:{durableStop:true},runtime,
+    inspectEligibility:()=>({eligible:true}),
+  });
+  assert.deepEqual(await stop(), {continue:true});
+  const db = new DatabaseSync(dbPath);
+  db.exec("CREATE TABLE memory_run_observations(session_id,turn_id,source_kind,authority_class)");
+  db.exec("INSERT INTO memory_run_observations VALUES('s','other','session','user_direct')");
+  assert.deepEqual(await stop(), {continue:true});
+  db.exec("INSERT INTO memory_run_observations VALUES('s','t','session','user_direct')");
+  db.close();
+  assert.match((await stop()).systemMessage,/Git context/);
+  runtime.resolveGitContext = git;
+  mkdirSync(dbPath + '.stops');
+  assert.match((await stop()).systemMessage,/could not persist the Stop job/);
+});
 
 import {
   parsePassiveMemoryHookOptions,

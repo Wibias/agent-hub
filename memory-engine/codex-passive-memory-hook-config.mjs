@@ -36,6 +36,8 @@ export function buildCodexPassiveMemoryHookEntries({
   reasoningEffort = 'medium',
   model = null,
   judgeTimeoutMs = 120_000,
+  durableStop = false,
+  queueReceipt = false,
 } = {}) {
   const root = requireString(hubRoot, 'hubRoot');
   const node = requireString(nodePath, 'nodePath');
@@ -62,11 +64,18 @@ export function buildCodexPassiveMemoryHookEntries({
     '--judge-timeout-ms', String(judgeTimeoutMs),
   ];
   if (model !== null) stopArgs.push('--model', model);
+  if (durableStop) stopArgs.push('--durable-stop');
+  if (queueReceipt) stopArgs.push('--queue-receipt');
 
+  // Only fixed arguments and simple absolute paths can bypass PowerShell quoting.
+  const simplePath = /^[A-Za-z]:[\\/][A-Za-z0-9._\\/-]+$/u;
+  const direct = simplePath.test(node) && /[\\/]node\.exe$/iu.test(node) && simplePath.test(script);
   const hook = (args, options = {}) => ({
     type: 'command',
     command: `node ${quote(script)} ${args.map(quote).join(' ')}`,
-    commandWindows: windowsPowerShellCommand(node, [script, ...args]),
+    commandWindows: direct && (args === commonArgs || (queueReceipt && model === null))
+      ? `${node} ${quote(script)} ${args.join(' ')}`
+      : windowsPowerShellCommand(node, [script, ...args]),
     ...options,
   });
 
@@ -85,9 +94,8 @@ export function buildCodexPassiveMemoryHookEntries({
     },
     Stop: {
       hooks: [hook(stopArgs, {
-        timeout: 600,
-        async: true,
-        statusMessage: 'Extracting durable project memory',
+        ...(durableStop || queueReceipt ? { timeout: 10 } : { timeout: 600, async: true }),
+        statusMessage: durableStop || queueReceipt ? 'Queueing project memory' : 'Extracting durable project memory',
       })],
     },
   };

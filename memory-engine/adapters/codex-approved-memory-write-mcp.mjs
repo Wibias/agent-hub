@@ -1,3 +1,4 @@
+import { withMemoryDiscovery } from './codex-memory-discovery.mjs';
 import { createInterface } from 'node:readline';
 import { isAbsolute } from 'node:path';
 import { commitApprovedMemoryWrite } from './codex-approved-memory-write.mjs';
@@ -55,7 +56,7 @@ export async function serveApprovedMemoryWriteMcp({
   cwd, scopePath, input = process.stdin, output = process.stdout,
   commit = commitApprovedMemoryWrite,
 } = {}) {
-  const dispatch = createApprovedMemoryWriteDispatcher({ cwd, scopePath, commit });
+  const dispatch = withMemoryDiscovery(createApprovedMemoryWriteDispatcher({ cwd, scopePath, commit }));
   for await (const line of createInterface({ input, crlfDelay: Infinity, terminal: false })) {
     if (line.length > 32_768) {
       output.write(JSON.stringify(fail(null, -32600, 'Request too large')) + '\n');

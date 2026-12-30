@@ -119,6 +119,9 @@ async function main() {
         const deadline = Number(args[1]);
         if (!Number.isSafeInteger(deadline) || deadline <= Date.now() || deadline > Date.now() + 22_000) throw Error('Invalid memory hook deadline');
         options.hookDeadlineMs = deadline;
+        const { applyDesktopRollout, isSuggestion } = await import('../desktop-rollout.mjs');
+        if (isSuggestion(event)) return;
+        applyDesktopRollout(event, options);
       }
       response = await runCodexMemoryHook({event,configOptions: options});
     }

@@ -121,6 +121,8 @@ export function planCodexPassiveMemoryHooks({
   model = null,
   reasoningEffort = 'medium',
   judgeTimeoutMs = 120_000,
+  durableStop = false,
+  queueReceipt = false,
 } = {}) {
   if (!existing || typeof existing !== 'object' || Array.isArray(existing)) {
     throw new TypeError('existing must be a Codex hooks object');
@@ -135,8 +137,26 @@ export function planCodexPassiveMemoryHooks({
     model,
     reasoningEffort,
     judgeTimeoutMs,
+    durableStop,
+    queueReceipt,
   });
   const diagnostics = {};
+
+  if (queueReceipt) {
+    if (durableStop) throw Error('Choose a companion receipt or standalone durable Stop');
+    const entries = hooks.Stop ?? [];
+    const active = entries.filter(entry => entry.hooks?.some(isPassiveMemoryHook));
+    const receipt = active.filter(entry => entry.hooks.some(h => hookCommandText(h).includes('--queue-receipt')));
+    const fallback = buildCodexPassiveMemoryHookEntries({hubRoot,nodePath,model,reasoningEffort,judgeTimeoutMs}).Stop;
+    if (!active.some(entry => stableJson(entry) === stableJson(fallback))
+        || active.length !== 1 + receipt.length || receipt.length > 1
+        || (receipt.length && stableJson(receipt[0]) !== stableJson(desired.Stop))) {
+      throw Error('Review existing passive Stop configuration before adding a receipt');
+    }
+    if (!receipt.length) hooks.Stop = [...entries, desired.Stop];
+    return {config:{...existing,hooks},changed:!receipt.length,
+      diagnostics:{Stop:{action:receipt.length ? 'current' : 'append_receipt'}}};
+  }
 
   for (const eventName of MANAGED_EVENTS) {
     diagnostics[eventName] = eventDiagnostic(
@@ -195,6 +215,8 @@ export function installCodexPassiveMemoryHooks({
   model = null,
   reasoningEffort = 'medium',
   judgeTimeoutMs = 120_000,
+  durableStop = false,
+  queueReceipt = false,
   apply = false,
   writeFile = writeFileSync,
 } = {}) {
@@ -211,6 +233,8 @@ export function installCodexPassiveMemoryHooks({
       model,
       reasoningEffort,
       judgeTimeoutMs,
+      durableStop,
+      queueReceipt,
     });
     let backupPath = null;
     if (apply && plan.changed) {
@@ -260,6 +284,8 @@ export function parseCodexPassiveHookInstallArgs(argv = []) {
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--apply') { result.apply = true; continue; }
+    if (arg === '--durable-stop') { result.durableStop = true; continue; }
+    if (arg === '--queue-receipt') { result.queueReceipt = true; continue; }
     if (['--hooks', '--hub-root', '--node', '--model', '--reasoning-effort', '--judge-timeout-ms'].includes(arg)) {
       const value = argv[index + 1];
       if (!nonEmpty(value)) throw new Error(arg + ' requires a value');

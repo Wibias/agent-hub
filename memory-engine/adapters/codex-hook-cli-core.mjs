@@ -2,6 +2,9 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { cachedRecallJudge, decisionScope } from '../recall-decision-cache.mjs';
+import { historyContext } from '../marrow-recall.mjs';
+import { conservativeShadow, withQueryReuse } from '../recall-conservative.mjs';
 import { dirname, join, resolve, win32 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -12,7 +15,7 @@ import {
 import { launchEmbeddingWorker } from '../embedding-worker-launcher.mjs';
 import { launchMemoryCandidatePipeline } from '../candidate-pipeline-launcher.mjs';
 import { auditCodexState } from '../codex-state-audit.mjs';
-import { resolveGitContext } from '../git-freshness.mjs';
+import { resolveGitContext, resolvePassiveGitContext, refreshRepositoryFreshness } from '../git-freshness.mjs';
 import {
   E5_DIMENSIONS,
   E5_MODEL_ID,
@@ -118,11 +121,17 @@ export function parseCodexMemoryConfig(env = process.env, options = {}) {
   };
 }
 
+/** @typedef {{ignoreMemoryEnv?:boolean,explicitMemoryRequests?:boolean,hybridRecall?:boolean,
+ * recallRelevance?:boolean,recallFastPath?:boolean,recallFastPathShadow?:boolean,
+ * recallFastPathShadowReplay?:boolean,warmRecall?:boolean,decisionCache?:boolean,
+ * calibratedShadow?:boolean,marrowProject?:string,historyRoot?:string,candidateCapture?:boolean,
+ * atomicRuleConfirmationCapture?:boolean,autoPipeline?:boolean,hookDeadlineMs?:number}} RecallOptions */
 export function parseCodexHookCliOptions(argv = []) {
   if (!Array.isArray(argv)) {
     throw new TypeError('argv must be an array');
   }
 
+  /** @type {RecallOptions} */
   const options = {
     ignoreMemoryEnv: argv.includes('--ignore-memory-env'),
     explicitMemoryRequests: argv.includes('--explicit-memory-requests'),
@@ -130,6 +139,13 @@ export function parseCodexHookCliOptions(argv = []) {
   };
   if (argv.includes('--recall-relevance')) {
     options.recallRelevance = true;
+  }
+  if (argv.includes('--warm-recall')) options.warmRecall = true;
+  if (argv.includes('--recall-decision-cache')) options.decisionCache = true;
+  if (argv.includes('--marrow-history')) {
+    const alias = argv[argv.indexOf('--marrow-history') + 1];
+    if (!alias || !/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/u.test(alias)) throw Error('Invalid Marrow project');
+    options.marrowProject = alias;
   }
   if (argv.includes('--recall-fast-path')) {
     options.recallFastPath = true;
@@ -139,6 +155,11 @@ export function parseCodexHookCliOptions(argv = []) {
   }
   if (argv.includes('--recall-fast-path-shadow-replay')) {
     options.recallFastPathShadowReplay = true;
+  }
+  if (argv.includes('--calibrated-shadow')) {
+    if (!options.recallFastPathShadowReplay || !options.recallRelevance || options.recallFastPath
+        || options.recallFastPathShadow) throw Error('Calibration requires exclusive relevance shadow replay');
+    options.calibratedShadow = true;
   }
   if (argv.includes('--candidate-capture')) {
     options.candidateCapture = true;
@@ -218,6 +239,7 @@ export function automaticMemoryCandidatePipelineReady(memory, {
 export function resolveCodexProjectScope({
   event,
   config,
+  resolvedRoot = /** @type {string | undefined} */ (undefined),
   execFile = defaultExecFile,
 } = {}) {
   if (!config || typeof config !== 'object') {
@@ -251,7 +273,7 @@ export function resolveCodexProjectScope({
     throw new TypeError('execFile must be a function');
   }
 
-  const repoPath = String(
+  const repoPath = resolvedRoot ?? String(
     execFile('git', ['-C', cwd, 'rev-parse', '--show-toplevel']),
   ).trim();
   if (!repoPath) {
@@ -400,7 +422,7 @@ function authorizeCodexExplicitMemoryClaim({
 export async function runCodexMemoryHook({
   event,
   env = process.env,
-  configOptions = {},
+  configOptions = /** @type {RecallOptions} */ ({}),
   harness = 'codex',
   createEngine = (options) => new MemoryEngine(options),
   createProtocol = createMemoryProtocol,
@@ -433,7 +455,7 @@ export async function runCodexMemoryHook({
   }
   const config = parseCodexMemoryConfig(env, configOptions);
   const hookDeadline = Number.isSafeInteger(configOptions.hookDeadlineMs) ? configOptions.hookDeadlineMs : null;
-  const remaining = () => hookDeadline === null ? Infinity : hookDeadline - Date.now();
+  const remaining = () => hookDeadline == null ? Infinity : hookDeadline - Date.now();
   const recallFastPathModeCount = [
     configOptions.recallFastPath === true,
     configOptions.recallFastPathShadow === true,
@@ -462,7 +484,12 @@ export async function runCodexMemoryHook({
   let output = null;
   let pipelineLaunch = null;
   try {
-    const scope = resolveProjectScope({ event, config });
+    let gitSnapshot;
+    if (configOptions.warmRecall && resolveProjectScope === resolveCodexProjectScope
+        && resolvePipelineGitContext === resolveGitContext && !parseExplicitMemoryPrompt(event?.prompt)) {
+      try { gitSnapshot = resolvePassiveGitContext({ cwd: event.cwd }); } catch {}
+    }
+    const scope = resolveProjectScope({ event, config, ...(gitSnapshot && { resolvedRoot: gitSnapshot.repoPath }) });
     if (
       configOptions.ignoreMemoryEnv === true
       || !nonEmpty(env.AGENT_HUB_MEMORY_DB)
@@ -492,7 +519,7 @@ export async function runCodexMemoryHook({
         dbPath: config.dbPath,
         projectId: scope.projectId,
         cwd: event.cwd,
-        resolveGit: resolvePipelineGitContext,
+        resolveGit: gitSnapshot ? () => gitSnapshot : resolvePipelineGitContext,
         // Relevance selection remains opt-in. Fast-path selection is a
         // second opt-in and only runs when relevance selection is enabled.
         relevanceSelectorEnabled: configOptions.recallRelevance === true,
@@ -511,6 +538,8 @@ export async function runCodexMemoryHook({
         env,
       });
       memory = recallRuntime.memory;
+      if (configOptions.warmRecall && !configOptions.decisionCache && !parseExplicitMemoryPrompt(event?.prompt)
+          && !isAtomicRuleConfirmationAttempt(event?.prompt)) void recallRuntime.warm?.();
     }
 
     const recallRelevanceEnabled = configOptions.recallRelevance === true;
@@ -564,6 +593,7 @@ export async function runCodexMemoryHook({
             ? configOptions.embeddingTimeoutMs
             : 750,
         });
+        if (configOptions.calibratedShadow) recallEmbedder = withQueryReuse(recallEmbedder);
         embeddingRetriever = createHybridRetriever({
           memory,
           embedder: recallEmbedder,
@@ -598,7 +628,9 @@ export async function runCodexMemoryHook({
         const fastPathRuntime = createRecallFastPath({
           embedder: recallEmbedder,
         });
-        recallFastPath = (args) => fastPathRuntime.select(args);
+        recallFastPath = configOptions.calibratedShadow && configOptions.recallFastPathShadowReplay
+          ? async (/** @type {Parameters<typeof fastPathRuntime.select>[0]} */ args) => conservativeShadow(await fastPathRuntime.select(args))
+          : args => fastPathRuntime.select(args);
       } catch {
         recallFastPath = null;
       }
@@ -691,15 +723,40 @@ export async function runCodexMemoryHook({
       }
     }
 
+    let judge = recallRuntime?.relevanceJudge ?? null;
+    if (judge && recallRuntime?.git && configOptions.decisionCache && !parseExplicitMemoryPrompt(event?.prompt)
+        && !isAtomicRuleConfirmationAttempt(event?.prompt)) {
+      try {
+        const keyScope = decisionScope({ env, projectId: scope.projectId, git: recallRuntime.git,
+          model: event.model, cwd: event.cwd });
+        judge = cachedRecallJudge({ path: config.dbPath + '.decisions', scope: keyScope, judge });
+      } catch { /* Without a complete scope, always use the judge. */ }
+    }
+    const activeMemory = memory;
     const adapter = createAdapter({
       protocol,
       memory,
+      ...(gitSnapshot && { git: {
+        /** @param {{cwd:string}} args */
+        resolveContext(args) {
+          const current = resolvePassiveGitContext(args);
+          if (current.repoPath !== gitSnapshot.repoPath || current.branch !== gitSnapshot.branch
+              || current.revisionSha !== gitSnapshot.revisionSha) throw Error('Git context changed during recall');
+          return current;
+        },
+        refreshFreshness: (/** @type {{projectId:string,branch:string,revisionSha:string,repoPath:string}} */ args) =>
+          refreshRepositoryFreshness({ ...args, memory: activeMemory }),
+      } }),
       projectId: scope.projectId,
       capturePrompts: config.capturePrompts,
       explicitMemoryRequests: configOptions.explicitMemoryRequests === true,
       candidateCapture: configOptions.candidateCapture === true,
     atomicRuleConfirmationCapture: configOptions.atomicRuleConfirmationCapture === true,
-      recallRelevanceJudge: recallRuntime?.relevanceJudge ?? null,
+      recallRelevanceJudge: judge,
+      ...(configOptions.marrowProject && { historyFallback: () => historyContext({
+        event: { ...event, cwd: configOptions.historyRoot ?? event.cwd },
+        alias: configOptions.marrowProject ?? '', budget: remaining() - 1500,
+      }) }),
       recallFastPathShadowMode: configOptions.recallFastPathShadow === true,
       recallFastPathShadowReplayMode: configOptions.recallFastPathShadowReplay === true,
       recallShadowReplayStore,

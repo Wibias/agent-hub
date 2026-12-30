@@ -1,5 +1,6 @@
 import { lstatSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
+import { withMemoryDiscovery } from './codex-memory-discovery.mjs';
 import { createInterface } from 'node:readline';
 import { MemoryEngine, evaluateReliance, inspectMemoryTextSensitivity } from '../index.mjs';
 import { enforceRecallBudget } from '../hybrid-retrieval.mjs';
@@ -228,11 +229,12 @@ export function createCodexMemoryMcpDispatcher({
 export async function serveCodexMemoryMcp({
   cwd, env = process.env, recall = readCodexMemory,
   input = process.stdin, output = process.stdout,
-  toolFlavor = 'canonical',
+  toolFlavor = 'canonical', discovery = false,
 } = {}) {
-  const dispatch = createCodexMemoryMcpDispatcher({
+  const legacy = createCodexMemoryMcpDispatcher({
     cwd,env,recall,toolFlavor,
   });
+  const dispatch = discovery ? withMemoryDiscovery(legacy) : legacy;
   const lines = createInterface({ input, crlfDelay: Infinity, terminal: false });
   for await (const line of lines) {
     if (line.length > 32_768) {

@@ -97,6 +97,7 @@ export function prepareCodexMemoryRecallRuntime({
     expiration: temporal.expiration,
     observed_at: temporal.observed_at ?? null,
     relevanceJudge: relevance.judge,
+    warm: relevance.warm,
     relevanceEvaluatorId: relevance.evaluatorId,
     async close() {
       await relevance.close();

@@ -13,6 +13,28 @@ function defaultExecFile(command, args) {
   });
 }
 
+// Ask Git itself to resolve linked worktrees, packed refs and symbolic HEAD.
+/** @param {{cwd: string, execFile?: (command: string, args: string[]) => string}} options */
+export function resolvePassiveGitContext({ cwd, execFile = defaultExecFile }) {
+  assertNonEmptyString(cwd, 'cwd');
+  let raw;
+  try {
+    raw = String(execFile('git', [
+      '-C', cwd, 'rev-parse', '--show-toplevel', 'HEAD', '--symbolic-full-name', 'HEAD',
+    ]));
+  } catch {
+    return resolveGitContext({ cwd, execFile });
+  }
+  const lines = raw.trimEnd().split(/\r?\n/u);
+  const [repoPath, revisionSha, ref] = lines;
+  const prefix = 'refs/heads/';
+  if (lines.length !== 3 || !repoPath.trim() || !/^[0-9a-f]{40}$/iu.test(revisionSha)
+      || !ref.startsWith(prefix) || ref.length === prefix.length) {
+    return resolveGitContext({ cwd, execFile });
+  }
+  return { repoPath: repoPath.trim(), revisionSha, branch: ref.slice(prefix.length) };
+}
+
 export function resolveGitContext({
   cwd,
   execFile = defaultExecFile,

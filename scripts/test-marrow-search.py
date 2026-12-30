@@ -19,6 +19,18 @@ def approve(base, project):
 
 
 class SearchTest(unittest.TestCase):
+    def test_reference_mode_rejects_growing_or_partial_transcripts(self):
+        with tempfile.TemporaryDirectory(dir=api["BASE"]) as folder:
+            path = Path(folder) / "rollout.jsonl"
+            path.write_text('{"type":"event_msg","payload":{"type":"task_complete"}}\n')
+            self.assertTrue(api["finished_transcript"](path))
+            with path.open("a") as out:
+                out.write('{"type":"event_msg","payload":{"type":"task_started"}}\n')
+            self.assertFalse(api["finished_transcript"](path))
+            with path.open("a") as out:
+                out.write('{"type":"event_msg"')
+            self.assertFalse(api["finished_transcript"](path))
+
     def test_requires_explicit_scope(self):
         with tempfile.TemporaryDirectory(dir=api["BASE"]) as folder:
             base = Path(folder)
