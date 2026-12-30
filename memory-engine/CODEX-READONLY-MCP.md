@@ -2,6 +2,8 @@
 
 AgentHub uses **one locally executed, globally registered stdio MCP server** for original Codex CLI and Codex Desktop. There is no HTTP listener, no automatic enrollment and no canonical SQLite mutation. The server exposes only the memory_recall tool and reuses the existing Memory Engine, answer-reliance policy and synthetic provenance exclusions.
 
+The global launcher supports MCP 2026-07-28 discovery alongside the legacy 2025-06-18 handshake. Codex may share a process between compatible chats in the same working directory. Each call still uses the launch directory and the existing scope checks. Keep the launcher working directory unset to preserve project isolation. Protected and CI launch modes keep their existing transport.
+
 ## How project selection works
 
 With no configured MCP cwd, the Codex local STDIO launcher uses its runtime working directory. Global mode starts with --global, never with --cwd. The server observes process.cwd(), resolves the actual Git checkout root and repository identity, then verifies **both** against an explicitly approved per-user allowlist.
