@@ -43,6 +43,13 @@ test('release mode requires every imported policy file in the Git index', () => 
     assert.deepEqual(checkInstructionContext(root, 1024, strict).problems, ['REFERENCE_UNTRACKED: policy/live.md']);
     assert.equal(git('add', '--', 'policy/live.md').status, 0);
     assert.deepEqual(checkInstructionContext(root, 1024, strict).problems, []);
+    writeFileSync(join(root, 'policy', 'draft.md'), 'draft');
+    writeFileSync(join(root, 'policy', 'ignored.md'), 'ignored');
+    writeFileSync(join(root, '.gitignore'), '/policy/ignored.md\n');
+    writeFileSync(join(root, 'AGENTS.md'), '`policy/live.md` `policy/ignored.md` `policy/draft.md`');
+    assert.deepEqual(checkInstructionContext(root, 1024, strict).problems, [
+      'REFERENCE_UNTRACKED: policy/draft.md', 'REFERENCE_IGNORED: policy/ignored.md',
+    ]);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
