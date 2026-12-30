@@ -56,5 +56,5 @@ export function applyDesktopRollout(event, base) {
     const result = desktopOptions(event.cwd, base, settings, hub, ready);
     event.cwd = result.cwd;
     Object.assign(base, result.options);
-  } catch { /* Missing or invalid settings leave the installed flags intact. */ }
+  } catch {}
 }

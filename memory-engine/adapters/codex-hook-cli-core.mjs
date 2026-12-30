@@ -487,7 +487,7 @@ export async function runCodexMemoryHook({
     let gitSnapshot;
     if (configOptions.warmRecall && resolveProjectScope === resolveCodexProjectScope
         && resolvePipelineGitContext === resolveGitContext && !parseExplicitMemoryPrompt(event?.prompt)) {
-      try { gitSnapshot = resolvePassiveGitContext({ cwd: event.cwd }); } catch { /* use normal resolution */ }
+      try { gitSnapshot = resolvePassiveGitContext({ cwd: event.cwd }); } catch {}
     }
     const scope = resolveProjectScope({ event, config, ...(gitSnapshot && { resolvedRoot: gitSnapshot.repoPath }) });
     if (

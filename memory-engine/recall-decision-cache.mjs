@@ -53,7 +53,7 @@ export function cachedRecallJudge({ path, scope, judge, now = Date.now }) {
         const result = validateRecallRelevanceJudgment({ selected_ids: selected, reason: 'Validated exact recall cache hit' }, options);
         Object.defineProperty(result, cacheHit, { value: true });
         return result;
-      } catch { /* Treat corrupt entries as misses. */ }
+      } catch {}
     }
     const raw = await judge(args);
     const result = typeof raw === 'string' ? parseRecallRelevanceJudgment(raw, options)
