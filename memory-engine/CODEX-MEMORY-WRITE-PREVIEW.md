@@ -1,5 +1,7 @@
 # Codex Memory Write Preview (separate approval-gated local MCP)
 
+The preview supports MCP 2026-07-28 discovery and the legacy 2025-06-18 handshake. Compatible chats may share the same process. Every call still passes through the pinned workspace and single-use evidence checks. Discovery grants no approval and no chat can select a target through request metadata.
+
 ## Purpose
 
 Make a first **real canonical Memory Claim write** available to original Codex CLI and Desktop without enabling the G5 Windows production broker. This uses the existing Memory Engine SQLite transactions/WAL and existing explicit Codex claim commit protocol, not native file replacement. G5's handle-relative rename applies to a separate, bounded file-artifact writer and must never replace a live SQLite database.
