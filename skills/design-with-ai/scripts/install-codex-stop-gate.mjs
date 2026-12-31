@@ -95,20 +95,20 @@ export function planInstall({
   const removedImpeccableHooks = removeImpeccableHooks ? removeImpeccableHookEntries(config) : 0;
   const stopCommand = "node \"" + stopFile + "\"";
   const contextCommand = "node \"" + contextFile + "\"";
-  const entry = (command, statusMessage, matcher) => ({
+  const entry = (command, statusMessage, matcher, timeout = 15) => ({
     ...(matcher ? { matcher } : {}),
     hooks: [{ type: "command", command, commandWindows: command,
-      timeout: 15, statusMessage }],
+      timeout, statusMessage }],
   });
+  // Stop hashes the source twice around an independent validator (up to 30s).
   config.hooks.Stop = updateEvent(config.hooks.Stop ?? [], markers.Stop,
-    entry(stopCommand, "Checking design iteration proof"));
+    entry(stopCommand, "Checking design iteration proof", undefined, 90));
   config.hooks.UserPromptSubmit = updateEvent(config.hooks.UserPromptSubmit ?? [],
     markers.UserPromptSubmit, entry(contextCommand, "Recording design turn scope"));
   config.hooks.PostToolUse = updateEvent(config.hooks.PostToolUse ?? [],
     markers.PostToolUse, entry(contextCommand, "Recording design gate and patch calls", "Bash|exec_command|functions\\.exec|apply_patch"));
   if (preEditGuard) {
-    const guard = entry('node "' + preEditFile + '"', 'Checking armed design phase');
-    guard.hooks[0].timeout = 90;
+    const guard = entry('node "' + preEditFile + '"', 'Checking armed design phase', undefined, 90);
     config.hooks.PreToolUse = updateEvent(config.hooks.PreToolUse ?? [], markers.PreToolUse, guard);
   }
   return {

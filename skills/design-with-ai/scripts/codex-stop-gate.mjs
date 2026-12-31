@@ -12,7 +12,7 @@ import { checkProof } from "./run-iteration-gate.mjs";
 import { decideRepairLoop } from "./repair-loop-controller.mjs";
 import { appendStopDiagnostic } from "./stop-diagnostic-journal.mjs";
 import { isGitProject, discoverProjectLedger } from "./findings-ledger.mjs";
-import { discoverNativeSourceRoot, gitRoot } from "./project-source-snapshot.mjs";
+import { discoverNativeSourceRoot, gitRoot, isNativeProjectMarker } from "./project-source-snapshot.mjs";
 import { readTurnContext, classifyPrompt, gateCommand } from "./codex-turn-context.mjs";
 import { inspectPhaseForStop } from "./codex-preedit-guard.mjs";
 import { matchDesignScopeProof } from "./codex-design-scope.mjs";
@@ -210,8 +210,7 @@ function nativeProofFilesAt(root, bound = false) {
     if (lstatSync(root).isSymbolicLink() || !lstatSync(root).isDirectory() ||
         lstatSync(artifacts).isSymbolicLink() || !lstatSync(artifacts).isDirectory() ||
         !existsSync(join(artifacts, "findings-ledger.json")) ||
-        (!bound && !readdirSync(root, { withFileTypes: true }).some(x =>
-          x.isFile() && /\.csproj$/i.test(x.name)))) return [];
+        (!bound && !readdirSync(root, { withFileTypes: true }).some(isNativeProjectMarker))) return [];
     // The proof filename is only a candidate hint. checkProof() later
     // authenticates its bound source, ledger, receipt and validator.
     const entries = readdirSync(artifacts, { withFileTypes: true });
@@ -578,7 +577,7 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
       "initialize or locate the canonical .design-with-ai/findings-ledger.json in this project, import available earlier findings, then freeze a pre-edit snapshot. " +
       "Reconcile all old in-scope findings against the current receipt. " +
     (boundScope ? "Use the baseline and product root bound for this turn; any other scope cannot complete this task. " : "") +
-      "For a native desktop project, infer the source root from the canonical project-local ledger and C# project marker; keep the ancestor .git untouched. " +
+      "For a native desktop project, use --source-root with the directory containing the canonical project-local ledger and .csproj or package.blood marker. Keep the ancestor .git untouched. " +
       "Any newly observed visual anomaly requires a stable open finding in the receipt and durable ledger, including in verification-only passes. " +
       "Run scripts/run-iteration-gate.mjs with --receipt, --baseline, --ledger, and a new --proof path. " +
       (requireStructural ? 'The observed structural route requires a v2 receipt and --require-structural; do not use a legacy proof. ' : '') +

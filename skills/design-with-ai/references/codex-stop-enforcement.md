@@ -221,6 +221,9 @@ node (Join-Path $skill "scripts/install-codex-stop-gate.mjs")
 node (Join-Path $skill "scripts/install-codex-stop-gate.mjs") --apply
 ```
 
+The Stop hook has a 90-second limit for two source snapshots and independent
+validation. UserPromptSubmit and PostToolUse retain their 15-second limits.
+
 If the older standalone Impeccable Stop hook is still registered, and
 **you explicitly want to remove that older lifecycle integration** because
 `design-with-ai` now owns the design workflow, update the local skill first
@@ -530,8 +533,10 @@ prove which nested process ran: **never** parse its arbitrary `code` as a
 shell command. When `functions.exec` returns a **structured** `proofPath`,
 the PostToolUse hook records only that path, not the wrapper or its output.
 At Stop, the verifier reconstructs gate inputs from the actual native proof
-and independently checks its canonical project ledger, `.csproj` source
-root, hashes, prompt/creation time, current source and validator. A bounded
+and independently checks its canonical project ledger, native project marker
+(.csproj or package.blood), hashes, prompt/creation time, current source and validator.
+Explicit source roots are indexed even without a dense monitor receipt.
+Blood source files participate in the snapshot. A bounded
 fallback also looks for current proof files directly under the current or
 ancestor native project's canonical `.design-with-ai` directory when the
 host provides no PostToolUse gate event at all. If Codex starts in the
