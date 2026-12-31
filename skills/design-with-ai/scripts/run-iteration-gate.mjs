@@ -248,11 +248,12 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
   // A private, bounded discovery hint is emitted by the actual gate process.
   // This works even when Code Mode does not forward its nested invocation to
   // Codex PostToolUse. It is NOT trusted as proof; Stop calls checkProof().
-  const desktop = receiptData?.surfaceKind === "DENSE_DESKTOP_MONITOR";
-  const indexProjectRoot = desktop ? effectiveRoot : sourceBoundWorktree;
-  if (indexProjectRoot !== null && ledgerInput && baselineInput) {
+  const indexProjectRoot = effectiveRoot ?? sourceBoundWorktree;
+  const canIndex = effectiveRoot === null || receiptData?.surfaceKind === "DENSE_DESKTOP_MONITOR" ||
+    samePath(effectiveRoot, discoverNativeSourceRoot({ receipt }));
+  if (canIndex && indexProjectRoot !== null && ledgerInput && baselineInput) {
     recordNativeGateProof({ proofPath: outputPath, sourceRoot: indexProjectRoot,
-      sourceMode: desktop ? undefined : "GIT_WORKTREE", executedAt: proofData.executedAt },
+      sourceMode: effectiveRoot === null ? "GIT_WORKTREE" : undefined, executedAt: proofData.executedAt },
       nativeGateIndexRoot === undefined ? {} : { indexRoot: nativeGateIndexRoot });
   }
   return { proofPath: outputPath, exitCode, proof: proofData };

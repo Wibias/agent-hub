@@ -437,6 +437,30 @@ test("foreign index is not a turn mismatch until a same-turn tool event points a
   assert.equal(explicit.proofStatus, "WORKSPACE_SCOPE_MISMATCH");
 }));
 
+test("Blood explicit root survives opaque gate execution and detects Blood edits", () => fixture(async f => {
+  const project = join(f.root, "nested", "Draht");
+  const n = nativeGateFixture(project);
+  rmSync(join(project, "PCGuardian.csproj"));
+  rmSync(join(project, "MainForm.cs"));
+  writeFileSync(join(project, "build.ps1"), "# build");
+  writeFileSync(join(project, "package.blood"), "package");
+  const main = join(project, "main.blood");
+  writeFileSync(main, "before");
+  const data = JSON.parse(readFileSync(n.receipt, "utf8"));
+  delete data.surfaceKind;
+  writeFileSync(n.receipt, JSON.stringify(data));
+  const gateIndexRoot = join(f.root, "private-index");
+  mkdirSync(gateIndexRoot);
+  recordTurnHook(f.prompt("Verbessere Draht mit design-with-ai."), { root: f.stateRoot });
+  const inputs = { ...n, sourceRoot: project, workspaceCwd: project, nativeGateIndexRoot: gateIndexRoot };
+  assert.equal(runGate(inputs).exitCode, 0);
+  const stop = await handleStop({ ...f.stop, last_assistant_message: "PARTIAL: Prüfung offen." },
+    { turnRoot: f.stateRoot, gateIndexRoot });
+  assert.equal(stop.proofStatus, "VERIFIED_INCOMPLETE", JSON.stringify(stop));
+  writeFileSync(main, "after");
+  assert.equal(checkProof({ ...inputs, checkProof: n.proof }).valid, false);
+}));
+
 test("native index distinguishes a registered but rejected proof from no registration", () => fixture(async f => {
   const project = join(f.root, "nested", "PCGuardian");
   mkdirSync(project, { recursive: true });

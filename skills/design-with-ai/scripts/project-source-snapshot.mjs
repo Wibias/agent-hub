@@ -61,7 +61,7 @@ function eligible(path) {
   if (GENERATED.test(unix)) return false;
   const name = basename(unix);
   if (/^\.env(?:\.|$)/i.test(name) && name !== ".env.example") return false;
-  return SOURCE.test(name) || SPECIAL.test(name);
+  return SOURCE.test(name) || SPECIAL.test(name) || /\.blood$/i.test(name);
 }
 
 function fileBudget(path) {
@@ -240,7 +240,7 @@ export function latestNativeSourceEdit(sourceRoot) {
   if (!state.isDirectory() || state.isSymbolicLink()) {
     throw new Error("Native source root must be a real directory");
   }
-  const native = /\.(?:cs|csproj|resx|xaml|axaml|razor|vb|vbproj|fs|fsproj|props|targets)$/i;
+  const native = /\.(?:blood|cs|csproj|resx|xaml|axaml|razor|vb|vbproj|fs|fsproj|props|targets)$/i;
   const queue = [{ dir: root, rel: "" }];
   let newest = null, files = 0, visited = 0;
   while (queue.length) {
@@ -311,8 +311,12 @@ export function discoverNativeSourceRoot({ receipt = null, ledger = null } = {})
     entries = readdirSync(root, { withFileTypes: true });
   } catch { return null; }
   // Require a concrete product marker, not just a folder named MemoryGuardian.
-  if (!entries.some(x => x.isFile() && /\.csproj$/i.test(x.name))) return null;
+  if (!entries.some(isNativeProjectMarker)) return null;
   return root;
+}
+
+export function isNativeProjectMarker(entry) {
+  return entry.isFile() && /(?:\.csproj|^package\.blood)$/i.test(entry.name);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
