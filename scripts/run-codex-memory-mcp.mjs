@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readGlobalCodexMemoryAsync } from '../memory-engine/adapters/codex-async-read.mjs';
 import { isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveCodexMemoryMcp } from '../memory-engine/adapters/codex-readonly-memory-mcp.mjs';
@@ -20,10 +21,10 @@ export function parseMemoryMcpArgs(argv) {
   }
   if (Array.isArray(argv)
     && (argv.length === 1 || argv.length === 3)
-    && argv[0] === '--global'
+    && (argv[0] === '--global' || argv[0] === '--global-async')
     && (argv.length === 1 || (argv[1] === '--scope'
       && typeof argv[2] === 'string' && isAbsolute(argv[2])))) {
-    return { mode: 'global_scoped',
+    return { mode: argv[0] === '--global' ? 'global_scoped' : 'global_async',
       scopePath: argv.length === 3 ? resolve(argv[2]) : defaultGlobalMemoryScopePath() };
   }
   if (Array.isArray(argv) && argv.length === 3
@@ -47,7 +48,7 @@ export function parseMemoryMcpArgs(argv) {
     return { mode: 'protected_lab_read', scopePath: resolve(argv[2]),
       pinPath: resolve(argv[4]) };
   }
-  throw new Error('Usage: --global [--scope ABS_SCOPE] OR --cwd ABS_REPO OR --lab-protected-read --scope ABS_SCOPE --pin ABS_ADMIN_PIN OR --ci-user-direct-read --scope ABS_SCOPE --pin ABS_ADMIN_PIN OR --ci-one-shot-read --pin ABS_ADMIN_PIN (CI ONLY)');
+  throw new Error('Usage: --global|--global-async [--scope ABS_SCOPE] OR --cwd ABS_REPO OR --lab-protected-read --scope ABS_SCOPE --pin ABS_ADMIN_PIN OR --ci-user-direct-read --scope ABS_SCOPE --pin ABS_ADMIN_PIN OR --ci-one-shot-read --pin ABS_ADMIN_PIN (CI ONLY)');
 }
 
 export async function runMemoryMcp(args, {
@@ -84,10 +85,11 @@ export async function runMemoryMcp(args, {
       }),
     });
   }
+  const reader = opts.mode === 'global_async' ? readGlobalCodexMemoryAsync : readGlobalCodexMemory;
   return serveCodexMemoryMcp({
     cwd: hostCwd, input, output, env: {},
-    discovery: true,
-    recall: ({ cwd, query, maxItems }) => readGlobalCodexMemory({
+    discovery: true, parallelReads: opts.mode === 'global_async',
+    recall: ({ cwd, query, maxItems }) => reader({
       cwd, query, maxItems, scopePath: opts.scopePath,
     }),
   });

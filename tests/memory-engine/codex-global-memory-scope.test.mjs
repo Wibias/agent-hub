@@ -5,6 +5,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
+import { readGlobalCodexMemoryAsync } from '../../memory-engine/adapters/codex-async-read.mjs';
 import { MemoryEngine } from '../../memory-engine/index.mjs';
 import {
   manageGlobalMemoryProject, readGlobalCodexMemory,
@@ -200,5 +201,56 @@ test('explicit revocation closes access without changing existing memories', () 
     assert.equal(deny.applied, true);
     assert.equal(toolCall(f.alpha, f.scopePath, 'database').status, 'project_not_approved');
     assert.deepEqual(toolCall(f.beta, f.scopePath, 'database').items.map(v => v.claim.id), ['c-beta']);
+  } finally { f.cleanup(); }
+});
+
+test('in-flight reads respect scope removal and a fresh approval', async () => {
+  const f = setup();
+  const args = { cwd: f.alpha, scopePath: f.scopePath, query: 'database' };
+  try {
+    f.enroll(f.alpha);
+    assert.equal((await readGlobalCodexMemoryAsync(args)).status, 'found');
+    const pending = readGlobalCodexMemoryAsync(args);
+    manageGlobalMemoryProject({ operation: 'remove', cwd: f.alpha, scopePath: f.scopePath, apply: true });
+    const denied = await pending;
+    assert.equal(denied.status, 'project_not_approved');
+    assert.deepEqual(denied.items, []);
+    f.enroll(f.alpha);
+    assert.deepEqual(await readGlobalCodexMemoryAsync(args), readGlobalCodexMemory(args));
+  } finally { f.cleanup(); }
+});
+
+test('async context follows branch, worktree and identity changes without carrying claims', async () => {
+  const f = setup();
+  const git = (...args) => execFileSync('git', ['-C', f.alpha, ...args], { stdio: 'ignore' });
+  const read = async (cwd = f.alpha) => {
+    const args = { cwd, query: 'database', scopePath: f.scopePath };
+    const result = await readGlobalCodexMemoryAsync(args);
+    assert.deepEqual(result, readGlobalCodexMemory(args));
+    return result;
+  };
+  try {
+    f.enroll(f.alpha);
+    const pending = readGlobalCodexMemoryAsync({ cwd: f.alpha, scopePath: f.scopePath, query: 'database' });
+    git('switch', '-c', 'alt');
+    assert.equal((await pending).status, 'no_current_authorized_match');
+    git('switch', 'main');
+    const tree = join(f.root, 'linked checkout');
+    git('worktree', 'add', tree, 'alt');
+    assert.equal((await read(tree)).status, 'project_not_approved');
+    f.enroll(tree);
+    assert.equal((await read(tree)).status, 'no_current_authorized_match');
+    const nested = join(f.alpha, 'sub folder');
+    mkdirSync(nested);
+    assert.equal((await read(nested)).status, 'found');
+    git('remote', 'set-url', 'origin', 'https://github.com/example/beta.git');
+    assert.equal((await read()).status, 'project_identity_changed');
+    git('remote', 'remove', 'origin');
+    await read();
+    git('config', '--local', 'agent-hub.project-id', 'custom');
+    await read();
+    git('switch', '--detach');
+    await read();
+    await read(f.empty);
   } finally { f.cleanup(); }
 });

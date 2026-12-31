@@ -4,6 +4,18 @@ AgentHub uses **one locally executed, globally registered stdio MCP server** for
 
 The global launcher supports MCP 2026-07-28 discovery alongside the legacy 2025-06-18 handshake. Codex may share a process between compatible chats in the same working directory. Each call still uses the launch directory and the existing scope checks. Keep the launcher working directory unset to preserve project isolation. Protected and CI launch modes keep their existing transport.
 
+## Optional asynchronous reader
+
+To evaluate the asynchronous global reader from the repository root in PowerShell, run
+
+    node --max-semi-space-size=2 scripts/run-codex-memory-mcp.mjs --global-async
+
+The Node option sizes the young generation for this process only. It does not cap total RAM. The launcher accepts the same optional absolute scope path as the standard global reader. Keep the actual MCP working directory unset. Existing registrations remain on the standard reader.
+
+Two discovery-protocol memory reads can overlap. Match responses by JSON-RPC ID. Legacy requests retain sequential dispatch. The reader compares fresh Git context observations, verifies HEAD and reloads the approval manifest before returning. It retries changed observations up to twice. Persistent changes return an empty error result. When the combined Git query is unavailable, the original synchronous reader handles the request. This check is not an atomic transaction across Git and SQLite.
+
+To revert, restore the original Node command with the standard --global argument and start a fresh MCP process. No database or scope migration is required.
+
 ## How project selection works
 
 With no configured MCP cwd, the Codex local STDIO launcher uses its runtime working directory. Global mode starts with --global, never with --cwd. The server observes process.cwd(), resolves the actual Git checkout root and repository identity, then verifies **both** against an explicitly approved per-user allowlist.

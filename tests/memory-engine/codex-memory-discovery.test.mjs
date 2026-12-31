@@ -1,7 +1,8 @@
 import { execFileSync } from '../../lib/spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { withMemoryDiscovery } from '../../memory-engine/adapters/codex-memory-discovery.mjs';
-import { createCodexMemoryMcpDispatcher } from '../../memory-engine/adapters/codex-readonly-memory-mcp.mjs';
+import { Readable } from 'node:stream';
+import { createCodexMemoryMcpDispatcher, serveCodexMemoryMcp } from '../../memory-engine/adapters/codex-readonly-memory-mcp.mjs';
 import { createApprovedMemoryWriteDispatcher } from '../../memory-engine/adapters/codex-approved-memory-write-mcp.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -54,6 +55,7 @@ test('per-request metadata cannot override scope or bypass validation', async ()
 test('installed launcher modes negotiate modern discovery and still accept legacy clients', () => {
   for (const [file, args] of [
     ['run-codex-memory-mcp.mjs', ['--global']],
+    ['run-codex-memory-mcp.mjs', ['--global-async']],
     ['run-codex-approved-memory-write-mcp.mjs', ['--cwd', process.cwd()]],
   ]) {
     const script = fileURLToPath(new URL('../../scripts/' + file, import.meta.url));
@@ -73,4 +75,37 @@ test('installed launcher modes negotiate modern discovery and still accept legac
     assert.equal(init.protocolVersion, '2025-06-18');
     assert.deepEqual(list.tools, old.tools);
   }
+});
+
+test('parallel global reads preserve response IDs, limit concurrency and drain at EOF', async () => {
+  const calls = [1, 2, 3].map(id => ({
+    ...request('tools/call', { name: 'memory_recall', arguments: { query: String(id) } }), id,
+  }));
+  const replies = [];
+  let active = 0, peak = 0;
+  let release;
+  const first = new Promise(resolve => { release = resolve; });
+  const timer = setTimeout(release, 3000);
+  try {
+    await serveCodexMemoryMcp({
+      cwd: process.cwd(), discovery: true, parallelReads: true,
+      input: Readable.from(calls.map(call => JSON.stringify(call) + '\n')),
+      output: { write: line => {
+        const response = JSON.parse(line);
+        replies.push(response);
+        if (response.id === 2) release();
+      } },
+      recall: async ({ query }) => {
+        peak = Math.max(peak, ++active);
+        if (query === '1') await first;
+        active--;
+        return { status: 'found', items: [query] };
+      },
+    });
+    assert.equal(peak, 2);
+    assert.deepEqual(replies.map(r => r.id), [2, 1, 3]);
+    for (const r of replies) {
+      assert.deepEqual(JSON.parse(r.result.content[0].text).items, [String(r.id)]);
+    }
+  } finally { clearTimeout(timer); }
 });

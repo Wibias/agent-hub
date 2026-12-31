@@ -229,13 +229,18 @@ export function createCodexMemoryMcpDispatcher({
 export async function serveCodexMemoryMcp({
   cwd, env = process.env, recall = readCodexMemory,
   input = process.stdin, output = process.stdout,
-  toolFlavor = 'canonical', discovery = false,
+  toolFlavor = 'canonical', discovery = false, parallelReads = false,
 } = {}) {
   const legacy = createCodexMemoryMcpDispatcher({
     cwd,env,recall,toolFlavor,
   });
   const dispatch = discovery ? withMemoryDiscovery(legacy) : legacy;
   const lines = createInterface({ input, crlfDelay: Infinity, terminal: false });
+  let pending;
+  async function respond(message) {
+    const response = await dispatch(message);
+    if (response !== null) output.write(JSON.stringify(response) + '\n');
+  }
   for await (const line of lines) {
     if (line.length > 32_768) {
       output.write(JSON.stringify(rpcError(null, -32600, 'Request too large')) + '\n');
@@ -247,7 +252,20 @@ export async function serveCodexMemoryMcp({
       output.write(JSON.stringify(rpcError(null, -32700, 'Parse error')) + '\n');
       continue;
     }
-    const response = await dispatch(message);
-    if (response !== null) output.write(JSON.stringify(response) + '\n');
+    const concurrent = parallelReads && message?.method === 'tools/call'
+      && message.params?.name === 'memory_recall'
+      && message.params?._meta?.['io.modelcontextprotocol/protocolVersion'] === '2026-07-28';
+    if (concurrent && !pending) {
+      pending = respond(message);
+      pending.catch(error => input.destroy(error));
+      continue;
+    }
+    if (concurrent) await Promise.all([pending, respond(message)]);
+    else {
+      await pending;
+      await respond(message);
+    }
+    pending = undefined;
   }
+  await pending;
 }
