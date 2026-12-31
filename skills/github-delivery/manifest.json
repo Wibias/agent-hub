@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.14.5",
-  "sourceCommit": "bb2f966951bead061998a8d5823a6aa223a1896e",
+  "version": "1.14.6",
+  "sourceCommit": "b3bf2202558b7946296dcb1c10f0fbb9d03bd72c",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 114696,
+      "bytes": 115060,
       "mode": "0644",
-      "sha256": "8ad87e89287b80220b5132d0986414c5a8b39dee65d30a2d1e96e8ff8b06d739"
+      "sha256": "3143ce73c94e3b738eedb1fe25beef790c128fe5d241fbd02e27c90e20f191d0"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "b60b81c3304fa184fec2859d94ab616fa229a6966efbd6046f4b5c81dd4fa6c1"
+      "sha256": "cdb10edf480ed43e32884bc1d9a6f25bf3571115683f7560ac69194e0395bdf9"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -375,7 +375,7 @@
       "path": "package.json",
       "bytes": 3732,
       "mode": "0644",
-      "sha256": "4a2437a02525e0a9b94680e4abfb412eee3e7be13db9b0d83a8e73d81ae60f26"
+      "sha256": "a326528e81af6e7079e846ac428e38c1e54f504e261d59c18dfdf8341b5cafc3"
     },
     {
       "path": "references/agent-brief.md",
@@ -1465,9 +1465,9 @@
     },
     {
       "path": "scripts/lib/github-lifecycle-mutation-broker.mjs",
-      "bytes": 13494,
+      "bytes": 13640,
       "mode": "0755",
-      "sha256": "d5452faeffd570df28298fd6f2d2372a0477c73ca6f3012c83d943ed6c0ce411"
+      "sha256": "d584c8714fde81ddc2309a97b16032a819e818a10d3d5aa69a6010535f85ff74"
     },
     {
       "path": "scripts/lib/github-mutation-broker.mjs",
@@ -1891,9 +1891,9 @@
     },
     {
       "path": "scripts/lib/rewrite-baseline-store.mjs",
-      "bytes": 11419,
+      "bytes": 12314,
       "mode": "0755",
-      "sha256": "3fbf6c27b21861a4e2de6a6c3a03f86d73e1d664d9f774807e14fd9fc2a455f7"
+      "sha256": "862a8b5745d8bdee9cd1edda35a9cb5379fac4208f5180fd6196b2a72e7575ae"
     },
     {
       "path": "scripts/lib/rewrite-exemption.mjs",
