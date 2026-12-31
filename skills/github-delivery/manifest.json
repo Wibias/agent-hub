@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.14.7",
-  "sourceCommit": "c5b45dae806e161d9e55dd2ab8599f0327c407f1",
+  "version": "1.14.8",
+  "sourceCommit": "c23ff999f8fd925d944f002aa3d9bc674b97a864",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 115283,
+      "bytes": 115550,
       "mode": "0644",
-      "sha256": "40a211175215978d1faf6c4351fb42d6b4d79c9abe9504ef7901f74e2ac0c064"
+      "sha256": "04d2cd812c986637f75bf2e801284f7db5920a6a3256156991dc279d91eae938"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "60aa0a581a45dcc2c71426138a7f411a3bfc081b99666daa911d43c51414af06"
+      "sha256": "b6320e6f4ec6c9449af26d436da388217305a42831d5f501a5055103c68d403a"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -375,7 +375,7 @@
       "path": "package.json",
       "bytes": 3732,
       "mode": "0644",
-      "sha256": "22452a0542a92653fd97402322e3a54ab3db8f398a6ced1c5bebe204935a91ba"
+      "sha256": "4a49e62cd0ff8097ca4f8d68653b967e4fd3de87be4c442d3110266a612a8dfd"
     },
     {
       "path": "references/agent-brief.md",
@@ -487,9 +487,9 @@
     },
     {
       "path": "references/create-pr-from-local-work.md",
-      "bytes": 19646,
+      "bytes": 21632,
       "mode": "0644",
-      "sha256": "0dffea8ad8788d81b934c0e8aea5d195be9923da9a69db285a7962c86a6df280"
+      "sha256": "762eff7bab9466b8f96b7d40d601ae092d19ee058a42cfc00ec33c8eea9eaa9c"
     },
     {
       "path": "references/design-quality.md",
@@ -1045,9 +1045,9 @@
     },
     {
       "path": "scripts/create-pr-publication-plan.mjs",
-      "bytes": 2656,
+      "bytes": 3170,
       "mode": "0755",
-      "sha256": "651b9fc1070c669df3bda4b331d83c4e606ff05cc122ef8c992ba043b6bee6c7"
+      "sha256": "59958c96c933e98de8ebbc9421935e189da84be85b3ce098057fe4bc3b83ef92"
     },
     {
       "path": "scripts/cursor-debug-trace-hook.mjs",
@@ -1099,9 +1099,9 @@
     },
     {
       "path": "scripts/github-mutate.mjs",
-      "bytes": 5217,
+      "bytes": 6424,
       "mode": "0755",
-      "sha256": "eac76bec59ac249862dbeebf4312fa7e1153d5ecc7e33c0c21a34fea72884997"
+      "sha256": "706b274660faf021f6a31c3b9a76ebd3c5e8a25744eaf64b94d1e5b7a986c6e3"
     },
     {
       "path": "scripts/grok-trace.mjs",
@@ -1405,9 +1405,9 @@
     },
     {
       "path": "scripts/lib/delivery-workflow-controller.mjs",
-      "bytes": 25683,
+      "bytes": 25803,
       "mode": "0755",
-      "sha256": "dfa6169ad3dbac305a3a4ceff85994ff196a8a6ecb467c5c2c23cda182134af2"
+      "sha256": "d77a72639cc0b0c84dee8cfcb1e652fd8397e6d211f9413a7ba32ec812b2dcc8"
     },
     {
       "path": "scripts/lib/delivery-workflow-profiles.mjs",
@@ -1543,9 +1543,9 @@
     },
     {
       "path": "scripts/lib/lifecycle-mutations.mjs",
-      "bytes": 30664,
+      "bytes": 32305,
       "mode": "0755",
-      "sha256": "a7e1b43b63dca762af6300e5ee5ff850a9984f3f082fade9ea66dc821fe43607"
+      "sha256": "8107c47c514c464e95466875cae9a856c4afd7b4f857b6c7b6b022875db4d132"
     },
     {
       "path": "scripts/lib/live-fixture-checks.mjs",
@@ -1663,15 +1663,15 @@
     },
     {
       "path": "scripts/lib/mutation-checkpoint.mjs",
-      "bytes": 15602,
+      "bytes": 15928,
       "mode": "0755",
-      "sha256": "71c23f59c54cb4980578361f4b34b3fcca9ab3ef4387cd10ac42ebfe50325a51"
+      "sha256": "a6ea78c07c8137486e5b04cee4f2df5a6bd1977e6e1febe8962af148a8732ec0"
     },
     {
       "path": "scripts/lib/mutation-document-execution.mjs",
-      "bytes": 7995,
+      "bytes": 8002,
       "mode": "0755",
-      "sha256": "efa410917081a24d26009fa8a309d5e500e1e2db714f4f6ced57ee098a2638e4"
+      "sha256": "46f18087b024116c7c8b3349d41c7a06393655b6a827bd39e88184a4ecebd294"
     },
     {
       "path": "scripts/lib/mutation-execution-context.mjs",
@@ -1768,6 +1768,12 @@
       "bytes": 8948,
       "mode": "0755",
       "sha256": "a470a384d6947c95976aa047ad11aaf7ff6777ad99e877fe66d098a3f790b6f6"
+    },
+    {
+      "path": "scripts/lib/publication-recovery.mjs",
+      "bytes": 6116,
+      "mode": "0755",
+      "sha256": "56fca03cc8e79ab9bdaf8375c0de6105266b097ce853ee6cf8185bb4a7df4ca5"
     },
     {
       "path": "scripts/lib/published-body-integrity.mjs",
