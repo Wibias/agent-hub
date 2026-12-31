@@ -249,7 +249,9 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
   // This works even when Code Mode does not forward its nested invocation to
   // Codex PostToolUse. It is NOT trusted as proof; Stop calls checkProof().
   const indexProjectRoot = effectiveRoot ?? sourceBoundWorktree;
-  if (indexProjectRoot !== null && ledgerInput && baselineInput) {
+  const canIndex = effectiveRoot === null || receiptData?.surfaceKind === "DENSE_DESKTOP_MONITOR" ||
+    samePath(effectiveRoot, discoverNativeSourceRoot({ receipt }));
+  if (canIndex && indexProjectRoot !== null && ledgerInput && baselineInput) {
     recordNativeGateProof({ proofPath: outputPath, sourceRoot: indexProjectRoot,
       sourceMode: effectiveRoot === null ? "GIT_WORKTREE" : undefined, executedAt: proofData.executedAt },
       nativeGateIndexRoot === undefined ? {} : { indexRoot: nativeGateIndexRoot });

@@ -535,7 +535,8 @@ the PostToolUse hook records only that path, not the wrapper or its output.
 At Stop, the verifier reconstructs gate inputs from the actual native proof
 and independently checks its canonical project ledger, native project marker
 (.csproj or package.blood), hashes, prompt/creation time, current source and validator.
-Explicit source roots are indexed even without a dense monitor receipt.
+Explicit roots with either marker are indexed even without a dense monitor
+receipt when the receipt is in the project's .design-with-ai directory.
 Blood source files participate in the snapshot. A bounded
 fallback also looks for current proof files directly under the current or
 ancestor native project's canonical `.design-with-ai` directory when the
