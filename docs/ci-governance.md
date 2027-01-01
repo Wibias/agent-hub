@@ -9,6 +9,33 @@ are selected together. The final job requires the core and scope to
 succeed, every selected reusable lane to succeed, and every unselected
 lane to be skipped. No required check is path-filtered at workflow level.
 
+## Compare a narrower selection
+
+The scope step also runs `node scripts/ci-scope-shadow.mjs report`. This
+publishes an advisory summary only. The existing selector, required jobs
+and final release decision remain authoritative. Only a pure forward import
+with matching release metadata, source commit, manifest and tree qualifies.
+The only allowed generated-index difference is the delivery entry's hash.
+Local consistency checks do not prove provenance. Keep the existing independent
+archive, attestation and sync checks. Keep release core, skills, memory,
+reference checks and DWA unit coverage, including tests reading the pin or
+importing delivery code. Only DWA decision lineage and formal are compared.
+
+Run `node scripts/ci-scope-shadow.mjs replay origin/main 50 [samples.json]`
+against first-parent merges. Optional samples map each exact second-parent
+SHA to the corresponding release workflow's jobs. Each row has `name`,
+`conclusion` and numeric `seconds`. Supply the entire job list from one
+attempt. All 31 jobs must be unique, complete and successful, including
+retained controls. Missing, changed, duplicated or skipped jobs invalidate
+the comparison. Reconcile any matrix change before using new samples.
+Only the seven proposed exclusions contribute to the duration. The advisory
+step has a one-minute limit and cannot block the authoritative scope step.
+Durations are summed job time, never savings
+or wall time. Investigate every discrepancy. Before a separate routing
+change, verify release provenance and the dependency boundary, compare
+fresh runs with full selection, and demonstrate that seeded regressions
+and real failures remain caught. Unknowns retain the existing selection.
+
 ## Domain ownership
 
 | Lane | Owner |

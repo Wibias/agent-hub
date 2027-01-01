@@ -32,6 +32,10 @@ Allowed surfaces are `cli`, `tui`, `web`, `desktop`, `api`, `mobile`, and `libra
 
 ## Pass semantics
 
+Factory runs use schema version 2. Add `stage`, a unique run ID shared by that batch, and concrete `action` and `observed` text on each unique check. After verified teardown, write a sibling `execution.json` containing the driver name and the exact run_id, repository, head_sha, stage, surface, feature, checks, result and cleanup. Reference it as the sole artifact with type `execution`, path `execution.json` and a lowercase SHA-256 digest of its bytes. Keep screenshots or traces as separate diagnostics. A digest detects accidental drift. The trusted local runner, separate acceptance brief and actual observations establish provenance.
+
+Validate against the planned values, never values copied from the receipt. Pass `--receipt <file> --require-proof --repo <owner/repo> --head <sha> --stage <stage> --run-id <id> --surface <surface> --feature <feature> --check <id>` to the structural validator. Repeat `--check` for every required observation. A missing action, wrong feature, failed cleanup, stale run or changed artifact blocks the claim. Legacy v1 validation remains structural only.
+
 `pass` means all of these are true:
 
 - the full 40-character `head_sha` identifies the code that was driven;

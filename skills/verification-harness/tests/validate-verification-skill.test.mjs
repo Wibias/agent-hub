@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -16,11 +17,37 @@ async function makeVerifier({ body, featureMap = '# Features\n\n- settings\n' } 
   return root;
 }
 
-function runValidator(root, receipt) {
+function runValidator(root, receipt, options = []) {
   const args = [validator, root];
   if (receipt) args.push('--receipt', receipt);
-  return spawnSync(process.execPath, args, { encoding: 'utf8' });
+  return spawnSync(process.execPath, [...args, ...options], { encoding: 'utf8' });
 }
+
+test('requires independently selected feature, action, run and intact execution evidence', async () => {
+  const root = await makeVerifier();
+  const file = path.join(root, 'receipt.json');
+  const execution = path.join(root, 'execution.json');
+  const header = { repository: 'owner/repo', head_sha: 'a'.repeat(40), stage: 'candidate', run_id: 'r1',
+    surface: 'web', feature: 'join', result: 'pass', cleanup: 'pass',
+    checks: [{ id: 'guest', result: 'pass', action: 'join', observed: 'two players' }] };
+  const bytes = JSON.stringify({ ...header, driver: 'browser' });
+  const artifact = { type: 'execution', path: 'execution.json', sha256: createHash('sha256').update(bytes).digest('hex') };
+  const receipt = { ...header, schema_version: 2, artifacts: [artifact], started_resources: [], side_effects: [] };
+  const options = ['--require-proof', '--feature', 'join', '--check', 'guest', '--repo', header.repository,
+    '--head', header.head_sha, '--stage', 'candidate', '--run-id', header.run_id, '--surface', 'web'];
+  await writeFile(execution, bytes);
+  const run = async (delta) => {
+    await writeFile(file, JSON.stringify({ ...receipt, ...delta }));
+    return runValidator(root, file, options);
+  };
+  assert.equal((await run({})).status, 0);
+  for (const delta of [{ schema_version: 1 }, { feature: 'home' }, { run_id: 'old' }, { cleanup: 'blocked' },
+    { checks: [...header.checks, ...header.checks] }, { artifacts: [{ ...artifact, path: '../execution.json' }] }]) {
+    assert.notEqual((await run(delta)).status, 0);
+  }
+  await writeFile(execution, '{}');
+  assert.match((await run({})).stderr, /digest/);
+});
 
 test('accepts a minimal project verification skill', async () => {
   const root = await makeVerifier();

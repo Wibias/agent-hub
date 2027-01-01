@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { lstat, readFile, stat } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
 import path from 'node:path';
 
 const REQUIRED_SECTIONS = ['Launch', 'Doctor', 'Control surface', 'Drive', 'Evidence', 'Cleanup', 'Feature map'];
@@ -85,7 +87,7 @@ function validateReceipt(receipt, errors) {
     errors.push('receipt must be a JSON object');
     return;
   }
-  if (receipt.schema_version !== 1) errors.push('receipt schema_version must be 1');
+  if (![1, 2].includes(receipt.schema_version)) errors.push('receipt schema_version must be 1 or 2');
   for (const key of ['run_id', 'repository', 'feature']) {
     if (typeof receipt[key] !== 'string' || !receipt[key].trim()) errors.push(`receipt ${key} must be a non-empty string`);
   }
@@ -99,8 +101,11 @@ function validateReceipt(receipt, errors) {
     if (!Array.isArray(receipt[key])) errors.push(`receipt ${key} must be an array`);
   }
   if (Array.isArray(receipt.checks)) {
+    const ids = new Set();
     for (const check of receipt.checks) {
       if (typeof check?.id !== 'string' || !check.id.trim()) errors.push('receipt check id must be a non-empty string');
+      else if (ids.has(check.id.trim())) errors.push('duplicate check id');
+      else ids.add(check.id.trim());
       if (!RESULTS.has(check?.result)) errors.push('receipt check result must be pass, fail, or blocked');
     }
   }
@@ -114,12 +119,52 @@ function validateReceipt(receipt, errors) {
   }
 }
 
+async function readEvidence(file) {
+  const info = await lstat(file);
+  if (!info.isFile() || info.size > 1024 * 1024) throw new Error('invalid evidence file');
+  return readFile(file);
+}
+
+async function verifyEvidence(receipt, options) {
+  const fields = { repo: 'repository', head: 'head_sha', 'run-id': 'run_id', stage: 'stage', feature: 'feature', surface: 'surface' };
+  for (const [option, key] of Object.entries(fields)) {
+    if (options[option] !== undefined && options[option] !== receipt[key]) throw new Error('unexpected ' + key);
+  }
+  if (options['require-proof'] && (receipt.schema_version !== 2 || receipt.result !== 'pass')) {
+    throw new Error('a passing v2 execution record is required');
+  }
+  if (receipt.result !== 'pass') return;
+  for (const id of options.check || []) {
+    if (!receipt.checks.some((check) => check.id === id)) throw new Error('missing required check ' + id);
+  }
+  if (receipt.schema_version !== 2) return;
+  const [artifact] = receipt.artifacts;
+  if (receipt.artifacts.length !== 1 || artifact?.type !== 'execution' || artifact.path !== 'execution.json') {
+    throw new Error('expected a sibling execution.json');
+  }
+  const bytes = await readEvidence(path.join(path.dirname(options.receipt), artifact.path));
+  if (createHash('sha256').update(bytes).digest('hex') !== artifact.sha256) throw new Error('execution digest mismatch');
+  const execution = JSON.parse(bytes);
+  for (const key of [...Object.values(fields), 'result', 'checks', 'cleanup']) {
+    if (!isDeepStrictEqual(receipt[key], execution[key])) throw new Error('execution mismatch for ' + key);
+  }
+  const text = (value) => typeof value === 'string' && value.trim();
+  if (!text(execution.stage) || !text(execution.driver)) throw new Error('missing stage or driver');
+  if (execution.checks.some((check) => !text(check.action) || !text(check.observed))) {
+    throw new Error('missing action or observation');
+  }
+}
+
 async function main() {
   const [rootArg, ...rest] = process.argv.slice(2);
   if (!rootArg) throw new Error('usage: validate-verification-skill.mjs <skill-root> [--receipt <path>]');
-  const receiptIndex = rest.indexOf('--receipt');
-  const receiptPath = receiptIndex >= 0 ? rest[receiptIndex + 1] : null;
-  if (receiptIndex >= 0 && !receiptPath) throw new Error('--receipt requires a path');
+  const string = { type: 'string' };
+  const { values } = parseArgs({ args: rest, options: {
+    receipt: string, repo: string, head: string, feature: string, 'run-id': string, surface: string, stage: string,
+    check: { ...string, multiple: true }, 'require-proof': { type: 'boolean' },
+  } });
+  const receiptPath = values.receipt;
+  if (rest.length && !receiptPath) throw new Error('--receipt requires a path');
 
   const root = path.resolve(rootArg);
   const skillPath = path.join(root, 'SKILL.md');
@@ -145,10 +190,11 @@ async function main() {
 
   if (receiptPath) {
     try {
-      const receipt = JSON.parse(await readFile(path.resolve(receiptPath), 'utf8'));
+      const receipt = JSON.parse(await readEvidence(path.resolve(receiptPath)));
       validateReceipt(receipt, errors);
+      if (!errors.length) await verifyEvidence(receipt, values);
     } catch (error) {
-      errors.push(`receipt missing or invalid JSON: ${error.message}`);
+      errors.push(`receipt validation failed: ${error.message}`);
     }
   }
 

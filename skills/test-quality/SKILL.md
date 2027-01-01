@@ -160,6 +160,13 @@ If requested edits are denied by permissions or a read-only checkout, do not
 claim partial implementation. Preserve any useful read-only findings and report
 the write blocker.
 
+## Invariants and feedback time
+
+For generated inputs, property tests, mutation probes or decisions about a
+slow lane, load `references/invariants-and-cost.md`. Require an independent
+oracle, positive controls and a repeatable failing example. Compare coverage
+before proposing a cheaper selection.
+
 ## Validation
 
 Use the repository's own smallest relevant test or validation command first.
@@ -187,6 +194,7 @@ ownership and neighbouring skills. See `NOTICE.md`.
 
 ## References
 <!-- eval:references -->
+- references/invariants-and-cost.md -- when to read: properties, mutations, generated cases or slower checks considered for relocation
 - references/audit.md -- when to read: focused test-quality audits, consolidation, deletion, or test-only production seam cleanup
 - references/campaign.md -- when to read: whole-subsystem or similarly bounded test-pruning campaigns
 - references/failure-path-contracts.md -- when to read: tests or test audits specifically concern silent failures, error propagation, recovery or partial success

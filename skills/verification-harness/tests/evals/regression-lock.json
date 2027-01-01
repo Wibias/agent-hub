@@ -6,5 +6,17 @@
   {
     "id": "R2",
     "sha256": "f49f88ac231aaa4b89fc1ab9c6957c8eba1f495db3d3b22f2d0c1dbe017a4513"
+  },
+  {
+    "id": "R3",
+    "sha256": "af696967732dc550493e2d4b8760053a5f5ed79ede96b4a929197d4a6838edd2"
+  },
+  {
+    "id": "R4",
+    "sha256": "d4c63950d65cea80d6e4681d1bebec1ec9e8a6cd9592bcee81793a632d4f4f42"
+  },
+  {
+    "id": "R5",
+    "sha256": "d4e88d1c6d417d6208c7178285ef53d8d9ccb882267a7bae94fb353a083c6162"
   }
 ]

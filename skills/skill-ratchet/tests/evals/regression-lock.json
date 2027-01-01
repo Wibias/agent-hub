@@ -50,5 +50,13 @@
   {
     "id": "R-case-shape-2026-12-19",
     "sha256": "fa8a0bba26632c5647576d73fb2088b4d528ad58f8897c622ad9a1bc604485eb"
+  },
+  {
+    "id": "R-temp-evidence-2027-01-01",
+    "sha256": "63685c1ab157cd53a083ed4ce7f724d02ac998d8d85d2ab6a2232c4b31854e8a"
+  },
+  {
+    "id": "R-replay-node20-2027-01-01",
+    "sha256": "f04f2269122f3f926495fffc70e4af677e6b14ae3327f8a56b982b92b2a8ef5b"
   }
 ]

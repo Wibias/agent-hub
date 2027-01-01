@@ -1,11 +1,47 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import test from 'node:test';
 
 const execFileAsync = promisify(execFile);
+
+test('replay with missing inputs must not silently exit successfully', async () => {
+  const cli = fileURLToPath(new URL('../scripts/replay-comparison.mjs', import.meta.url));
+  await assert.rejects(execFileAsync(process.execPath, [cli], { windowsHide: true }),
+    error => error.code === 2 && JSON.parse(error.stderr).status === 'blocked');
+});
+
+test('preflight confines evidence to real temp directories and regular, private files', async (t) => {
+  const cli = fileURLToPath(new URL('../scripts/skill-ratchet.mjs', import.meta.url));
+  const root = await mkdtemp(path.join(tmpdir(), 'skill-evidence-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const temp = path.join(root, 'temp');
+  const sibling = path.join(root, 'temp-other');
+  await mkdir(temp);
+  await mkdir(sibling);
+  const save = (file) => execFileAsync(process.execPath, [
+    cli, 'preflight', '--no-defaults', '--query', 'widget', '--json', '--evidence', file,
+  ], { env: { ...process.env, TMPDIR: temp, TEMP: temp, TMP: temp } });
+  const nested = path.join(temp, 'reports', 'run.json');
+  for (let i = 0; i < 2; i++) {
+    const { stdout } = await save(nested);
+    assert.deepEqual(JSON.parse(await readFile(nested, 'utf8')), JSON.parse(stdout));
+  }
+  await symlink(sibling, path.join(temp, 'alias'), process.platform === 'win32' ? 'junction' : 'dir');
+  const marker = path.join(sibling, 'marker');
+  await writeFile(marker, 'unchanged');
+  const linked = path.join(temp, 'linked.json');
+  await link(marker, linked);
+  for (const file of [path.join(sibling, 'run.json'), path.join(temp, 'alias', 'child', 'run.json'), linked]) {
+    await assert.rejects(save(file), (error) => error.code === 1 && /OS temp/.test(error.stderr));
+  }
+  assert.deepEqual(await readdir(sibling), ['marker']);
+  assert.equal(await readFile(marker, 'utf8'), 'unchanged');
+});
 
 test('misspelled evidence and misplaced options cannot silently downgrade the gate', async () => {
   const cli = fileURLToPath(new URL('../scripts/skill-ratchet.mjs', import.meta.url));
