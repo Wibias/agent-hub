@@ -16,12 +16,15 @@ $paths = @{
     tar = (Get-Command tar.exe).Source
 }
 New-Item -ItemType Directory -Path $root | Out-Null
-Copy-Item -LiteralPath "$PSScriptRoot\reader.mjs","$PSScriptRoot\update.mjs" -Destination $root
+New-Item -ItemType Directory -Path "$root\scripts\async-reader","$root\lib" | Out-Null
+Copy-Item -LiteralPath "$PSScriptRoot\reader.mjs" -Destination $root
+Copy-Item -LiteralPath "$PSScriptRoot\update.mjs" -Destination "$root\scripts\async-reader"
+Copy-Item -LiteralPath "$PSScriptRoot\..\..\lib\spawn.mjs" -Destination "$root\lib"
 $paths | ConvertTo-Json | Set-Content -LiteralPath "$root\paths.json" -Encoding utf8NoBOM
-& $node "$root\update.mjs"
+& $node "$root\scripts\async-reader\update.mjs"
 if ($LASTEXITCODE) { throw 'Initial validation failed. No task registered.' }
 $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-$action = New-ScheduledTaskAction -Execute $node -Argument ('"' + $root + '\update.mjs"') -WorkingDirectory $root
+$action = New-ScheduledTaskAction -Execute $node -Argument ('"' + $root + '\scripts\async-reader\update.mjs"') -WorkingDirectory $root
 $triggers = @(
     New-ScheduledTaskTrigger -AtLogOn -User $user
     New-ScheduledTaskTrigger -Once -At (Get-Date).AddHours(1) -RepetitionInterval (New-TimeSpan -Hours 1)

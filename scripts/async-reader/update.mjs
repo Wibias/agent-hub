@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync } from '../../lib/spawn.mjs';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -101,6 +101,6 @@ export function update(root, { hub, git, tar }, action = 'update') {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const root = import.meta.dirname;
+  const root = join(import.meta.dirname, '../..');
   update(root, JSON.parse(readFileSync(join(root, 'paths.json'), 'utf8')), process.argv[2]);
 }
