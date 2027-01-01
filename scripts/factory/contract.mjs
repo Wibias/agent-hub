@@ -22,6 +22,9 @@ export function requirements(request) {
 }
 
 export function checkPolicy(policy, request, { baseline = false } = {}) {
+  for (const feature of Object.keys(policy.features ?? {})) {
+    if (['active', 'attempts'].includes(feature)) throw new Error('reserved feature: ' + feature);
+  }
   if (policy.repository !== request.repository || !present(policy.rollback) ||
       !/^\.agents\/skills\/verify-[a-z0-9-]+\/scripts\/[a-z0-9-]+\.mjs$/.test(policy.verifier)) {
     throw new Error('invalid project verifier or rollback plan');

@@ -9,6 +9,13 @@ const quality = [{ id: 'unit', kind: 'node-test', files: ['tests/example.test.mj
 const policy = { repository: request.repository, quality, verifier: '.agents/skills/verify-game/scripts/control.mjs',
   features: plan.features, rollback: 'retain build' };
 
+test('feature names cannot claim the execution lock or the attempt archive', () => {
+  for (const feature of ['active', 'attempts']) {
+    const features = { ...policy.features, [feature]: ['guest'] };
+    assert.throws(() => checkPolicy({ ...policy, features }, request), /reserved feature/);
+  }
+});
+
 test('the frozen request covers all selected checks without accepting implementation claims', () => {
   const brief = buildBrief(plan, request, 'run-one', 'candidate');
   assert.deepEqual(brief.criteria, criteria);

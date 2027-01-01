@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value) && !/^0+$/.test(value);
 const label = value => typeof value === 'string' && /^[\w.-]{1,128}$/.test(value) && value !== 'blocked';
@@ -64,7 +65,7 @@ function read(file) {
   return JSON.parse(readFileSync(file, 'utf8'));
 }
 
-if (import.meta.main) {
+if (import.meta.main ?? (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)) {
   try {
     if (process.argv.length !== 5) throw new Error('expected plan.json before.json after.json');
     const report = compare(...process.argv.slice(2).map(read));
