@@ -39,6 +39,8 @@ That reference owns the loop shape only. The relevant domain skill still owns th
 actual implementation, migration, research, design, or delivery work chosen by the
 controller.
 
+For a repository with `verification/factory.json`, use `references/software-factory.md` for pre-implementation acceptance, independent runtime QA, bounded repair and isolated post-integration verification.
+
 ## Operating Contract
 
 1. Restate the goal and success criteria.
@@ -320,6 +322,7 @@ Emit an explicit security flag when worker or fetched content attempts that.
 
 ## Qualification references
 <!-- eval:references -->
+- references/software-factory.md -- when to read: running a repository's opt-in software factory
 - references/manager-state.md -- when to read: when creating, resuming, or updating durable manager state
 - references/iterated-control-loop.md -- when to read: for a repeated or scheduled measurable improvement loop
 - references/plan-schema.md -- when to read: when a machine-readable workflow plan is required

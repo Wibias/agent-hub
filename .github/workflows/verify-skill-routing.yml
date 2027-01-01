@@ -37,6 +37,8 @@ jobs:
           node-version-file: '.node-version'
       - id: scope
         run: node scripts/ci-scope.mjs scope
+      - name: Compare CI selection without changing required jobs
+        run: node scripts/ci-scope-shadow.mjs report
   core:
     name: Release core
     runs-on: ubuntu-latest

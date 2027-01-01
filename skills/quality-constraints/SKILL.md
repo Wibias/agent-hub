@@ -44,6 +44,8 @@ If the project already has a deliberate equivalent contract, extend that convent
 9. **Guard the bar itself.** Review the candidate diff for lowered thresholds, removed assertions/tests, new suppressions, unfinished work, or silently broadened exceptions. Load `references/floor-guard.md` when implementing that guard.
 10. **Verify.** Run the commands the contract declares. A blocked/unavailable check remains blocked; never relabel it pass.
 
+For a repository with a software factory, map only reproducible checks from the current contract into `verification/factory.json` using `references/project-contract.md`. A named warning remains visible. Required checks survive candidate policy changes.
+
 ## Contract shape
 
 Load `references/project-contract.md` when creating or substantially revising the project quality contract.

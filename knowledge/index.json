@@ -187,7 +187,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "1f70054b92b3f3e55f533a5314e9116db737d0abb1a984123351df55f45416f2"
+      "contentHash": "c476b63ab50525f404ef020223e28241365a168f142a516420d2078ac6fa9f28"
     },
     {
       "id": "agents/context-engineering",
@@ -660,7 +660,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "4f5c7d17e32334d9ad2b446b5fec4151920485b664812ee2875d189291134e89"
+      "contentHash": "bfe9b5a5a95d8efb14e635cec51b7b352272bf65ef7f77de5d7f28540d39f046"
     },
     {
       "id": "agents/read-github",
@@ -736,7 +736,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "b76e7f094d0a010d0d8af1a4f05ef1e3760c4fb832db6ef9c8b0879569342528"
+      "contentHash": "764ba3f28415fc53e6db850c5bcce079596d9ebe94849bc571740fae287a08f2"
     },
     {
       "id": "agents/review-security",
@@ -834,7 +834,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "7c420a30e309e16d1379ceed776605f79f6788aa55fc6b42d23c262eacab9cbb"
+      "contentHash": "07b10770bb06bd82ffc3d8947347a4a130e0717a3161cbb72a16fbe84b0d01e4"
     },
     {
       "id": "agents/soul",
@@ -954,7 +954,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "003ec814de2444572d9ca11e809a1bda42024b151d6b34757d87732575e2996b"
+      "contentHash": "bc23feaa3ee2dd154a7b66cd9ee11ac882f27ddfbaa106f248e8e2319eed6766"
     },
     {
       "id": "agents/understand",
@@ -1004,7 +1004,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "ba32410b3a9e67d18e4fb48bbd02c2339f7341d19d5da49065dfbef3a4e36f5f"
+      "contentHash": "5ab8a404479af2a5660764b770de3956c809b8ca8d48de44be0ce9beb48f602d"
     },
     {
       "id": "agents/video-production",

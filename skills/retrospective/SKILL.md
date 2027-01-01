@@ -71,6 +71,18 @@ ownership classification before acting.
    class, chosen enforcement level, implementation owner, proof, and any
    remaining judgment that cannot be enforced mechanically.
 
+## Closing a failed factory run
+
+Keep the failed attempt, exact source revision, acceptance criteria, original
+observation and recovery result. Redact private data. Reproduce the smallest
+failure and add a matching success control at the nearest reliable boundary.
+For a skill defect, send the reproducer to `skill-ratchet` for an append-only
+regression and compare both revisions on the same task. For a product or
+runner defect, retain the test in its owning project. A rerun that merely
+went green leaves an unexplained failure open. Record who verifies the fix,
+which automated check enforces it and what evidence would make that check
+redundant. A proposed rollback is distinct from an executed recovery.
+
 ## One-off versus repeated findings
 
 A useful one-off finding may justify a navigation pointer, tool improvement, or

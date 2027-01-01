@@ -85,8 +85,8 @@ backticks.
 | <!-- skill-doc:simplify -->[**simplify**](skills/simplify/SKILL.md) | Canonical owner for ordinary code cleanup and simplification while preserving behavior. | “Simplify the changes on this branch.” |
 | <!-- skill-doc:code-simplification -->[**code-simplification**](skills/code-simplification/SKILL.md) | Specialist behavior-preserving readability refactor for already-working code. | “Refactor this working module for readability only.” |
 | <!-- skill-doc:ponytail-review -->[**ponytail-review**](skills/ponytail-review/SKILL.md) | Explicit-only cut-list review for over-engineering: identify what can be deleted or flattened without changing behavior. | “Run ponytail-review on this abstraction layer.” |
-| <!-- skill-doc:quality-constraints -->[**quality-constraints**](skills/quality-constraints/SKILL.md) | Define and maintain a project's persistent blocking/warning quality bar in `CONSTRAINTS.md`. | “Define the quality constraints for this service.” |
-| <!-- skill-doc:test-quality -->[**test-quality**](skills/test-quality/SKILL.md) | Evaluate whether tests actually protect behavior and improve low-value, brittle, or misleading test suites. | “Review these tests for signal, not just coverage.” |
+| <!-- skill-doc:quality-constraints -->[**quality-constraints**](skills/quality-constraints/SKILL.md) | Bind blocking and advisory checks to `CONSTRAINTS.md` and an optional factory policy. | “Define the quality constraints for this service.” |
+| <!-- skill-doc:test-quality -->[**test-quality**](skills/test-quality/SKILL.md) | Check behavior, probe invariants with mutations and measure the cost of redundant tests. | “Review these tests for signal, not just coverage.” |
 | <!-- skill-doc:tdd -->[**tdd**](skills/tdd/SKILL.md) | Test-first red-green-refactor workflow for behavior changes with credible regression evidence. | “Write a failing test for this bug before implementing the fix.” |
 
 ### Debugging, performance & quality
@@ -97,8 +97,8 @@ backticks.
 | <!-- skill-doc:performance -->[**performance**](skills/performance/SKILL.md) | Measure and improve performance across browser/network, backend/runtime, APIs, databases, and end-to-end latency. | “Find what makes this endpoint p95 slow.” |
 | <!-- skill-doc:formal-verification -->[**formal-verification**](skills/formal-verification/SKILL.md) | Create or maintain code-bound model checks, proofs, and formal verifiers for high-consequence invariants ordinary tests cover poorly. | “Model-check this retry race and keep the proof in sync with the code.” |
 | <!-- skill-doc:observability -->[**observability**](skills/observability/SKILL.md) | Design vendor-neutral logs, metrics, traces, dashboards, alerts, and verification for a service or feature. | “Add an observability plan for checkout.” |
-| <!-- skill-doc:retrospective -->[**retrospective**](skills/retrospective/SKILL.md) | Turn completed work/incidents into durable prevention, hardening, and enforcement improvements for future agent runs. | “Do a retrospective on why this bug escaped review.” |
-| <!-- skill-doc:verification-harness -->[**verification-harness**](skills/verification-harness/SKILL.md) | Create or repair a portable project-local verification skill that agents can use to prove real application behavior. | “Build a verification harness for this repository.” |
+| <!-- skill-doc:retrospective -->[**retrospective**](skills/retrospective/SKILL.md) | Trace completed failures to their owners and prove prevention with a failing example and a passing control. | “Do a retrospective on why this bug escaped review.” |
+| <!-- skill-doc:verification-harness -->[**verification-harness**](skills/verification-harness/SKILL.md) | Create or repair a project verifier and bind observed actions, cleanup and evidence to the planned feature and commit. | “Build a verification harness for this repository.” |
 
 ### GitHub & delivery
 
@@ -138,10 +138,10 @@ backticks.
 
 | Skill | Use it for | Example |
 |---|---|---|
-| <!-- skill-doc:codex-dynamic-workflows -->[**codex-dynamic-workflows**](skills/codex-dynamic-workflows/SKILL.md) | Plan and run explicit multi-agent orchestration with bounded work packets, doubt gates, and integration verification. | “Use subagents to inspect these four independent modules.” |
+| <!-- skill-doc:codex-dynamic-workflows -->[**codex-dynamic-workflows**](skills/codex-dynamic-workflows/SKILL.md) | Coordinate bounded work packets and the [local software factory](skills/codex-dynamic-workflows/references/software-factory.md) with independent QA. | “Use subagents to inspect these four independent modules.” |
 | <!-- skill-doc:grilling -->[**grilling**](skills/grilling/SKILL.md) | Interview, stress-test, or explore a still-vague idea before acting; includes decision, intent, and ideation modes. | “Refine this rough product idea before we choose a direction.” |
 | <!-- skill-doc:handoff -->[**handoff**](skills/handoff/SKILL.md) | Compact the current conversation/work state into a structured handoff for a fresh agent/session. | “Create a handoff so I can continue this in a fresh session.” |
-| <!-- skill-doc:skill-ratchet -->[**skill-ratchet**](skills/skill-ratchet/SKILL.md) | Quality-gate adding, changing, evaluating, qualifying, and releasing Agent Skills with canonical/adversarial cases and digest-bound evidence. | `node scripts/skill-ratchet.mjs preflight --skill-root skills/foo` |
+| <!-- skill-doc:skill-ratchet -->[**skill-ratchet**](skills/skill-ratchet/SKILL.md) | Qualify skill changes with digest-bound reviews and compare behavior on retained project tasks. | `node scripts/skill-ratchet.mjs preflight --skill-root skills/foo` |
 
 ## Routes inside complex skills
 

@@ -50,3 +50,13 @@ The scanner's exit code is not necessarily the security or accessibility verdict
 This is a report evaluator, not a scanner. It **does not run** Semgrep or axe, install them, or prove that the scan occurred. Connect the scanner command and this evaluator with `&&` in the project's CI; a failed scanner must stop the job before report evaluation. Never treat a missing, malformed, incomplete, or failed scanner report as clean.
 
 Exit codes: 0 = complete scan below threshold; 1 = blocking findings (Semgrep `HIGH`, `CRITICAL`, or legacy `ERROR`; axe `serious` or `critical`); 2 = missing or unreliable report or invalid invocation. The project quality contract owns threshold selection and justified exceptions. Do not silently weaken thresholds to obtain green.
+
+## Machine-readable factory checks
+
+For an opted-in project, keep the rationale and owner here or in the existing contract. Put the executable subset in `verification/factory.json`. Give each item in `quality` a stable lowercase ID, explicit boolean `blocking`, and either `kind: "npm"` with an existing script name or `kind: "node-test"` with tracked test paths ending in `.test.mjs`. For example:
+
+```json
+{"id":"receipt-contract","kind":"node-test","files":["scripts/tests/factory/receipt.test.mjs"],"blocking":true}
+```
+
+At least one check blocks. Nonzero exits remain visible with duration and a digest of the local log. Never replace a measured limit with a weaker assertion or hide a warning. A changed definition for an existing ID needs explicit reconciliation. Candidate omissions retain the baseline gate. Review the underlying scripts and diff with the floor guard, since an unchanged name alone says little about what the command measures. Keep CI selection, project runtime verification and delivery as separate obligations.

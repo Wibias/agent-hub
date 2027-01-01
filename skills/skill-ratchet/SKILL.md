@@ -156,6 +156,11 @@ agent, a judge model, or any model API.
 
 ## Optional routing-performance measurement
 
+For a behavioral change with a retained project task or a known failure,
+use `references/task-replay.md` to compare both revisions on the same inputs.
+Keep measured task outcomes separate from routing and mandatory qualification.
+A cheaper run cannot offset a lost control or an unresolved failure.
+
 When asked to quantify actual activation accuracy, load `references/route-performance.md` and run the optional deterministic `scripts/route-metrics.mjs` on externally captured real-model routing observations. Do not run model trials as a prerequisite to ordinary qualification, treat missing traces as pass, or turn descriptive metrics into a release approval. The mandatory two-model review and `validate --run-evidence` remain unchanged.
 
 ## 5. Validate
@@ -213,6 +218,9 @@ outside the scripts. Paths passed on the command line must be absolute except
 
 ## References
 <!-- eval:references -->
+- references/task-replay.md -- when to read: measured behavior on retained tasks before and after a skill change
+- scripts/replay-comparison.mjs -- when to read: comparing paired observed results on a fixed task set
+- tests/replay-comparison.test.mjs -- when to read: validating comparison and missing-evidence behavior
 - references/route-performance.md -- when to read: explicitly requested empirical skill routing accuracy or missed/false activations from actual model traces
 - scripts/route-metrics.mjs -- when to read: requested optional metrics over externally supplied observed runs; never automatic qualification
 - tests/route-metrics.test.mjs -- when to read: deterministic checker regression validation

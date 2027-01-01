@@ -1,0 +1,135 @@
+// Cross-repository check. Run explicitly with FACTORY_DELIVERY_ROOT during local upstream development.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from '../../lib/spawn.mjs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { git, load, save } from '../../scripts/factory/project.mjs';
+
+const hub = resolve(import.meta.dirname, '../..');
+const delivery = process.env.FACTORY_DELIVERY_ROOT ?? join(hub, 'skills/github-delivery');
+const repository = 'fixture/local-demo';
+const verifier = '.agents/skills/verify-demo/scripts/control.mjs';
+const request = { repository, objective: 'Check the demo', author: 'intake', implementer: 'builder',
+  criteria: [{ feature: 'demo', id: 'value', action: 'read fixture', expected: '42' }] };
+const policy = { version: 1, repository, surface: 'cli', verifier, features: { demo: ['value'] },
+  quality: [{ id: 'fixture', kind: 'node-test', files: ['tests/demo.test.mjs'], blocking: true }],
+  rules: [], exemptPrefixes: ['docs/'], fallback: ['demo'], rollback: 'Hold the fixture' };
+
+function fixture(t) {
+  const parent = mkdtempSync(join(tmpdir(), 'factory-integration-'));
+  t.after(() => rmSync(parent, { recursive: true, force: true }));
+  const project = join(parent, 'project');
+  function write(file, data) {
+    mkdirSync(dirname(join(project, file)), { recursive: true });
+    writeFileSync(join(project, file), data);
+  }
+  write('demo.txt', '42');
+  git(project, 'init', '-q');
+  git(project, 'remote', 'add', 'origin', 'https://github.com/' + repository + '.git');
+  function commit() {
+    git(project, 'add', '.');
+    git(project, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'sample');
+    return git(project, 'rev-parse', 'HEAD');
+  }
+  const base = commit();
+  save(join(parent, 'request.json'), request);
+  save(join(parent, 'policy.json'), policy);
+  const root = join(parent, 'evidence');
+  const env = { ...process.env, GD_RUNTIME_EVIDENCE_ROOT: root };
+  const cli = (exit, ...args) => {
+    const child = spawnSync(process.execPath, [join(hub, 'scripts/software-factory.mjs'), ...args,
+      '--project', project, '--delivery-root', delivery], { env, encoding: 'utf8', windowsHide: true });
+    assert.equal(child.status, exit, child.stderr || child.stdout);
+    return JSON.parse(child.stdout || child.stderr);
+  };
+  const { id } = cli(0, 'intake', '--request', join(parent, 'request.json'), '--policy', join(parent, 'policy.json'));
+  write('tests/demo.test.mjs', "import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs'; assert.equal(readFileSync('demo.txt','utf8'),'42');");
+  const owner = '.agents/skills/verify-demo/';
+  write(owner + 'SKILL.md', [
+    '---', 'name: verify-demo', 'description: Exercise the CLI test fixture', '---',
+    '## Launch', 'Use control.', '## Doctor', 'Check repository.', '## Control surface', 'Mode: helper',
+    'Command: node ' + verifier, 'Helper: scripts/control.mjs', '## Drive', 'Read demo.',
+    '## Evidence', 'Record output.', '## Cleanup', 'No services.', '## Feature map', 'Read features/README.md.',
+  ].join('\n'));
+  write(owner + 'features/README.md', 'demo');
+  write(verifier, `
+    import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+    import {dirname,join} from 'node:path';
+    import {createHash} from 'node:crypto';
+    import {execFileSync} from ${JSON.stringify(pathToFileURL(join(hub, 'lib/spawn.mjs')).href)};
+    const arg = name => process.argv[process.argv.indexOf(name) + 1];
+    const state = '.git/fixture-run.json';
+    if (process.argv[2] === 'launch') writeFileSync(state,JSON.stringify({run_id:arg('--run-id'),stage:arg('--stage')}));
+    if (process.argv[2] === 'drive' && readFileSync('demo.txt','utf8') !== '42') process.exitCode = 1;
+    if (process.argv[2] === 'receipt') {
+      const file = arg('--out'), dir = dirname(file);
+      mkdirSync(dir,{recursive:true});
+      const data = {...JSON.parse(readFileSync(state)), repository:'fixture/local-demo', feature:'demo', surface:'cli',
+        head_sha:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),cleanup:'pass',result:'pass',
+        checks:[{id:'value',result:'pass',action:'read fixture',observed:readFileSync('demo.txt','utf8')}]};
+      const bytes=JSON.stringify({...data,driver:'fixture'});
+      writeFileSync(join(dir,'execution.json'),bytes);
+      writeFileSync(file,JSON.stringify({...data,schema_version:2,started_resources:[],side_effects:[],
+        artifacts:[{type:'execution',path:'execution.json',sha256:createHash('sha256').update(bytes).digest('hex')}]}));
+    }
+  `);
+  save(join(project, 'verification/factory.json'), policy);
+  const headSha = commit();
+  return { parent, project, cli, base, headSha, root, id, write, commit };
+}
+
+test('frozen intake, real CLI transport, fresh approval, delivery, staging, regression and stale proof', async t => {
+  const { parent, project, cli, base, headSha, root, id, write, commit } = fixture(t);
+  const api = await import(pathToFileURL(join(delivery, 'scripts/lib/runtime-gate.mjs')));
+  const gate = () => api.runtimeGate({ repository, root, headSha,
+    files: [{ path: 'verification/factory.json' }], policies: [null, policy] });
+  assert.equal(gate().decision, 'blocked');
+  assert.equal(cli(0, 'plan', '--id', id).risk, 'high');
+  const run = cli(2, 'run', '--id', id);
+  assert.equal(run.phase, 'awaiting-review', JSON.stringify(run));
+  assert.equal(gate().decision, 'blocked');
+  const staging = ['--id', id, '--stage', 'staging', '--integration-ref', headSha];
+  assert.match(cli(2, 'plan', ...staging).reason, /candidate/);
+  const decision = join(parent, 'qa.json');
+  save(decision, { reviewer: 'fixture-qa', run_id: run.run_id, stage: run.stage, head_sha: headSha,
+    brief_sha256: run.brief_sha256, result: 'pass', checks: [{ feature: 'demo', id: 'value', result: 'pass', observed: '42' }] });
+  assert.equal(cli(0, 'review', '--id', id, '--decision', decision).result, 'pass');
+  assert.equal(cli(0, 'status', '--id', id).phase, 'verified');
+  assert.equal(gate().decision, 'ready');
+  assert.match(cli(2, 'plan', '--id', id, '--stage', 'staging', '--integration-ref', base).reason, /integration/);
+  const rehearsal = cli(2, 'run', ...staging);
+  assert.equal(rehearsal.phase, 'awaiting-review');
+  assert.equal(rehearsal.candidate_run_id, run.run_id);
+  assert.notEqual(rehearsal.run_id, run.run_id);
+  assert.match(cli(2, 'review', ...staging, '--decision', decision).reason, /stale/);
+  const reject = join(parent, 'rejection.json');
+  save(reject, { ...load(decision), result: 'fail', reason: 'Wrong staging behavior', stage: 'staging',
+    run_id: rehearsal.run_id, brief_sha256: rehearsal.brief_sha256 });
+  assert.equal(cli(1, 'review', ...staging, '--decision', reject).phase, 'stopped');
+  const rollback = load(join(dirname(rehearsal.brief), 'recovery.json'));
+  assert.equal(rollback.executed, false);
+  assert.equal(rollback.recommendation, policy.rollback);
+  const receipt = join(root, headSha, 'candidate/demo/receipt.json');
+  save(receipt, { ...load(receipt), feature: 'other' });
+  assert.equal(gate().decision, 'blocked');
+  assert.equal(cli(2, 'status', '--id', id).result, 'blocked');
+  assert.match(cli(2, 'plan', ...staging).reason, /candidate/);
+  write('demo.txt', '41');
+  assert.match(cli(2, 'plan', '--id', id).reason, /clean/);
+  commit();
+  const failing = cli(1, 'run', '--id', id, '--stage', 'replay');
+  assert.equal(failing.result, 'fail');
+  assert.equal(failing.gates.length, 1);
+  const metrics = cli(0, 'metrics');
+  assert.equal(metrics.count, 3);
+  assert.deepEqual(metrics.outcomes, { pass: 1, fail: 2, blocked: 0 });
+  assert.equal(metrics.runs.find(r => r.stage === 'replay').first_failure, 'quality-fixture');
+  assert.equal(metrics.runs.find(r => r.stage === 'staging').first_failure, 'review');
+  assert.equal(metrics.total_cost, null);
+  save(join(project, 'verification/factory.json'), { ...policy, fallback: [] });
+  commit();
+  assert.match(cli(2, 'plan', '--id', id).reason, /frozen/);
+});

@@ -7,3 +7,10 @@ skills/prototype/** text=auto eol=lf
 skills/skill-ratchet/** text=auto eol=lf
 skills/test-quality/** text=auto eol=lf
 skills/deprecation-and-migration/** text=auto eol=lf
+skills/codex-dynamic-workflows/** text=auto eol=lf
+skills/quality-constraints/** text=auto eol=lf
+skills/retrospective/** text=auto eol=lf
+skills/verification-harness/** text=auto eol=lf
+# The process and helper inventories have byte-for-byte governance checks.
+scripts/baselines/helper-defs.txt text eol=lf
+scripts/baselines/direct-spawn.txt text eol=lf
