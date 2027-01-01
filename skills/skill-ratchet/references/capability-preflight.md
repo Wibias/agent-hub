@@ -70,6 +70,9 @@ After `NO_MATCHES`, inspect at most the top three near-matches before `CREATE`.
 `--evidence` may write only inside the operating system temporary directory.
 Containment is canonical and separator-aware: a sibling such as `/tmp-evil`
 does not count as a child of `/tmp`.
+Use an absolute path in a private directory. The writer checks each directory
+before descending, refuses linked destinations and replaces regular files
+with a complete JSON document. Keep the directory exclusive for the run.
 
 Output ordering is deterministic: score descending, priority ascending, then
 path ascending.

@@ -1,10 +1,52 @@
 import { homedir, tmpdir } from 'node:os';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { lstat, mkdir, open, realpath, rename, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import {
   isExcluded, isInside, mapInventory, parseFrontmatter, pathExists, readText, score,
   similarity, splitDiscovery, tokenize, walkFiles,
 } from './shared.mjs';
+
+async function saveEvidence(filename, result) {
+  const root = path.resolve(tmpdir());
+  const target = path.resolve(filename);
+  const denied = () => new Error(`Refusing evidence path outside OS temp or through a link: ${target}`);
+  if (!path.isAbsolute(filename) || target === root || !isInside(root, target)) throw denied();
+  const canonical = await realpath(root);
+  const parts = path.relative(root, target).split(path.sep);
+  const leaf = parts.pop();
+  if (!leaf || (process.platform === 'win32' && [leaf, ...parts].some(part => part.includes(':')))) throw denied();
+  let directory = canonical;
+  for (const part of parts) {
+    const child = path.join(directory, part);
+    try {
+      await mkdir(child, { mode: 0o700 });
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+    }
+    if (!(await lstat(child)).isDirectory()) throw denied();
+    directory = await realpath(child);
+    if (!isInside(canonical, directory)) throw denied();
+  }
+  const destination = path.join(directory, leaf);
+  const existing = await lstat(destination).catch(error => {
+    if (error.code !== 'ENOENT') throw error;
+  });
+  if (existing && (!existing.isFile() || existing.nlink !== 1)) throw denied();
+  const staging = path.join(directory, `.${randomUUID()}.tmp`);
+  const file = await open(staging, 'wx', 0o600);
+  try {
+    try {
+      await file.writeFile(`${JSON.stringify(result, null, 2)}\n`, 'utf8');
+    } finally {
+      await file.close();
+    }
+    await rename(staging, destination);
+  } catch (error) {
+    await unlink(staging).catch(() => {});
+    throw error;
+  }
+}
 
 function addRoot(roots, label, candidatePath, kind, priority, caller = false, mutationPolicy = null) {
   if (!candidatePath) return;
@@ -219,11 +261,6 @@ export async function runPreflight(options) {
     elapsed_ms: Date.now() - started,
   };
 
-  if (options.evidence) {
-    const evidence = path.resolve(options.evidence);
-    if (!isInside(tmpdir(), evidence)) throw new Error(`Refusing evidence path outside OS temp: ${evidence}`);
-    await mkdir(path.dirname(evidence), { recursive: true });
-    await writeFile(evidence, `${JSON.stringify(result, null, 2)}\n`, 'utf8');
-  }
+  if (options.evidence) await saveEvidence(options.evidence, result);
   return result;
 }
