@@ -256,7 +256,9 @@ for (const step of [1, 2, 3, 4]) {
     const { ctx, target } = setup(t);
     const run = execute(ctx, target, fixture);
     review(ctx, target, verdict(target, run));
+    const files = fs.readdirSync(target.dir).sort();
     failRename(t, step, () => execute(ctx, target, unavailable));
+    assert.deepEqual(fs.readdirSync(target.dir).sort(), files);
     assert.equal(status(ctx, target).result, step === 1 ? 'pass' : 'blocked');
     assert.equal(metrics(ctx).count, 1);
     assert.equal(execute(ctx, target, fixture).attempt, 2);

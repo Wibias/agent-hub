@@ -1,5 +1,7 @@
 import { execFileSync } from '../../lib/spawn.mjs';
-import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import {
+  closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync,
+} from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -18,8 +20,22 @@ export function save(file, value) {
   if (Buffer.byteLength(json) > maxJsonBytes) throw new Error('ordinary bounded JSON required: ' + file);
   mkdirSync(dirname(file), { recursive: true });
   const temp = file + '.' + randomUUID();
-  writeFileSync(temp, json, { flag: 'wx', mode: 0o600 });
-  renameSync(temp, file);
+  const fd = openSync(temp, 'wx', 0o600);
+  try {
+    try {
+      writeFileSync(fd, json);
+    } finally {
+      closeSync(fd);
+    }
+    renameSync(temp, file);
+  } catch (error) {
+    try {
+      rmSync(temp, { force: true });
+    } catch (cleanup) {
+      error.message += '\nTemporary file cleanup failed: ' + cleanup.message;
+    }
+    throw error;
+  }
 }
 
 export function git(project, ...args) {
@@ -91,6 +107,7 @@ function approvedCandidate(ctx, intake, id, ref, integration) {
   const files = diff.parseNullDelimitedNameStatus(git(project, 'diff', '--name-status', '-z', '--find-renames', intake.base, sha));
   const gate = api.runtimeGate({ repository, root, baseSha: intake.base, headSha: sha, files, policies, intake: id });
   if (gate.decision !== 'ready' || !gate.approvedRun) throw new Error('verified candidate required: ' + gate.blockers.join(', '));
+  if (rev(project, ref ?? integration) !== sha) throw new Error('candidate ref changed during verification');
   return { candidate_sha: sha, candidate_run_id: gate.approvedRun };
 }
 
@@ -149,10 +166,14 @@ export function plan(ctx, opts) {
     }
   }
   const candidateRef = opts.candidate ?? headSha;
-  const lineage = stage === 'staging' ? approvedCandidate(ctx, data, id, candidateRef, headSha) : {};
-  function checkCandidate() {
+  function readApproval() {
+    const approval = approvedCandidate(ctx, data, id, candidateRef, headSha);
     checkIntegration();
-    const latest = approvedCandidate(ctx, data, id, candidateRef, headSha);
+    return approval;
+  }
+  const lineage = stage === 'staging' ? readApproval() : {};
+  function checkCandidate() {
+    const latest = readApproval();
     if (latest.candidate_sha !== lineage.candidate_sha || latest.candidate_run_id !== lineage.candidate_run_id) {
       throw new Error('candidate approval changed');
     }

@@ -244,6 +244,18 @@ test('staging rechecks the original candidate approval and both gates bind the f
   git(ctx.project, 'update-ref', 'refs/heads/staging', base, integrated);
   assert.throws(target.checkCandidate, /integration/);
   git(ctx.project, 'update-ref', 'refs/heads/staging', integrated, base);
+  for (const [ref, oldSha, nextSha, error] of [
+    ['staging', integrated, base, /integration/],
+    ['candidate', candidate, integrated, /candidate/],
+  ]) {
+    ctx.api.runtimeGate = () => {
+      git(ctx.project, 'update-ref', 'refs/heads/' + ref, nextSha, oldSha);
+      return { decision: 'ready', approvedRun };
+    };
+    assert.throws(target.checkCandidate, error);
+    assert.equal(git(ctx.project, 'rev-parse', 'HEAD'), integrated);
+    git(ctx.project, 'update-ref', 'refs/heads/' + ref, oldSha, nextSha);
+  }
   ctx.api.runtimeGate = () => ({ decision: 'blocked', blockers: ['approval revoked'] });
   assert.throws(target.checkCandidate, /approval revoked/);
 });
