@@ -45,6 +45,7 @@ function controls(t, scenario) {
     if (command === 'launch') {
       const session = { runId: arg('--run-id'), stage: arg('--stage'), ...scenario.session };
       writeFileSync('session.json', JSON.stringify(session));
+      if (scenario.launchBytes) writeFileSync(1, Buffer.alloc(scenario.launchBytes, 120));
     }
     if (command === 'inspect') {
       console.log(JSON.stringify({ command, session: JSON.parse(readFileSync('session.json')) }));
@@ -76,13 +77,22 @@ for (const [scenario, gate, verdict] of [
   });
 }
 
-test('a failed launch cleans up a session owned by this attempt before stopping', t => {
-  const { driver, gates, cleaned } = controls(t, { launch: 1 });
-  assert.throws(driver.browser, /launch/);
-  assert.deepEqual(JSON.parse(readFileSync(cleaned)), { runId: 'our-run', stage: 'candidate' });
-  assert.equal(gates.find(row => row.id === 'launch').result, 'blocked');
-  assert.equal(gates.filter(row => row.id === 'cleanup' && row.result === 'pass').length, 1);
-  assert.ok(!gates.some(row => ['doctor', 'drive', 'seal-demo'].includes(row.id)));
+test('owned launches always clean up, including a rejected launch log', t => {
+  const limit = 16 * 1024 * 1024;
+  for (const [scenario, launch, failure] of [
+    [{ launch: 1 }, 'blocked', /launch/],
+    [{ launchBytes: limit, inspect: 1, doctor: 2 }, 'pass', /doctor/],
+    [{ launchBytes: limit + 1, inspect: 1 }, 'blocked', /launch\.log/],
+  ]) {
+    const { driver, gates, cleaned } = controls(t, scenario);
+    assert.throws(driver.browser, { verdict: 'blocked', message: failure });
+    assert.deepEqual(JSON.parse(readFileSync(cleaned)), { runId: 'our-run', stage: 'candidate' });
+    assert.equal(gates.find(row => row.id === 'launch').result, launch);
+    assert.equal(gates.filter(row => row.id === 'cleanup' && row.result === 'pass').length, 1);
+    assert.equal(gates.some(row => row.id === 'inspect'), scenario.launch === 1);
+    assert.equal(gates.some(row => row.id === 'doctor'), launch === 'pass');
+    assert.ok(!gates.some(row => ['drive', 'seal-demo'].includes(row.id)));
+  }
 });
 
 test('a failed partial cleanup retains both launch and cleanup diagnostics', t => {

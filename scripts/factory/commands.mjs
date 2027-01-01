@@ -34,6 +34,8 @@ export function completeTap(text) {
 }
 
 export function commands(ctx, target, run, attempt) {
+  let launched = false;
+
   function node(id, args, blocking = true, checkTap = false) {
     const file = join(attempt, id + '.log');
     const fd = openSync(file, 'wx', 0o600);
@@ -45,6 +47,7 @@ export function commands(ctx, target, run, attempt) {
       // A child inheriting this marker silently skips all files and exits zero.
       delete env.NODE_TEST_CONTEXT;
       result = spawnSync(process.execPath, args, { cwd: ctx.project, env, windowsHide: true, stdio: ['ignore', fd, fd] });
+      if (id === 'launch') launched = !result.error && !result.signal && result.status === 0;
     } finally {
       closeSync(fd);
     }
@@ -80,11 +83,10 @@ export function commands(ctx, target, run, attempt) {
     const control = (id, ...args) => node(id, [target.entry, ...args, '--json']);
     node('structure', [validator, target.rootPath]);
     const owner = ['--stage', run.stage, '--run-id', run.run_id];
-    let launched = false;
     let primary;
+    launched = false;
     try {
       control('launch', 'launch', ...owner);
-      launched = true;
       control('doctor', 'doctor');
       control('drive', 'drive', ...names);
     } catch (error) {
