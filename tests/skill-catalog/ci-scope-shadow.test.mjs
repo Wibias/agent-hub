@@ -49,18 +49,58 @@ test('one uncertain or mixed input keeps the current selection', () => {
   assert.deepEqual(eventShadow({ event: 'push', head: 'a'.repeat(40), payload: { before: 'b'.repeat(40) }, cwd: 'absent' }).wouldSkip, []);
 });
 
+// Pinned names from one complete release run, with uniform test durations.
+const sample = [
+  'AgentHub release governance',
+  'Release core',
+  'dwa / decision-lineage (node-22.18.0, ubuntu-latest)',
+  'dwa / decision-lineage (node-22.18.0, windows-latest)',
+  'dwa / decision-lineage (node-24, ubuntu-latest)',
+  'dwa / decision-lineage (node-24, windows-latest)',
+  'dwa / dwa-decision-lineage-verification',
+  'dwa-unit',
+  'formal / verify (ubuntu-latest)',
+  'formal / verify (windows-latest)',
+  'memory-capture / verify (ubuntu-24.04)',
+  'memory-capture / verify (windows-2022)',
+  'memory-console / capture-diagnostics',
+  'memory-console / console-design',
+  'memory-evidence / verify (ubuntu-24.04)',
+  'memory-evidence / verify (windows-2022)',
+  'memory-foundation',
+  'memory-graph / verify',
+  'memory-mcp / verify (ubuntu-24.04)',
+  'memory-mcp / verify (windows-2022)',
+  'reference-boundaries / p16',
+  'reference-boundaries / p17',
+  'reference-boundaries / p18',
+  'reference-boundaries / p19',
+  'reference-boundaries / p20',
+  'reference-boundaries / p21',
+  'reference-graph / verify',
+  'scope',
+  'skills / focused (ubuntu-latest)',
+  'skills / focused (windows-latest)',
+  'skills / structural',
+].map(name => ({ name, conclusion: 'success', seconds: 10 }));
+
+test('all controls must be present in one successful attempt for a clean comparison', () => {
+  const report = assessShadow(fixture());
+  assert.equal(sample.length, 31);
+  for (const [i, job] of sample.entries()) {
+    for (const change of [ { conclusion: 'failure' }, { conclusion: 'skipped' }, { seconds: null }, { name: 'new job' } ]) {
+      const altered = sample.with(i, { ...job, ...change });
+      assert.deepEqual(compareRuns(report, altered), { clean: false, jobSeconds: null }, job.name);
+    }
+    assert.equal(compareRuns(report, sample.toSpliced(i, 1)).clean, false, job.name);
+    assert.equal(compareRuns(report, [...sample, job]).clean, false, job.name);
+  }
+  assert.equal(compareRuns(report, sample.with(1, sample[0])).clean, false);
+  assert.deepEqual(compareRuns(report, sample.toReversed()), { clean: true, jobSeconds: 70 });
+});
+
 test('failure or missing outcome in a candidate exclusion prevents a clean replay', () => {
   const report = assessShadow(fixture());
-  const sample = [
-    "dwa-unit",
-    "dwa / decision-lineage (node-24, windows-latest)",
-    "formal / verify (ubuntu-latest)",
-    "formal / verify (windows-latest)",
-    "dwa / decision-lineage (node-22.18.0, ubuntu-latest)",
-    "dwa / decision-lineage (node-22.18.0, windows-latest)",
-    "dwa / decision-lineage (node-24, ubuntu-latest)",
-    "dwa / dwa-decision-lineage-verification"
-].map(name => ({ name, conclusion: 'success', seconds: 10 }));
   assert.equal(compareRuns(report, sample).jobSeconds, 70);
   for (const change of [{ seconds: -1 }, { name: 'dwa / renamed' }, { conclusion: 'skipped' }, { conclusion: 'cancelled' }]) {
     const some = structuredClone(sample);
@@ -76,6 +116,7 @@ test('failure or missing outcome in a candidate exclusion prevents a clean repla
 test('report-only workflow step has no scope outputs or conditional job wiring', () => {
   const yaml = readFileSync('.github/workflows/verify-skill-routing.yml', 'utf8');
   assert.match(yaml, /run: node scripts\/ci-scope-shadow\.mjs report/);
+  assert.match(yaml, /- name: Compare CI selection[^\n]+\r?\n +continue-on-error: true\r?\n +timeout-minutes: 1\r?\n +run: node scripts\/ci-scope-shadow\.mjs report/);
   assert.doesNotMatch(yaml, /(?:needs|steps)\.shadow/);
   const source = readFileSync('scripts/ci-scope-shadow.mjs', 'utf8');
   assert.doesNotMatch(source, /GITHUB_OUTPUT/);

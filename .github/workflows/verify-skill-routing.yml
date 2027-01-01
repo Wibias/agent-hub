@@ -38,6 +38,8 @@ jobs:
       - id: scope
         run: node scripts/ci-scope.mjs scope
       - name: Compare CI selection without changing required jobs
+        continue-on-error: true
+        timeout-minutes: 1
         run: node scripts/ci-scope-shadow.mjs report
   core:
     name: Release core

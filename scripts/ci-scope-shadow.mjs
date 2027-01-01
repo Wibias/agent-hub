@@ -71,18 +71,30 @@ export function assessShadow({ paths, before, after, tree, manifest, fromIndex, 
 }
 
 // The complete observed matrix is a contract. New, missing and retried lanes invalidate comparison.
-const expectedJobs = [
+const comparisonJobs = [
   ...['node-22.18.0', 'node-24'].flatMap(node => ['ubuntu-latest', 'windows-latest']
     .map(os => 'dwa / decision-lineage (' + node + ', ' + os + ')')),
   'dwa / dwa-decision-lineage-verification',
   'formal / verify (ubuntu-latest)', 'formal / verify (windows-latest)',
 ];
+const expectedJobs = new Set([
+  ...comparisonJobs, 'scope', 'Release core', 'AgentHub release governance', 'dwa-unit',
+  'memory-foundation', 'memory-graph / verify', 'memory-console / capture-diagnostics',
+  'memory-console / console-design', 'reference-graph / verify', 'skills / structural',
+  ...['ubuntu-latest', 'windows-latest'].map(os => 'skills / focused (' + os + ')'),
+  ...['memory-capture', 'memory-evidence', 'memory-mcp'].flatMap(suite =>
+    ['ubuntu-24.04', 'windows-2022'].map(os => suite + ' / verify (' + os + ')')),
+  ...[16, 17, 18, 19, 20, 21].map(n => 'reference-boundaries / p' + n),
+]);
+
 export function compareRuns(report, sample) {
-  const jobs = Array.isArray(sample) ? sample.filter(j => /^(dwa|formal) \//.test(j?.name)) : [];
-  const clean = report.wouldSkip.length === 2 && jobs.length === expectedJobs.length
-    && expectedJobs.every(name => jobs.some(j => j.name === name))
-    && jobs.every(j => j.conclusion === 'success' && Number.isFinite(j.seconds) && j.seconds >= 0);
-  return { clean, jobSeconds: clean ? jobs.reduce((sum, j) => sum + j.seconds, 0) : null };
+  const clean = report.wouldSkip.length === 2 && Array.isArray(sample) && sample.length === expectedJobs.size
+    && new Set(sample.map(job => job?.name)).size === expectedJobs.size
+    && sample.every(job => expectedJobs.has(job?.name) && job.conclusion === 'success'
+      && Number.isFinite(job.seconds) && job.seconds >= 0);
+  const seconds = clean ? sample.filter(job => comparisonJobs.includes(job.name))
+    .reduce((sum, job) => sum + job.seconds, 0) : null;
+  return { clean: clean && Number.isFinite(seconds), jobSeconds: Number.isFinite(seconds) ? seconds : null };
 }
 
 function git(cwd, ...args) {

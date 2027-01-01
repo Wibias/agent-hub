@@ -25,8 +25,12 @@ Run `node scripts/ci-scope-shadow.mjs replay origin/main 50 [samples.json]`
 against first-parent merges. Optional samples map each exact second-parent
 SHA to the corresponding release workflow's jobs. Each row has `name`,
 `conclusion` and numeric `seconds`. Supply the entire job list from one
-attempt. A missing, extra, skipped, retried or unsuccessful compared job
-prevents a clean comparison. Durations are summed job time, never savings
+attempt. All 31 jobs must be unique, complete and successful, including
+retained controls. Missing, changed, duplicated or skipped jobs invalidate
+the comparison. Reconcile any matrix change before using new samples.
+Only the seven proposed exclusions contribute to the duration. The advisory
+step has a one-minute limit and cannot block the authoritative scope step.
+Durations are summed job time, never savings
 or wall time. Investigate every discrepancy. Before a separate routing
 change, verify release provenance and the dependency boundary, compare
 fresh runs with full selection, and demonstrate that seeded regressions
