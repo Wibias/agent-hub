@@ -41,7 +41,6 @@ export function commands(ctx, target, run, attempt) {
     }
     const completed = !result.error && !result.signal;
     const passed = completed && result.status === 0 && (!checkTap || completeTap(readFileSync(file, 'utf8')));
-    // Only a quality check or drive can report an observed failure. Setup and proof errors block.
     const failed = completed && result.status === 1 && (id === 'drive' || id.startsWith('quality-'));
     const verdict = passed ? 'pass' : failed ? 'fail' : 'blocked';
     run.gates.push({ id, blocking, result: verdict,

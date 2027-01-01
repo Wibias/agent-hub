@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import fs, { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execute, metrics, review, status } from '../../scripts/factory/runner.mjs';
@@ -33,7 +34,7 @@ function setup(t, stage = 'candidate') {
   const target = { selection: { repository, headSha, features: { room: ['join'] }, risk: 'high', surface: 'web' },
     gates: [{ id: 'canary', blocking: true }], request: { objective: 'play', repository, author: 'product', implementer: 'builder',
       criteria: [{ feature: 'room', id: 'join', action: 'join', expected: 'guest present' }] },
-    stage, policy: { rollback: 'retain build' }, id: 'example', dir: join(root, headSha, stage) };
+    stage, policy: { rollback: 'retain build' }, id: 'a'.repeat(64), dir: join(root, headSha, stage) };
   return { ctx, target, project };
 }
 
@@ -128,7 +129,7 @@ test('status excludes a same-head retry while it is checking the approved proof'
 
 test('interleaving intakes preserves the archived retry budget and attempt numbers', t => {
   const { ctx, target } = setup(t);
-  const other = { ...target, id: 'other' };
+  const other = { ...target, id: 'b'.repeat(64) };
   const attempt = item => execute(ctx, item, unavailable).attempt;
   assert.deepEqual([target, other, target, target, other].map(attempt), [1, 1, 2, 3, 2]);
   assert.throws(() => attempt(target), /budget/);
@@ -190,6 +191,69 @@ test('staging locks the separate candidate and rechecks a moving integration ref
   assert.equal(review(ctx, target, file).result, 'pass');
   ctx.receipts.readRuntimeVerificationReceipt = moveDuringRead;
   assert.throws(() => status(ctx, target), /integration moved/);
+});
+
+for (const stage of ['candidate', 'staging']) {
+  for (const action of ['review', 'status']) {
+    test(`${stage} ${action} rejects a checkout changed during the last receipt read`, t => {
+      const { ctx, target, project } = setup(t, stage);
+      if (stage === 'staging') {
+        target.lineage = { candidate_sha: target.selection.headSha, candidate_run_id: 'approved' };
+        target.checkCandidate = () => assert.equal(git(project, 'rev-parse', target.lineage.candidate_sha),
+          target.selection.headSha);
+      }
+      const file = verdict(target, execute(ctx, target, fixture));
+      if (action === 'status') review(ctx, target, file);
+      const read = ctx.receipts.readRuntimeVerificationReceipt;
+      ctx.receipts.readRuntimeVerificationReceipt = input => {
+        if (input.receiptPath === join(target.dir, 'room', 'receipt.json')) {
+          if (stage === 'candidate') writeFileSync(join(project, 'new.txt'), 'dirty');
+          else git(project, '-c', 'user.name=Factory', '-c', 'user.email=fixture@example.invalid',
+            'commit', '-qm', 'move HEAD', '--allow-empty');
+        }
+        return read(input);
+      };
+      assert.throws(() => action === 'status' ? status(ctx, target) : review(ctx, target, file),
+        /clean committed HEAD|stale attempt/);
+      if (action === 'review') assert.equal(load(join(target.dir, 'run.json')).result, 'blocked');
+    });
+  }
+}
+
+for (const step of [1, 2, 3, 4]) {
+  test('retry is either uncommitted or invalidates approval after startup rename ' + step + ' fails', t => {
+    const { ctx, target } = setup(t);
+    const run = execute(ctx, target, fixture);
+    review(ctx, target, verdict(target, run));
+    const rename = fs.renameSync;
+    let calls = 0;
+    const mock = t.mock.method(fs, 'renameSync', (...args) => {
+      if (++calls === step) throw new Error('simulated sharing violation');
+      return rename(...args);
+    });
+    syncBuiltinESMExports();
+    try {
+      assert.throws(() => execute(ctx, target, unavailable), /sharing violation/);
+    } finally {
+      mock.mock.restore();
+      syncBuiltinESMExports();
+    }
+    assert.equal(status(ctx, target).result, step === 1 ? 'pass' : 'blocked');
+    assert.equal(metrics(ctx).count, 1);
+    assert.equal(execute(ctx, target, fixture).attempt, 2);
+    assert.equal(metrics(ctx).count, 2);
+  });
+}
+
+test('a damaged committed attempt cannot silently lower the retry count', t => {
+  const { ctx, target } = setup(t);
+  const run = execute(ctx, target, unavailable);
+  const file = join(target.dir, 'attempts', run.run_id, 'run.json');
+  for (const change of [{ intake: undefined }, { run_id: 'wrong' }, { stage: 'replay' }, { result: 'pass' }]) {
+    save(file, { ...run, ...change });
+    assert.throws(() => execute(ctx, target, fixture), /invalid.*attempt/);
+    assert.throws(() => metrics(ctx), /invalid.*attempt/);
+  }
 });
 
 test('missing cleanup blocks and staging failure only recommends recovery', t => {

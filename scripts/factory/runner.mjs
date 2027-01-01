@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmdirSync, rmSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { approveReview, buildBrief, digest } from './contract.mjs';
 import { commands, fileHash } from './commands.mjs';
 import { current, load, save } from './project.mjs';
@@ -12,11 +12,28 @@ const sameIntake = (run, target) => run.head_sha === target.selection.headSha &&
 const sameTarget = (run, target) => sameIntake(run, target) &&
   run.candidate_sha === target.lineage?.candidate_sha && run.candidate_run_id === target.lineage?.candidate_run_id;
 
+function readAttempt(file, dir, expectedId) {
+  const run = load(file);
+  const validOutcome = (run?.phase === 'verified' && run.result === 'pass') ||
+    (run?.phase === 'stopped' && ['fail', 'blocked'].includes(run.result)) ||
+    (['running', 'awaiting-review'].includes(run?.phase) && run.result === 'blocked');
+  if (!validOutcome || run.schema_version !== 1 || !Array.isArray(run.gates) ||
+      typeof run.intake !== 'string' || !/^[a-f0-9]{64}$/.test(run.intake) ||
+      typeof run.repository !== 'string' || !run.repository.trim() ||
+      typeof run.run_id !== 'string' || !/^[a-f0-9-]{36}$/.test(run.run_id) ||
+      (expectedId !== undefined && run.run_id !== expectedId) ||
+      run.stage !== basename(dir) || run.head_sha !== basename(dirname(dir)) ||
+      !Number.isInteger(run.attempt) || run.attempt < 1 || run.attempt > 3) {
+    throw new Error('invalid factory attempt: ' + file);
+  }
+  return run;
+}
+
 function* archivedRuns(dir) {
   const folder = join(dir, 'attempts');
   if (!existsSync(folder)) return;
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
-    if (entry.isDirectory()) yield load(join(folder, entry.name, 'run.json'));
+    if (entry.isDirectory()) yield readAttempt(join(folder, entry.name, 'run.json'), dir, entry.name);
   }
 }
 
@@ -51,6 +68,21 @@ function persist(target, run) {
   save(join(archive(target, run.run_id), 'run.json'), run);
   save(active(target), run);
   return run;
+}
+
+function startAttempt(target, run, brief) {
+  // The active record invalidates old approvals before a retry can enter the budget.
+  save(active(target), run);
+  mkdirSync(join(target.dir, 'attempts'), { recursive: true });
+  const pending = mkdtempSync(join(target.dir, '.pending-'));
+  try {
+    save(join(pending, 'run.json'), run);
+    save(join(pending, 'qa-brief.json'), brief);
+    renameSync(pending, archive(target, run.run_id));
+  } catch (error) {
+    rmSync(pending, { recursive: true, force: true });
+    throw error;
+  }
 }
 
 function stop(target, run, error) {
@@ -91,8 +123,8 @@ function verify(ctx, target, run, dir) {
 }
 
 function loadActive(target) {
-  const run = load(active(target));
-  if (!sameTarget(run, target) || !/^[a-f0-9-]{36}$/.test(run.run_id)) throw new Error('wrong intake, stage or HEAD');
+  const run = readAttempt(active(target), target.dir);
+  if (!sameTarget(run, target)) throw new Error('wrong intake, stage or HEAD');
   return run;
 }
 
@@ -108,9 +140,7 @@ export function execute(ctx, target, driver = commands) {
     const brief = { ...buildBrief(target.selection, target.request, run.run_id, run.stage), ...target.lineage };
     run.brief_sha256 = digest(brief);
     run.brief = join(dir, 'qa-brief.json');
-    // Invalidate any previous approval before starting work, including same-SHA retries.
-    persist(target, run);
-    save(run.brief, brief);
+    startAttempt(target, run, brief);
     const start = Date.now();
     try {
       const checks = driver(ctx, target, run, dir);
@@ -155,6 +185,7 @@ function verifyPublished(ctx, target, run) {
   if (verify(ctx, target, run, target.dir) !== run.proof_sha256) throw new Error('published evidence mismatch');
   // The candidate lock excludes retries, but Git refs can still move during verification.
   if (target.stage === 'staging') target.checkCandidate();
+  if (current(ctx.project) !== run.head_sha) throw new Error('stale attempt');
 }
 
 export function review(ctx, target, file) {

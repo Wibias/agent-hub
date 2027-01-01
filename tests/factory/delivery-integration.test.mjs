@@ -99,6 +99,13 @@ test('frozen intake, real CLI transport, fresh approval, delivery, staging, regr
     brief_sha256: run.brief_sha256, result: 'pass', checks: [{ feature: 'demo', id: 'value', result: 'pass', observed: '42' }] });
   assert.equal(cli(0, 'review', '--id', id, '--decision', decision).result, 'pass');
   assert.equal(cli(0, 'status', '--id', id).phase, 'verified');
+  const active = join(root, headSha, 'candidate/run.json');
+  const saved = load(active);
+  for (const change of [{ result: undefined }, { result: 'unknown' }, { phase: 'stopped' }, { schema_version: 2 }]) {
+    save(active, { ...saved, ...change });
+    assert.match(cli(2, 'status', '--id', id).reason, /invalid.*attempt/);
+  }
+  save(active, saved);
   assert.equal(gate().decision, 'ready');
   assert.equal(cli(0, 'gate', '--id', id).approvedRun, run.run_id);
   assert.match(cli(2, 'gate', '--id', id, '--stage', 'replay').reason, /candidate/);
