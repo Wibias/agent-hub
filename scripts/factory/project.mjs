@@ -120,5 +120,6 @@ export function plan(ctx, opts) {
   }
   const lineage = stage === 'staging' ? approvedCandidate(ctx, data, id, opts.candidate, headSha) : {};
   return { id, selection, gates, policy, stage, lineage, request, base, entry, rootPath,
+    deliveryInput: { repository, headSha, files, policies, root, intake: id },
     changed: files.length, dir: join(root, headSha, stage) };
 }

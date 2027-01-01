@@ -12,6 +12,7 @@ async function main() {
   if (values.help || !command) return { usage: [
     'intake --request <criteria.json> [--base <ref>] [--policy <approved-policy.json>]',
     'plan | run | status | review --decision <qa.json>  --id <intake-id>',
+    'gate --id <intake-id> (local candidate runtime evidence only)',
     'metrics', 'Common: --project <checkout> --delivery-root <trusted-github-delivery>',
     'Stages: --stage candidate|staging|replay. Staging needs --integration-ref <ref> [--candidate <approved-ref>].',
   ] };
@@ -22,6 +23,11 @@ async function main() {
   const target = plan(ctx, values);
   if (command === 'plan') return { ...target.selection, ...target.lineage, id: target.id, stage: target.stage,
     gates: target.gates.map(g => g.id), changed: target.changed };
+  if (command === 'gate') {
+    if (target.stage !== 'candidate') throw new Error('delivery requires the candidate stage');
+    const gate = ctx.api.runtimeGate(target.deliveryInput);
+    return { ...gate, scope: 'local-runtime-only', result: gate.decision === 'ready' ? 'pass' : 'blocked' };
+  }
   const runner = await import('./factory/runner.mjs');
   if (command === 'run') return runner.execute(ctx, target);
   if (command === 'review') return runner.review(ctx, target, values.decision);

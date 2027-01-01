@@ -16,6 +16,18 @@ private transcripts, or local memory history. Agent Hub itself supports Windows
 x64 (`win-x64`) as its only host and operator platform. Its reusable skills may
 still help build software for other operating systems and CPU architectures.
 
+## Local software factory
+
+Projects opt in with `verification/factory.json`. Follow the
+[acceptance and QA workflow](skills/codex-dynamic-workflows/references/software-factory.md)
+to run a trusted checkout. Use `node scripts/software-factory.mjs --help` for the
+commands and `gate --id <intake-id>` to check the current candidate with
+GitHub Delivery. This local runtime decision carries no publication authority.
+Until a compatible managed release is available, pass the trusted upstream
+checkout with `--delivery-root`. For the cross-repository integration test, set
+`FACTORY_DELIVERY_ROOT` to that directory and run
+`node --test tests/factory/delivery-integration.test.mjs`.
+
 ## Layout
 
 | Path | Purpose |

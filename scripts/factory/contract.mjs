@@ -76,7 +76,8 @@ export function approveReview(brief, request, review) {
   if (review.result !== 'pass' || !Array.isArray(review.checks)) throw new Error('incomplete decision');
   const pending = new Set(brief.criteria.map(key));
   for (const check of review.checks) {
-    if (check.result !== 'pass' || !present(check.observed) || !pending.delete(key(check))) throw new Error('invalid QA check');
+    if (!identifier(check.feature) || !identifier(check.id) || check.result !== 'pass' ||
+        !present(check.observed) || !pending.delete(key(check))) throw new Error('invalid QA check');
   }
   if (pending.size) throw new Error('missing QA checks');
   return 'pass';

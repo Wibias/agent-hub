@@ -87,6 +87,7 @@ test('frozen intake, real CLI transport, fresh approval, delivery, staging, regr
   const gate = () => api.runtimeGate({ repository, root, headSha,
     files: [{ path: 'verification/factory.json' }], policies: [null, policy] });
   assert.equal(gate().decision, 'blocked');
+  assert.equal(cli(2, 'gate', '--id', id).decision, 'blocked');
   assert.equal(cli(0, 'plan', '--id', id).risk, 'high');
   const run = cli(2, 'run', '--id', id);
   assert.equal(run.phase, 'awaiting-review', JSON.stringify(run));
@@ -99,6 +100,8 @@ test('frozen intake, real CLI transport, fresh approval, delivery, staging, regr
   assert.equal(cli(0, 'review', '--id', id, '--decision', decision).result, 'pass');
   assert.equal(cli(0, 'status', '--id', id).phase, 'verified');
   assert.equal(gate().decision, 'ready');
+  assert.equal(cli(0, 'gate', '--id', id).approvedRun, run.run_id);
+  assert.match(cli(2, 'gate', '--id', id, '--stage', 'replay').reason, /candidate/);
   assert.match(cli(2, 'plan', '--id', id, '--stage', 'staging', '--integration-ref', base).reason, /integration/);
   const rehearsal = cli(2, 'run', ...staging);
   assert.equal(rehearsal.phase, 'awaiting-review');
@@ -116,6 +119,7 @@ test('frozen intake, real CLI transport, fresh approval, delivery, staging, regr
   save(receipt, { ...load(receipt), feature: 'other' });
   assert.equal(gate().decision, 'blocked');
   assert.equal(cli(2, 'status', '--id', id).result, 'blocked');
+  assert.equal(cli(2, 'gate', '--id', id).decision, 'blocked');
   assert.match(cli(2, 'plan', ...staging).reason, /candidate/);
   write('demo.txt', '41');
   assert.match(cli(2, 'plan', '--id', id).reason, /clean/);
