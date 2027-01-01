@@ -40,16 +40,23 @@ export function commands(ctx, target, run, attempt) {
     const file = join(attempt, id + '.log');
     const fd = openSync(file, 'wx', 0o600);
     const started = Date.now();
-    let result;
+    let result, diagnostics;
     try {
+      if (id === 'inspect') diagnostics = openSync(join(attempt, 'inspect.stderr.log'), 'wx', 0o600);
       // The project owns supervision and teardown. No shell, eval or process-tree cleanup.
       const env = { ...process.env };
       // A child inheriting this marker silently skips all files and exits zero.
       delete env.NODE_TEST_CONTEXT;
-      result = spawnSync(process.execPath, args, { cwd: ctx.project, env, windowsHide: true, stdio: ['ignore', fd, fd] });
+      result = spawnSync(process.execPath, args, {
+        cwd: ctx.project, env, windowsHide: true, stdio: ['ignore', fd, diagnostics ?? fd],
+      });
       if (id === 'launch') launched = !result.error && !result.signal && result.status === 0;
     } finally {
-      closeSync(fd);
+      try {
+        closeSync(fd);
+      } finally {
+        if (diagnostics !== undefined) closeSync(diagnostics);
+      }
     }
     let log, readError;
     try {

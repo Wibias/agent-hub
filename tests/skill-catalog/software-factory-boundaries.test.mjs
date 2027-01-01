@@ -46,6 +46,8 @@ function controls(t, scenario) {
       if (scenario.launchBytes) writeFileSync(1, Buffer.alloc(scenario.launchBytes, 120));
     }
     if (command === 'inspect') {
+      console.error('Waiting for released port');
+      if (scenario.malformed) console.log('Invalid JSON');
       console.log(JSON.stringify({ command, session: JSON.parse(readFileSync('session.json')) }));
     }
     if (command === 'cleanup') {
@@ -56,7 +58,7 @@ function controls(t, scenario) {
   const run = { repository, head_sha: headSha, stage: 'candidate', run_id: 'our-run', gates: [] };
   const selection = { surface: 'cli', features: { demo: ['value'] } };
   const driver = commands({ project }, { rootPath, entry, selection }, run, parent);
-  return { driver, gates: run.gates, cleaned: join(project, 'cleaned') };
+  return { driver, gates: run.gates, cleaned: join(project, 'cleaned'), diagnostics: join(parent, 'inspect.stderr.log') };
 }
 
 for (const [scenario, gate, verdict] of [
@@ -82,12 +84,13 @@ test('owned launches always clean up, including a rejected launch log', t => {
     [{ launchBytes: limit, inspect: 1, doctor: 2 }, 'pass', /doctor/],
     [{ launchBytes: limit + 1, inspect: 1 }, 'blocked', /launch\.log/],
   ]) {
-    const { driver, gates, cleaned } = controls(t, scenario);
+    const { driver, gates, cleaned, diagnostics } = controls(t, scenario);
     assert.throws(driver.browser, { verdict: 'blocked', message: failure });
     assert.deepEqual(JSON.parse(readFileSync(cleaned)), { runId: 'our-run', stage: 'candidate' });
     assert.equal(gates.find(row => row.id === 'launch').result, launch);
     assert.equal(gates.filter(row => row.id === 'cleanup' && row.result === 'pass').length, 1);
     assert.equal(gates.some(row => row.id === 'inspect'), scenario.launch === 1);
+    if (scenario.launch === 1) assert.match(readFileSync(diagnostics, 'utf8'), /Waiting for released port/);
     assert.equal(gates.some(row => row.id === 'doctor'), launch === 'pass');
     assert.ok(!gates.some(row => ['drive', 'seal-demo'].includes(row.id)));
   }
@@ -101,7 +104,8 @@ test('a failed partial cleanup retains both launch and cleanup diagnostics', t =
 
 test('failed launch cannot clean a foreign or unconfirmed session', t => {
   for (const scenario of [{ session: { runId: 'other' } }, { session: { stage: 'replay' } },
-    { session: { headSha: 'b'.repeat(40) } }, { session: { repository: 'other/project' } }, { inspect: 1 }]) {
+    { session: { headSha: 'b'.repeat(40) } }, { session: { repository: 'other/project' } },
+    { malformed: true }, { inspect: 1 }]) {
     const { driver, cleaned } = controls(t, { ...scenario, launch: 1 });
     assert.throws(driver.browser, { verdict: 'blocked', message: /launch/ });
     assert.equal(existsSync(cleaned), false);
