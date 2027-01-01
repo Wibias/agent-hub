@@ -131,7 +131,6 @@ test('skipped Node tests block proof while a failing assertion fails the quality
   }
 });
 
-// Model a clean worktree with a fixed commit tree. Never create a checkout or write to Git.
 function planning(t) {
   const { parent, project, write } = fixture(t);
   const root = join(parent, 'evidence');
