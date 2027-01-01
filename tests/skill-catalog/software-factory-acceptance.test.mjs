@@ -48,7 +48,6 @@ test('bounded QA acceptance admits only the two complete permutations with match
         }
         total++;
         if (passed) accepted++;
-        // Independent finite oracle. Only rows 0 and 1 are valid task permutations.
         if (passed !== (mask === 0 && index < 2)) mismatches.push({ stage, mask, index, checks });
       }
     }
