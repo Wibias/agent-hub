@@ -178,6 +178,10 @@ test('planning rejects an ignored local test absent from HEAD, including an inhe
   assert.equal(plan(ctx, { id }).gates.length, 1);
   ctx.api.readProjectPolicy = sha => sha === base ? { ...policy, quality: [extra] } : policy;
   assert.throws(() => plan(ctx, { id }), /receipt\.test\.mjs/);
+  const npmGate = { id: 'check-npm', kind: 'npm', script: 'qa', blocking: true };
+  write('package.json', JSON.stringify({ scripts: { qa: 'node --test' } }));
+  ctx.api.readProjectPolicy = sha => sha === base ? { ...policy, quality: [npmGate] } : policy;
+  assert.throws(() => plan(ctx, { id }), /tracked file.*package\.json/);
   policy.quality = [extra];
   ctx.api.readProjectPolicy = sha => sha === base ? null : policy;
   const next = freeze();

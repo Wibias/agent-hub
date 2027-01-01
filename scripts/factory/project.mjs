@@ -130,11 +130,22 @@ export function plan(ctx, opts) {
   const rootPath = resolve(entry, '../..');
   const tests = gates.flatMap(gate => gate.kind === 'node-test' ? gate.files : []);
   const inputs = new Set([policy.verifier, relative(project, join(rootPath, 'SKILL.md')).replaceAll('\\', '/'), ...tests]);
+  const npmGates = gates.filter(gate => gate.kind === 'npm');
+  if (npmGates.length) inputs.add('package.json');
   for (const file of inputs) {
     const path = join(project, file);
     const row = git(project, 'ls-tree', headSha, '--', file);
     if (!/^100(?:644|755) blob /.test(row) || !lstatSync(path, { throwIfNoEntry: false })?.isFile() ||
         relative(path, realpathSync.native(path))) throw new Error('ordinary tracked file required: ' + file);
+  }
+  if (npmGates.length) {
+    const manifest = load(join(project, 'package.json'));
+    const committed = JSON.parse(git(project, 'show', headSha + ':package.json'));
+    if (digest(manifest) !== digest(committed)) throw new Error('package.json differs from HEAD');
+    for (const { script } of npmGates) {
+      const command = manifest?.scripts?.[script];
+      if (typeof command !== 'string' || !command.trim()) throw new Error('missing npm script: ' + script);
+    }
   }
   const candidateRef = opts.candidate ?? headSha;
   const lineage = stage === 'staging' ? approvedCandidate(ctx, data, id, candidateRef, headSha) : {};

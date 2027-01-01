@@ -15,7 +15,8 @@ const verifier = '.agents/skills/verify-demo/scripts/control.mjs';
 const request = { repository, objective: 'Check the demo', author: 'intake', implementer: 'builder',
   criteria: [{ feature: 'demo', id: 'value', action: 'read fixture', expected: '42' }] };
 const policy = { version: 1, repository, surface: 'cli', verifier, features: { demo: ['value'] },
-  quality: [{ id: 'fixture', kind: 'node-test', files: ['tests/demo.test.mjs'], blocking: true }],
+  quality: [{ id: 'fixture', kind: 'node-test', files: ['tests/demo.test.mjs'], blocking: true },
+    { id: 'check-npm', kind: 'npm', script: 'qa', blocking: true }],
   rules: [], exemptPrefixes: ['docs/'], fallback: ['demo'], rollback: 'Hold the fixture' };
 
 function fixture(t) {
@@ -81,6 +82,18 @@ function fixture(t) {
     }
   `);
   save(join(project, 'verification/factory.json'), policy);
+  const manifest = JSON.stringify({ scripts: { qa: 'node --test tests/demo.test.mjs' } });
+  write('.gitignore', '/package.json\n');
+  write('package.json', manifest);
+  commit();
+  assert.match(cli(2, 'plan', '--id', id).reason, /tracked file.*package\.json/);
+  write('.gitignore', '');
+  for (const qa of [undefined, '  ']) {
+    write('package.json', JSON.stringify({ scripts: { qa } }));
+    commit();
+    assert.match(cli(2, 'plan', '--id', id).reason, /npm script.*qa/);
+  }
+  write('package.json', manifest);
   const headSha = commit();
   return { parent, project, cli, cliAt, base, headSha, root, id, write, commit, env };
 }
@@ -106,6 +119,7 @@ test('frozen intake, real CLI transport, fresh approval, delivery, staging, regr
   const run = cli(2, 'run', '--id', id);
   delete env.FIXTURE_LOG_BYTES;
   assert.equal(run.phase, 'awaiting-review', JSON.stringify(run));
+  assert.equal(run.gates.find(g => g.id === 'quality-check-npm').result, 'pass');
   assert.equal(gate().decision, 'blocked');
   const staging = ['--id', id, '--stage', 'staging', '--integration-ref', headSha];
   assert.match(cli(2, 'plan', ...staging).reason, /candidate/);
