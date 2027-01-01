@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { connect, intake, plan } from './factory/project.mjs';
+import { connect, current, intake, plan } from './factory/project.mjs';
 
 async function main() {
   const string = { type: 'string' };
@@ -26,6 +26,9 @@ async function main() {
   if (command === 'gate') {
     if (target.stage !== 'candidate') throw new Error('delivery requires the candidate stage');
     const gate = ctx.api.runtimeGate(target.deliveryInput);
+    if (gate.decision === 'ready' && current(ctx.project) !== target.selection.headSha) {
+      throw new Error('stale candidate checkout');
+    }
     return { ...gate, scope: 'local-runtime-only', result: gate.decision === 'ready' ? 'pass' : 'blocked' };
   }
   const runner = await import('./factory/runner.mjs');

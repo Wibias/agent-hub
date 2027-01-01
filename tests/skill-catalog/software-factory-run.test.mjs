@@ -220,24 +220,43 @@ for (const stage of ['candidate', 'staging']) {
   }
 }
 
+function failRename(t, step, operation) {
+  const rename = fs.renameSync;
+  let calls = 0;
+  const mock = t.mock.method(fs, 'renameSync', (...args) => {
+    if (++calls === step) throw new Error('simulated sharing violation');
+    return rename(...args);
+  });
+  syncBuiltinESMExports();
+  try {
+    assert.throws(operation, /sharing violation/);
+  } finally {
+    mock.mock.restore();
+    syncBuiltinESMExports();
+  }
+}
+
+for (const step of [2, 3, 4]) {
+  test('an interrupted rejection cannot be replaced by a pass after rename failure ' + step, t => {
+    const { ctx, target } = setup(t);
+    const run = execute(ctx, target, fixture);
+    const approval = verdict(target, run);
+    const rejection = join(target.dir, 'reject.json');
+    save(rejection, { ...load(approval), result: 'fail', reason: 'Wrong behavior' });
+    failRename(t, step, () => review(ctx, target, rejection));
+    assert.throws(() => review(ctx, target, approval), /decision|archive/);
+    assert.deepEqual(load(join(target.dir, 'attempts', run.run_id, 'decision.json')), load(rejection));
+    if (step === 4) assert.throws(() => status(ctx, target), /archive/);
+    assert.equal(execute(ctx, target, fixture).attempt, 2);
+  });
+}
+
 for (const step of [1, 2, 3, 4]) {
   test('retry is either uncommitted or invalidates approval after startup rename ' + step + ' fails', t => {
     const { ctx, target } = setup(t);
     const run = execute(ctx, target, fixture);
     review(ctx, target, verdict(target, run));
-    const rename = fs.renameSync;
-    let calls = 0;
-    const mock = t.mock.method(fs, 'renameSync', (...args) => {
-      if (++calls === step) throw new Error('simulated sharing violation');
-      return rename(...args);
-    });
-    syncBuiltinESMExports();
-    try {
-      assert.throws(() => execute(ctx, target, unavailable), /sharing violation/);
-    } finally {
-      mock.mock.restore();
-      syncBuiltinESMExports();
-    }
+    failRename(t, step, () => execute(ctx, target, unavailable));
     assert.equal(status(ctx, target).result, step === 1 ? 'pass' : 'blocked');
     assert.equal(metrics(ctx).count, 1);
     assert.equal(execute(ctx, target, fixture).attempt, 2);

@@ -125,6 +125,9 @@ function verify(ctx, target, run, dir) {
 function loadActive(target) {
   const run = readAttempt(active(target), target.dir);
   if (!sameTarget(run, target)) throw new Error('wrong intake, stage or HEAD');
+  if (run.phase !== 'running' && digest(load(join(archive(target, run.run_id), 'run.json'))) !== digest(run)) {
+    throw new Error('active attempt conflicts with archive');
+  }
   return run;
 }
 
@@ -195,8 +198,13 @@ export function review(ctx, target, file) {
     const decision = load(file);
     const verdict = recheck(ctx, target, run, decision);
     const dir = archive(target, run.run_id);
-    save(join(dir, 'decision.json'), decision);
+    const recorded = join(dir, 'decision.json');
     run.review_sha256 = digest(decision);
+    if (existsSync(recorded)) {
+      if (digest(load(recorded)) !== run.review_sha256) throw new Error('QA decision already recorded');
+    } else {
+      save(recorded, decision);
+    }
     run.reviewer = decision.reviewer;
     if (verdict !== 'pass') return stop(target, run, { message: decision.reason, verdict });
     for (const name of Object.keys(target.selection.features)) {

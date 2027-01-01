@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from '../../lib/spawn.mjs';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -39,12 +39,13 @@ function fixture(t) {
   save(join(parent, 'policy.json'), policy);
   const root = join(parent, 'evidence');
   const env = { ...process.env, GD_RUNTIME_EVIDENCE_ROOT: root };
-  const cli = (exit, ...args) => {
+  const cliAt = (source, exit, ...args) => {
     const child = spawnSync(process.execPath, [join(hub, 'scripts/software-factory.mjs'), ...args,
-      '--project', project, '--delivery-root', delivery], { env, encoding: 'utf8', windowsHide: true });
+      '--project', project, '--delivery-root', source], { env, encoding: 'utf8', windowsHide: true });
     assert.equal(child.status, exit, child.stderr || child.stdout);
     return JSON.parse(child.stdout || child.stderr);
   };
+  const cli = (...args) => cliAt(delivery, ...args);
   const { id } = cli(0, 'intake', '--request', join(parent, 'request.json'), '--policy', join(parent, 'policy.json'));
   write('tests/demo.test.mjs', "import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs'; assert.equal(readFileSync('demo.txt','utf8'),'42');");
   const owner = '.agents/skills/verify-demo/';
@@ -78,11 +79,11 @@ function fixture(t) {
   `);
   save(join(project, 'verification/factory.json'), policy);
   const headSha = commit();
-  return { parent, project, cli, base, headSha, root, id, write, commit };
+  return { parent, project, cli, cliAt, base, headSha, root, id, write, commit };
 }
 
 test('frozen intake, real CLI transport, fresh approval, delivery, staging, regression and stale proof', async t => {
-  const { parent, project, cli, base, headSha, root, id, write, commit } = fixture(t);
+  const { parent, project, cli, cliAt, base, headSha, root, id, write, commit } = fixture(t);
   const api = await import(pathToFileURL(join(delivery, 'scripts/lib/runtime-gate.mjs')));
   const gate = () => api.runtimeGate({ repository, root, baseSha: base, headSha,
     files: [{ path: 'verification/factory.json' }], policies: [null, policy] });
@@ -108,6 +109,23 @@ test('frozen intake, real CLI transport, fresh approval, delivery, staging, regr
   save(active, saved);
   assert.equal(gate().decision, 'ready');
   assert.equal(cli(0, 'gate', '--id', id).approvedRun, run.run_id);
+  const moving = join(parent, 'moving');
+  const marker = join(project, 'changed-after-proof');
+  mkdirSync(join(moving, 'scripts/lib'), { recursive: true });
+  for (const script of ['lib/runtime-gate.mjs', 'lib/branch-review-input.mjs', 'runtime-verification-receipt.mjs']) {
+    const source = JSON.stringify(pathToFileURL(join(delivery, 'scripts', script)).href);
+    const wrap = script === 'lib/runtime-gate.mjs' ? `
+      import { runtimeGate as evaluate } from ${source};
+      import { writeFileSync } from 'node:fs';
+      export function runtimeGate(input) {
+        const answer = evaluate(input);
+        if (answer.decision === 'ready') writeFileSync(${JSON.stringify(marker)}, 'changed');
+        return answer;
+      }` : '';
+    writeFileSync(join(moving, 'scripts', script), `export * from ${source};\n${wrap}`);
+  }
+  assert.match(cliAt(moving, 2, 'gate', '--id', id).reason, /clean committed HEAD/);
+  unlinkSync(marker);
   assert.match(cli(2, 'gate', '--id', id, '--stage', 'replay').reason, /candidate/);
   assert.match(cli(2, 'plan', '--id', id, '--stage', 'staging', '--integration-ref', base).reason, /integration/);
   const rehearsal = cli(2, 'run', ...staging);
