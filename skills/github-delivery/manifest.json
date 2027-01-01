@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "kind": "github-delivery/distribution-manifest",
   "name": "github-delivery",
-  "version": "1.14.8",
-  "sourceCommit": "c23ff999f8fd925d944f002aa3d9bc674b97a864",
+  "version": "1.15.0",
+  "sourceCommit": "8ec5a7b374309af0a1eedfe4db7be8b8945f6d5e",
   "files": [
     {
       "path": "CHANGELOG.md",
-      "bytes": 115550,
+      "bytes": 116564,
       "mode": "0644",
-      "sha256": "04d2cd812c986637f75bf2e801284f7db5920a6a3256156991dc279d91eae938"
+      "sha256": "098a88c68167c64c3c9206ad9f8c7548d2ebf7a504137d09456d2060dc15c8fe"
     },
     {
       "path": "INSTALL.md",
@@ -39,7 +39,7 @@
       "path": "SKILL.md",
       "bytes": 13392,
       "mode": "0644",
-      "sha256": "b6320e6f4ec6c9449af26d436da388217305a42831d5f501a5055103c68d403a"
+      "sha256": "11d30e6a1fa2f8dadae30a9d48523031785164e163c6cc246247c647607e1069"
     },
     {
       "path": "agents/comment-inspector.md",
@@ -375,7 +375,7 @@
       "path": "package.json",
       "bytes": 3732,
       "mode": "0644",
-      "sha256": "4a49e62cd0ff8097ca4f8d68653b967e4fd3de87be4c442d3110266a612a8dfd"
+      "sha256": "63cdbcc6795d530b2cd801280046f48d51f98a839ca4a3f0088035fcf4f51fe3"
     },
     {
       "path": "references/agent-brief.md",
@@ -487,9 +487,9 @@
     },
     {
       "path": "references/create-pr-from-local-work.md",
-      "bytes": 21632,
+      "bytes": 21783,
       "mode": "0644",
-      "sha256": "762eff7bab9466b8f96b7d40d601ae092d19ee058a42cfc00ec33c8eea9eaa9c"
+      "sha256": "cbd5963a02c68c9bb5bc2a7f81f15f0a429aa06ef06a0479b78c8eff9283d816"
     },
     {
       "path": "references/design-quality.md",
@@ -505,15 +505,15 @@
     },
     {
       "path": "references/fix-pr-bots.md",
-      "bytes": 12816,
+      "bytes": 13482,
       "mode": "0644",
-      "sha256": "86d55834aae4b750fa32ee92e06c7bfae9e29c59bf7f0edaa30d0533dc619271"
+      "sha256": "c8f525938d479d40518e22dc55646848fca8a5b644bb38869abaf98d6b8e1e3a"
     },
     {
       "path": "references/full-review-pr.md",
-      "bytes": 28705,
+      "bytes": 28856,
       "mode": "0644",
-      "sha256": "33c92ab2dd842c19ac8f20d376afc49bf108adc49df5a85488821824aa49a6ed"
+      "sha256": "45b2414c3cbf59c39a028a750d082b36be1b2cb2db5325f6cf2df39444da77ca"
     },
     {
       "path": "references/gate-helpers.md",
@@ -541,9 +541,9 @@
     },
     {
       "path": "references/merge-pr.md",
-      "bytes": 11690,
+      "bytes": 11841,
       "mode": "0644",
-      "sha256": "07d2091cec720b2fcfb3514c84f14999dbad1e8f4d93c06a186a1dd6027afa49"
+      "sha256": "571874e22ddc022343da7325a1cf15d2ab990505aaf35cdfef0efcf0dcd6d7de"
     },
     {
       "path": "references/merge-stack.md",
@@ -595,9 +595,9 @@
     },
     {
       "path": "references/overtake-pr.md",
-      "bytes": 5116,
+      "bytes": 5445,
       "mode": "0644",
-      "sha256": "fc2f223ff4fc2a9d40dd24bad519304692b46c879220f14d63adecddf66f320c"
+      "sha256": "6d64b9ede0638646ee7d6abc8af4b65ac804aa23dfb093c4e354b45b68ce1f34"
     },
     {
       "path": "references/policy-kernel.md",
@@ -655,9 +655,9 @@
     },
     {
       "path": "references/policy/runtime-verification.md",
-      "bytes": 2158,
+      "bytes": 4247,
       "mode": "0644",
-      "sha256": "1e5667520479065ebe6dfadbf5b455e8b6d47c210e8db90767c8907f1282b7f0"
+      "sha256": "d9b7e52f4d86e8af68a403ae6fef28d07ee9ace74c75412f61f2584901f294e2"
     },
     {
       "path": "references/policy/stacks.md",
@@ -673,9 +673,9 @@
     },
     {
       "path": "references/prepare-and-merge-pr.md",
-      "bytes": 4396,
+      "bytes": 4547,
       "mode": "0644",
-      "sha256": "bef261eaa866aeaf2856150ed47eddf480c9eebf78d6230898cd23e7fef352cc"
+      "sha256": "03545f25aafd92af06e4eba4a9a04eb324ccd416e829960bde3b9dbced55349e"
     },
     {
       "path": "references/prose-quality.md",
@@ -685,9 +685,9 @@
     },
     {
       "path": "references/re-review-pr.md",
-      "bytes": 7981,
+      "bytes": 8132,
       "mode": "0644",
-      "sha256": "dac39a17ad1b88000ce8261626dcbad463bea49001f34165627d86e70344ea1c"
+      "sha256": "bfd2474deeb28a228d8accef5d44343325dc3f423a1e4d3318de9019f1052366"
     },
     {
       "path": "references/refactor-contract-card.md",
@@ -811,9 +811,9 @@
     },
     {
       "path": "references/security-review.md",
-      "bytes": 24347,
+      "bytes": 24713,
       "mode": "0644",
-      "sha256": "b42281e15345ca0faac0416283730958d79a54ea528d35ca854ec41c1d6fea12"
+      "sha256": "bdc858bc917415c0e7d7c1741600e99967b63becb68a074cf1dac572ac23ef78"
     },
     {
       "path": "references/semantic-propagation-review.md",
@@ -853,9 +853,9 @@
     },
     {
       "path": "references/stacked-prs.md",
-      "bytes": 15891,
+      "bytes": 16116,
       "mode": "0644",
-      "sha256": "8a29b2f852e5369d97386e2e8d3b4aacc139f610292d2893359fed4c6c012d08"
+      "sha256": "02835af94e359d2d8ff3fc2f466a138a3e40083b327013b96261470240d62867"
     },
     {
       "path": "references/status.md",
@@ -907,15 +907,15 @@
     },
     {
       "path": "references/watch-pr.md",
-      "bytes": 12559,
+      "bytes": 13119,
       "mode": "0644",
-      "sha256": "91b7b403112469264a3d3db7caa1eccc2baefede24acae49ca2f402169ccb575"
+      "sha256": "4e294e6cc0be237953a5ef349d56c5857f87cb3931910e54843823b81aa055fe"
     },
     {
       "path": "references/work-item-delivery.md",
-      "bytes": 4273,
+      "bytes": 4424,
       "mode": "0644",
-      "sha256": "cec294564c7c5cc82fa1ace09d59f1fc562cc0504e6a79827f2b49005a20a14c"
+      "sha256": "0d871dd40a807797a39931fa49c513a1e43b21bbeb0f85ea4bd53e9d16279f29"
     },
     {
       "path": "scripts/actions-ship-gate-snapshot.mjs",
@@ -1285,9 +1285,9 @@
     },
     {
       "path": "scripts/lib/branch-review-input.mjs",
-      "bytes": 5191,
+      "bytes": 5300,
       "mode": "0755",
-      "sha256": "59231f68d0b10107493de63e4c6aa3195fe3880a22d11a6dbe2bf20177590167"
+      "sha256": "b8e302b5fca68a4dabf2d710a3b492fc880c3bc768e068a23d8d19a4cfaa8811"
     },
     {
       "path": "scripts/lib/capability-inventory.mjs",
@@ -1405,9 +1405,9 @@
     },
     {
       "path": "scripts/lib/delivery-workflow-controller.mjs",
-      "bytes": 25803,
+      "bytes": 25999,
       "mode": "0755",
-      "sha256": "d77a72639cc0b0c84dee8cfcb1e652fd8397e6d211f9413a7ba32ec812b2dcc8"
+      "sha256": "a6ef40b06bb066b02842cf82f8fc5e283ea34de037e51bb0b46ac12faaac5470"
     },
     {
       "path": "scripts/lib/delivery-workflow-profiles.mjs",
@@ -1873,9 +1873,9 @@
     },
     {
       "path": "scripts/lib/review-scope.mjs",
-      "bytes": 20260,
+      "bytes": 20553,
       "mode": "0755",
-      "sha256": "56be6fd3f85c34763de4993c52c19aa50172b4738f5fd6c3ed5937bcffd31640"
+      "sha256": "71ad7c28ba8088d52e5c6f74a781e28d8ae153d7fbb089746970723eefb23ac7"
     },
     {
       "path": "scripts/lib/review-verdict-completion.mjs",
@@ -1926,6 +1926,12 @@
       "sha256": "12d591d823f2b4cdba3776479016f6211e885b7c7abe163ff0adfcf28f1353fb"
     },
     {
+      "path": "scripts/lib/runtime-gate.mjs",
+      "bytes": 13273,
+      "mode": "0755",
+      "sha256": "a6128bf621d9fe22fe23b2f30cb1b0e37198a104320224a65a79a61460c72222"
+    },
+    {
       "path": "scripts/lib/ship-gate-failure.mjs",
       "bytes": 2736,
       "mode": "0755",
@@ -1933,9 +1939,9 @@
     },
     {
       "path": "scripts/lib/ship-gate-policy.mjs",
-      "bytes": 8776,
+      "bytes": 9338,
       "mode": "0755",
-      "sha256": "4787198afd1b4e16a45f42162e728cd75209f28ff01a4cfd74ea11f899d191e1"
+      "sha256": "d92a1a0e7d845306b286551a71881c6099412d25eec38b398c9af8d74e51f2b6"
     },
     {
       "path": "scripts/lib/skill-admission.mjs",
@@ -1951,9 +1957,9 @@
     },
     {
       "path": "scripts/lib/skill-router.mjs",
-      "bytes": 20920,
+      "bytes": 22967,
       "mode": "0755",
-      "sha256": "c57d10fba50ff38b3486d0ec019adfda23d11b4a88d416a805de15a63c0fd165"
+      "sha256": "b5bde36b110b71aea07305da2801758a6082ca85cb17ab4f01d148f657c87db6"
     },
     {
       "path": "scripts/lib/snapshot-capture-payload.mjs",
@@ -2197,9 +2203,9 @@
     },
     {
       "path": "scripts/pre-open-gate.mjs",
-      "bytes": 19452,
+      "bytes": 20143,
       "mode": "0755",
-      "sha256": "0aa75c2bacd3c699502ed99d9c523e14ae682466559f54f742576751bda7f240"
+      "sha256": "cedab02c5b0b85c17b09066fee6e62d2314685248ed2a90b7e8bb3c3dea6226e"
     },
     {
       "path": "scripts/pre-open-review-evidence.mjs",
@@ -2281,9 +2287,9 @@
     },
     {
       "path": "scripts/runtime-verification-receipt.mjs",
-      "bytes": 4153,
+      "bytes": 7439,
       "mode": "0755",
-      "sha256": "6cc3086563b9bf6c6a41a2a8e8edafa87be965fbff13f4fbfd0f5da50caab750"
+      "sha256": "7eed26474dab739c19d8f84de08de543526cf0ae3a77fabfabdd8d822d313754"
     },
     {
       "path": "scripts/security-scope.mjs",
@@ -2293,9 +2299,9 @@
     },
     {
       "path": "scripts/ship-gate-snapshot.mjs",
-      "bytes": 33443,
+      "bytes": 34195,
       "mode": "0755",
-      "sha256": "99769c06652672278c9c4b7cb0a7bf3d2a0ecad6edee4772c10b2a70f0425147"
+      "sha256": "5fd41624fae94872056b7b8d74641fed6bbc8d64977e1c3f507f67fd00bb49c9"
     },
     {
       "path": "scripts/ship-gate.mjs",
@@ -2443,15 +2449,15 @@
     },
     {
       "path": "tests/evals/regression-cases.jsonl",
-      "bytes": 42725,
+      "bytes": 47271,
       "mode": "0644",
-      "sha256": "9276c8efca8ceeeb6fbefcbe3887cbdea571ca0d76e215a19948f210b70f261e"
+      "sha256": "b617cb3ec07659b2f16b8b7811b30c0b478910bd58755541e3e4bbd7aa4a8c05"
     },
     {
       "path": "tests/evals/regression-lock.json",
-      "bytes": 8946,
+      "bytes": 9751,
       "mode": "0644",
-      "sha256": "8e8b0e47e64bbb83ede8e2d07f64897c8242b62fbe263cc0c3df4956bbdc6b91"
+      "sha256": "6c7c8e62bfec17f97c5eff5c9898f5c69d65149749fb49600e04321d6b13750f"
     },
     {
       "path": "tests/evals/routing-cases.jsonl",
