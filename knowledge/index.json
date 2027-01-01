@@ -660,7 +660,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "1c205c37f15d1d9637b7bdb57e2a6a07c7451085217dfc89cbb3d40602b1c49f"
+      "contentHash": "86957a551fe8e730e7d42dd7bc9d66e9f8c17cfe8867bc8e9e5e8d04c418369e"
     },
     {
       "id": "agents/read-github",
@@ -1004,7 +1004,7 @@
       ],
       "status": "active",
       "canonicalId": null,
-      "contentHash": "80c8498169c880e34b371065b893e6d8d21af000e4adb504de94f68fa90f09c7"
+      "contentHash": "a35b229fe8fcdbc820f918ba2951060d70b56afbd8a3117368c4e7f680c6de0e"
     },
     {
       "id": "agents/video-production",

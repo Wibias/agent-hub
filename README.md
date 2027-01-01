@@ -26,7 +26,9 @@ GitHub Delivery. This local runtime decision carries no publication authority.
 Until a compatible managed release is available, pass the trusted upstream
 checkout with `--delivery-root`. For the cross-repository integration test, set
 `FACTORY_DELIVERY_ROOT` to that directory and run
-`node --test tests/factory/delivery-integration.test.mjs`.
+`node --test tests/factory/delivery-integration.test.mjs`. The
+[bounded approval check](docs/software-factory-acceptance.md) documents the
+QA decision cases and the mutation used to verify their sensitivity.
 
 ## Layout
 

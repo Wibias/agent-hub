@@ -2,5 +2,9 @@
   {
     "id": "R1",
     "sha256": "a453a22d4277b01c1abd971c1239d5e3b2d74686d8f68a56fbf7a882d3ccc38d"
+  },
+  {
+    "id": "R2",
+    "sha256": "dc39d32536de65087ba7bb0d8af1223b0b1e69e7fb51fe07cd1309cfc35e5960"
   }
 ]
