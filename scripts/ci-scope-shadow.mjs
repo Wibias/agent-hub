@@ -148,7 +148,7 @@ if (import.meta.main) {
   const [cmd, ...args] = process.argv.slice(2);
   if (cmd === 'report') {
     let payload;
-    try { payload = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')); } catch { /* full */ }
+    try { payload = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8')); } catch { payload = undefined; }
     const report = eventShadow({ event: process.env.GITHUB_EVENT_NAME, payload, head: process.env.GITHUB_SHA });
     console.log(JSON.stringify(report));
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,

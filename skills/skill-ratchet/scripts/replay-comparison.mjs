@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Descriptive only. No model calls, test execution or qualification authority.
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync } from 'node:fs';
 
