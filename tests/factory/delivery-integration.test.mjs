@@ -84,7 +84,7 @@ function fixture(t) {
 test('frozen intake, real CLI transport, fresh approval, delivery, staging, regression and stale proof', async t => {
   const { parent, project, cli, base, headSha, root, id, write, commit } = fixture(t);
   const api = await import(pathToFileURL(join(delivery, 'scripts/lib/runtime-gate.mjs')));
-  const gate = () => api.runtimeGate({ repository, root, headSha,
+  const gate = () => api.runtimeGate({ repository, root, baseSha: base, headSha,
     files: [{ path: 'verification/factory.json' }], policies: [null, policy] });
   assert.equal(gate().decision, 'blocked');
   assert.equal(cli(2, 'gate', '--id', id).decision, 'blocked');

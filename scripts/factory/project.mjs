@@ -1,20 +1,24 @@
 import { execFileSync } from '../../lib/spawn.mjs';
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { buildBrief, checkPolicy, combineChecks, digest } from './contract.mjs';
 
+const maxJsonBytes = 1024 * 1024;
+
 export function load(file) {
   const stat = lstatSync(file);
-  if (!stat.isFile() || stat.size > 1024 * 1024) throw new Error('ordinary bounded JSON required: ' + file);
+  if (!stat.isFile() || stat.size > maxJsonBytes) throw new Error('ordinary bounded JSON required: ' + file);
   return JSON.parse(readFileSync(file, 'utf8'));
 }
 
 export function save(file, value) {
+  const json = JSON.stringify(value, null, 2) + '\n';
+  if (Buffer.byteLength(json) > maxJsonBytes) throw new Error('ordinary bounded JSON required: ' + file);
   mkdirSync(dirname(file), { recursive: true });
   const temp = file + '.' + randomUUID();
-  writeFileSync(temp, JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+  writeFileSync(temp, json, { flag: 'wx', mode: 0o600 });
   renameSync(temp, file);
 }
 
@@ -24,6 +28,12 @@ export function git(project, ...args) {
 }
 
 const rev = (project, ref) => git(project, 'rev-parse', '--verify', '--end-of-options', ref + '^{commit}');
+
+function checkEvidenceRoot(project, root) {
+  const rel = relative(project, root);
+  const outside = isAbsolute(rel) || rel === '..' || rel.startsWith('..' + sep);
+  if (!outside && !rel.startsWith('.git' + sep)) throw new Error('keep evidence outside the candidate tree');
+}
 
 export async function connect(options) {
   const project = realpathSync.native(options.project ?? '.');
@@ -36,10 +46,11 @@ export async function connect(options) {
   const receipts = await import(pathToFileURL(join(scripts, 'runtime-verification-receipt.mjs')).href);
   const diff = await import(pathToFileURL(join(scripts, 'lib/branch-review-input.mjs')).href);
   const root = resolve(api.evidenceRoot(project));
-  const rel = relative(project, root);
-  if (!rel || (!rel.startsWith('..') && !/^[a-z]:/i.test(rel) && !/^\.git[\\/]/.test(rel))) {
-    throw new Error('keep evidence outside the candidate tree');
-  }
+  checkEvidenceRoot(project, root);
+  // A not-yet-created evidence folder can still be below a junction into the checkout.
+  let parent = root;
+  while (dirname(parent) !== parent && !lstatSync(parent, { throwIfNoEntry: false })) parent = dirname(parent);
+  checkEvidenceRoot(project, resolve(realpathSync.native(parent), relative(parent, root)));
   const remote = git(project, 'remote', 'get-url', 'origin');
   const repository = remote.match(/[:/]([^/]+\/[^/]+?)(?:\.git)?$/)?.[1];
   if (!repository) throw new Error('cannot identify origin');
@@ -78,7 +89,7 @@ function approvedCandidate(ctx, intake, id, ref, integration) {
   }
   const policies = [intake.base, sha].map(commit => api.readProjectPolicy(commit, project));
   const files = diff.parseNullDelimitedNameStatus(git(project, 'diff', '--name-status', '-z', '--find-renames', intake.base, sha));
-  const gate = api.runtimeGate({ repository, root, headSha: sha, files, policies, intake: id });
+  const gate = api.runtimeGate({ repository, root, baseSha: intake.base, headSha: sha, files, policies, intake: id });
   if (gate.decision !== 'ready' || !gate.approvedRun) throw new Error('verified candidate required: ' + gate.blockers.join(', '));
   return { candidate_sha: sha, candidate_run_id: gate.approvedRun };
 }
@@ -93,9 +104,13 @@ export function plan(ctx, opts) {
   const headSha = current(project);
   const stage = opts.stage ?? 'candidate';
   if (!['candidate', 'staging', 'replay'].includes(stage)) throw new Error('unknown stage');
-  if (stage === 'staging' && (!opts['integration-ref'] || rev(project, opts['integration-ref']) !== headSha)) {
-    throw new Error('staging needs --integration-ref at the exact local integration HEAD');
+  const integrationRef = opts['integration-ref'];
+  function checkIntegration() {
+    if (!integrationRef || rev(project, integrationRef) !== headSha) {
+      throw new Error('staging needs --integration-ref at the exact local integration HEAD');
+    }
   }
+  if (stage === 'staging') checkIntegration();
   git(project, 'merge-base', '--is-ancestor', stage === 'staging' ? base : source, headSha);
   const policies = [base, headSha].map(sha => api.readProjectPolicy(sha, project));
   const [before, policy] = policies;
@@ -113,13 +128,25 @@ export function plan(ctx, opts) {
   buildBrief(selection, request, 'plan', stage);
   const entry = join(project, policy.verifier);
   const rootPath = resolve(entry, '../..');
-  for (const path of [entry, join(rootPath, 'SKILL.md')]) {
-    const file = relative(project, path).replaceAll('\\', '/');
-    if (!lstatSync(path).isFile() || relative(path, realpathSync.native(path))) throw new Error('ordinary tracked verifier required');
-    git(project, 'ls-files', '--error-unmatch', '--', file);
+  const tests = gates.flatMap(gate => gate.kind === 'node-test' ? gate.files : []);
+  const inputs = new Set([policy.verifier, relative(project, join(rootPath, 'SKILL.md')).replaceAll('\\', '/'), ...tests]);
+  for (const file of inputs) {
+    const path = join(project, file);
+    const row = git(project, 'ls-tree', headSha, '--', file);
+    if (!/^100(?:644|755) blob /.test(row) || !lstatSync(path, { throwIfNoEntry: false })?.isFile() ||
+        relative(path, realpathSync.native(path))) throw new Error('ordinary tracked file required: ' + file);
   }
-  const lineage = stage === 'staging' ? approvedCandidate(ctx, data, id, opts.candidate, headSha) : {};
+  const candidateRef = opts.candidate ?? headSha;
+  const lineage = stage === 'staging' ? approvedCandidate(ctx, data, id, candidateRef, headSha) : {};
+  function checkCandidate() {
+    checkIntegration();
+    const latest = approvedCandidate(ctx, data, id, candidateRef, headSha);
+    if (latest.candidate_sha !== lineage.candidate_sha || latest.candidate_run_id !== lineage.candidate_run_id) {
+      throw new Error('candidate approval changed');
+    }
+  }
   return { id, selection, gates, policy, stage, lineage, request, base, entry, rootPath,
-    deliveryInput: { repository, headSha, files, policies, root, intake: id },
+    checkCandidate: stage === 'staging' ? checkCandidate : undefined,
+    deliveryInput: { repository, baseSha: base, headSha, files, policies, root, intake: id },
     changed: files.length, dir: join(root, headSha, stage) };
 }

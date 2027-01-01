@@ -3,6 +3,7 @@ import { closeSync, existsSync, openSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { load } from './project.mjs';
 
 const validator = fileURLToPath(new URL('../../skills/verification-harness/scripts/validate-verification-skill.mjs', import.meta.url));
 
@@ -38,14 +39,19 @@ export function commands(ctx, target, run, attempt) {
     } finally {
       closeSync(fd);
     }
-    const passed = !result.error && result.status === 0 && (!checkTap || completeTap(readFileSync(file, 'utf8')));
-    run.gates.push({ id, blocking, result: passed ? 'pass' : result.error || result.signal ? 'blocked' : 'fail',
+    const completed = !result.error && !result.signal;
+    const passed = completed && result.status === 0 && (!checkTap || completeTap(readFileSync(file, 'utf8')));
+    // Only a quality check or drive can report an observed failure. Setup and proof errors block.
+    const failed = completed && result.status === 1 && (id === 'drive' || id.startsWith('quality-'));
+    const verdict = passed ? 'pass' : failed ? 'fail' : 'blocked';
+    run.gates.push({ id, blocking, result: verdict,
       exit: result.status, duration_ms: Date.now() - started, log_sha256: fileHash(file) });
     if (blocking && !passed) {
       const error = new Error(id + ' did not pass. See ' + file);
-      error.verdict = run.gates.at(-1).result;
+      error.verdict = verdict;
       throw error;
     }
+    return file;
   }
 
   function quality() {
@@ -59,18 +65,31 @@ export function commands(ctx, target, run, attempt) {
     const names = Object.keys(target.selection.features);
     const control = (id, ...args) => node(id, [target.entry, ...args, '--json']);
     node('structure', [validator, target.rootPath]);
-    control('launch', 'launch', '--stage', run.stage, '--run-id', run.run_id);
+    const owner = ['--stage', run.stage, '--run-id', run.run_id];
+    let launched = false;
     let primary;
     try {
+      control('launch', 'launch', ...owner);
+      launched = true;
       control('doctor', 'doctor');
       control('drive', 'drive', ...names);
     } catch (error) {
       primary = error;
     }
     try {
-      control('cleanup', 'cleanup');
+      // Launch can reject a previous session. Some helpers clean the current session unconditionally.
+      if (!launched) {
+        const { session } = load(control('inspect', 'inspect'));
+        if (!session || session.runId !== run.run_id || session.stage !== run.stage ||
+            (session.headSha !== undefined && session.headSha !== run.head_sha) ||
+            (session.repository !== undefined && session.repository !== run.repository)) {
+          throw new Error('Cleanup skipped: launch ownership unconfirmed');
+        }
+      }
+      control('cleanup', 'cleanup', ...owner);
     } catch (cleanup) {
-      throw new Error([primary?.message, cleanup.message].filter(Boolean).join('\n'));
+      if (!primary) throw cleanup;
+      primary.message += '\n' + cleanup.message;
     }
     if (primary) throw primary;
     for (const feature of names) {

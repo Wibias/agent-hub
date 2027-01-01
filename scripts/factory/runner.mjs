@@ -7,13 +7,38 @@ import { current, load, save } from './project.mjs';
 
 const active = target => join(target.dir, 'run.json');
 const archive = (target, id) => join(target.dir, 'attempts', id);
-const sameTarget = (run, target) => run.head_sha === target.selection.headSha &&
-  run.stage === target.stage && run.repository === target.selection.repository && run.intake === target.id &&
+const sameIntake = (run, target) => run.head_sha === target.selection.headSha &&
+  run.stage === target.stage && run.repository === target.selection.repository && run.intake === target.id;
+const sameTarget = (run, target) => sameIntake(run, target) &&
   run.candidate_sha === target.lineage?.candidate_sha && run.candidate_run_id === target.lineage?.candidate_run_id;
 
+function* archivedRuns(dir) {
+  const folder = join(dir, 'attempts');
+  if (!existsSync(folder)) return;
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
+    if (entry.isDirectory()) yield load(join(folder, entry.name, 'run.json'));
+  }
+}
+
+// Replacing an approval invalidates staging proof, but does not renew the intake's budget.
+function nextAttempt(target) {
+  let used = 0;
+  for (const run of archivedRuns(target.dir)) {
+    if (sameIntake(run, target)) used++;
+  }
+  return used + 1;
+}
+
 function locked(target, operation) {
-  const lock = join(target.dir, 'active');
-  mkdirSync(target.dir, { recursive: true });
+  for (const feature of Object.keys(target.selection.features)) {
+    if (/^(active|attempts)$/i.test(feature)) throw new Error('reserved feature: ' + feature);
+  }
+  return withLock(target.dir, operation);
+}
+
+function withLock(dir, operation) {
+  const lock = join(dir, 'active');
+  mkdirSync(dir, { recursive: true });
   mkdirSync(lock);
   try {
     return operation();
@@ -57,6 +82,7 @@ function verify(ctx, target, run, dir) {
   for (const [feature, requiredChecks] of Object.entries(target.selection.features)) {
     const receiptPath = join(dir, feature, 'receipt.json');
     const result = ctx.receipts.readRuntimeVerificationReceipt({ ...target.selection, feature, requiredChecks,
+      requiredActions: Object.fromEntries(target.request.criteria.filter(c => c.feature === feature).map(c => [c.id, c.action])),
       stage: run.stage, runId: run.run_id, requireProof: true, receiptPath });
     if (result.status !== 'pass_current') throw new Error(feature + ' ' + result.status);
     hashes[feature] = fileHash(receiptPath);
@@ -72,8 +98,7 @@ function loadActive(target) {
 
 export function execute(ctx, target, driver = commands) {
   return locked(target, () => {
-    const previous = existsSync(active(target)) ? load(active(target)) : null;
-    const count = previous && sameTarget(previous, target) ? previous.attempt + 1 : 1;
+    const count = nextAttempt(target);
     if (count > 3) throw new Error('correction budget exhausted. Review the failure before a new intake');
     const run = { schema_version: 1, run_id: randomUUID(), ...target.lineage, attempt: count, intake: target.id,
       repository: ctx.repository, stage: target.stage, head_sha: target.selection.headSha, base_sha: target.base,
@@ -112,8 +137,28 @@ function recheck(ctx, target, run, decision) {
   return approveReview(brief, target.request, decision);
 }
 
-export function review(ctx, target, file) {
+function lockedApproval(ctx, target, operation) {
   return locked(target, () => {
+    if (target.stage !== 'staging') return operation();
+    const sha = target.lineage?.candidate_sha;
+    if (!/^[a-f0-9]{40}$/.test(sha) || typeof target.checkCandidate !== 'function') {
+      throw new Error('staging requires candidate revalidation');
+    }
+    return withLock(join(ctx.root, sha, 'candidate'), () => {
+      target.checkCandidate();
+      return operation();
+    });
+  });
+}
+
+function verifyPublished(ctx, target, run) {
+  if (verify(ctx, target, run, target.dir) !== run.proof_sha256) throw new Error('published evidence mismatch');
+  // The candidate lock excludes retries, but Git refs can still move during verification.
+  if (target.stage === 'staging') target.checkCandidate();
+}
+
+export function review(ctx, target, file) {
+  return lockedApproval(ctx, target, () => {
     const run = loadActive(target);
     if (run.phase !== 'awaiting-review') throw new Error('no pending review');
     const decision = load(file);
@@ -129,7 +174,7 @@ export function review(ctx, target, file) {
         copyFileSync(join(dir, name, filename), join(target.dir, name, filename));
       }
     }
-    if (verify(ctx, target, run, target.dir) !== run.proof_sha256) throw new Error('published evidence mismatch');
+    verifyPublished(ctx, target, run);
     run.phase = 'verified';
     run.result = 'pass';
     delete run.reason;
@@ -138,22 +183,23 @@ export function review(ctx, target, file) {
 }
 
 export function status(ctx, target) {
-  const run = loadActive(target);
-  if (run.result !== 'pass') return run;
-  const decision = load(join(archive(target, run.run_id), 'decision.json'));
-  if (digest(decision) !== run.review_sha256 || recheck(ctx, target, run, decision) !== 'pass' ||
-      verify(ctx, target, run, target.dir) !== run.proof_sha256) throw new Error('approval or evidence changed');
-  return run;
+  return lockedApproval(ctx, target, () => {
+    const run = loadActive(target);
+    if (run.result !== 'pass') return run;
+    const decision = load(join(archive(target, run.run_id), 'decision.json'));
+    if (digest(decision) !== run.review_sha256 || recheck(ctx, target, run, decision) !== 'pass') {
+      throw new Error('approval or evidence changed');
+    }
+    verifyPublished(ctx, target, run);
+    return run;
+  });
 }
 
 export function metrics(ctx) {
   const runs = [];
   if (existsSync(ctx.root)) for (const sha of readdirSync(ctx.root).filter(s => /^[a-f0-9]{40}$/.test(s))) {
     for (const stage of ['candidate', 'staging', 'replay']) {
-      const folder = join(ctx.root, sha, stage, 'attempts');
-      if (!existsSync(folder)) continue;
-      for (const entry of readdirSync(folder)) {
-        const run = load(join(folder, entry, 'run.json'));
+      for (const run of archivedRuns(join(ctx.root, sha, stage))) {
         if (run.repository !== ctx.repository) continue;
         const failure = run.gates.find(g => g.blocking && g.result !== 'pass');
         const first = failure?.id ?? (run.phase === 'stopped' ? (run.reviewer ? 'review' : 'execution') : null);
