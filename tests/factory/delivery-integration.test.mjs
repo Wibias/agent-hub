@@ -94,6 +94,12 @@ function fixture(t) {
     assert.match(cli(2, 'plan', '--id', id).reason, /npm script.*qa/);
   }
   write('package.json', manifest);
+  const index = owner + 'features/README.md';
+  git(project, 'rm', '--cached', '--', index);
+  write('.gitignore', '/' + index + '\n');
+  commit();
+  assert.match(cli(2, 'run', '--id', id).reason, /tracked file.*features\/README\.md/);
+  write('.gitignore', '');
   const headSha = commit();
   return { parent, project, cli, cliAt, base, headSha, root, id, write, commit, env };
 }

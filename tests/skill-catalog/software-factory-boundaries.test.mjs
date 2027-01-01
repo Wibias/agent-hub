@@ -134,7 +134,8 @@ test('skipped Node tests block proof while a failing assertion fails the quality
 function planning(t) {
   const { parent, project, write } = fixture(t);
   const root = join(parent, 'evidence');
-  const tracked = new Set([verifier, '.agents/skills/verify-demo/SKILL.md', ...unit.files]);
+  const tracked = new Set([verifier, '.agents/skills/verify-demo/SKILL.md',
+    '.agents/skills/verify-demo/features/README.md', ...unit.files]);
   for (const file of tracked) write(file, 'fixture');
   const refs = { HEAD: headSha, base, candidate };
   const exec = t.mock.method(childProcess, 'execFileSync', (file, [command, ...args]) => {

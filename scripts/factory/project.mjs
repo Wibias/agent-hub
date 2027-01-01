@@ -129,7 +129,8 @@ export function plan(ctx, opts) {
   const entry = join(project, policy.verifier);
   const rootPath = resolve(entry, '../..');
   const tests = gates.flatMap(gate => gate.kind === 'node-test' ? gate.files : []);
-  const inputs = new Set([policy.verifier, relative(project, join(rootPath, 'SKILL.md')).replaceAll('\\', '/'), ...tests]);
+  const skill = relative(project, rootPath).replaceAll('\\', '/');
+  const inputs = new Set([policy.verifier, skill + '/SKILL.md', skill + '/features/README.md', ...tests]);
   const npmGates = gates.filter(gate => gate.kind === 'npm');
   if (npmGates.length) inputs.add('package.json');
   for (const file of inputs) {
