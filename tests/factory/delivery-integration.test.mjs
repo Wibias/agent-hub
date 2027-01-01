@@ -64,6 +64,9 @@ function fixture(t) {
     const arg = name => process.argv[process.argv.indexOf(name) + 1];
     const state = '.git/fixture-run.json';
     if (process.argv[2] === 'launch') writeFileSync(state,JSON.stringify({run_id:arg('--run-id'),stage:arg('--stage')}));
+    if (process.argv[2] === 'doctor' && process.env.FIXTURE_LOG_BYTES) {
+      writeFileSync(1, JSON.stringify('x'.repeat(Number(process.env.FIXTURE_LOG_BYTES) - 2)));
+    }
     if (process.argv[2] === 'drive' && readFileSync('demo.txt','utf8') !== '42') process.exitCode = 1;
     if (process.argv[2] === 'receipt') {
       const file = arg('--out'), dir = dirname(file);
@@ -79,18 +82,29 @@ function fixture(t) {
   `);
   save(join(project, 'verification/factory.json'), policy);
   const headSha = commit();
-  return { parent, project, cli, cliAt, base, headSha, root, id, write, commit };
+  return { parent, project, cli, cliAt, base, headSha, root, id, write, commit, env };
 }
 
 test('frozen intake, real CLI transport, fresh approval, delivery, staging, regression and stale proof', async t => {
-  const { parent, project, cli, cliAt, base, headSha, root, id, write, commit } = fixture(t);
+  const { parent, project, cli, cliAt, base, headSha, root, id, write, commit, env } = fixture(t);
   const api = await import(pathToFileURL(join(delivery, 'scripts/lib/runtime-gate.mjs')));
   const gate = () => api.runtimeGate({ repository, root, baseSha: base, headSha,
     files: [{ path: 'verification/factory.json' }], policies: [null, policy] });
   assert.equal(gate().decision, 'blocked');
   assert.equal(cli(2, 'gate', '--id', id).decision, 'blocked');
   assert.equal(cli(0, 'plan', '--id', id).risk, 'high');
+  const limit = 16 * 1024 * 1024;
+  env.FIXTURE_LOG_BYTES = String(limit + 1);
+  const oversized = cli(2, 'run', '--id', id);
+  assert.equal(oversized.phase, 'stopped');
+  assert.equal(oversized.result, 'blocked');
+  assert.match(oversized.reason, /doctor\.log/);
+  assert.equal(oversized.gates.find(g => g.id === 'doctor').result, 'blocked');
+  assert.equal(oversized.gates.at(-1).id, 'cleanup');
+  assert.equal(gate().decision, 'blocked');
+  env.FIXTURE_LOG_BYTES = String(limit);
   const run = cli(2, 'run', '--id', id);
+  delete env.FIXTURE_LOG_BYTES;
   assert.equal(run.phase, 'awaiting-review', JSON.stringify(run));
   assert.equal(gate().decision, 'blocked');
   const staging = ['--id', id, '--stage', 'staging', '--integration-ref', headSha];
@@ -153,8 +167,8 @@ test('frozen intake, real CLI transport, fresh approval, delivery, staging, regr
   assert.equal(failing.result, 'fail');
   assert.equal(failing.gates.length, 1);
   const metrics = cli(0, 'metrics');
-  assert.equal(metrics.count, 3);
-  assert.deepEqual(metrics.outcomes, { pass: 1, fail: 2, blocked: 0 });
+  assert.equal(metrics.count, 4);
+  assert.deepEqual(metrics.outcomes, { pass: 1, fail: 2, blocked: 1 });
   assert.equal(metrics.runs.find(r => r.stage === 'replay').first_failure, 'quality-fixture');
   assert.equal(metrics.runs.find(r => r.stage === 'staging').first_failure, 'review');
   assert.equal(metrics.total_cost, null);

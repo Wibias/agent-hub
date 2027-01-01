@@ -1,5 +1,5 @@
 import { spawnSync } from '../../lib/spawn.mjs';
-import { closeSync, existsSync, openSync, readFileSync } from 'node:fs';
+import { closeSync, existsSync, lstatSync, openSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -15,7 +15,16 @@ export function npmCli() {
   return cli;
 }
 
-export const fileHash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
+function readArtifact(file) {
+  const stat = lstatSync(file);
+  if (!stat.isFile() || stat.size > 16 * 1024 * 1024) {
+    throw new Error('Delivery requires a regular file of at most 16 MiB. Check ' + file);
+  }
+  return readFileSync(file);
+}
+
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+export const fileHash = file => hash(readArtifact(file));
 
 export function completeTap(text) {
   const rows = [...text.matchAll(/^# (tests|pass|fail|skipped|cancelled|todo) (\d+)\r?$/gm)];
@@ -39,14 +48,20 @@ export function commands(ctx, target, run, attempt) {
     } finally {
       closeSync(fd);
     }
-    const completed = !result.error && !result.signal;
-    const passed = completed && result.status === 0 && (!checkTap || completeTap(readFileSync(file, 'utf8')));
+    let log, readError;
+    try {
+      log = readArtifact(file);
+    } catch (error) {
+      readError = error;
+    }
+    const completed = !readError && !result.error && !result.signal;
+    const passed = completed && result.status === 0 && (!checkTap || completeTap(log.toString('utf8')));
     const failed = completed && result.status === 1 && (id === 'drive' || id.startsWith('quality-'));
     const verdict = passed ? 'pass' : failed ? 'fail' : 'blocked';
     run.gates.push({ id, blocking, result: verdict,
-      exit: result.status, duration_ms: Date.now() - started, log_sha256: fileHash(file) });
+      exit: result.status, duration_ms: Date.now() - started, log_sha256: log ? hash(log) : null });
     if (blocking && !passed) {
-      const error = new Error(id + ' did not pass. See ' + file);
+      const error = readError ?? new Error(id + ' did not pass. See ' + file);
       error.verdict = verdict;
       throw error;
     }
