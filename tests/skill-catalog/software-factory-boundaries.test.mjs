@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
-import childProcess from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { commands } from '../../scripts/factory/commands.mjs';
-import { connect, intake, load, plan, save } from '../../scripts/factory/project.mjs';
+import { connect, git, intake, load, plan, save } from '../../scripts/factory/project.mjs';
 
 const repository = 'fixture/local-demo';
 const headSha = 'a'.repeat(40);
@@ -110,8 +108,6 @@ test('failed launch cannot clean a foreign or unconfirmed session', t => {
   }
 });
 
-const base = 'b'.repeat(40);
-const candidate = 'c'.repeat(40);
 const request = { repository, objective: 'Check the demo', author: 'acceptance', implementer: 'builder',
   criteria: [{ feature: 'demo', id: 'value', action: 'read fixture', expected: '42' }] };
 const unit = { id: 'unit', kind: 'node-test', files: ['tests/demo.test.mjs'], blocking: true };
@@ -134,31 +130,18 @@ test('skipped Node tests block proof while a failing assertion fails the quality
 function planning(t) {
   const { parent, project, write } = fixture(t);
   const root = join(parent, 'evidence');
-  const tracked = new Set([verifier, '.agents/skills/verify-demo/SKILL.md',
-    '.agents/skills/verify-demo/features/README.md', ...unit.files]);
-  for (const file of tracked) write(file, 'fixture');
-  const refs = { HEAD: headSha, base, candidate };
-  const exec = t.mock.method(childProcess, 'execFileSync', (file, [command, ...args]) => {
-    assert.equal(file, 'git');
-    if (command === 'rev-parse') {
-      if (args.includes('--show-toplevel')) return project;
-      const ref = args.at(-1).split('^')[0];
-      return refs[ref] ?? ref;
-    }
-    if (command === 'remote') return 'https://example.invalid/' + repository + '.git';
-    if (['status', 'diff', 'merge-base'].includes(command)) return '';
-    const paths = args.slice(args.indexOf('--') + 1);
-    if (command === 'ls-files' && paths.every(path => tracked.has(path))) return paths.join('\n');
-    if (command === 'ls-tree' && args.includes(headSha)) {
-      return paths.filter(path => tracked.has(path)).map(path => '100644 blob ' + 'd'.repeat(40) + '\t' + path).join('\n');
-    }
-    throw new Error('Unexpected Git request: ' + command + ' ' + args.join(' '));
-  });
-  syncBuiltinESMExports();
-  t.after(() => {
-    exec.mock.restore();
-    syncBuiltinESMExports();
-  });
+  write('.gitignore', '/request.json\n/package.json\n/tests/generated/\n');
+  git(project, 'init', '-q', '-b', 'fixture-main');
+  git(project, 'remote', 'add', 'origin', 'https://example.invalid/' + repository + '.git');
+  function commit() {
+    git(project, 'add', '.');
+    git(project, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'sample');
+    return git(project, 'rev-parse', 'HEAD');
+  }
+  const base = commit();
+  for (const file of [verifier, '.agents/skills/verify-demo/SKILL.md',
+    '.agents/skills/verify-demo/features/README.md', ...unit.files]) write(file, 'fixture');
+  const candidate = commit();
   const policy = { version: 1, repository, verifier, surface: 'cli', quality: [unit],
     features: { demo: ['value'] }, rollback: 'Hold the fixture' };
   const api = {
@@ -166,12 +149,12 @@ function planning(t) {
     planRuntime: ({ headSha }) => ({ repository, headSha, surface: 'cli', features: {} }),
   };
   const ctx = { project, root, repository, api, diff: { parseNullDelimitedNameStatus: () => [] } };
-  const freeze = (data = request) => intake(ctx, { base: 'base', request: write('request.json', JSON.stringify(data)) }).id;
-  return { ctx, freeze, refs, write, policy };
+  const freeze = (data = request) => intake(ctx, { base, request: write('request.json', JSON.stringify(data)) }).id;
+  return { ctx, freeze, base, candidate, commit, write, policy };
 }
 
 test('planning rejects an ignored local test absent from HEAD, including an inherited gate', t => {
-  const { ctx, freeze, write, policy } = planning(t);
+  const { ctx, freeze, base, write, policy } = planning(t);
   const ignored = 'tests/generated/receipt.test.mjs';
   write(ignored, 'export {};');
   const extra = { ...unit, id: 'receipt', files: [...unit.files, ignored] };
@@ -232,15 +215,19 @@ test('evidence roots distinguish a parent segment from a child beginning with tw
 });
 
 test('staging rechecks the original candidate approval and both gates bind the frozen base', t => {
-  const { ctx, freeze, refs } = planning(t);
+  const { ctx, freeze, base, candidate, commit, write } = planning(t);
   const id = freeze();
+  git(ctx.project, 'branch', 'candidate');
+  write('integration.txt', 'merged');
+  const integrated = commit();
+  git(ctx.project, 'branch', 'staging');
   const inputs = [];
   let approvedRun = 'first';
   ctx.api.runtimeGate = input => {
     inputs.push(input);
     return { decision: 'ready', approvedRun };
   };
-  const opts = { id, stage: 'staging', 'integration-ref': 'HEAD', candidate: 'candidate' };
+  const opts = { id, stage: 'staging', 'integration-ref': 'staging', candidate: 'candidate' };
   const target = plan(ctx, opts);
   assert.equal(plan(ctx, { id }).deliveryInput.baseSha, base);
   assert.equal(inputs[0].baseSha, base);
@@ -251,12 +238,12 @@ test('staging rechecks the original candidate approval and both gates bind the f
   approvedRun = 'replacement';
   assert.throws(target.checkCandidate, /candidate/);
   approvedRun = 'first';
-  refs.candidate = headSha;
+  git(ctx.project, 'update-ref', 'refs/heads/candidate', integrated, candidate);
   assert.throws(target.checkCandidate, /candidate/);
-  refs.candidate = candidate;
-  refs.HEAD = base;
+  git(ctx.project, 'update-ref', 'refs/heads/candidate', candidate, integrated);
+  git(ctx.project, 'update-ref', 'refs/heads/staging', base, integrated);
   assert.throws(target.checkCandidate, /integration/);
-  refs.HEAD = headSha;
+  git(ctx.project, 'update-ref', 'refs/heads/staging', integrated, base);
   ctx.api.runtimeGate = () => ({ decision: 'blocked', blockers: ['approval revoked'] });
   assert.throws(target.checkCandidate, /approval revoked/);
 });

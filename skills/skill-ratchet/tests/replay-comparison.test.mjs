@@ -1,15 +1,6 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { compare, fingerprint } from '../scripts/replay-comparison.mjs';
-
-test('direct execution with missing inputs must not silently exit successfully', () => {
-  const cli = fileURLToPath(new URL('../scripts/replay-comparison.mjs', import.meta.url));
-  const result = spawnSync(process.execPath, [cli], { encoding: 'utf8', windowsHide: true });
-  assert.equal(result.status, 2);
-  assert.equal(JSON.parse(result.stderr).status, 'blocked');
-});
 
 const plan = { owner: 'demo', tasks: [
   { id: 'keep', kind: 'historical', input: '1'.repeat(64), expected: 'accept' },

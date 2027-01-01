@@ -9,6 +9,12 @@ import test from 'node:test';
 
 const execFileAsync = promisify(execFile);
 
+test('replay with missing inputs must not silently exit successfully', async () => {
+  const cli = fileURLToPath(new URL('../scripts/replay-comparison.mjs', import.meta.url));
+  await assert.rejects(execFileAsync(process.execPath, [cli], { windowsHide: true }),
+    error => error.code === 2 && JSON.parse(error.stderr).status === 'blocked');
+});
+
 test('preflight confines evidence to real temp directories and regular, private files', async (t) => {
   const cli = fileURLToPath(new URL('../scripts/skill-ratchet.mjs', import.meta.url));
   const root = await mkdtemp(path.join(tmpdir(), 'skill-evidence-'));
