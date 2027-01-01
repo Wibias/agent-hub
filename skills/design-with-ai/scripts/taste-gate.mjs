@@ -114,15 +114,18 @@ function collectFiles(root, extensions) {
 }
 
 function scanTextRules(files, rootDir, registry) {
-  const hits = [];
-  for (const rule of registry.rules ?? []) {
-    if (rule.enabled === false) continue;
-    const regexes = compilePatterns(rule.patterns, rule.name);
-    const primaryFonts = compilePatterns(rule.primaryFontPatterns, rule.name);
-    for (const file of files) {
-      const content = readFileSync(file, "utf8");
-      const lines = content.split(/\r?\n/);
-      const contexts = sourceRuleContexts(lines, file);
+  const rules = (registry.rules ?? []).filter(rule => rule.enabled !== false).map(rule => ({
+    rule,
+    regexes: compilePatterns(rule.patterns, rule.name),
+    primaryFonts: compilePatterns(rule.primaryFontPatterns, rule.name),
+    hits: [],
+  }));
+  if (!rules.length) return [];
+  for (const file of files) {
+    const content = readFileSync(file, "utf8");
+    const lines = content.split(/\r?\n/);
+    const contexts = sourceRuleContexts(lines, file);
+    for (const { rule, regexes, primaryFonts, hits } of rules) {
       for (let index = 0; index < lines.length; index += 1) {
         // Hard P0 rules must inspect the original bytes, never lexical guesses.
         const line = rule.hardGate === true ? lines[index] : contexts[index].code;
@@ -154,7 +157,7 @@ function scanTextRules(files, rootDir, registry) {
       }
     }
   }
-  return hits;
+  return rules.flatMap(rule => rule.hits);
 }
 
 function scanDerivedRules(files, rootDir, registry) {

@@ -34,6 +34,17 @@ function run(root, intentPath = null) {
   return { ...result, parsed };
 }
 
+test("source hits stay grouped by rule across files", () => {
+  const button = '<button className="transition-all rounded-3xl">Save</button>';
+  const fx = fixture({ "src/a.tsx": button, "src/b.tsx": button });
+  try {
+    const result = run(fx.root);
+    assert.equal(result.status, 1);
+    const ids = result.parsed.hits.filter(hit => ["G22", "G31"].includes(hit.id)).map(hit => hit.id);
+    assert.deepEqual(ids, ["G22", "G22", "G31", "G31"]);
+  } finally { fx.cleanup(); }
+});
+
 test("transition-all remains a mechanically decisive P0", () => {
   const fx = fixture({ "src/a.tsx": `<button className="transition-all">Save</button>` });
   try {
