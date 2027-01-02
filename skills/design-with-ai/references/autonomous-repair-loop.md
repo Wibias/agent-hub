@@ -17,6 +17,89 @@ edit applications, authenticate screenshots, or invent measurements. The
 following its CONTINUE decision is not completion. Do not describe the
 controller alone as a fully autonomous runtime.
 
+## Reusable capture sessions
+
+For repeated repairs, wire the existing project test driver to
+`scripts/repair-session.mjs` once. Patch product sources directly. Avoid a new
+edit script, capture harness or retrospective receipt generator per attempt.
+
+```js
+import {runRound} from './scripts/repair-session.mjs';
+
+const result = await runRound({
+  dir, source, views: ['chat', 'story', 'settings'],
+  suite: {picker: ['chat', 'story']}, changed, final,
+  tests: {reaction: verifyReaction}, capture: captureViews
+});
+console.log(result.summary);
+```
+
+Use a fresh private directory outside the measured source for each session.
+Keep the view IDs (including sizes and states) and dependency map stable.
+Supply the actual source SHA-256 for each candidate and all affected keys.
+First, final, unknown or empty impact and recovery after failure request all
+views. For shared or uncertain changes pass an empty list. Include indirect
+consumers and required controls. A missed change invalidates that mapping,
+so widen it and repeat. Keep mandatory functional checks even when captures
+are selective. Each named test must return true on success or throw.
+
+The trusted project callback receives the selected IDs before capture. Drive
+the real states and return an object keyed by ID with fresh PNG Buffer
+`bytes` and an immutable evidence `ref` per view. Use `replay:true` in a
+separate session for historical inputs only. Never run commands from evidence.
+Read the compact summary first. Inspect changed frames, unresolved findings
+and required final states. Equal decoded pixels only suppress duplicate
+intermediate context, never a required review or a failed interaction.
+
+Each invocation saves a numbered JSON record and rebuilds `report.md` from
+observed results, including failures. Keep all evidence local. On interruption
+preserve the directory and start a fresh full session. Use the records for
+the mechanical part of handoff. Still record actual observations, decisions
+and remaining findings in the receipt. This report grants no acceptance and
+does not replace the controller, ledger, independent review or final gate.
+
+### Before each source repair
+
+Use the same session for the entire authorized loop. For live edits pass
+a stable list of explicit source paths as `files` instead of a supplied hash.
+Batch reads of those files and locate all shared consumers once. Reopen
+only invalidated ranges. Start with a reviewed full capture. Use the same
+driver options and call `runRound({...options, prepare})` BEFORE editing.
+Pass the current receipt without imported attempts, frozen baseline, target
+view ID, stable strategy slug and measured usage in `prepare`. For example:
+
+```js
+const prepare = {receipt, baseline, view:'chat', strategy:'outline',
+  usage:{tokens,context,budget}};
+const decision = await runRound({...options, prepare});
+```
+
+Follow the controller. Only CONTINUE with REPAIR_SOURCE for the intended
+finding permits that repair. The numbered plan binds its source and prior
+round. Never reconstruct missing history. These local ordering checks detect
+unplanned edits, not hostile rewriting of all files. After the edit, run
+the same driver without prepare, with affected keys, tests and a fresh
+review callback. A failed round requires diagnosis and a full recapture.
+Report the best reviewed source from its journal entry. Never restore files
+automatically or equate that ranking to a passed gate.
+
+Use cumulative task tokens, current context size and a fixed task token
+budget in the same units. If telemetry is unavailable omit usage from the
+start and report it as unavailable. Inspect growth in the report. At the
+budget stop, preserve the best evidence and report unfinished work.
+
+The trusted `review(frames, source)` adapter returns independent results
+bound to that source with a fresh reviewer ID and evidenceRef, stable scope,
+ordered per-view scores, improvedIds and counts critical, regressions, high,
+medium and low. Require matching evidence for every rating. Use a fixed
+ordered comparison set. Reinspect changed views and affected neighbors,
+retain justified unaffected observations and run the complete final review.
+Give every blind reviewer the same examples and anchors: 0 unusable,
+5 task possible with material friction, 8 clear with minor defects, 10 no
+observable defect on the agreed checks. Withhold targets and previous scores.
+Prefer fewer serious defects, then stronger weakest view and mean. A repeated
+approach with no verified gain is ineligible for that finding.
+
 ## Single-request loop
 
 A short user request is enough when the previous target and unfinished

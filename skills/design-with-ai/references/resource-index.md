@@ -157,6 +157,8 @@ consumer contracts, not instructions to run a product workflow:
 - references/motion-workflows.md -- when to read: motion-opportunities; motion-audit; motion-review
 - references/motion-performance.md -- when to read: motion-optimize
 - references/motion-vocabulary.md -- when to read: motion-name
+- scripts/repair-session.mjs -- when to read: project driver for selective captures and round reports
+- scripts/repair-progress.mjs -- when to read: pre-edit decisions, cumulative budgets and comparable review results
 - references/autonomous-repair-loop.md -- when to read: improve-existing modifying work after baseline/ledger freeze and before source edits
 - references/verification-contract.md -- when to read: full workflows before completion; on the compact route before a push
 - references/durable-findings-ledger.md -- when to read: existing UI modifying work before editing and final ledger reconciliation
