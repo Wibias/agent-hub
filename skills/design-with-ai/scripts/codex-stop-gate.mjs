@@ -455,6 +455,10 @@ export function decideStop(event, report, { home = homedir(), gateIndexRoot = de
       // The gate returns stable, privacy-safe issue codes alongside human
       // messages. Never downgrade a changed receipt/ledger/worktree to a
       // generic "invalid proof" diagnosis.
+      if (checked.issueCodes?.includes('SURFACE_REVIEW_REQUIRED') && event.stop_hook_active !== true) {
+        return {decision:'block',status:'SURFACE_REVIEW_REQUIRED',proofStatus:'SURFACE_REVIEW_REQUIRED',
+          reason:'Inspect surfaceReview.leads in the current gate output. Follow the whole-window review in verification-contract.md. Confirm in context, record defects in receipt and ledger, repair authorized source and rerender the same state. Keep inaccessible states PARTIAL.'};
+      }
       proofStatus = checked.issueCodes?.[0] ?? "PROOF_INVALID_OR_STALE";
       continue;
     }

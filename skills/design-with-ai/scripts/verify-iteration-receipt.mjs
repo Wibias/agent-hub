@@ -264,7 +264,7 @@ export function validateIterationReceipt(input, baseline = null, desktopEvidence
               !summary.addressedFindingIds?.includes(action.findingId) ||
               !populated(summary.evidenceRef) ||
               !populated(action.sourceFile) ||
-              !/\.(?:cs|xaml|resx|tsx|jsx|ts|js|css|html)$/i.test(action.sourceFile) ||
+              !/\.(?:blood|c|cs|xaml|resx|tsx|jsx|ts|js|css|html)$/i.test(action.sourceFile) ||
               !populated(action.beforeRef) || !populated(action.afterRef) ||
               action.beforeRef === action.afterRef ||
               !["PASS", "REVISE", "NOT_VERIFIED"].includes(action.renderResult)) {

@@ -16,7 +16,7 @@ function crc32(bytes) {
 
 // Bounded, dependency-free PNG profile used by browser/native adapters.
 // Unsupported PNG encoding is explicitly unverified, not silently accepted.
-export function pngDimensions(bytes) {
+export function pngDimensions(bytes, visitRow = null) {
   demand(bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])), 'invalid PNG signature');
   let offset=8, width=0, height=0, channels=0, ended=false, dataEnded=false;
   const data=[];
@@ -68,6 +68,7 @@ export function pngDimensions(bytes) {
       row[x]=(decoded[start+1+x]+predictor)&255;
     }
     pixelHash.update(row);
+    visitRow?.(row, y, channels);
     [prior,row]=[row,prior];
   }
   return {width,height,pixelSha256:pixelHash.digest('hex')};

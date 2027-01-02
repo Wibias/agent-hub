@@ -2,10 +2,11 @@
 // An actionable, platform-neutral DWA next-step controller.
 // This decides what the executing agent must DO next. It does not edit the
 // target, authenticate pixels, invent source evidence, or launch unapproved tools.
+import { MAX_ROUNDS, MAX_EVENTS, assessRounds } from './adaptive-rounds.mjs';
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkProof } from "./run-iteration-gate.mjs";
+
 import { isDesktopCoverageTarget, planDesktopCoverage } from "./desktop-coverage-plan.mjs";
 
 const open = new Set(["PERSISTS", "REGRESSED", "IMPROVED_BUT_OPEN", "UNVERIFIED", "DEFERRED"]);
@@ -106,12 +107,12 @@ function next(phase, finding, why, extra = {}) {
  * The history is advisory for boundedness, never a proof of source repair.
  */
 export function decideRepairLoop(receipt, baseline, {
-  attempts = [], manifest = null, checkedProof = null, maxCycles = 8,
+  attempts = [], manifest = null, checkedProof = null, maxCycles = MAX_ROUNDS,
 } = {}) {
   if (!object(receipt) || !Array.isArray(receipt.findings) ||
       !object(baseline) || !Array.isArray(baseline.findings) ||
       !Array.isArray(attempts) || !Number.isInteger(maxCycles) ||
-      maxCycles < 1 || maxCycles > 32 ||
+      maxCycles < 1 || maxCycles > MAX_ROUNDS ||
       attempts.some(a => !object(a) || !validAction.has(a.action) ||
         !["PASS", "REVISE", "BLOCKED"].includes(a.result) ||
         (a.action === "VERIFY_COVERAGE" ? !isDesktopCoverageTarget(a.target) :
@@ -125,10 +126,26 @@ export function decideRepairLoop(receipt, baseline, {
   if (receipt.iterationVerdict === "COMPLETE" && checkedProof?.completionEligible === true) {
     return { outcome: "COMPLETE", reason: "All required product gates passed with a verified final proof" };
   }
-  if (attempts.length >= maxCycles) {
-    return { outcome: "STOP_LIMIT", reason: "Bounded repair budget exhausted; report remaining work as PARTIAL, never COMPLETE",
-      attempts: attempts.length };
+  const state = assessRounds(attempts,receipt.findings);
+  const meta = { rounds:state.rounds, attempts:attempts.length, best:state.best,
+    deferred:[...state.deferred], regression:state.regression };
+  if (attempts.length >= MAX_EVENTS) return { ...meta, outcome:'STOP_STALLED',
+    reason:'Evidence action safeguard reached. Diagnose repeated checks and report PARTIAL.' };
+  const decision = selectAction(receipt,baseline,attempts,manifest,checkedProof,state);
+  if (decision.action === 'REPAIR_SOURCE' && state.rounds >= maxCycles)
+    return {...meta,outcome:'STOP_LIMIT',remaining:receipt.findings.filter(f=>open.has(f.disposition)).map(f=>f.id),
+      reason:'Repair round budget exhausted. Preserve best verified state and report PARTIAL.'};
+  if (decision.action === 'REPAIR_SOURCE' &&
+      (state.streak.get(decision.findingId) >= 2 || state.regression ||
+       receipt.findings.some(f=>f.id===decision.findingId && f.disposition==='REGRESSED'))) {
+    if (state.streak.get(decision.findingId) >= 2) decision.strategy ??= 'CHANGE_STRATEGY';
+    decision.freshReviewer = true;
+    decision.reason = 'Diagnose regression or stagnation against the best matched checkpoint. Change approach and obtain a fresh blind review. '+decision.reason;
   }
+  return {...meta,...decision};
+}
+
+function selectAction(receipt,baseline,attempts,manifest,checkedProof,state) {
   const old = new Map(baseline.findings.map((x, i) => [x.id, { ...x, order: i }]));
   const issues = receipt.findings.filter(f => object(f) && filled(f.id) &&
     open.has(f.disposition));
@@ -143,9 +160,39 @@ export function decideRepairLoop(receipt, baseline, {
   for (const issue of ranked) {
     if (blockedAction(issue.id, receipt)) continue;
     if (!issue.seen && recentUnverifiedBlock(issue.id, receipt)) continue;
-    pending.push(issue);
+    const last = passesFor(issue.id,attempts).at(-1);
+    if (!state.deferred.has(issue.id) || (last?.action === 'REPAIR_SOURCE' &&
+        (!last.renderAfter || last.renderAfter === last.renderBefore))) pending.push(issue);
   }
-  if (!pending.length && ranked.length > 0) {
+  const lead = items(checkedProof?.surfaceReview?.leads).find(l => !l.repairId);
+  const repairIds = new Set(items(checkedProof?.surfaceReview?.leads).map(l => l.repairId).filter(Boolean));
+  pending.sort((a,b) => Number(repairIds.has(b.id))-Number(repairIds.has(a.id)));
+  const critique = checkedProof?.surfaceReview?.review;
+  // Follow the actual blind critique to an OPEN, inspected view. Old resolved
+  // entries often precede it in addressedFindingIds (historical regression).
+  if (!lead && !repairIds.size && critique?.issues?.includes('DESIGN_REWORK_REQUIRED')) {
+    const peer=receipt.designReview?.independent;
+    const target=pending.find(f=>f.kind==='VISUAL' && observedStates.has(f.disposition) &&
+      filled(f.after?.ref) && f.after.ref===peer?.weakestRef &&
+      receipt.changeSummary?.addressedFindingIds?.includes(f.id) &&
+      items(peer.views).some(v=>v.ref===f.after.ref && items(v.blockers).length));
+    if(target) {
+      pending.splice(pending.indexOf(target),1);
+      pending.unshift(target);
+      target.seen=true;
+    }
+  }
+  if (!lead && !pending.length && ranked.some(f=>state.deferred.has(f.id))) {
+    return {outcome:'STOP_STALLED',findingId:ranked.find(f=>state.deferred.has(f.id)).id,
+      remaining:ranked.map(f=>f.id),reason:'Three unsuccessful rounds. Keep deferred issues open and report PARTIAL.'};
+  }
+  if (!lead && critique?.issues?.length && !pending.some(i=>i.seen || repairIds.has(i.id))) {
+    const target = receipt.findings.find(f => receipt.changeSummary?.addressedFindingIds?.includes(f.id));
+    if (target) return next('VERIFY_CURRENT',target,
+      'Whole-design review outstanding: ' + critique.issues.join(', ') +
+      '. Read verification-contract.md. Compare peer products, inspect the weakest state and record independent objections as stable findings. Repair confirmed defects and request fresh review. Never self-approve.');
+  }
+  if (!lead && !pending.length && ranked.length > 0) {
     return { outcome: "STOP_BLOCKED", reason: "Every open finding has a documented current blocker or inaccessible evidence",
       remaining: ranked.map(f => f.id) };
   }
@@ -174,28 +221,26 @@ export function decideRepairLoop(receipt, baseline, {
       return next("RERENDER", issue, "Source was edited but no distinct, current post-edit render was recorded",
         { verifyAtSameViewport: true });
     }
-    const repairs = history.filter(a => a.action === "REPAIR_SOURCE");
-    if (repairs.length >= 2) {
-      const [before, after] = repairs.slice(-2);
-      if (filled(after.sourceAfter) && filled(after.renderAfter) &&
-          after.sourceAfter === before.sourceAfter &&
-          after.renderAfter === before.renderAfter &&
-          after.result === "REVISE" && before.result === "REVISE") {
-        return { outcome: "STOP_STALLED", findingId: issue.id,
-          reason: "Two consecutive unsuccessful source/render identities: do not loop without a new diagnosis; report PARTIAL and inspect the actual blocker" };
-      }
-    }
+
   }
 
+  if (lead && !repairIds.has(pending[0]?.id)) {
+    const target = receipt.findings.find(f => f.id === lead.findingId);
+    if (target) return next('VERIFY_CURRENT', target, lead.code === 'CAPTURE_UNAVAILABLE'
+      ? 'Recapture the unavailable in-scope PNG. Keep unverified evidence explicit.'
+      : 'Check ' + lead.code + ' at y=' + lead.band.top + '..' + lead.band.bottom +
+        '. Inspect hierarchy, labels, adjacent content and edge clearance. Record surfaceReviews. For a confirmed defect add a stable open finding to receipt and ledger, repair authorized source, rerender the same state and rerun the gate. Preserve intentional lists.',
+      { inspectExistingEvidenceFirst:true });
+  }
   if (pending.length) {
     const issue = pending[0];
-    if (!issue.seen) {
+    if (!issue.seen && !repairIds.has(issue.id)) {
       return next("VERIFY_CURRENT", issue,
         "Inspect existing screenshots or capture the actual current UI state before editing; unavailable evidence must be recorded, not guessed",
         { inspectExistingEvidenceFirst: true });
     }
     if (issue.severity <= 1 && receipt.schemaVersion === 2 && receipt.surfaceKind !== "DENSE_DESKTOP_MONITOR" &&
-        (reviewSuggestsPremiseProblem(issue, pending, checkedProof) || repeatedRealRevision(issue.id, attempts) ||
+        (reviewSuggestsPremiseProblem(issue, pending, checkedProof) || (state.streak.get(issue.id) >= 2 && repeatedRealRevision(issue.id, attempts)) ||
          alternatingMaterialRegression(issue, receipt, old, attempts))) {
       return next("REPAIR_SOURCE", issue,
         "Reassess the affected design decision in scratch before another local patch. Treat the observed pattern as a lead, not proof of a shared cause. " +
@@ -267,7 +312,8 @@ export function decideRepairLoop(receipt, baseline, {
     "No repairable findings remain in the submitted evidence, but acceptance is incomplete: run the missing render, functional, source and release checks; diagnose and record any local test/export failure before stopping");
 }
 
-function cli(argv) {
+async function cli(argv) {
+  const {checkProof}=await import("./run-iteration-gate.mjs");
   const args = new Map();
   for (let i = 0; i < argv.length; i += 2) {
     if (!/^--(?:receipt|baseline|attempts|render-evidence|proof|ledger|source-root)$/.test(argv[i]) ||
@@ -302,9 +348,8 @@ function cli(argv) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { cli(process.argv.slice(2)); }
-  catch (error) {
+  cli(process.argv.slice(2)).catch(error=>{
     process.stderr.write("DWA repair controller: " + error.message + "\n");
     process.exitCode = 2;
-  }
+  });
 }

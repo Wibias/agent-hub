@@ -166,3 +166,98 @@ test("explicit structural requirement rejects otherwise valid legacy receipt and
   assert.ok(checked.issueCodes.includes("STRUCTURAL_RECEIPT_REQUIRED"));
   assert.throws(()=>runGate({...f,proof:join(f.root,"other.json"),requireStructural:true}),/structural receipt/i);
 }));
+
+import { mkdirSync } from 'node:fs';
+import { crc32, deflateSync } from 'node:zlib';
+import { decideRepairLoop } from '../scripts/repair-loop-controller.mjs';
+import { scanRows } from '../scripts/surface-review.mjs';
+
+// Synthetic dense-row and footer geometry. No product data or screenshots.
+function render({rows=7, gap=3, padding=1, light=false}={}) {
+  const width=800, height=540;
+  const pixels=Buffer.alloc(height*(1+width*3));
+  function rect(x,y,w,h,value) {
+    for(let i=y;i<y+h;i++) {
+      const offset=i*(1+width*3)+1+x*3;
+      pixels.fill(light ? 255-value : value,offset,offset+w*3);
+    }
+  }
+  rect(0,0,width,height,30);
+  for(let i=0;i<rows;i++) rect(80,40+i*(35+gap),264,35,15);
+  rect(540,370,240,110,60);
+  for(let i=0;i<10;i++) rect(550+6*i,470-padding,3,10,215);
+  rect(250,480,550,60,45);
+  function word(value) { const buf=Buffer.alloc(4); buf.writeUInt32BE(value); return buf; }
+  function chunk(name,data) {
+    const body=Buffer.concat([Buffer.from(name),data]);
+    return Buffer.concat([word(data.length),body,word(crc32(body))]);
+  }
+  return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),
+    chunk('IHDR',Buffer.concat([word(width),word(height),Buffer.from([8,2,0,0,0])])),
+    chunk('IDAT',deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]);
+}
+
+test('dense rows and footer ink are flagged in both palettes while quiet controls stay clear',()=>{
+  for (const light of [true,false]) {
+    const result=scanRows(render({light}));
+    assert.equal(result.band.count,7);
+    assert.equal(result.edge.bottom,480);
+    const fixed=scanRows(render({light,gap:12,padding:8}));
+    assert.equal(fixed.band,null);
+    assert.equal(fixed.edge,null);
+    assert.equal(scanRows(render({light,rows:4})).band,null);
+  }
+});
+
+test('surface review blocks COMPLETE, drives partial repair, invalidates stale exceptions',()=>fixture(f=>{
+  f.sourceRoot=f.root;
+  writeFileSync(join(f.root,'view.js'),'export const title = 1;');
+  const ref='.design-with-ai/example.png';
+  mkdirSync(join(f.root,'.design-with-ai'));
+  const png=join(f.root,ref);
+  writeFileSync(png,render({padding:8}));
+  f.data.findings[0].after.ref=ref;
+  const check=()=>checkProof({...f,checkProof:f.proof});
+  f.save();
+  assert.equal(runGate(f).exitCode,1);
+  assert.ok(check().issueCodes.includes('SURFACE_REVIEW_REQUIRED'));
+  f.proof=join(f.root,'partial.json');
+  f.data.iterationVerdict='PARTIAL';
+  f.data.verdictReason='Review needed';
+  f.save();
+  assert.equal(runGate(f).exitCode,0);
+  const proof=check();
+  assert.equal(proof.valid,true);
+  const baseline=JSON.parse(readFileSync(f.baseline));
+  const decide=checkedProof=>decideRepairLoop(f.data,baseline,{checkedProof});
+  assert.equal(decide(proof).action,'VERIFY_CURRENT');
+  const lead=proof.surfaceReview.leads[0];
+  const review={code:lead.code,ref,pixelSha256:lead.pixelSha256};
+  f.data.surfaceReviews=[{...review,findingId:'UX-01'}];
+  f.data.findings[0].disposition='PERSISTS';
+  f.data.findings[0].reason='Rows obscure action hierarchy';
+  f.data.openCarryover=['UX-01'];
+  f.proof=join(f.root,'confirmed.json');
+  f.save();
+  assert.equal(runGate(f).exitCode,0);
+  assert.equal(decide(check()).action,'REPAIR_SOURCE');
+  f.data.findings[0].disposition='KEEP_JUSTIFIED';
+  f.data.openCarryover=[];
+  f.data.iterationVerdict='COMPLETE';
+  f.data.surfaceReviews=[{...review,decision:'INTENTIONAL',
+    observation:'Seven equivalent selectable options have the same weight.',
+    taskReason:'The operator compares peer entries in an ordered list.'}];
+  f.proof=join(f.root,'accepted.json');
+  f.save();
+  assert.equal(runGate(f).exitCode,0);
+  assert.equal(check().completionEligible,true);
+  writeFileSync(png,render({rows:8,padding:8}));
+  assert.equal(check().valid,false);
+  f.proof=join(f.root,'stale.json');
+  assert.equal(runGate(f).exitCode,1);
+  writeFileSync(png,render({gap:12,padding:8}));
+  f.proof=join(f.root,'fixed.json');
+  f.save();
+  assert.equal(runGate(f).exitCode,0);
+  assert.equal(check().completionEligible,true);
+}));

@@ -99,13 +99,13 @@ test("after rerender the loop returns to observed outstanding defect", () => {
   assert.equal(decideRepairLoop(receipt(), baseline(), { attempts }).action, "REPAIR_SOURCE");
 });
 
-test("stalled repeated attempts with identical source and rendered evidence stop honestly", () => {
+test("two unchanged attempts trigger fresh diagnosis", () => {
   const attempts = ["one", "two"].map(() => ({
     findingId: "UX-OLD", action: "REPAIR_SOURCE", result: "REVISE",
     sourceBefore: "one", sourceAfter: "unchanged", renderBefore: "a", renderAfter: "same",
   }));
   const r = decideRepairLoop(receipt(), baseline(), { attempts });
-  assert.equal(r.outcome, "STOP_STALLED");
+  assert.equal(r.strategy, "CHANGE_STRATEGY");
   assert.equal(r.findingId, "UX-OLD");
 });
 
@@ -315,8 +315,8 @@ test("valid COMPLETE is only recognized with independently verified final proof"
 });
 
 test("hard iteration budget prevents unbounded remediation", () => {
-  const attempts = Array.from({ length: 8 }, (_, i) => ({
-    findingId: "UX-OLD", action: "VERIFY_CURRENT", result: "REVISE",
+  const attempts = Array.from({ length: 12 }, (_, i) => ({
+    findingId: "other-"+i, renderAfter:"after", action: "REPAIR_SOURCE", result: "REVISE",
     sourceAfter: "revision-" + i,
   }));
   assert.equal(decideRepairLoop(receipt(), baseline(), { attempts }).outcome, "STOP_LIMIT");
@@ -382,7 +382,7 @@ test("two distinct failed matched repairs on the same material finding change th
   assert.equal(decideRepairLoop(x, baseline(), { attempts: attempts.slice(0, 1) }).strategy, undefined);
   assert.equal(decideRepairLoop(x, baseline(), { attempts }).strategy, "REOPEN_PREMISE_IN_SCRATCH");
   x.surfaceKind = "DENSE_DESKTOP_MONITOR";
-  assert.equal(decideRepairLoop(x, baseline(), { attempts }).strategy, undefined);
+  assert.equal(decideRepairLoop(x, baseline(), { attempts }).strategy, "CHANGE_STRATEGY");
 });
 
 test("an observed material regression after chained repairs of different findings reopens the premise", () => {
@@ -426,7 +426,7 @@ test("alternating-regression strategy requires observed material, same-route, ch
   for (const change of [{ sourceBefore: "unrelated" }, { result: "BLOCKED" },
     { renderAfter: "r1" }, { sourceAfter: "s1" }, { findingId: "UX-OLD" }]) {
     const history = [attempts[0], { ...attempts[1], ...change }];
-    assert.equal(decideRepairLoop(x, baseline(), { attempts: history }).strategy, undefined);
+    assert.equal(decideRepairLoop(x, baseline(), { attempts: history }).strategy, change.findingId === 'UX-OLD' ? 'CHANGE_STRATEGY' : undefined);
   }
   x.findings[0].disposition = "PERSISTS";
   assert.equal(decideRepairLoop(x, baseline(), { attempts }).strategy, undefined);
@@ -450,4 +450,97 @@ test("independent asset-craft and usability concerns can prompt a premise reasse
   assert.match(action.reason, /If the issues are independent, repair them separately/);
   review.findings[1].stateId = "other";
   assert.equal(decideRepairLoop(x, baseline(), { checkedProof: { valid: true, experienceReview: review } }).strategy, undefined);
+});
+
+test('follow an open blind finding through successive checks, never a closed first ID', async()=>{
+  const {driveRepairLoop}=await import('../scripts/run-iteration-gate.mjs');
+  const data={iterationVerdict:'PARTIAL',findings:[{id:'UI-52H',disposition:'RESOLVED'},
+    {id:'UI-52V-custom',kind:'VISUAL',priority:'MEDIUM',disposition:'PERSISTS',after:{ref:'custom.png'}}],
+    changeSummary:{addressedFindingIds:['UI-52H','UI-52V-custom']},
+    designReview:{independent:{weakestRef:'custom.png',views:[{ref:'custom.png',blockers:['Story context']}]}}};
+  const checkedProof={valid:true,verdict:'PARTIAL',completionEligible:false,surfaceReview:{review:{issues:['DESIGN_REWORK_REQUIRED']}}};
+  const plan=decideRepairLoop(data,baseline(),{checkedProof});
+  assert.equal(plan.findingId,'UI-52V-custom');
+  assert.equal(plan.action,'REPAIR_SOURCE');
+  const step={...checkedProof,repairLoop:plan};
+  let calls=0;
+  const done=await driveRepairLoop(step,async()=>++calls<3?step:{valid:true,verdict:'COMPLETE',completionEligible:true});
+  assert.equal(done.outcome,'COMPLETE');assert.equal(calls,3);
+  assert.equal((await driveRepairLoop(step,async()=>step,2)).outcome,'STOP_LIMIT');
+  assert.equal((await driveRepairLoop(step,async()=>null)).outcome,'INVALID');
+  for(const outcome of ['STOP_STALLED','STOP_BLOCKED'])
+    assert.equal((await driveRepairLoop(step,async()=>({...step,repairLoop:{outcome}}))).outcome,outcome);
+});
+
+const repair = (i,id='UX-OLD') => ({action:'REPAIR_SOURCE',findingId:id,
+  result:'REVISE',sourceAfter:'s'+i,renderAfter:'r'+i});
+const assessment = (i,score) => ({scope:'compact',reviewer:'peer'+i,
+  evidenceRef:'proof'+i,checkpoint:'revision'+i,improvedIds:['UX-OLD'],
+  critical:0,regressions:0,high:1,medium:1,low:0,consistency:8,spacing:8,
+  usability:8,clarity:8,peerFit:8,weakestScore:score});
+
+test('eight events and three repairs keep another open view actionable',()=>{
+  const attempts=['UI-53-cut','UI-52V-custom','UI-53c-custom'].flatMap((id,i)=>[
+    {...repair(i,id),result:'PASS'},{...repair(i,id),action:'RERENDER',result:'PASS'},
+    {action:'VERIFY_ACCEPTANCE',target:'ACCEPTANCE:FINAL',result:'REVISE'}]).slice(0,8);
+  const plan=decideRepairLoop(receipt(),baseline(),{attempts});
+  assert.equal(plan.rounds,3);
+  assert.equal(plan.action,'REPAIR_SOURCE');
+});
+test('defer only the stalled issue even with changing source and render hashes',()=>{
+  const attempts=[1,2,3].map(i=>repair(i));
+  const x=receipt();
+  const plan=decideRepairLoop(x,baseline(),{attempts});
+  assert.deepEqual(plan.deferred,['UX-OLD']);
+  assert.equal(plan.findingId,'UX-SEARCH');
+  x.findings[1].disposition='RESOLVED';
+  assert.equal(decideRepairLoop(x,baseline(),{attempts}).outcome,'STOP_STALLED');
+});
+test('an assessment without a checkpoint cannot establish progress',()=>{
+  const missing=assessment(0,8); delete missing.checkpoint;
+  const plan=decideRepairLoop(receipt(),baseline(),{attempts:[{...repair(0),assessment:missing}]});
+  assert.equal(plan.best,undefined);
+});
+test('progress extends repair and regression preserves best evidence',()=>{
+  const attempts=[6,7,8,8.5].map((score,i)=>({...repair(i),assessment:assessment(i,score)}));
+  const plan=decideRepairLoop(receipt(),baseline(),{attempts});
+  assert.equal(plan.action,'REPAIR_SOURCE');
+  assert.equal(plan.strategy,undefined);
+  attempts.push({...repair(4),assessment:{...assessment(4,10),critical:1}});
+  const worse=decideRepairLoop(receipt(),baseline(),{attempts});
+  assert.equal(worse.best.checkpoint,'revision3');
+  assert.equal(worse.regression,true);
+  assert.equal(worse.freshReviewer,true);
+});
+test('twelfth edit still gets a render and blind acceptance',async()=>{
+  const {driveRepairLoop}=await import('../scripts/run-iteration-gate.mjs');
+  const step=action=>({valid:true,repairLoop:{outcome:'CONTINUE',action}});
+  let calls=0;
+  const actions=['REPAIR_SOURCE','RERENDER','VERIFY_ACCEPTANCE'];
+  const final=await driveRepairLoop(step(actions[0]),async()=>++calls===36?
+    {valid:true,verdict:'COMPLETE',completionEligible:true}:step(actions[calls%3]));
+  assert.equal(final.outcome,'COMPLETE');
+  assert.equal(calls,36);
+  assert.equal((await driveRepairLoop(step('RERENDER'),async()=>step('RERENDER'))).outcome,'STOP_STALLED');
+});
+
+test('checkpoint preview preserves concurrent user edits and rejects path escapes',async()=>{
+  const {saveCheckpoint,previewRestore}=await import('../scripts/repair-checkpoint.mjs');
+  const {mkdirSync,readFileSync}=await import('node:fs');
+  const dir=mkdtempSync(join(tmpdir(),'dwa-save-'));
+  try {
+    const root=join(dir,'product'), best=join(dir,'best'), last=join(dir,'last');
+    mkdirSync(root);
+    const file=join(root,'chat.blood');
+    writeFileSync(file,'best');
+    saveCheckpoint(root,best,[file]);
+    assert.throws(()=>saveCheckpoint(root,best,[file]),/EEXIST/);
+    assert.throws(()=>saveCheckpoint(root,last,['../best']),/Invalid/);
+    writeFileSync(file,'worse');
+    saveCheckpoint(root,last,[file]);
+    assert.equal(previewRestore(root,file,best,last).toString(),'best');
+    writeFileSync(file,'user');
+    assert.throws(()=>previewRestore(root,file,best,last),/Intervening/);
+    assert.equal(readFileSync(file,'utf8'),'user');
+  } finally {rmSync(dir,{recursive:true,force:true})}
 });

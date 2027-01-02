@@ -443,3 +443,20 @@ test("repeated IMPROVED_BUT_OPEN without current observation must be UNVERIFIED,
   assert.equal(syncLedger(f.ledgerPath, baseline, receipt).assessed, receipt.findings.length,
     "truthful missing-evidence outcome does not force speculative WinForms edits");
 }));
+
+test('successive assessments remain append-only in the same frozen scope',()=>fixture(({ledgerPath,baseline,receipt})=>{
+  const r=receipt();
+  syncLedger(ledgerPath,baseline,r);
+  const old=readLedger(ledgerPath).events;
+  r.findings[0].reason='A changed assessment after a matched repair';
+  assert.throws(()=>syncLedger(ledgerPath,baseline,r));
+  r.repairLoop={revision:2,attempts:[{},{}]};
+  assert.throws(()=>syncLedger(ledgerPath,baseline,r),/Missing preceding/);
+  r.repairLoop={revision:1,attempts:[{action:'REPAIR_SOURCE',findingId:'UX-SETTINGS',result:'REVISE'}]};
+  syncLedger(ledgerPath,baseline,r);
+  const ledger=readLedger(ledgerPath);
+  assert.deepEqual(ledger.events.slice(0,old.length),old);
+  assert.equal(verifyLedgerCoverage(ledger,baseline,r).valid,true);
+  assert.equal(verifyLedgerCoverage(ledger,baseline,receipt()).valid,false);
+  assert.equal(syncLedger(ledgerPath,baseline,r).idempotent,true);
+}));
