@@ -83,7 +83,7 @@ backticks.
 
 | Skill | Use it for | Example |
 |---|---|---|
-| <!-- skill-doc:design-with-ai -->[**design-with-ai**](skills/design-with-ai/SKILL.md) | Canonical visible-UI design owner: audit, improve, restyle, redesign, build product surfaces, and design motion without generic AI-SaaS styling. | `motion-build the settings drawer` or “redesign this dashboard without changing behavior” |
+| <!-- skill-doc:design-with-ai -->[**design-with-ai**](skills/design-with-ai/SKILL.md) | Canonical visible-UI design owner: audit, improve, restyle, redesign, build product surfaces, and design motion without generic AI-SaaS styling. Tracks repair rounds and selective captures. | `motion-build the settings drawer` or “redesign this dashboard without changing behavior” |
 | <!-- skill-doc:intent -->[**intent**](skills/intent/SKILL.md) | UX strategy and experience architecture: journeys, service design, information architecture, interaction patterns, content strategy, accessibility, ethics, and measurement. | “Map the onboarding journey and identify the highest-friction moments.” |
 | <!-- skill-doc:fortify -->[**fortify**](skills/fortify/SKILL.md) | Harden visible UI outside the happy path: state/recovery design plus executable realistic-data stress testing. | `fortify worst-case src/routes/team.tsx` |
 | <!-- skill-doc:seo-audit -->[**seo-audit**](skills/seo-audit/SKILL.md) | Audit technical SEO, on-page optimization, discoverability, and Core Web Vitals. | “Audit this site for technical SEO issues.” |

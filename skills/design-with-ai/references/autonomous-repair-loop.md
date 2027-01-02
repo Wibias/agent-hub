@@ -17,6 +17,47 @@ edit applications, authenticate screenshots, or invent measurements. The
 following its CONTINUE decision is not completion. Do not describe the
 controller alone as a fully autonomous runtime.
 
+## Reusable capture sessions
+
+For repeated repairs, wire the existing project test driver to
+`scripts/repair-session.mjs` once. Patch product sources directly. Avoid a new
+edit script, capture harness or retrospective receipt generator per attempt.
+
+```js
+import {runRound} from './scripts/repair-session.mjs';
+
+const result = await runRound({
+  dir, source, views: ['chat', 'story', 'settings'],
+  suite: {picker: ['chat', 'story']}, changed, final,
+  tests: {reaction: verifyReaction}, capture: captureViews
+});
+console.log(result.summary);
+```
+
+Use a fresh private directory outside the measured source for each session.
+Keep the view IDs (including sizes and states) and dependency map stable.
+Supply the actual source SHA-256 for each candidate and all affected keys.
+First, final, unknown or empty impact and recovery after failure request all
+views. For shared or uncertain changes pass an empty list. Include indirect
+consumers and required controls. A missed change invalidates that mapping,
+so widen it and repeat. Keep mandatory functional checks even when captures
+are selective. Each named test must return true on success or throw.
+
+The trusted project callback receives the selected IDs before capture. Drive
+the real states and return an object keyed by ID with fresh PNG Buffer
+`bytes` and an immutable evidence `ref` per view. Use `replay:true` in a
+separate session for historical inputs only. Never run commands from evidence.
+Read the compact summary first. Inspect changed frames, unresolved findings
+and required final states. Equal decoded pixels only suppress duplicate
+intermediate context, never a required review or a failed interaction.
+
+Each invocation saves a numbered JSON record and rebuilds `report.md` from
+observed results, including failures. Keep all evidence local. On interruption
+preserve the directory and start a fresh full session. Use the records for
+the mechanical part of handoff. Still record actual observations, decisions
+and remaining findings in the receipt. This report grants no acceptance and
+does not replace the controller, ledger, independent review or final gate.
+
 ## Single-request loop
 
 A short user request is enough when the previous target and unfinished
