@@ -274,13 +274,9 @@ instrumentation/export mode as a verification shortcut.
   The user need not repeat the entire improve request; report the concrete
   missing authorization/capability. Missing DPI evidence alone cannot prevent
   a repair of an already observed compact defect.
-- **STOP_STALLED** after two unsuccessful attempts with identical real source
-  and render identities. Diagnose why rather than repeating ineffective
-  changes; report what was tried and what remains.
-- **STOP_LIMIT** after at most eight completed repair/verification passes in
-  the current task (smaller when explicitly required). Report PARTIAL with
-  actual attempts, residual findings and what prevented acceptance. Never
-  silently start a new turn or claim false COMPLETE.
+- **STOP_STALLED** when only stalled work remains. Preserve all open IDs.
+- **STOP_LIMIT** before a thirteenth repair. Finish pending checks, report
+  PARTIAL with remaining findings and never reset the history to gain time.
 - **OUT_OF_SCOPE/INVALID** must not be treated as product completion.
 
 Be careful about destructive operations, credential changes, elevation,
@@ -296,3 +292,43 @@ actionable visual repair. The hook is a guard against premature termination,
 inside the main turn. A host without the hook still uses this mandatory
 skill-level procedure. If tools/context are unavailable, end truthfully
 BLOCKED/PARTIAL with evidence rather than claiming execution.
+
+## Adaptive rounds
+
+Start with three rounds while repairable work remains. Stop early on real
+completion or blockers. One round begins with one REPAIR_SOURCE for a scoped
+change set and includes diagnosis, matched rerender, tests and independent
+review. Keep all events, including the final assessment. Never abbreviate
+history. The controller reserves the slot on edit to prevent bypass, allowing
+the last render and acceptance even at the ceiling. Continue while progress
+or another actionable issue remains, up to 12 rounds. A separate 120-event
+watchdog bounds repeated verification with no edits.
+
+Before editing, save a private, immutable copy of only the relevant source
+files outside the product, preserving user changes. Keep each tested revision
+and its actual proof, scans and raw independent response. Attach assessment to
+the repair or its matching VERIFY_ACCEPTANCE after verification. Use a stable
+scope (same views, viewport and task), unique evidenceRef, fresh reviewer ID,
+checkpoint path and improvedIds backed by the matched observations. Include
+nonnegative integer counts critical, regressions, high, medium, low for the
+whole scope and 0–10 ratings consistency, spacing, usability, clarity, peerFit
+and weakestScore. Use the lowest blind view score for weakestScore. Record
+concrete reasons in the linked review. Never pass coordinator policy to the
+reviewer. Without comparable evidence do not claim a score improvement.
+
+Compare against the best verified checkpoint. After two no-gain rounds on an
+ID change diagnosis, strategy and reviewer. After three leave the ID open and
+work on other eligible findings. Investigate regressions immediately. If worse,
+compare the best source with the current one and selectively reverse only
+your own deteriorating hunks after checking for intervening edits. Rebuild,
+rerender and obtain a fresh proof. Do not reset the working tree or restore
+user files wholesale. Checkpoint metadata guides repair and never qualifies
+a result for completion. Never average away a critical defect.
+
+Save each authorized edit set with
+`node scripts/repair-checkpoint.mjs save ROOT EXTERNAL_FILE SOURCE...`
+using a new private path and only the source files in scope, never credentials
+or user data. Set assessment.checkpoint to this path. To compare a candidate,
+use `node scripts/repair-checkpoint.mjs preview ROOT NEW_FILE SOURCE BEST LAST`
+with the best and latest saved files. Use an external scratch path for NEW_FILE.
+The preview refuses intervening edits and never overwrites existing files.

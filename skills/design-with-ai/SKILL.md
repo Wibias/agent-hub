@@ -145,7 +145,7 @@ Read by task, not as a startup checklist.
 - `references/taste-workflow.md`: choosing and holding a visual direction.
 - `references/anti-slop-gates.md`: review of the rendered result.
 - `references/design-methods.md`: ownership when the route is unclear.
-- `references/verification-contract.md`: evidence for full workflows and pushes.
+- `references/verification-contract.md`: evidence for full workflows and pushes. For IMPROVE proofs, follow Automatic within-turn execution and take any CONTINUE action before handoff.
 - `references/resource-index.md`: specialist references, scripts and tests not named above.
 
 <!-- eval:references -->

@@ -159,6 +159,11 @@ consumer contracts, not instructions to run a product workflow:
 - references/motion-vocabulary.md -- when to read: motion-name
 - scripts/repair-session.mjs -- when to read: project driver for selective captures and round reports
 - scripts/repair-progress.mjs -- when to read: pre-edit decisions, cumulative budgets and comparable review results
+- scripts/adaptive-rounds.mjs -- when to read: bounded repair rounds, measured progress and deferred findings
+- scripts/blind-review.mjs -- when to read: preparing and validating blinded reviewer packets for redesign evidence
+- scripts/repair-checkpoint.mjs -- when to read: saving private source checkpoints and previewing selective restores during repair
+- scripts/surface-review.mjs -- when to read: inspecting captures for dense-row or footer leads and binding design critique
+- tests/design-review.test.mjs -- when to read: checking blinded review binding, critique requirements and surface leads
 - references/autonomous-repair-loop.md -- when to read: improve-existing modifying work after baseline/ledger freeze and before source edits
 - references/verification-contract.md -- when to read: full workflows before completion; on the compact route before a push
 - references/durable-findings-ledger.md -- when to read: existing UI modifying work before editing and final ledger reconciliation

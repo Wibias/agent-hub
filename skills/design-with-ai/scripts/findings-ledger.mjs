@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Project-local append-only UX findings. Assertions check durable history,
 // not the truth of screenshots or the completeness of an initial human audit.
+import { MAX_EVENTS } from './adaptive-rounds.mjs';
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, lstatSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -190,13 +191,29 @@ export function verifyLedgerBaseline(ledger, baseline) {
   return { valid: problems.length === 0, problems, prior, priorEvents, scope };
 }
 
+// A frozen scope can have successive immutable assessments. Explicit
+// revisions avoid overwriting the first PARTIAL or accepting a skipped round.
+function reviewRunId(snapshot, revision) {
+  return revision===0 ? snapshot.runId : snapshot.runId + ':repair:' + revision;
+}
 export function verifyLedgerCoverage(ledger, baseline, receipt, { requireSynced = true } = {}) {
   const { problems, prior, priorEvents, scope } = verifyLedgerBaseline(ledger, baseline);
   if (!priorEvents) return { valid: false, problems };
   const fail = (s) => problems.push(s);
   const snapshot = baseline.ledgerSnapshot;
   const later = ledger.events.slice(snapshot.eventCount);
-  const runEvents = later.filter(e => e.type === "REVIEWED" && e.runId === snapshot.runId);
+  const revision=receipt?.repairLoop?.revision ?? 0;
+  if (!Number.isInteger(revision) || revision<0 || revision>MAX_EVENTS ||
+      (revision && (baseline.intent!=='IMPROVE' || !Array.isArray(receipt?.repairLoop?.attempts) ||
+       receipt.repairLoop.attempts.length<revision))) {
+    fail('Invalid repair revision or missing attempts');
+    return {valid:false,problems};
+  }
+  const ids=new Set(later.filter(e=>e.type==='REVIEWED').map(e=>e.runId));
+  for(let n=0;n<revision;n++) if(!ids.has(reviewRunId(snapshot,n))) fail('Missing preceding repair assessment');
+  if(ids.has(reviewRunId(snapshot,revision+1))) fail('Newer repair assessment exists');
+  const currentRun=reviewRunId(snapshot,revision);
+  const runEvents = later.filter(e => e.type === "REVIEWED" && e.runId === currentRun);
   const seen = new Set();
   for (const item of runEvents) {
     if (seen.has(item.id)) fail("Duplicate assessment for run: " + item.id);
@@ -222,7 +239,7 @@ export function verifyLedgerCoverage(ledger, baseline, receipt, { requireSynced 
     }
     if (requireSynced) {
       const evt = runEvents.find(x => x.id === item.id);
-      const expected = reviewOf(item, snapshot.runId);
+      const expected = reviewOf(item, currentRun);
       if (!evt || evt.disposition !== expected.disposition ||
           evt.reason !== expected.reason || evt.evidenceRef !== expected.evidenceRef ||
           lineageFields.some(k => evt[k] !== expected[k])) {
@@ -273,7 +290,7 @@ export function verifyLedgerCoverage(ledger, baseline, receipt, { requireSynced 
     fail("Ledger run assessment count differs from receipt finding count");
   }
   return { valid: problems.length === 0, problems, priorCount: prior.length,
-    assessedCount: runEvents.length, runId: snapshot.runId };
+    assessedCount: runEvents.length, runId: currentRun };
 }
 
 export function syncLedger(path, baseline, receipt, desktopEvidence = null) {
@@ -289,7 +306,7 @@ export function syncLedger(path, baseline, receipt, desktopEvidence = null) {
       p === "Final finding not persisted in durable ledger: " + id));
     if (genuine.length) throw new Error(genuine.join("; "));
   }
-  const runId = baseline.ledgerSnapshot.runId;
+  const runId = reviewRunId(baseline.ledgerSnapshot,receipt.repairLoop?.revision ?? 0);
   const existing = ledger.events.filter(x => x.type === "REVIEWED" && x.runId === runId);
   if (existing.length) {
     const result = verifyLedgerCoverage(ledger, baseline, receipt);

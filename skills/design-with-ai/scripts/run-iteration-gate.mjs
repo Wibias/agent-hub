@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Process-generated evidence that the existing iteration validator was run.
 // Not a cryptographic attestation or proof that the browser behavior is correct.
+import { MAX_ROUNDS, MAX_EVENTS } from './adaptive-rounds.mjs';
+import { decideRepairLoop } from './repair-loop-controller.mjs';
+import { inspectSurface } from './surface-review.mjs';
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync, realpathSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -186,7 +189,13 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
     result.valid = false;
     result.problems = [...(Array.isArray(result.problems) ? result.problems : []), ...stateEvidence.problems];
   }
-  const exitCode = staleReceipt || reviewLedgerMissing || (stateEvidence && !stateEvidence.valid) ? 1 : inProcess ? (result?.valid===true?0:1) : validatorExitCode;
+  const surfaceReview = inspectSurface(receiptData, effectiveRoot ?? projectRoot);
+  const reviewRequired = (surfaceReview.leads.length || surfaceReview.review?.issues.length) && receiptData.iterationVerdict === 'COMPLETE';
+  if (reviewRequired && object(result)) {
+    result.valid = false;
+    result.problems = [...(result.problems ?? []), 'SURFACE_REVIEW_REQUIRED: inspect flagged captures and rerender before COMPLETE'];
+  }
+  const exitCode = reviewRequired || staleReceipt || reviewLedgerMissing || (stateEvidence && !stateEvidence.valid) ? 1 : inProcess ? (result?.valid===true?0:1) : validatorExitCode;
   const sourceAfterValidation = effectiveRoot === null
     ? snapshotProjectSource(workspaceCwd, { ignorePaths: ignored })
     : snapshotRootedSource(effectiveRoot, { ignorePaths: ignored });
@@ -228,6 +237,7 @@ export function runGate({ receipt, baseline = null, ledger = null, renderEvidenc
     validator: scriptInput,
     ledgerValidator: ledgerScriptInput,
     projectSource,
+    surfaceReview,
     sourceRoot: effectiveRoot,
     ...(proofProjectRoot ? { projectRoot: proofProjectRoot } : {}),
     sourceRootMode: autoRoot !== null ? "AUTO_NATIVE" : effectiveRoot !== null ? "EXPLICIT" : "GIT_OR_UNBOUND",
@@ -461,11 +471,21 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
       }
     } catch { fail('Independent receipt validation input recheck failed'); }
   }
+  const surfaceReview = inspectSurface(receiptData, effectiveRoot ?? projectRoot);
+  if (JSON.stringify(surfaceReview) !== JSON.stringify(evidence?.surfaceReview ?? {scans:[],leads:[]})) {
+    fail('Desktop screenshots changed or surface review missing');
+  }
+  if ((surfaceReview.leads.length || surfaceReview.review?.issues.length) && evidence?.result?.verdict === 'COMPLETE') fail('SURFACE_REVIEW_REQUIRED');
+  if (evidence?.result?.verdict === 'COMPLETE') {
+    for (const code of surfaceReview.review?.issues ?? []) fail(code);
+  }
   const completionEligible = issues.length === 0 &&
     evidence.processExitCode === 0 &&
     evidence.result?.valid === true &&
     evidence.result?.verdict === "COMPLETE";
   const issueCodes = [...new Set(issues.map((message) => {
+    if (surfaceReview.review?.issues.includes(message)) return message;
+    if (message === 'SURFACE_REVIEW_REQUIRED') return message;
     if (/^Native source is newer/.test(message)) return "NATIVE_RECEIPT_STALE";
     if (/^Native source-to-receipt/.test(message)) return "SOURCE_CHRONOLOGY_UNAVAILABLE";
     if (/^receipt changed after/.test(message)) return "RECEIPT_CHANGED";
@@ -491,23 +511,76 @@ export function checkProof({ receipt, baseline = null, ledger = null, renderEvid
     if (/path differs|does not match|noncanonical/.test(message)) return "PATH_MISMATCH";
     return "PROOF_INVALID";
   }))];
-  return {
+  const report = {
     valid: issues.length === 0,
     completionEligible,
     ...(structural?{acceptanceMode:trustedMode?'PROTECTED': 'LOCAL',protectedAcceptance:issues.length===0&&authority?.valid&&completionEligible?'VERIFIED':'NOT_VERIFIED'}:{}),
     sourceBound: object(evidence?.projectSource) && typeof evidence.projectSource.sha256 === "string",
     issueCodes,
+    surfaceReview,
     ...(structural ? {stateEvidenceStatus: evidence?.stateEvidence?.status ?? 'NOT_VERIFIED', preEditAuthority: issues.length===0&&authority?.valid?'VERIFIED_BY_PINNED_SIGNERS':'UNVERIFIED', experienceReview: issues.length===0 ? (authority?.valid ? {...evidence.stateEvidence.experienceReview,authority:'VERIFIED_BY_PINNED_SIGNERS'} : evidence?.stateEvidence?.experienceReview ?? null) : null, ...(issues.length===0&&authority?.valid?{authority}:{})} : {}),
     processExitCode: evidence?.processExitCode ?? null,
     verdict: evidence?.result?.verdict ?? null,
     issues,
     limitation: "This verifies process-output consistency and input freshness, not proof integrity against a malicious author, actual agent adoption, or runtime UI correctness.",
   };
+  if(report.valid && baseline && receiptData) {
+    const load=p=>JSON.parse(readFileSync(p,'utf8'));
+    const prior=load(baseline);
+    if(prior.intent==='IMPROVE') report.repairLoop=decideRepairLoop(receiptData,prior,{
+      attempts:receiptData.repairLoop?.attempts ?? [], manifest:renderEvidence?load(renderEvidence):null,checkedProof:report
+    });
+  }
+  return report;
 }
 
-function main() {
+// The agent supplies the next verified build. No project-provided command
+// or reviewer text is ever executed. The baseline stays pinned across rounds.
+export async function driveRepairLoop(initial, advance, limit=MAX_ROUNDS) {
+  if(!Number.isInteger(limit)||limit<1||limit>MAX_ROUNDS) throw Error('Invalid loop budget');
+  let report=initial, repairs=0;
+  for(let i=0;;i++) {
+    if(!report?.valid) return {outcome:'INVALID',reason:'Proof missing, invalid or stale'};
+    if(report.completionEligible && report.verdict==='COMPLETE') return {outcome:'COMPLETE'};
+    const next=report.repairLoop;
+    if(!next || next.outcome==='COMPLETE') return {outcome:'INVALID',reason:'Missing eligible repair decision'};
+    if(next.outcome!=='CONTINUE') return next;
+    if(i>=MAX_EVENTS) return {outcome:'STOP_STALLED',attempts:i,reason:'Repeated proof actions without completion'};
+    repairs=Math.max(repairs,next.rounds ?? 0);
+    if(next.action==='REPAIR_SOURCE' && repairs++>=limit)
+      return {outcome:'STOP_LIMIT',attempts:i,reason:'Report PARTIAL with unresolved IDs'};
+    report=await advance(next,i+1);
+  }
+}
+
+async function follow(options) {
+  if(!options.checkProof || !options.baseline) throw Error('--follow requires --baseline and --check-proof');
+  const {createInterface}=await import('node:readline');
+  const input=createInterface({input:process.stdin,terminal:false});
+  const lines=input[Symbol.asyncIterator]();
+  const baselineHash=hash(options.baseline), seen=new Set([resolve(options.checkProof)]);
+  const emit=x=>process.stdout.write(JSON.stringify(x)+'\n');
   try {
-    const options = argsOf(process.argv.slice(2));
+    const result=await driveRepairLoop(checkProof(options),async (action,cycle)=>{
+      emit({cycle,...action});
+      const line=await lines.next();
+      if(line.done || !line.value.trim()) return null;
+      const path=resolve(line.value.trim());
+      if(seen.has(path)||hash(options.baseline)!==baselineHash) return null;
+      seen.add(path);
+      return checkProof({...options,checkProof:path});
+    });
+    emit(result);
+    process.exitCode=result.outcome==='COMPLETE'?0:result.outcome==='INVALID'?2:1;
+  } finally {input.close();}
+}
+
+async function main() {
+  try {
+    const argv=process.argv.slice(2);
+    const loop=argv[0]==='--follow';
+    const options=argsOf(loop?argv.slice(1):argv);
+    if(loop) return await follow(options);
     if (options.help) {
       process.stdout.write("Usage: node run-iteration-gate.mjs --receipt <json> [--baseline <json>] [--ledger <json>] [--source-root <native-project-dir>] [--require-structural] --proof <out.json>\n   or: node run-iteration-gate.mjs --receipt <json> [--baseline <json>] [--ledger <json>] [--source-root <native-project-dir>] --check-proof <proof.json>\n");
       return;
@@ -519,8 +592,13 @@ function main() {
       return;
     }
     const result = runGate(options);
+    if(result.exitCode===0 && options.baseline && result.proof.result?.verdict!=='COMPLETE') {
+      const decision=checkProof({...options,checkProof:result.proofPath}).repairLoop;
+      if(decision?.outcome==='CONTINUE') process.stderr.write('DWA CONTINUE in this turn: '+decision.action+' '+(decision.findingId??decision.target??'')+'; do not hand off. Run --check-proof for details.\n');
+    }
     process.stdout.write(JSON.stringify({
       proofPath: result.proofPath,
+      surfaceReview: result.proof.surfaceReview,
       processExitCode: result.exitCode,
       verdict: result.proof.result?.verdict ?? null,
       valid: result.proof.result?.valid === true,
@@ -533,4 +611,4 @@ function main() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
